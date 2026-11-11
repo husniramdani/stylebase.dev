@@ -1,189 +1,93 @@
-import { useState } from "react"
-import { ArrowRight, Plus, Trash2 } from "lucide-react"
+import { useEffect } from "react"
+import { MoonIcon, SunIcon } from "lucide-react"
 
 import { Button } from "../registry/spindyzel/ui/button"
+import { Link } from "@/components/docs"
+import { useTheme } from "@/components/theme-provider"
+import { usePathname } from "@/lib/router"
+import { cn } from "@/lib/utils"
+import { routes } from "@/routes"
 
-const fonts = [
-  ["Inter", "font-sans"],
-  ["Plus Jakarta Sans", "font-jakarta"],
-  ["Geist Pixel", "font-pixel"],
-] as const
+const groups = ["Getting started", "Foundations", "Components"] as const
 
-const variants = [
-  "default",
-  "outline",
-  "secondary",
-  "ghost",
-  "destructive",
-  "link",
-] as const
-
-const statuses = [
-  ["Failed", "bg-destructive-soft text-destructive"],
-  ["Waiting", "bg-warning-soft text-warning"],
-  ["Done", "bg-success-soft text-success"],
-  ["Running", "bg-info-soft text-info"],
-] as const
-
-const swatches = [
-  "background",
-  "card",
-  "popover",
-  "primary",
-  "muted",
-  "border",
-  "border-strong",
-  "ring",
-  "destructive",
-  "warning",
-  "success",
-  "info",
-  "chart-1",
-  "chart-2",
-  "chart-3",
-  "chart-4",
-  "chart-5",
-]
-
-function Section({
-  title,
-  children,
-}: {
-  title: string
-  children: React.ReactNode
-}) {
+function ThemeToggle() {
+  const { setTheme } = useTheme()
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-xs font-medium text-muted-foreground">{title}</h2>
-      {children}
-    </section>
+    <Button
+      size="icon-sm"
+      variant="ghost"
+      aria-label="Toggle dark mode"
+      onClick={() =>
+        setTheme(
+          document.documentElement.classList.contains("dark") ? "light" : "dark"
+        )
+      }
+    >
+      <SunIcon className="hidden dark:block" />
+      <MoonIcon className="dark:hidden" />
+    </Button>
   )
 }
 
 export default function App() {
-  const [font, setFont] = useState<(typeof fonts)[number][1]>("font-sans")
+  const pathname = usePathname()
+  const route = routes.find((r) => r.path === pathname)
+  const Current = route?.page
+
+  useEffect(() => {
+    document.title = route
+      ? `${route.title} · Spindyzel Design System`
+      : "Spindyzel Design System"
+  }, [route])
 
   return (
-    <main
-      className={`mx-auto flex min-h-svh max-w-3xl flex-col gap-10 px-6 py-12 text-[13px] ${font}`}
-    >
-      <header className="flex flex-col gap-1">
-        <h1 className="text-lg font-semibold">Spindyzel Design System</h1>
-        <p className="text-muted-foreground">
-          shadcn/ui on Base UI. Press{" "}
-          <kbd className="rounded-sm bg-muted px-1 font-mono">d</kbd> to
-          toggle dark mode.
-        </p>
-        <div className="mt-3 flex gap-1">
-          {fonts.map(([label, className]) => (
-            <Button
-              key={className}
-              size="sm"
-              variant={font === className ? "outline" : "ghost"}
-              onClick={() => setFont(className)}
-            >
-              {label}
-            </Button>
-          ))}
+    <div className="mx-auto flex min-h-svh max-w-6xl flex-col text-[13px] md:flex-row">
+      <aside className="flex shrink-0 flex-col gap-4 border-b px-6 pt-5 pb-3 md:sticky md:top-0 md:h-svh md:w-60 md:gap-6 md:overflow-y-auto md:border-r md:border-b-0 md:py-10 md:pb-6">
+        <div className="flex items-center justify-between">
+          <Link href="/" className="font-semibold">
+            Spindyzel
+          </Link>
+          <ThemeToggle />
         </div>
-      </header>
-
-      <Section title="Type">
-        <div className="grid gap-4 sm:grid-cols-3">
-          {fonts.map(([label, className]) => (
-            <div
-              key={className}
-              className={`flex flex-col gap-1 rounded-xl bg-card p-4 shadow-card ${className}`}
-            >
-              <span className="text-2xl">Spindyzel</span>
-              <span className="text-muted-foreground">
-                {label} · {className}
+        <nav className="-mx-6 flex [scrollbar-width:none] gap-0.5 overflow-x-auto px-6 md:mx-0 md:flex-col md:gap-5 md:overflow-visible md:px-0">
+          {groups.map((group) => (
+            <div key={group} className="flex shrink-0 gap-0.5 md:flex-col">
+              <span className="hidden px-2 pb-1 text-xs text-muted-foreground md:block">
+                {group}
               </span>
-              <span>0123456789 — The quick brown fox.</span>
+              {routes
+                .filter((r) => r.group === group)
+                .map((r) => (
+                  <Link
+                    key={r.path}
+                    href={r.path}
+                    aria-current={r.path === pathname ? "page" : undefined}
+                    className={cn(
+                      "shrink-0 rounded-md px-2 py-1 whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                      "aria-[current=page]:bg-muted aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+                    )}
+                  >
+                    {r.title}
+                  </Link>
+                ))}
             </div>
           ))}
-        </div>
-      </Section>
-
-      <Section title="Button">
-        <div className="flex flex-wrap items-center gap-2">
-          {variants.map((variant) => (
-            <Button key={variant} variant={variant}>
-              {variant}
-            </Button>
-          ))}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button size="xs" variant="outline">
-            xs
-          </Button>
-          <Button size="sm" variant="outline">
-            sm
-          </Button>
-          <Button variant="outline">default</Button>
-          <Button size="lg" variant="outline">
-            lg
-          </Button>
-          <Button variant="outline">
-            <Plus data-icon="inline-start" />
-            New
-          </Button>
-          <Button>
-            Continue
-            <ArrowRight data-icon="inline-end" />
-          </Button>
-          <Button size="icon" variant="ghost" aria-label="Delete">
-            <Trash2 />
-          </Button>
-          <Button disabled>Disabled</Button>
-        </div>
-      </Section>
-
-      <Section title="Status">
-        <div className="flex flex-wrap gap-2">
-          {statuses.map(([label, className]) => (
-            <span
-              key={label}
-              className={`rounded-sm px-1.5 py-0.5 text-xs font-medium ${className}`}
-            >
-              {label}
-            </span>
-          ))}
-        </div>
-      </Section>
-
-      <Section title="Surfaces">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1 rounded-xl bg-card p-4 shadow-card">
-            <span className="font-medium">Card</span>
-            <span className="text-muted-foreground">
-              bg-card · shadow-card · rounded-xl
-            </span>
-          </div>
-          <div className="flex flex-col gap-1 rounded-xl bg-popover p-4 shadow-popover">
-            <span className="font-medium">Popover</span>
-            <span className="text-muted-foreground">
-              bg-popover · shadow-popover · rounded-xl
-            </span>
-          </div>
-        </div>
-      </Section>
-
-      <Section title="Colors">
-        <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-          {swatches.map((name) => (
-            <div key={name} className="flex flex-col gap-1.5">
-              <div
-                className="h-10 rounded-lg shadow-card"
-                style={{ background: `var(--${name})` }}
-              />
-              <span className="font-mono text-[11px] text-muted-foreground">
-                {name}
-              </span>
+        </nav>
+      </aside>
+      <main className="min-w-0 flex-1 px-6 py-10 md:px-12">
+        <div className="mx-auto max-w-3xl">
+          {Current ? (
+            <Current />
+          ) : (
+            <div className="flex flex-col gap-2">
+              <h1 className="text-xl font-semibold">Page not found</h1>
+              <Link href="/" className="text-muted-foreground underline">
+                Back to the introduction
+              </Link>
             </div>
-          ))}
+          )}
         </div>
-      </Section>
-    </main>
+      </main>
+    </div>
   )
 }

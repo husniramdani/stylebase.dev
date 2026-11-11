@@ -8,27 +8,34 @@ The Spindyzel shadcn/ui registry: shadcn/ui on Base UI with its own tokens. The 
 |---|---|
 | `style` | The whole design system (`registry:base`): Base UI (`base-nova`), Inter as the main font, colors, radius, shadows, status colors. |
 | `fonts` | Plus Jakarta Sans and Geist Pixel as `font-jakarta` and `font-pixel`, plus the system monospace stack as `font-mono`. Works in any framework. |
-| `button` | Button with the Spindyzel look. |
+| `button` | Button: primary, outline, ghost and destructive. |
+| `field` | Label, description and error around any control. |
+| `input`, `textarea` | Text fields. |
+| `select`, `combobox` | Pick from a list; combobox is searchable and supports multiple. |
+| `checkbox`, `switch`, `segmented-control` | Choices and toggles. |
+| `tag-input`, `otp-field` | Free-form tags and one-time codes. |
 
 ## Develop
 
 ```bash
 pnpm install
-pnpm dev               # preview at http://localhost:5173
+pnpm dev               # docs site at http://localhost:5173
 pnpm registry:build    # writes public/r/*.json
 pnpm build             # registry:build + typecheck + vite build into dist/ (what deploys run)
 pnpm preview           # serve dist/
 ```
 
-Add a component: put the file in `registry/spindyzel/`, add an item to `registry.json`, and render it in `src/App.tsx`.
+Add a component: put the file in `registry/spindyzel/ui/`, add an item to `registry.json`, then add a page in `src/pages/` and list it in `src/routes.ts`. The page's title, description and install command come from `registry.json`.
 
 ## Use in a project
 
 ```bash
-# new project
-pnpm dlx shadcn@latest init https://<your-domain>/r/style.json
+# 1. Start a project: Base UI, Inter, colors, radius and shadows
+pnpm dlx shadcn@latest init https://stylebase.dev/r/style.json
 
-# then add the namespace once and install items
-pnpm dlx shadcn@latest registry add @spindyzel=https://<your-domain>/r/{name}.json
-pnpm dlx shadcn@latest add @spindyzel/fonts @spindyzel/button
+# 2. Add the registry once. Keep {name} as written: the CLI fills it in per item
+pnpm dlx shadcn@latest registry add @spindyzel=https://stylebase.dev/r/{name}.json
+
+# 3. Add components
+pnpm dlx shadcn@latest add @spindyzel/button @spindyzel/input @spindyzel/fonts
 ```

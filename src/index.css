@@ -62,6 +62,8 @@
     --font-jakarta: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
     --font-pixel: "Geist Pixel", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --shadow-card-focus: var(--shadow-card-focus);
+    --shadow-card-hover: var(--shadow-card-hover);
 }
 
 :root {
@@ -108,6 +110,8 @@
     --border-strong: rgba(0, 0, 0, 0.13);
     --shadow-card: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     --shadow-popover: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 8px 24px -6px rgba(0, 0, 0, 0.14), 0 2px 6px -2px rgba(0, 0, 0, 0.06);
+    --shadow-card-hover: 0 0 0 0.5px rgba(0, 0, 0, 0.13), 0 1px 1px -1px rgba(0, 0, 0, 0.12), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    --shadow-card-focus: 0 0 0 1px rgba(0, 0, 0, 0.28), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
 }
 
 .dark {
@@ -153,6 +157,8 @@
     --border-strong: rgba(255, 255, 255, 0.2);
     --shadow-card: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
     --shadow-popover: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+    --shadow-card-hover: 0 0 0 0.5px rgba(255, 255, 255, 0.2), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    --shadow-card-focus: 0 0 0 1px rgba(255, 255, 255, 0.32), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
 }
 
 @layer base {

@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "spindyzel",
-  "homepage": "https://github.com/husniramdani/design-system",
+  "homepage": "https://stylebase.dev",
   "items": [
     {
       "name": "style",
@@ -78,7 +78,9 @@
           "sidebar-accent": "rgba(0, 0, 0, 0.03)",
           "sidebar-accent-foreground": "rgba(0, 0, 0, 0.88)",
           "sidebar-border": "rgba(0, 0, 0, 0.08)",
-          "sidebar-ring": "rgba(0, 96, 226, 0.7)"
+          "sidebar-ring": "rgba(0, 96, 226, 0.7)",
+          "shadow-card-hover": "0 0 0 0.5px rgba(0, 0, 0, 0.13), 0 1px 1px -1px rgba(0, 0, 0, 0.12), 0 1px 2px 0 rgba(0, 0, 0, 0.06)",
+          "shadow-card-focus": "0 0 0 1px rgba(0, 0, 0, 0.28), 0 1px 2px 0 rgba(0, 0, 0, 0.06)"
         },
         "dark": {
           "background": "#121213",
@@ -122,7 +124,9 @@
           "sidebar-accent": "rgba(255, 255, 255, 0.04)",
           "sidebar-accent-foreground": "rgba(255, 255, 255, 0.9)",
           "sidebar-border": "rgba(255, 255, 255, 0.14)",
-          "sidebar-ring": "rgba(77, 141, 255, 0.8)"
+          "sidebar-ring": "rgba(77, 141, 255, 0.8)",
+          "shadow-card-hover": "0 0 0 0.5px rgba(255, 255, 255, 0.2), 0 1px 2px 0 rgba(0, 0, 0, 0.4)",
+          "shadow-card-focus": "0 0 0 1px rgba(255, 255, 255, 0.32), 0 1px 2px 0 rgba(0, 0, 0, 0.4)"
         }
       }
     },
@@ -160,6 +164,169 @@
       "files": [
         {
           "path": "registry/spindyzel/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Label, description and error around any control; wires up ids and validation through Base UI Field.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "registry/spindyzel/ui/field.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Text field: white surface with a hairline edge that firms up on hover and focus. 28/32/36px.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "registry/spindyzel/ui/input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "Multi-line text field that grows with its content.",
+      "dependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "registry/spindyzel/ui/textarea.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Single choice from a floating list, with a check on the selected option.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/spindyzel/ui/select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Searchable select, single or multiple with chips.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/spindyzel/ui/combobox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "16px box with a solid fill when checked; supports indeterminate.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/spindyzel/ui/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "On/off toggle, 32\u00d720 or 26\u00d716.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "registry/spindyzel/ui/switch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented Control",
+      "description": "A row of options where exactly one is active, shown as a raised chip.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "registry/spindyzel/ui/segmented-control.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tag-input",
+      "type": "registry:ui",
+      "title": "Tag Input",
+      "description": "Free-form tags: Enter or comma adds, Backspace removes the last.",
+      "dependencies": [
+        "cn",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "registry/spindyzel/ui/tag-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "otp-field",
+      "type": "registry:ui",
+      "title": "OTP Field",
+      "description": "One-time code input with one box per character, built on Base UI OTP Field.",
+      "dependencies": [
+        "@base-ui/react",
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "registry/spindyzel/ui/otp-field.tsx",
           "type": "registry:ui"
         }
       ]
