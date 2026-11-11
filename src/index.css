@@ -1,0 +1,168 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource/geist-pixel";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+    --color-placeholder: var(--placeholder);
+    --color-border-strong: var(--border-strong);
+    --color-destructive-soft: var(--destructive-soft);
+    --color-warning: var(--warning);
+    --color-warning-soft: var(--warning-soft);
+    --color-success: var(--success);
+    --color-success-soft: var(--success-soft);
+    --color-info: var(--info);
+    --color-info-soft: var(--info-soft);
+    --shadow-popover: var(--shadow-popover);
+    --shadow-card: var(--shadow-card);
+    --font-jakarta: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-pixel: "Geist Pixel", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+:root {
+    --background: #fcfcfc;
+    --foreground: rgba(0, 0, 0, 0.88);
+    --card: #ffffff;
+    --card-foreground: rgba(0, 0, 0, 0.88);
+    --popover: #ffffff;
+    --popover-foreground: rgba(0, 0, 0, 0.88);
+    --primary: rgba(0, 0, 0, 0.88);
+    --primary-foreground: #ffffff;
+    --secondary: rgba(0, 0, 0, 0.03);
+    --secondary-foreground: rgba(0, 0, 0, 0.88);
+    --muted: rgba(0, 0, 0, 0.03);
+    --muted-foreground: rgba(0, 0, 0, 0.45);
+    --accent: rgba(0, 0, 0, 0.03);
+    --accent-foreground: rgba(0, 0, 0, 0.88);
+    --destructive: #c4320a;
+    --border: rgba(0, 0, 0, 0.08);
+    --input: rgba(0, 0, 0, 0.13);
+    --ring: rgba(0, 96, 226, 0.7);
+    --chart-1: #0190fe;
+    --chart-2: #5fc88a;
+    --chart-3: #e8b000;
+    --chart-4: #a651f0;
+    --chart-5: #13b3a0;
+    --radius: 7px;
+    --sidebar: #fcfcfc;
+    --sidebar-foreground: rgba(0, 0, 0, 0.88);
+    --sidebar-primary: rgba(0, 0, 0, 0.88);
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: rgba(0, 0, 0, 0.03);
+    --sidebar-accent-foreground: rgba(0, 0, 0, 0.88);
+    --sidebar-border: rgba(0, 0, 0, 0.08);
+    --sidebar-ring: rgba(0, 96, 226, 0.7);
+    --destructive-soft: rgba(240, 68, 56, 0.1);
+    --warning: #b25e00;
+    --warning-soft: rgba(242, 138, 46, 0.12);
+    --success: #1e8a4f;
+    --success-soft: rgba(95, 200, 138, 0.14);
+    --info: #0070d6;
+    --info-soft: rgba(1, 144, 254, 0.1);
+    --placeholder: rgba(0, 0, 0, 0.3);
+    --border-strong: rgba(0, 0, 0, 0.13);
+    --shadow-card: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-popover: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 8px 24px -6px rgba(0, 0, 0, 0.14), 0 2px 6px -2px rgba(0, 0, 0, 0.06);
+}
+
+.dark {
+    --background: #121213;
+    --foreground: rgba(255, 255, 255, 0.9);
+    --card: #1c1c1e;
+    --card-foreground: rgba(255, 255, 255, 0.9);
+    --popover: #1f1f22;
+    --popover-foreground: rgba(255, 255, 255, 0.9);
+    --primary: rgba(255, 255, 255, 0.9);
+    --primary-foreground: #161618;
+    --secondary: rgba(255, 255, 255, 0.04);
+    --secondary-foreground: rgba(255, 255, 255, 0.9);
+    --muted: rgba(255, 255, 255, 0.04);
+    --muted-foreground: rgba(255, 255, 255, 0.46);
+    --accent: rgba(255, 255, 255, 0.04);
+    --accent-foreground: rgba(255, 255, 255, 0.9);
+    --destructive: #ff8a7a;
+    --border: rgba(255, 255, 255, 0.14);
+    --input: rgba(255, 255, 255, 0.2);
+    --ring: rgba(77, 141, 255, 0.8);
+    --chart-1: #4fb0fe;
+    --chart-2: #7dcf9f;
+    --chart-3: #e6c24d;
+    --chart-4: #b98af0;
+    --chart-5: #4fc3b4;
+    --sidebar: #121213;
+    --sidebar-foreground: rgba(255, 255, 255, 0.9);
+    --sidebar-primary: rgba(255, 255, 255, 0.9);
+    --sidebar-primary-foreground: #161618;
+    --sidebar-accent: rgba(255, 255, 255, 0.04);
+    --sidebar-accent-foreground: rgba(255, 255, 255, 0.9);
+    --sidebar-border: rgba(255, 255, 255, 0.14);
+    --sidebar-ring: rgba(77, 141, 255, 0.8);
+    --destructive-soft: rgba(255, 107, 95, 0.14);
+    --warning: #ffb35c;
+    --warning-soft: rgba(242, 161, 92, 0.14);
+    --success: #7dcf9f;
+    --success-soft: rgba(125, 207, 159, 0.14);
+    --info: #4fb0fe;
+    --info-soft: rgba(79, 176, 254, 0.14);
+    --placeholder: rgba(255, 255, 255, 0.3);
+    --border-strong: rgba(255, 255, 255, 0.2);
+    --shadow-card: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    --shadow-popover: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+}
