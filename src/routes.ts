@@ -5,12 +5,18 @@ import CheckboxPage from "@/pages/checkbox"
 import ColorsPage from "@/pages/colors"
 import ComboboxPage from "@/pages/combobox"
 import FieldPage from "@/pages/field"
+import AccessibilityPage from "@/pages/accessibility"
+import AgentSkillsPage from "@/pages/agent-skills"
 import HomePage from "@/pages/home"
+import InstallationPage from "@/pages/installation"
+import RadiusPage from "@/pages/radius"
+import ThemingPage from "@/pages/theming"
+import UsingWithAIPage from "@/pages/using-with-ai"
 import InputPage from "@/pages/input"
 import OTPFieldPage from "@/pages/otp-field"
 import SegmentedControlPage from "@/pages/segmented-control"
 import SelectPage from "@/pages/select"
-import SurfacesPage from "@/pages/surfaces"
+import ShadowsPage from "@/pages/shadows"
 import SwitchPage from "@/pages/switch"
 import TagInputPage from "@/pages/tag-input"
 import TextareaPage from "@/pages/textarea"
@@ -19,7 +25,7 @@ import TypographyPage from "@/pages/typography"
 type Route = {
   path: string
   title: string
-  group: "Getting started" | "Foundations" | "Components"
+  group: "Docs" | "Design System" | "Components"
   page: ComponentType
 }
 
@@ -27,21 +33,47 @@ export const routes: Route[] = [
   {
     path: "/",
     title: "Introduction",
-    group: "Getting started",
+    group: "Docs",
     page: HomePage,
   },
-  { path: "/colors", title: "Colors", group: "Foundations", page: ColorsPage },
+  {
+    path: "/docs/installation",
+    title: "Installation",
+    group: "Docs",
+    page: InstallationPage,
+  },
+  { path: "/docs/theming", title: "Theming", group: "Docs", page: ThemingPage },
+  {
+    path: "/docs/accessibility",
+    title: "Accessibility",
+    group: "Docs",
+    page: AccessibilityPage,
+  },
+  {
+    path: "/docs/using-with-ai",
+    title: "Using with AI",
+    group: "Docs",
+    page: UsingWithAIPage,
+  },
+  {
+    path: "/docs/agent-skills",
+    title: "Agent skills",
+    group: "Docs",
+    page: AgentSkillsPage,
+  },
+  { path: "/colors", title: "Colors", group: "Design System", page: ColorsPage },
   {
     path: "/typography",
     title: "Typography",
-    group: "Foundations",
+    group: "Design System",
     page: TypographyPage,
   },
+  { path: "/radius", title: "Radius", group: "Design System", page: RadiusPage },
   {
-    path: "/surfaces",
-    title: "Radius and shadows",
-    group: "Foundations",
-    page: SurfacesPage,
+    path: "/shadows",
+    title: "Shadows",
+    group: "Design System",
+    page: ShadowsPage,
   },
   {
     path: "/components/button",

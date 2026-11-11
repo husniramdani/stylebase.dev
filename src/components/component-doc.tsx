@@ -1,0 +1,547 @@
+import * as React from "react"
+import {
+  CheckIcon,
+  CodeXmlIcon,
+  CopyIcon,
+  EyeIcon,
+  FileCodeIcon,
+} from "lucide-react"
+
+import registry from "../../registry.json"
+import { Link } from "@/components/docs"
+import { cn } from "@/lib/utils"
+
+// Building blocks for component pages: header, live preview, install, code, API tables.
+
+const muted = "text-foreground/[0.62] dark:text-foreground/[0.57]"
+const frame =
+  "rounded-[12px] bg-card p-[3px] shadow-[0_0_0_1px_#e5e5e5] dark:bg-[#19191b] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08)]"
+const well = "rounded-[9px] bg-[#f9f9f9] dark:bg-white/[0.03]"
+const raised =
+  "bg-card text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.06)] dark:bg-white/[0.1] dark:shadow-none"
+
+function useCopy(text: string) {
+  const [copied, setCopied] = React.useState(false)
+  return [
+    copied,
+    () => {
+      navigator.clipboard.writeText(text)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    },
+  ] as const
+}
+
+// Pill tabs: the Preview/Code switch and the package manager switch.
+function Pills<T extends string>({
+  value,
+  options,
+  onChange,
+  size = "md",
+}: {
+  value: T
+  options: readonly { value: T; label: React.ReactNode }[]
+  onChange: (value: T) => void
+  size?: "sm" | "md"
+}) {
+  return (
+    <div
+      role="tablist"
+      className={cn(
+        "inline-flex rounded-full bg-black/[0.04] p-[3px] dark:bg-white/[0.06]",
+        "gap-0.5"
+      )}
+    >
+      {options.map((option) => (
+        <button
+          key={option.value}
+          role="tab"
+          aria-selected={option.value === value}
+          onClick={() => onChange(option.value)}
+          className={cn(
+            "inline-flex items-center rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5",
+            size === "md"
+              ? "h-[30px] gap-1.5 px-3 font-medium"
+              : "h-6 px-2.5 text-[12.5px]",
+            option.value === value ? raised : cn(muted, "hover:text-foreground")
+          )}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function CopyButton({ text, label }: { text: string; label?: boolean }) {
+  const [copied, copy] = useCopy(text)
+  return (
+    <button
+      onClick={copy}
+      aria-label="Copy to clipboard"
+      className={cn(
+        "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-full transition-colors outline-none hover:bg-black/[0.04] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-white/[0.06] [&_svg]:size-3.5",
+        label ? "px-2.5 text-[12.5px] font-medium" : "w-7",
+        muted
+      )}
+    >
+      {copied ? <CheckIcon /> : <CopyIcon />}
+      {label && (copied ? "Copied" : "Copy")}
+    </button>
+  )
+}
+
+// A small TSX highlighter: enough for short examples, no dependency.
+const TOKEN =
+  /(\/\/.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)|(<\/?)([A-Za-z][\w.]*)|\b(import|from|export|default|function|return|const|let|type|interface|extends|as)\b|([A-Za-z_][\w-]*)(?==)|([{}()[\];,.<>/=])/gm
+
+const tokenClass = {
+  comment: "text-foreground/40",
+  string: "text-[#16794a] dark:text-[#7dcf9f]",
+  tag: "text-[#6d3fd1] dark:text-[#b98af0]",
+  keyword: "text-[#c0245c] dark:text-[#f08ab2]",
+  attr: "text-[#0b5fc7] dark:text-[#6fb6ff]",
+  punct: "text-foreground/45",
+}
+
+function highlight(line: string) {
+  const out: React.ReactNode[] = []
+  let last = 0
+  for (const m of line.matchAll(TOKEN)) {
+    if (m.index > last) out.push(line.slice(last, m.index))
+    const push = (text: string, kind: keyof typeof tokenClass) =>
+      out.push(
+        <span key={out.length} className={tokenClass[kind]}>
+          {text}
+        </span>
+      )
+    if (m[1]) push(m[1], "comment")
+    else if (m[2]) push(m[2], "string")
+    else if (m[3]) {
+      push(m[3], "punct")
+      push(m[4], "tag")
+    } else if (m[5]) push(m[5], "keyword")
+    else if (m[6]) push(m[6], "attr")
+    else push(m[7], "punct")
+    last = m.index + m[0].length
+  }
+  out.push(line.slice(last))
+  return out
+}
+
+function CodeLines({ code }: { code: string }) {
+  const lines = code.replace(/\n$/, "").split("\n")
+  return (
+    <pre
+      className={cn(
+        well,
+        "overflow-x-auto px-4 py-3.5 font-sans text-[12.5px] leading-[21px]"
+      )}
+    >
+      <code className="grid">
+        {lines.map((line, index) => (
+          <span key={index} className="flex">
+            <span
+              className={cn(
+                "mr-4 w-6 shrink-0 text-right tabular-nums select-none",
+                "text-foreground/35"
+              )}
+            >
+              {index + 1}
+            </span>
+            <span className="whitespace-pre">{highlight(line)}</span>
+          </span>
+        ))}
+      </code>
+    </pre>
+  )
+}
+
+// A titled code file with a copy button.
+export function CodeFile({
+  code,
+  file = "example.tsx",
+}: {
+  code: string
+  file?: string
+}) {
+  return (
+    <div className={frame}>
+      <div className="flex h-10 items-center justify-between pr-[3px] pl-[11px]">
+        <span className={cn("flex items-center gap-1.5 text-[12.5px]", muted)}>
+          <FileCodeIcon className="size-3.5" />
+          {file}
+        </span>
+        <CopyButton text={code} label />
+      </div>
+      <CodeLines code={code} />
+    </div>
+  )
+}
+
+// Title, lead and one-line install command.
+export function ComponentHeader({ item }: { item: string }) {
+  const meta = registry.items.find((entry) => entry.name === item)
+  const command = `pnpm dlx shadcn@latest add @spindyzel/${item}`
+  return (
+    <header>
+      <h1 className="text-[32px] leading-[44px] font-semibold tracking-[-0.8px]">
+        {meta?.title}
+      </h1>
+      <p className={cn("max-w-[756px] pt-2 text-base leading-6", muted)}>
+        {meta?.description}
+      </p>
+      <div className="pt-4">
+        <div className="inline-flex h-[34px] max-w-full items-center gap-2 rounded-[10px] bg-black/[0.04] pr-1 pl-3 shadow-[inset_0_0_0_1px_rgba(10,10,10,0.1)] dark:bg-white/[0.04] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
+          <code className="min-w-0 overflow-x-auto font-sans text-[12.5px] whitespace-nowrap [scrollbar-width:none]">
+            <span className="mr-1 text-foreground/40 select-none">$</span>
+            {command}
+          </code>
+          <CopyButton text={command} />
+        </div>
+      </div>
+    </header>
+  )
+}
+
+// The live preview: Preview/Code tabs, a copy button, and the stage.
+export function Preview({
+  code,
+  children,
+}: {
+  code: string
+  children: React.ReactNode
+}) {
+  const [tab, setTab] = React.useState<"preview" | "code">("preview")
+  const [copied, copy] = useCopy(code)
+
+  return (
+    <section className="pt-6">
+      <div className="flex items-center justify-between gap-3 pt-1.5 pb-3">
+        <Pills
+          value={tab}
+          onChange={setTab}
+          options={[
+            {
+              value: "preview",
+              label: (
+                <>
+                  <EyeIcon /> Preview
+                </>
+              ),
+            },
+            {
+              value: "code",
+              label: (
+                <>
+                  <CodeXmlIcon /> Code
+                </>
+              ),
+            },
+          ]}
+        />
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={copy}
+            className="inline-flex h-[30px] items-center gap-1.5 rounded-lg bg-primary px-2.5 font-medium text-primary-foreground transition-colors outline-none hover:bg-primary/85 focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5"
+          >
+            {copied ? <CheckIcon /> : <CopyIcon />}
+            {copied ? "Copied" : "Copy"}
+          </button>
+        </div>
+      </div>
+      {tab === "preview" ? (
+        <div
+          className={cn(
+            "grid min-h-[520px] place-items-center rounded-[18px] bg-[#fafafa] p-[45px] shadow-[inset_0_0_0_1px_rgba(10,10,10,0.1)] dark:bg-[#161617] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
+          )}
+        >
+          <div className="flex flex-col items-center gap-[22px]">
+            {children}
+          </div>
+        </div>
+      ) : (
+        <CodeFile code={code} />
+      )}
+    </section>
+  )
+}
+
+// A labelled row of demos inside the preview stage.
+export function PreviewGroup({
+  label,
+  children,
+}: {
+  label: string
+  children: React.ReactNode
+}) {
+  return (
+    <section className="flex flex-col items-center gap-2.5">
+      <h4 className={muted}>{label}</h4>
+      <div className="flex flex-wrap items-center justify-center gap-2.5">
+        {children}
+      </div>
+    </section>
+  )
+}
+
+export function DocSection({
+  title,
+  children,
+}: {
+  title: string
+  children: React.ReactNode
+}) {
+  return (
+    <section className="pt-12">
+      <h2 className="pb-2 text-xl leading-6 font-semibold tracking-[-0.4px]">
+        {title}
+      </h2>
+      {children}
+    </section>
+  )
+}
+
+export function DocH3({ children }: { children: React.ReactNode }) {
+  return <h3 className="py-2 text-sm leading-[18.571px] font-semibold">{children}</h3>
+}
+
+export function DocText({ children }: { children: React.ReactNode }) {
+  return <p className={cn("pb-3 text-sm leading-[22px]", muted)}>{children}</p>
+}
+
+export function DocList({ items }: { items: React.ReactNode[] }) {
+  return (
+    <ul
+      className={cn(
+        "mt-2 flex list-disc flex-col gap-2 pl-[18px] text-sm leading-[22px] marker:text-foreground/30",
+        muted
+      )}
+    >
+      {items.map((item, index) => (
+        <li key={index}>{item}</li>
+      ))}
+    </ul>
+  )
+}
+
+const managers = {
+  pnpm: "pnpm dlx",
+  npm: "npx",
+  yarn: "yarn dlx",
+  bun: "bunx --bun",
+} as const
+
+// CLI and manual installation, with a package manager switch.
+export function Install({
+  item,
+  source,
+  dependencies,
+}: {
+  item: string
+  source: string
+  dependencies: string[]
+}) {
+  const [tab, setTab] = React.useState<"cli" | "manual">("cli")
+  const [pm, setPm] = React.useState<keyof typeof managers>("pnpm")
+  const command =
+    tab === "cli"
+      ? `${managers[pm]} shadcn@latest add @spindyzel/${item}`
+      : `${pm === "npm" ? "npm install" : `${pm} add`} ${dependencies.join(" ")}`
+
+  return (
+    <>
+      <div className="mb-3.5 flex gap-[18px] border-b border-black/10 dark:border-white/10">
+        {(
+          [
+            ["cli", "CLI"],
+            ["manual", "Manual"],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            onClick={() => setTab(value)}
+            aria-selected={tab === value}
+            role="tab"
+            className={cn(
+              "-mb-px h-[34px] border-b font-medium transition-colors outline-none",
+              tab === value
+                ? "border-foreground text-foreground"
+                : cn("border-transparent hover:text-foreground", muted)
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === "manual" && (
+        <DocText>Install the dependencies, then copy the source below.</DocText>
+      )}
+      <div className={frame}>
+        <div className="flex h-10 items-center justify-between px-[3px]">
+          <Pills
+            size="sm"
+            value={pm}
+            onChange={setPm}
+            options={Object.keys(managers).map((value) => ({
+              value: value as keyof typeof managers,
+              label: value,
+            }))}
+          />
+          <CopyButton text={command} label />
+        </div>
+        <pre
+          className={cn(
+            well,
+            "overflow-x-auto px-4 py-3.5 font-sans text-[12.5px] leading-[18.571px] whitespace-pre"
+          )}
+        >
+          {command}
+        </pre>
+      </div>
+      {tab === "manual" && (
+        <div className="pt-3.5">
+          <CodeFile code={source} file={`components/ui/${item}.tsx`} />
+        </div>
+      )}
+    </>
+  )
+}
+
+// Inline code chip used in tables.
+export function Token({
+  children,
+  strong,
+}: {
+  children: React.ReactNode
+  strong?: boolean
+}) {
+  return (
+    <code
+      className={cn(
+        "rounded-[6px] bg-black/[0.04] [box-decoration-break:clone] px-1.5 py-px font-sans text-[12.5px] dark:bg-white/[0.06]",
+        strong ? "text-foreground" : muted
+      )}
+    >
+      {children}
+    </code>
+  )
+}
+
+const table = "w-full border-separate border-spacing-0 text-left leading-5"
+const cell = "px-3.5 py-3 align-top first:rounded-l-[9px] last:rounded-r-[9px]"
+
+export function PropsTable({
+  rows,
+}: {
+  rows: [
+    prop: string,
+    type: string[],
+    fallback: string | null,
+    description: string,
+  ][]
+}) {
+  return (
+    <div className={cn(frame, "overflow-x-auto")}>
+      <table className={table}>
+        <thead>
+          <tr className={muted}>
+            {["Prop", "Type", "Default", "Description"].map((h) => (
+              <th key={h} className="h-10 px-3.5 font-medium">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className={muted}>
+          {rows.map(([prop, type, fallback, description], index) => (
+            <tr
+              key={prop}
+              className={cn(
+                index % 2 === 0 &&
+                  "[&>td]:bg-[#f9f9f9] dark:[&>td]:bg-white/[0.03]"
+              )}
+            >
+              <td className={cn(cell, "whitespace-nowrap")}>
+                <Token strong>{prop}</Token>
+              </td>
+              <td className={cn(cell, "min-w-40")}>
+                {type.map((t, i) => (
+                  <React.Fragment key={t}>
+                    {i > 0 && <span className="text-foreground/30"> | </span>}
+                    <Token>{t}</Token>
+                  </React.Fragment>
+                ))}
+              </td>
+              <td className={cn(cell, "whitespace-nowrap")}>
+                {fallback ? <Token>{fallback}</Token> : "–"}
+              </td>
+              <td className={cn(cell, "min-w-56")}>{description}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function Kbd({ children }: { children: React.ReactNode }) {
+  return (
+    <kbd className="inline-flex h-6 items-center rounded-[6px] bg-card px-2 font-sans text-xs font-medium text-foreground shadow-[0_0_0_1px_rgba(10,10,10,0.055),0_1px_1.5px_rgba(0,0,0,0.04)] dark:bg-white/[0.06] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08)]">
+      {children}
+    </kbd>
+  )
+}
+
+export function KeyTable({
+  rows,
+}: {
+  rows: [keys: string[], action: string][]
+}) {
+  return (
+    <div className={frame}>
+      <table className={table}>
+        <tbody className={muted}>
+          {rows.map(([keys, action]) => (
+            <tr key={keys.join()}>
+              <td className={cn(cell, "w-[220px]")}>
+                {keys.map((key, i) => (
+                  <React.Fragment key={key}>
+                    {i > 0 && <span> or </span>}
+                    <Kbd>{key}</Kbd>
+                  </React.Fragment>
+                ))}
+              </td>
+              <td className={cn(cell, "align-middle")}>{action}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export function Related({ items }: { items: string[] }) {
+  return (
+    <div className="grid gap-3.5 pt-2 sm:grid-cols-2">
+      {items.map((name) => {
+        const meta = registry.items.find((entry) => entry.name === name)
+        return (
+          <Link
+            key={name}
+            href={`/components/${name}`}
+            className={cn(
+              frame,
+              "block p-4 transition-shadow hover:shadow-[0_0_0_1px_#d4d4d4] dark:hover:shadow-[0_0_0_1px_rgba(255,255,255,0.16)]"
+            )}
+          >
+            <span className="block font-medium">{meta?.title}</span>
+            <span className={cn("line-clamp-2", muted)}>
+              {meta?.description}
+            </span>
+          </Link>
+        )
+      })}
+    </div>
+  )
+}

@@ -1,71 +1,143 @@
-import { CodeBlock, Link, Page } from "@/components/docs"
+import { Link, Page, Prose, Section } from "@/components/docs"
 import { routes } from "@/routes"
 
-const steps = [
-  {
-    title: "Start a project",
-    description: "Sets up Base UI, Inter, colors, radius and shadows.",
-    command: "pnpm dlx shadcn@latest init https://stylebase.dev/r/style.json",
-  },
-  {
-    title: "Add the registry",
-    description: (
-      <>
-        Run once per project. Keep <code className="font-mono">{"{name}"}</code>{" "}
-        as written: the CLI fills it in with each item's name.
-      </>
-    ),
-    command:
-      "pnpm dlx shadcn@latest registry add @spindyzel=https://stylebase.dev/r/{name}.json",
-  },
-  {
-    title: "Add components",
-    description: "Install any item by name.",
-    command: "pnpm dlx shadcn@latest add @spindyzel/button",
-  },
-]
+const categories = [
+  ["Design System", ["/colors", "/typography", "/radius", "/shadows"]],
+  ["Actions", ["/components/button"]],
+  [
+    "Text entry",
+    [
+      "/components/field",
+      "/components/input",
+      "/components/textarea",
+      "/components/tag-input",
+      "/components/otp-field",
+    ],
+  ],
+  [
+    "Choices",
+    [
+      "/components/select",
+      "/components/combobox",
+      "/components/checkbox",
+      "/components/switch",
+      "/components/segmented-control",
+    ],
+  ],
+] as const
+
+const nextSteps = [
+  [
+    "/docs/installation",
+    "Installation",
+    "Add the style and your first component.",
+  ],
+  ["/docs/theming", "Theming", "Change colors, radius and fonts in one place."],
+  [
+    "/docs/using-with-ai",
+    "Using with AI",
+    "Let your coding agent find and use the components.",
+  ],
+] as const
+
+const title = (path: string) =>
+  routes.find((route) => route.path === path)?.title
 
 export default function HomePage() {
-  const components = routes.filter((route) => route.group === "Components")
-
   return (
     <Page
-      title="Spindyzel Design System"
-      description="A shadcn/ui registry on Base UI. Install the style once, then add the components you need."
+      title="Introduction"
+      description="What Spindyzel is, what's in it, and how to read these docs."
     >
-      <section className="flex flex-col gap-4">
-        <h2 className="text-sm font-medium">Setup</h2>
-        <ol className="flex flex-col gap-5">
-          {steps.map((step, index) => (
-            <li key={step.title} className="flex gap-3">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium tabular-nums">
-                {index + 1}
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <div className="flex flex-col gap-0.5">
-                  <h3 className="leading-6 font-medium">{step.title}</h3>
-                  <p className="text-muted-foreground">{step.description}</p>
-                </div>
-                <CodeBlock>{step.command}</CodeBlock>
-              </div>
+      <Section title="What Spindyzel is">
+        <Prose>
+          <p>
+            Spindyzel is a design system shipped as a shadcn/ui registry.
+            Components are built on Base UI, so focus handling, keyboard support
+            and ARIA come from a tested headless library, and the styling is
+            plain Tailwind on top.
+          </p>
+          <p>
+            The shadcn CLI copies each component into your project as a source
+            file. There is no package to upgrade and nothing hidden: read the
+            file, change it, and it stays yours.
+          </p>
+        </Prose>
+      </Section>
+
+      <Section title="What's inside">
+        <Prose>
+          <p>
+            One <strong>style</strong> item sets the foundations: colors, Inter,
+            radius and shadows. Every component reads those tokens, so they fit
+            together in any project that installed the style first.
+          </p>
+        </Prose>
+        <div className="overflow-hidden rounded-xl bg-card shadow-card">
+          <table className="w-full text-left">
+            <thead className="bg-muted">
+              <tr>
+                <th className="w-36 px-4 py-2.5 font-medium">Group</th>
+                <th className="px-4 py-2.5 font-medium">Pages</th>
+              </tr>
+            </thead>
+            <tbody>
+              {categories.map(([group, paths]) => (
+                <tr key={group} className="border-t align-top">
+                  <td className="px-4 py-3 font-medium">{group}</td>
+                  <td className="px-4 py-3 leading-relaxed text-muted-foreground">
+                    {paths.map((path, index) => (
+                      <span key={path}>
+                        {index > 0 && ", "}
+                        <Link
+                          href={path}
+                          className="transition-colors hover:text-foreground hover:underline"
+                        >
+                          {title(path)}
+                        </Link>
+                      </span>
+                    ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Section>
+
+      <Section title="Reading a component page">
+        <Prose>
+          <ul>
+            <li>
+              <strong>Install command.</strong> The command under the title adds
+              that one item, with its dependencies.
             </li>
-          ))}
-        </ol>
-      </section>
-      <section className="flex flex-col gap-3">
-        <h2 className="text-sm font-medium">Components</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {components.map((route) => (
+            <li>
+              <strong>Examples.</strong> Each card is the real component, not a
+              picture. Click, type and tab through it.
+            </li>
+            <li>
+              <strong>Light and dark.</strong> Switch the theme at the top right
+              to check both.
+            </li>
+          </ul>
+        </Prose>
+      </Section>
+
+      <Section title="Next steps">
+        <div className="grid gap-3 sm:grid-cols-3">
+          {nextSteps.map(([href, label, text]) => (
             <Link
-              key={route.path}
-              href={route.path}
-              className="rounded-xl bg-card px-4 py-3 font-medium shadow-card transition-shadow hover:shadow-card-hover"
+              key={href}
+              href={href}
+              className="flex flex-col gap-1 rounded-xl bg-card p-4 shadow-card transition-shadow hover:shadow-card-hover"
             >
-              {route.title}
+              <span className="font-medium">{label}</span>
+              <span className="text-muted-foreground">{text}</span>
             </Link>
           ))}
         </div>
-      </section>
+      </Section>
     </Page>
   )
 }

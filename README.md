@@ -7,13 +7,20 @@ The Spindyzel shadcn/ui registry: shadcn/ui on Base UI with its own tokens. The 
 | Item | What it installs |
 |---|---|
 | `style` | The whole design system (`registry:base`): Base UI (`base-nova`), Inter as the main font, colors, radius, shadows, status colors. |
-| `fonts` | Plus Jakarta Sans and Geist Pixel as `font-jakarta` and `font-pixel`, plus the system monospace stack as `font-mono`. Works in any framework. |
-| `button` | Button: primary, outline, ghost and destructive. |
+| `fonts` | Plus Jakarta Sans and Geist Pixel as `--sui-font-jakarta` and `--sui-font-pixel`, used with `font-jakarta` and `font-pixel`. Works in any framework. |
+| `button` | Button in six variants and four sizes, with icons before, after or on their own. |
 | `field` | Label, description and error around any control. |
 | `input`, `textarea` | Text fields. |
 | `select`, `combobox` | Pick from a list; combobox is searchable and supports multiple. |
 | `checkbox`, `switch`, `segmented-control` | Choices and toggles. |
 | `tag-input`, `otp-field` | Free-form tags and one-time codes. |
+| `skill` | A SKILL.md that teaches coding agents the tokens, components and rules. Installs to `.agents/skills/spindyzel/`. |
+
+## Theming
+
+Every value is a `--sui-*` token (short for Stylebase UI), and each one drives the Tailwind class with the same name: `--sui-card` → `bg-card`, plus `--sui-font` and `--sui-radius`. shadcn's variables (`--background`, `--primary`, …) read from them. Override tokens in your CSS to theme a project; see stylebase.dev/docs/theming.
+
+The tokens are defined in `registry.json` (the `style` item) and mirrored in `src/index.css` for the docs site.
 
 ## Develop
 

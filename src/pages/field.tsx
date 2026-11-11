@@ -1,3 +1,4 @@
+import source from "../../registry/spindyzel/ui/field.tsx?raw"
 import {
   Field,
   FieldDescription,
@@ -5,25 +6,357 @@ import {
   FieldLabel,
 } from "../../registry/spindyzel/ui/field"
 import { Input } from "../../registry/spindyzel/ui/input"
-import { Example, Page } from "@/components/docs"
+import {
+  CodeFile,
+  ComponentHeader,
+  DocH3,
+  DocList,
+  DocSection,
+  DocText,
+  Install,
+  KeyTable,
+  Preview,
+  PreviewGroup,
+  PropsTable,
+  Related,
+} from "@/components/component-doc"
+
+function checkEmail(value: unknown) {
+  return String(value).includes("@") ? null : "Enter a full email address."
+}
+
+const previewCode = `import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+
+export function FieldDemo() {
+  return (
+    <div className="flex flex-col gap-6">
+      <Field className="w-72">
+        <FieldLabel>Name</FieldLabel>
+        <Input placeholder="Ada Lovelace" />
+        <FieldDescription>Shown on your profile.</FieldDescription>
+      </Field>
+      <Field invalid className="w-72">
+        <FieldLabel>Email</FieldLabel>
+        <Input defaultValue="ada@" />
+        <FieldError match>This email is already in use.</FieldError>
+      </Field>
+      <Field
+        validationMode="onBlur"
+        validate={(value) =>
+          String(value).includes("@") ? null : "Enter a full email address."
+        }
+        className="w-72"
+      >
+        <FieldLabel>Work email</FieldLabel>
+        <Input placeholder="ada@example.com" />
+        <FieldError />
+      </Field>
+    </div>
+  )
+}
+`
+
+const usageCode = `import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+
+export function NameField() {
+  return (
+    <Field name="name">
+      <FieldLabel>Name</FieldLabel>
+      <Input required placeholder="Ada Lovelace" />
+      <FieldDescription>Shown on your profile.</FieldDescription>
+      <FieldError />
+    </Field>
+  )
+}
+`
+
+const validateCode = `<Field
+  name="username"
+  validationMode="onChange"
+  validationDebounceTime={300}
+  validate={(value) =>
+    String(value).length < 3 ? "Use at least 3 characters." : null
+  }
+>
+  <FieldLabel>Username</FieldLabel>
+  <Input />
+  <FieldError />
+</Field>
+`
+
+const nativeCode = `<Field name="email">
+  <FieldLabel>Email</FieldLabel>
+  <Input type="email" required />
+  <FieldError match="valueMissing">Enter your email.</FieldError>
+  <FieldError match="typeMismatch">Enter a full email address.</FieldError>
+</Field>
+`
+
+const externalCode = `// The error comes from your server or form library.
+<Field name="email" invalid={Boolean(serverError)}>
+  <FieldLabel>Email</FieldLabel>
+  <Input type="email" />
+  <FieldError match={Boolean(serverError)}>{serverError}</FieldError>
+</Field>
+`
 
 export default function FieldPage() {
   return (
-    <Page item="field">
-      <Example title="Label and description" className="block">
-        <Field className="max-w-sm">
-          <FieldLabel>Name</FieldLabel>
-          <Input placeholder="Ada Lovelace" />
-          <FieldDescription>Shown on your profile.</FieldDescription>
-        </Field>
-      </Example>
-      <Example title="Error" className="block">
-        <Field invalid className="max-w-sm">
-          <FieldLabel>Email</FieldLabel>
-          <Input defaultValue="ada@" aria-invalid />
-          <FieldError match>Enter a full email address.</FieldError>
-        </Field>
-      </Example>
-    </Page>
+    <article>
+      <ComponentHeader item="field" />
+
+      <Preview code={previewCode}>
+        <PreviewGroup label="Label and description">
+          <Field className="w-72">
+            <FieldLabel>Name</FieldLabel>
+            <Input placeholder="Ada Lovelace" />
+            <FieldDescription>Shown on your profile.</FieldDescription>
+          </Field>
+        </PreviewGroup>
+        <PreviewGroup label="Error">
+          <Field invalid className="w-72">
+            <FieldLabel>Email</FieldLabel>
+            <Input defaultValue="ada@" />
+            <FieldError match>This email is already in use.</FieldError>
+          </Field>
+        </PreviewGroup>
+        <PreviewGroup label="Checked on blur">
+          <Field validationMode="onBlur" validate={checkEmail} className="w-72">
+            <FieldLabel>Work email</FieldLabel>
+            <Input placeholder="ada@example.com" />
+            <FieldError />
+          </Field>
+        </PreviewGroup>
+      </Preview>
+
+      <DocSection title="When to use">
+        <DocList
+          items={[
+            "To give a form control a visible label, a hint, and an error message.",
+            "To check a value with native rules or your own function, and show the result under the control.",
+          ]}
+        />
+      </DocSection>
+
+      <DocSection title="When not to use">
+        <DocList
+          items={[
+            "For a control that has no visible label, such as a search box in a toolbar. Give the control an aria-label instead.",
+            "To group several checkboxes or radios under one heading. Use a fieldset with a legend for the group.",
+          ]}
+        />
+      </DocSection>
+
+      <DocSection title="Installation">
+        <DocText>
+          Add Field with the shadcn CLI, after the setup steps in Installation.
+        </DocText>
+        <Install
+          item="field"
+          source={source}
+          dependencies={["@base-ui/react", "cn"]}
+        />
+      </DocSection>
+
+      <DocSection title="Usage">
+        <CodeFile code={usageCode} />
+      </DocSection>
+
+      <DocSection title="Examples">
+        <DocH3>Custom validation</DocH3>
+        <CodeFile code={validateCode} />
+        <div className="pt-3" />
+        <DocH3>Native rules</DocH3>
+        <CodeFile code={nativeCode} />
+        <div className="pt-3" />
+        <DocH3>Errors from outside</DocH3>
+        <CodeFile code={externalCode} />
+      </DocSection>
+
+      <DocSection title="API reference">
+        <DocH3>Field</DocH3>
+        <PropsTable
+          rows={[
+            [
+              "invalid",
+              ["boolean"],
+              null,
+              "Marks the field as invalid. Use it when a server or form library owns the errors.",
+            ],
+            [
+              "name",
+              ["string"],
+              null,
+              "The name sent with the form. It wins over a name on the control.",
+            ],
+            [
+              "validate",
+              ["(value, formValues) => string | string[] | null | Promise"],
+              null,
+              "Your own check. Return an error message to fail, or nothing to pass.",
+            ],
+            [
+              "validationMode",
+              ['"onSubmit"', '"onBlur"', '"onChange"'],
+              '"onSubmit"',
+              "When the check runs. With onSubmit, it runs again on each change after the first submit.",
+            ],
+            [
+              "validationDebounceTime",
+              ["number"],
+              "0",
+              "Milliseconds to wait between checks when validationMode is onChange.",
+            ],
+            [
+              "disabled",
+              ["boolean"],
+              "false",
+              "Disables the control and fades the whole field.",
+            ],
+            [
+              "dirty",
+              ["boolean"],
+              null,
+              "Sets the changed state yourself, for example from a form library.",
+            ],
+            [
+              "touched",
+              ["boolean"],
+              null,
+              "Sets the touched state yourself, for example from a form library.",
+            ],
+            [
+              "actionsRef",
+              ["RefObject<{ validate: () => void }>"],
+              null,
+              "Gives you a validate() function to run the check from code.",
+            ],
+            [
+              "render",
+              ["ReactElement", "function"],
+              null,
+              "Renders another element in place of the <div>.",
+            ],
+            [
+              "...props",
+              ["div attributes"],
+              null,
+              "Anything a div accepts, such as className and id.",
+            ],
+          ]}
+        />
+        <div className="pt-3" />
+        <DocH3>FieldLabel</DocH3>
+        <PropsTable
+          rows={[
+            [
+              "nativeLabel",
+              ["boolean"],
+              "true",
+              "Set to false when render replaces the <label> with an element that is not a label.",
+            ],
+            [
+              "render",
+              ["ReactElement", "function"],
+              null,
+              "Renders another element in place of the <label>.",
+            ],
+            [
+              "...props",
+              ["label attributes"],
+              null,
+              "Anything a label accepts, such as className.",
+            ],
+          ]}
+        />
+        <div className="pt-3" />
+        <DocH3>FieldDescription</DocH3>
+        <DocText>
+          Renders a {"<p>"}. It takes the same attributes as a paragraph, plus
+          render.
+        </DocText>
+        <DocH3>FieldError</DocH3>
+        <PropsTable
+          rows={[
+            [
+              "match",
+              ["boolean", "keyof ValidityState"],
+              null,
+              "When to show the message. true always shows it. A key such as valueMissing shows it only for that failed rule. Without it, the message shows whenever the field is invalid.",
+            ],
+            [
+              "children",
+              ["ReactNode"],
+              null,
+              "The message. Leave it empty to show the browser's message or the one from validate.",
+            ],
+            [
+              "...props",
+              ["div attributes"],
+              null,
+              "Anything a div accepts, plus render.",
+            ],
+          ]}
+        />
+      </DocSection>
+
+      <DocSection title="Keyboard interactions">
+        <KeyTable
+          rows={[
+            [["Tab"], "Moves focus to the control inside the field"],
+            [["Shift+Tab"], "Moves focus back to the previous control"],
+          ]}
+        />
+        <DocText>
+          The label and messages never take focus. Clicking the label focuses
+          the control.
+        </DocText>
+      </DocSection>
+
+      <DocSection title="Accessibility">
+        <DocList
+          items={[
+            "FieldLabel renders a native <label> and links it to the control, so screen readers read the label with the control.",
+            "FieldDescription and a shown FieldError are added to the control's aria-describedby.",
+            "When the field is invalid, the control gets aria-invalid, and Input shows a red edge.",
+            "Don't rely on color alone. Always show an error message with an invalid field.",
+          ]}
+        />
+      </DocSection>
+
+      <DocSection title="Motion">
+        <DocList
+          items={[
+            "Field has no animation. The error shows and hides at once.",
+            "FieldError sets data-starting-style and data-ending-style, so you can add a fade with your own classes.",
+          ]}
+        />
+      </DocSection>
+
+      <DocSection title="Responsive behavior">
+        <DocList
+          items={[
+            "Label, control and messages stack in one column at every width.",
+            "Field has min-w-0, so it can shrink inside grid and flex rows. Put two fields in a grid for a two-column form.",
+          ]}
+        />
+      </DocSection>
+
+      <DocSection title="Related">
+        <Related items={["input", "textarea"]} />
+      </DocSection>
+    </article>
   )
 }

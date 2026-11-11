@@ -35,7 +35,7 @@ export function CodeBlock({ children }: { children: string }) {
 
   return (
     <div className="flex max-w-full items-center gap-2 rounded-lg bg-muted py-1 pr-1 pl-3 shadow-[inset_0_0_0_0.5px_var(--border)]">
-      <code className="min-w-0 flex-1 overflow-x-auto font-mono text-xs whitespace-nowrap [scrollbar-width:none]">
+      <code className="min-w-0 flex-1 [scrollbar-width:none] overflow-x-auto font-mono text-xs whitespace-nowrap">
         {children}
       </code>
       <Button
@@ -70,13 +70,15 @@ export function Page({
 
   return (
     <article className="flex flex-col gap-10">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-xl font-semibold tracking-tight">
+      <header className="-mb-3 flex flex-col gap-2">
+        <h1 className="text-2xl leading-8 font-semibold tracking-[-0.5px]">
           {title ?? meta?.title}
         </h1>
-        <p className="max-w-xl text-muted-foreground">
-          {description ?? meta?.description}
-        </p>
+        {(description ?? meta?.description) && (
+          <p className="max-w-xl text-muted-foreground">
+            {description ?? meta?.description}
+          </p>
+        )}
         {item && (
           <div className="mt-2">
             <CodeBlock>{`pnpm dlx shadcn@latest add @spindyzel/${item}`}</CodeBlock>
@@ -110,4 +112,132 @@ export function Example({
       </div>
     </section>
   )
+}
+
+// A titled block of a written docs page.
+export function Section({
+  title,
+  children,
+}: {
+  title: string
+  children: React.ReactNode
+}) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-base font-semibold tracking-tight">{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+// Body text for written pages: paragraphs, lists and inline code.
+export function Prose({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3 leading-relaxed text-muted-foreground [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:py-px [&_code]:font-mono [&_code]:text-xs [&_code]:whitespace-nowrap [&_code]:text-foreground [&_li]:pl-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-medium [&_strong]:text-foreground [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5 [&_ul]:marker:text-border-strong">
+      {children}
+    </div>
+  )
+}
+
+// Secondary text in token lists: section labels, token names and values.
+export const subtle = "text-foreground/[0.62] dark:text-foreground/[0.57]"
+
+// Hairline ring for previews inside token lists.
+export const hairline =
+  "shadow-[inset_0_0_0_1px_rgba(10,10,10,0.055)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.05)]"
+
+// A card of token rows. Lists of three or more rows get a fill on every other row.
+export function TokenList({
+  title,
+  children,
+}: {
+  title?: string
+  children: React.ReactNode
+}) {
+  return (
+    <section>
+      {title && (
+        <h2 className={cn("mb-2 ml-0.5 font-medium", subtle)}>{title}</h2>
+      )}
+      <div
+        className={cn(
+          "overflow-hidden rounded-[12px] bg-card p-[3px] shadow-[0_0_0_1px_rgba(10,10,10,0.055),0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#19191b] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.05),0_1px_2px_rgba(0,0,0,0.03)]",
+          React.Children.count(children) > 2 &&
+            "[&>*:nth-child(even)]:bg-black/[0.024] dark:[&>*:nth-child(even)]:bg-white/[0.03]"
+        )}
+      >
+        {children}
+      </div>
+    </section>
+  )
+}
+
+// One token: a 40px preview, its name over the token, and an optional value on the right.
+export function TokenRow({
+  preview,
+  name,
+  token,
+  value,
+}: {
+  preview: React.ReactNode
+  name: string
+  token: string
+  value?: string
+}) {
+  return (
+    <div className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3.5 rounded-[9px] py-2 pr-[13px] pl-[9px] leading-[18.571px]">
+      <div className="grid size-10 place-items-center">{preview}</div>
+      <div className="grid min-w-0">
+        <span className="text-[13.5px] font-medium">{name}</span>
+        <span className={cn("truncate text-xs leading-[inherit]", subtle)}>
+          {token}
+        </span>
+      </div>
+      {value && (
+        <span
+          title={value}
+          className={cn(
+            "max-w-28 truncate text-right sm:max-w-60 text-xs leading-[inherit]",
+            subtle
+          )}
+        >
+          {value}
+        </span>
+      )}
+    </div>
+  )
+}
+
+// Re-renders when the theme class on <html> changes, so the values match light or dark.
+export function useThemeClass() {
+  return React.useSyncExternalStore(
+    (onChange) => {
+      const observer = new MutationObserver(onChange)
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["class"],
+      })
+      return () => observer.disconnect()
+    },
+    () => document.documentElement.className
+  )
+}
+
+function hexToRgba(hex: string) {
+  if (hex.length <= 5)
+    hex = "#" + [...hex.slice(1)].map((digit) => digit + digit).join("")
+  if (hex.length === 7) return hex.toLowerCase()
+  const [r, g, b, a] = [1, 3, 5, 7].map((i) =>
+    parseInt(hex.slice(i, i + 2), 16)
+  )
+  return `rgba(${r}, ${g}, ${b}, ${Math.round((a / 255) * 100) / 100})`
+}
+
+// The built CSS is minified (#fff3, .5px). Show values the way they're written:
+// colors with alpha as rgba(), solid colors as 6-digit hex, and a 0 before decimals.
+export function formatValue(value: string) {
+  return value
+    .trim()
+    .replace(/#[0-9a-f]{3,8}\b/gi, hexToRgba)
+    .replace(/(^|[\s(,])\.(\d)/g, "$10.$2")
 }

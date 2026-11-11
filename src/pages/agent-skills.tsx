@@ -1,0 +1,58 @@
+import { CodeBlock, Page, Prose, Section } from "@/components/docs"
+
+export default function AgentSkillsPage() {
+  return (
+    <Page
+      item="skill"
+      title="Agent skills"
+      description="A SKILL.md file that teaches coding agents how to build with Spindyzel. Agents that support skills load it when the task needs it."
+    >
+      <Section title="What it contains">
+        <Prose>
+          <ul>
+            <li>
+              How to install items from the <code>@spindyzel</code> registry.
+            </li>
+            <li>
+              The list of components, so the agent reuses them instead of
+              writing new ones.
+            </li>
+            <li>The token classes for surfaces, text and status colors.</li>
+            <li>
+              Shadows instead of borders, the radius scale and the type sizes.
+            </li>
+            <li>
+              Accessibility rules: <code>Field</code> labels and visible focus.
+            </li>
+          </ul>
+        </Prose>
+      </Section>
+
+      <Section title="Where it goes">
+        <Prose>
+          <p>
+            The command above writes it to{" "}
+            <code>.agents/skills/spindyzel/SKILL.md</code>, which Amp, Codex and
+            other agents that follow the shared skills folder read. Claude Code
+            reads skills from <code>.claude/skills/</code> instead, so copy it
+            there:
+          </p>
+        </Prose>
+        <CodeBlock>
+          mkdir -p .claude/skills && cp -r .agents/skills/spindyzel
+          .claude/skills/
+        </CodeBlock>
+      </Section>
+
+      <Section title="Make it yours">
+        <Prose>
+          <p>
+            The file is plain Markdown in your project. Add your own rules, such
+            as which components to prefer for a screen or how your team names
+            things. Commit it so everyone's agent works the same way.
+          </p>
+        </Prose>
+      </Section>
+    </Page>
+  )
+}
