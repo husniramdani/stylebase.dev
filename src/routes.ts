@@ -12,6 +12,7 @@ import ComboboxPage from "@/pages/combobox"
 import CommentThreadPage from "@/pages/comment-thread"
 import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
+import SideFolderPage from "@/pages/side-folder"
 import RegionDachPage from "@/pages/region-dach"
 import ModelWheelPage from "@/pages/model-wheel"
 import TextRevealPage from "@/pages/text-reveal"
@@ -412,6 +413,13 @@ export const routes: Route[] = [
     title: "Lead Sourcing",
     group: "Illustrations",
     page: LeadSourcingPage,
+    ported: true,
+  },
+  {
+    path: "/illustrations/side-folder",
+    title: "Side Folder",
+    group: "Illustrations",
+    page: SideFolderPage,
     ported: true,
   },
   {

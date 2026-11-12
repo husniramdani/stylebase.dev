@@ -850,6 +850,18 @@
       ]
     },
     {
+      "name": "side-folder",
+      "type": "registry:ui",
+      "title": "Side Folder",
+      "description": "Glassy blue folder on its side, documents sliding out to the right as the pocket swings open on hover.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/side-folder.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
