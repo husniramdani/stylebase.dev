@@ -42,6 +42,8 @@ type LookDoc = { lead: string; sections: { h2: string; blocks: Block[] }[] }
 export type ComponentDoc = {
   name: string
   title: string
+  // Sidebar group the item belongs to; the first breadcrumb and its URL prefix
+  section?: "Blocks" | "Illustrations" | "Motion"
   category: string
   looks: { clean: LookDoc }
 }
@@ -60,6 +62,9 @@ const demos = import.meta.glob<Demo>("../demos/*.tsx", {
 
 const docFor = (name: string) => docs[`../docs/${name}.json`]
 const demoFor = (name: string) => demos[`../demos/${name}.tsx`]
+
+const pathFor = (doc: ComponentDoc) =>
+  `/${(doc.section ?? "Components").toLowerCase()}/${doc.name}`
 
 const addCommand = (name: string, run = "pnpm dlx") =>
   `${run} shadcn@latest add @stylebase/${name}`
@@ -238,7 +243,7 @@ function RelatedCard({ name }: { name: string }) {
         )}
       </div>
       <div className="doc-card__footer">
-        <Link href={`/components/${name}`} className="doc-card__info">
+        <Link href={pathFor(doc)} className="doc-card__info">
           <h3 className="doc-card__title">{doc.title}</h3>
           <p className="doc-card__desc">
             {doc.looks.clean.lead.replace(/\.$/, "")}
@@ -524,7 +529,7 @@ export function ComponentPage({
   return (
     <article className="doc__article">
       <nav className="doc__crumbs" aria-label="Breadcrumb">
-        <span>Components</span>
+        <span>{doc.section ?? "Components"}</span>
         <CrumbIcon />
         <span>{doc.category}</span>
         <CrumbIcon />

@@ -2,9 +2,12 @@ import * as React from "react"
 import { MoonIcon, SearchIcon, SunIcon } from "lucide-react"
 
 import {
+  BlocksIcon,
   ComponentsIcon,
   DesignSystemIcon,
   DocsIcon,
+  IllustrationsIcon,
+  MotionIcon,
   SidebarChevronIcon,
 } from "@/components/doc-icons"
 import { IconButton, Link, subtle } from "@/components/docs"
@@ -17,7 +20,13 @@ const sections = [
   { group: "Docs", icon: DocsIcon },
   { group: "Design System", icon: DesignSystemIcon },
   { group: "Components", icon: ComponentsIcon },
+  { group: "Blocks", icon: BlocksIcon },
+  { group: "Illustrations", icon: IllustrationsIcon },
+  { group: "Motion", icon: MotionIcon },
 ] as const
+
+// Item groups: counted in the sidebar and drawn with the wide item page.
+const itemGroups: string[] = ["Components", "Blocks", "Illustrations", "Motion"]
 
 // Sidebar toggle: a window with a narrow left pane holding two items.
 function SidebarIcon() {
@@ -96,7 +105,9 @@ function Sidebar({
 }) {
   const [query, setQuery] = React.useState("")
   const [closed, setClosed] = React.useState<string[]>(() =>
-    pathname.startsWith("/components/") ? ["Docs", "Design System"] : []
+    /^\/(components|blocks|illustrations|motion)\//.test(pathname)
+      ? ["Docs", "Design System"]
+      : []
   )
   const matches = routes.filter((r) =>
     r.title.toLowerCase().includes(query.trim().toLowerCase())
@@ -141,7 +152,7 @@ function Sidebar({
           const items = matches.filter((r) => r.group === group)
           if (!items.length) return null
           const open = query !== "" || !closed.includes(group)
-          const isComponents = group === "Components"
+          const isComponents = itemGroups.includes(group)
 
           return (
             <div
@@ -325,7 +336,9 @@ export default function App() {
           <div
             className={cn(
               "docs-content",
-              route?.group === "Components" ? "max-w-[894px]" : "max-w-[720px]"
+              route && itemGroups.includes(route.group)
+                ? "max-w-[894px]"
+                : "max-w-[720px]"
             )}
           >
             {Current ? (

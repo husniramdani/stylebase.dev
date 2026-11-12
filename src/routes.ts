@@ -38,7 +38,13 @@ import UsingWithAIPage from "@/pages/using-with-ai"
 type Route = {
   path: string
   title: string
-  group: "Docs" | "Design System" | "Components"
+  group:
+    | "Docs"
+    | "Design System"
+    | "Components"
+    | "Blocks"
+    | "Illustrations"
+    | "Motion"
   page: ComponentType
   // Ported pages draw their own breadcrumb and header
   ported?: boolean

@@ -313,6 +313,7 @@ body {
 .docs-sidebar__search kbd span { display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; background: var(--doc-muted-bg); border-radius: 4px; font-size: 12px; box-shadow: inset 0 0 0 .5px var(--doc-card-stroke); font-weight: 500; }
 .docs-sidebar__nav { display: flex; flex-direction: column; gap: 1px; min-height: 0; overflow-y: auto; padding-top: 10.5px; padding-bottom: 36px; scrollbar-width: none; mask-image: linear-gradient(#000 calc(100% - 48px), transparent); }
 .docs-sidebar__components { margin-top: 18px; }
+.docs-sidebar__components + .docs-sidebar__components { margin-top: 19px; }
 .docs-sidebar__group, .docs-sidebar__link {
   display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-radius: 8px; background: none; padding: 5.25px 8px;
   color: var(--doc-muted); font: inherit; text-align: left; cursor: pointer;
