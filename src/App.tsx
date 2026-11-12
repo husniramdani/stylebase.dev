@@ -9,7 +9,7 @@ import {
   SunIcon,
 } from "lucide-react"
 
-import { Button } from "../registry/spindyzel/ui/button"
+import { Button } from "../registry/stylebase/ui/button"
 import { Link, subtle } from "@/components/docs"
 import { useTheme } from "@/components/theme-provider"
 import { navigate, usePathname } from "@/lib/router"
@@ -53,7 +53,7 @@ function Logo() {
           d="M5 0h6a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5V5a5 5 0 0 1 5-5Zm3 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"
         />
       </svg>
-      Spindyzel
+      Stylebase
     </Link>
   )
 }
@@ -255,8 +255,8 @@ export default function App() {
 
   React.useEffect(() => {
     document.title = route
-      ? `${route.title} · Spindyzel Design System`
-      : "Spindyzel Design System"
+      ? `${route.title} · Stylebase Design System`
+      : "Stylebase Design System"
   }, [route])
 
   React.useEffect(() => {

@@ -5,13 +5,13 @@ export default function AgentSkillsPage() {
     <Page
       item="skill"
       title="Agent skills"
-      description="A SKILL.md file that teaches coding agents how to build with Spindyzel. Agents that support skills load it when the task needs it."
+      description="A SKILL.md file that teaches coding agents how to build with Stylebase. Agents that support skills load it when the task needs it."
     >
       <Section title="What it contains">
         <Prose>
           <ul>
             <li>
-              How to install items from the <code>@spindyzel</code> registry.
+              How to install items from the <code>@stylebase</code> registry.
             </li>
             <li>
               The list of components, so the agent reuses them instead of
@@ -32,14 +32,14 @@ export default function AgentSkillsPage() {
         <Prose>
           <p>
             The command above writes it to{" "}
-            <code>.agents/skills/spindyzel/SKILL.md</code>, which Amp, Codex and
+            <code>.agents/skills/stylebase/SKILL.md</code>, which Amp, Codex and
             other agents that follow the shared skills folder read. Claude Code
             reads skills from <code>.claude/skills/</code> instead, so copy it
             there:
           </p>
         </Prose>
         <CodeBlock>
-          mkdir -p .claude/skills && cp -r .agents/skills/spindyzel
+          mkdir -p .claude/skills && cp -r .agents/skills/stylebase
           .claude/skills/
         </CodeBlock>
       </Section>

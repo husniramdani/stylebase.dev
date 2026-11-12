@@ -1,10 +1,10 @@
-import source from "../../registry/spindyzel/ui/otp-field.tsx?raw"
-import { Field } from "../../registry/spindyzel/ui/field"
+import source from "../../registry/stylebase/ui/otp-field.tsx?raw"
+import { Field } from "../../registry/stylebase/ui/field"
 import {
   OTPField,
   OTPFieldInput,
   OTPFieldSeparator,
-} from "../../registry/spindyzel/ui/otp-field"
+} from "../../registry/stylebase/ui/otp-field"
 import {
   CodeFile,
   ComponentHeader,

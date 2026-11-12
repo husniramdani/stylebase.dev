@@ -1,10 +1,10 @@
-import source from "../../registry/spindyzel/ui/tag-input.tsx?raw"
+import source from "../../registry/stylebase/ui/tag-input.tsx?raw"
 import {
   Field,
   FieldDescription,
   FieldLabel,
-} from "../../registry/spindyzel/ui/field"
-import { TagInput } from "../../registry/spindyzel/ui/tag-input"
+} from "../../registry/stylebase/ui/field"
+import { TagInput } from "../../registry/stylebase/ui/tag-input"
 import {
   CodeFile,
   ComponentHeader,

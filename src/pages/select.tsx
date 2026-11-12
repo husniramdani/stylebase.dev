@@ -1,4 +1,4 @@
-import source from "../../registry/spindyzel/ui/select.tsx?raw"
+import source from "../../registry/stylebase/ui/select.tsx?raw"
 import {
   Select,
   SelectContent,
@@ -8,7 +8,7 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "../../registry/spindyzel/ui/select"
+} from "../../registry/stylebase/ui/select"
 import {
   CodeFile,
   ComponentHeader,

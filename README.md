@@ -1,6 +1,6 @@
 # design-system
 
-The Spindyzel shadcn/ui registry: shadcn/ui on Base UI with its own tokens. The preview site is Vite + React.
+The Stylebase shadcn/ui registry: shadcn/ui on Base UI with its own tokens. The preview site is Vite + React.
 
 ## Items
 
@@ -14,7 +14,7 @@ The Spindyzel shadcn/ui registry: shadcn/ui on Base UI with its own tokens. The 
 | `select`, `combobox` | Pick from a list; combobox is searchable and supports multiple. |
 | `checkbox`, `switch`, `segmented-control` | Choices and toggles. |
 | `tag-input`, `otp-field` | Free-form tags and one-time codes. |
-| `skill` | A SKILL.md that teaches coding agents the tokens, components and rules. Installs to `.agents/skills/spindyzel/`. |
+| `skill` | A SKILL.md that teaches coding agents the tokens, components and rules. Installs to `.agents/skills/stylebase/`. |
 
 ## Theming
 
@@ -32,7 +32,7 @@ pnpm build             # registry:build + typecheck + vite build into dist/ (wha
 pnpm preview           # serve dist/
 ```
 
-Add a component: put the file in `registry/spindyzel/ui/`, add an item to `registry.json`, then add a page in `src/pages/` and list it in `src/routes.ts`. The page's title, description and install command come from `registry.json`.
+Add a component: put the file in `registry/stylebase/ui/`, add an item to `registry.json`, then add a page in `src/pages/` and list it in `src/routes.ts`. The page's title, description and install command come from `registry.json`.
 
 ## Use in a project
 
@@ -41,8 +41,8 @@ Add a component: put the file in `registry/spindyzel/ui/`, add an item to `regis
 pnpm dlx shadcn@latest init https://stylebase.dev/r/style.json
 
 # 2. Add the registry once. Keep {name} as written: the CLI fills it in per item
-pnpm dlx shadcn@latest registry add @spindyzel=https://stylebase.dev/r/{name}.json
+pnpm dlx shadcn@latest registry add @stylebase=https://stylebase.dev/r/{name}.json
 
 # 3. Add components
-pnpm dlx shadcn@latest add @spindyzel/button @spindyzel/input @spindyzel/fonts
+pnpm dlx shadcn@latest add @stylebase/button @stylebase/input @stylebase/fonts
 ```

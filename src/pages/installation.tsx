@@ -4,7 +4,7 @@ const steps = [
   {
     title: "Start a project",
     description:
-      "Creates components.json and writes the Spindyzel tokens into your CSS: Base UI, Inter, Geist Mono, colors, radius and shadows.",
+      "Creates components.json and writes the Stylebase tokens into your CSS: Base UI, Inter, Geist Mono, colors, radius and shadows.",
     command: "pnpm dlx shadcn@latest init https://stylebase.dev/r/style.json",
   },
   {
@@ -16,13 +16,13 @@ const steps = [
       </>
     ),
     command:
-      "pnpm dlx shadcn@latest registry add @spindyzel=https://stylebase.dev/r/{name}.json",
+      "pnpm dlx shadcn@latest registry add @stylebase=https://stylebase.dev/r/{name}.json",
   },
   {
     title: "Add components",
     description:
       "Install any item by name. Several names in one command work too.",
-    command: "pnpm dlx shadcn@latest add @spindyzel/button @spindyzel/input",
+    command: "pnpm dlx shadcn@latest add @stylebase/button @stylebase/input",
   },
 ]
 
@@ -30,7 +30,7 @@ export default function InstallationPage() {
   return (
     <Page
       title="Installation"
-      description="Three commands take a React and Tailwind v4 project to its first Spindyzel component."
+      description="Three commands take a React and Tailwind v4 project to its first Stylebase component."
     >
       <Section title="Before you start">
         <Prose>
@@ -82,7 +82,7 @@ export default function InstallationPage() {
             Pixel as <code>font-pixel</code>.
           </p>
         </Prose>
-        <CodeBlock>pnpm dlx shadcn@latest add @spindyzel/fonts</CodeBlock>
+        <CodeBlock>pnpm dlx shadcn@latest add @stylebase/fonts</CodeBlock>
       </Section>
 
       <Section title="Other package managers">
@@ -99,9 +99,9 @@ export default function InstallationPage() {
         <Prose>
           <ul>
             <li>
-              <strong>Unknown registry @spindyzel.</strong> Step 2 didn't run in
+              <strong>Unknown registry @stylebase.</strong> Step 2 didn't run in
               this project. Check that <code>components.json</code> has a{" "}
-              <code>registries</code> entry for <code>@spindyzel</code>.
+              <code>registries</code> entry for <code>@stylebase</code>.
             </li>
             <li>
               <strong>Components look unstyled.</strong> The style didn't reach

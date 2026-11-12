@@ -1,5 +1,5 @@
-import source from "../../registry/spindyzel/ui/switch.tsx?raw"
-import { Switch } from "../../registry/spindyzel/ui/switch"
+import source from "../../registry/stylebase/ui/switch.tsx?raw"
+import { Switch } from "../../registry/stylebase/ui/switch"
 import {
   CodeFile,
   ComponentHeader,

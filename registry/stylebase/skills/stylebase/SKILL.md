@@ -1,21 +1,21 @@
 ---
-name: spindyzel
-description: Build UI with the Spindyzel design system (shadcn/ui on Base UI). Use when adding or styling components, forms, colors, typography, radius or shadows in a project that installed the Spindyzel style.
+name: stylebase
+description: Build UI with the Stylebase design system (shadcn/ui on Base UI). Use when adding or styling components, forms, colors, typography, radius or shadows in a project that installed the Stylebase style.
 ---
 
-# Spindyzel
+# Stylebase
 
-Spindyzel is a shadcn/ui registry on Base UI. Docs: https://stylebase.dev
+Stylebase is a shadcn/ui registry on Base UI. Docs: https://stylebase.dev
 
 ## Install components
 
 The project registers the namespace in `components.json`:
 
 ```json
-{ "registries": { "@spindyzel": "https://stylebase.dev/r/{name}.json" } }
+{ "registries": { "@stylebase": "https://stylebase.dev/r/{name}.json" } }
 ```
 
-Add items with `pnpm dlx shadcn@latest add @spindyzel/<name>` (or npx). Items:
+Add items with `pnpm dlx shadcn@latest add @stylebase/<name>` (or npx). Items:
 button, field, input, textarea, select, combobox, checkbox, switch,
 segmented-control, tag-input, otp-field, fonts.
 

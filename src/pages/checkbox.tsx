@@ -1,7 +1,7 @@
 import * as React from "react"
 
-import source from "../../registry/spindyzel/ui/checkbox.tsx?raw"
-import { Checkbox } from "../../registry/spindyzel/ui/checkbox"
+import source from "../../registry/stylebase/ui/checkbox.tsx?raw"
+import { Checkbox } from "../../registry/stylebase/ui/checkbox"
 import {
   CodeFile,
   ComponentHeader,

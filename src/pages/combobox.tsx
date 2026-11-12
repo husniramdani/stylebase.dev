@@ -1,4 +1,4 @@
-import source from "../../registry/spindyzel/ui/combobox.tsx?raw"
+import source from "../../registry/stylebase/ui/combobox.tsx?raw"
 import {
   Combobox,
   ComboboxChip,
@@ -11,7 +11,7 @@ import {
   ComboboxList,
   ComboboxValue,
   useComboboxAnchor,
-} from "../../registry/spindyzel/ui/combobox"
+} from "../../registry/stylebase/ui/combobox"
 import {
   CodeFile,
   ComponentHeader,

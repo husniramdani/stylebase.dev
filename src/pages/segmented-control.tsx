@@ -6,11 +6,11 @@ import {
   SunIcon,
 } from "lucide-react"
 
-import source from "../../registry/spindyzel/ui/segmented-control.tsx?raw"
+import source from "../../registry/stylebase/ui/segmented-control.tsx?raw"
 import {
   SegmentedControl,
   SegmentedControlItem,
-} from "../../registry/spindyzel/ui/segmented-control"
+} from "../../registry/stylebase/ui/segmented-control"
 import {
   CodeFile,
   ComponentHeader,

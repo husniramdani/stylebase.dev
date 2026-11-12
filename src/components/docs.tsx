@@ -2,7 +2,7 @@ import * as React from "react"
 import { CheckIcon, CopyIcon } from "lucide-react"
 
 import registry from "../../registry.json"
-import { Button } from "../../registry/spindyzel/ui/button"
+import { Button } from "../../registry/stylebase/ui/button"
 import { navigate } from "@/lib/router"
 import { cn } from "@/lib/utils"
 
@@ -81,7 +81,7 @@ export function Page({
         )}
         {item && (
           <div className="mt-2">
-            <CodeBlock>{`pnpm dlx shadcn@latest add @spindyzel/${item}`}</CodeBlock>
+            <CodeBlock>{`pnpm dlx shadcn@latest add @stylebase/${item}`}</CodeBlock>
           </div>
         )}
       </header>

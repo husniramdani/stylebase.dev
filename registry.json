@@ -1,13 +1,13 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
-  "name": "spindyzel",
+  "name": "stylebase",
   "homepage": "https://stylebase.dev",
   "items": [
     {
       "name": "style",
       "type": "registry:base",
-      "title": "Spindyzel Style",
-      "description": "The Spindyzel design system: shadcn/ui on Base UI with neutral ink, hairline borders, soft status colors and 7px controls, set in Inter, with Geist Mono for code.",
+      "title": "Stylebase Style",
+      "description": "The Stylebase design system: shadcn/ui on Base UI with neutral ink, hairline borders, soft status colors and 7px controls, set in Inter, with Geist Mono for code.",
       "config": {
         "style": "base-nova",
         "iconLibrary": "lucide",
@@ -276,7 +276,7 @@
       ],
       "files": [
         {
-          "path": "registry/spindyzel/ui/button.tsx",
+          "path": "registry/stylebase/ui/button.tsx",
           "type": "registry:ui"
         }
       ]
@@ -292,7 +292,7 @@
       ],
       "files": [
         {
-          "path": "registry/spindyzel/ui/field.tsx",
+          "path": "registry/stylebase/ui/field.tsx",
           "type": "registry:ui"
         }
       ]
@@ -309,7 +309,7 @@
       ],
       "files": [
         {
-          "path": "registry/spindyzel/ui/input.tsx",
+          "path": "registry/stylebase/ui/input.tsx",
           "type": "registry:ui"
         }
       ]
@@ -324,7 +324,7 @@
       ],
       "files": [
         {
-          "path": "registry/spindyzel/ui/textarea.tsx",
+          "path": "registry/stylebase/ui/textarea.tsx",
           "type": "registry:ui"
         }
       ]
@@ -341,7 +341,7 @@
       ],
       "files": [
         {
-          "path": "registry/spindyzel/ui/select.tsx",
+          "path": "registry/stylebase/ui/select.tsx",
           "type": "registry:ui"
         }
       ]
@@ -358,7 +358,7 @@
       ],
       "files": [
         {
-          "path": "registry/spindyzel/ui/combobox.tsx",
+          "path": "registry/stylebase/ui/combobox.tsx",
           "type": "registry:ui"
         }
       ]
@@ -375,7 +375,7 @@
       ],
       "files": [
         {
-          "path": "registry/spindyzel/ui/checkbox.tsx",
+          "path": "registry/stylebase/ui/checkbox.tsx",
           "type": "registry:ui"
         }
       ]
@@ -391,7 +391,7 @@
       ],
       "files": [
         {
-          "path": "registry/spindyzel/ui/switch.tsx",
+          "path": "registry/stylebase/ui/switch.tsx",
           "type": "registry:ui"
         }
       ]
@@ -407,7 +407,7 @@
       ],
       "files": [
         {
-          "path": "registry/spindyzel/ui/segmented-control.tsx",
+          "path": "registry/stylebase/ui/segmented-control.tsx",
           "type": "registry:ui"
         }
       ]
@@ -423,7 +423,7 @@
       ],
       "files": [
         {
-          "path": "registry/spindyzel/ui/tag-input.tsx",
+          "path": "registry/stylebase/ui/tag-input.tsx",
           "type": "registry:ui"
         }
       ]
@@ -439,7 +439,7 @@
       ],
       "files": [
         {
-          "path": "registry/spindyzel/ui/otp-field.tsx",
+          "path": "registry/stylebase/ui/otp-field.tsx",
           "type": "registry:ui"
         }
       ]
@@ -448,12 +448,12 @@
       "name": "skill",
       "type": "registry:item",
       "title": "Agent skill",
-      "description": "A SKILL.md that teaches coding agents the Spindyzel tokens, components and rules. Installs to .agents/skills/spindyzel/.",
+      "description": "A SKILL.md that teaches coding agents the Stylebase tokens, components and rules. Installs to .agents/skills/stylebase/.",
       "files": [
         {
-          "path": "registry/spindyzel/skills/spindyzel/SKILL.md",
+          "path": "registry/stylebase/skills/stylebase/SKILL.md",
           "type": "registry:file",
-          "target": "~/.agents/skills/spindyzel/SKILL.md"
+          "target": "~/.agents/skills/stylebase/SKILL.md"
         }
       ]
     }

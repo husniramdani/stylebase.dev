@@ -47,12 +47,12 @@ export default function HomePage() {
   return (
     <Page
       title="Introduction"
-      description="What Spindyzel is, what's in it, and how to read these docs."
+      description="What Stylebase is, what's in it, and how to read these docs."
     >
-      <Section title="What Spindyzel is">
+      <Section title="What Stylebase is">
         <Prose>
           <p>
-            Spindyzel is a design system shipped as a shadcn/ui registry.
+            Stylebase is a design system shipped as a shadcn/ui registry.
             Components are built on Base UI, so focus handling, keyboard support
             and ARIA come from a tested headless library, and the styling is
             plain Tailwind on top.

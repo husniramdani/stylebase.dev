@@ -1,7 +1,7 @@
 import { ArrowRightIcon, LinkIcon, PlusIcon, Trash2Icon } from "lucide-react"
 
-import source from "../../registry/spindyzel/ui/button.tsx?raw"
-import { Button } from "../../registry/spindyzel/ui/button"
+import source from "../../registry/stylebase/ui/button.tsx?raw"
+import { Button } from "../../registry/stylebase/ui/button"
 import {
   CodeFile,
   ComponentHeader,

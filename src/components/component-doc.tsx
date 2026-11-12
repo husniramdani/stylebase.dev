@@ -182,7 +182,7 @@ export function CodeFile({
 // Title, lead and one-line install command.
 export function ComponentHeader({ item }: { item: string }) {
   const meta = registry.items.find((entry) => entry.name === item)
-  const command = `pnpm dlx shadcn@latest add @spindyzel/${item}`
+  const command = `pnpm dlx shadcn@latest add @stylebase/${item}`
   return (
     <header>
       <h1 className="text-[32px] leading-[44px] font-semibold tracking-[-0.8px]">
@@ -350,7 +350,7 @@ export function Install({
   const [pm, setPm] = React.useState<keyof typeof managers>("pnpm")
   const command =
     tab === "cli"
-      ? `${managers[pm]} shadcn@latest add @spindyzel/${item}`
+      ? `${managers[pm]} shadcn@latest add @stylebase/${item}`
       : `${pm === "npm" ? "npm install" : `${pm} add`} ${dependencies.join(" ")}`
 
   return (

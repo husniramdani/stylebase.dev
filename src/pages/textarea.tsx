@@ -1,10 +1,10 @@
-import source from "../../registry/spindyzel/ui/textarea.tsx?raw"
+import source from "../../registry/stylebase/ui/textarea.tsx?raw"
 import {
   Field,
   FieldDescription,
   FieldLabel,
-} from "../../registry/spindyzel/ui/field"
-import { Textarea } from "../../registry/spindyzel/ui/textarea"
+} from "../../registry/stylebase/ui/field"
+import { Textarea } from "../../registry/stylebase/ui/textarea"
 import {
   CodeFile,
   ComponentHeader,

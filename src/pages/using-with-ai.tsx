@@ -34,10 +34,10 @@ export default function UsingWithAIPage() {
             then ask in plain words:
           </p>
           <ul>
-            <li>"Show me the components in the @spindyzel registry."</li>
+            <li>"Show me the components in the @stylebase registry."</li>
             <li>
               "Add a sign-in form with an email field and a button from
-              @spindyzel."
+              @stylebase."
             </li>
           </ul>
         </Prose>
@@ -48,7 +48,7 @@ export default function UsingWithAIPage() {
           <p>
             Agents that can run commands don't need the server. Ask them to use
             the CLI directly, for example{" "}
-            <code>pnpm dlx shadcn@latest add @spindyzel/select</code>. Every
+            <code>pnpm dlx shadcn@latest add @stylebase/select</code>. Every
             item is also plain JSON at{" "}
             <code>https://stylebase.dev/r/&lt;name&gt;.json</code>, for example{" "}
             <code>/r/button.json</code>.

@@ -1,10 +1,10 @@
-import source from "../../registry/spindyzel/ui/input.tsx?raw"
+import source from "../../registry/stylebase/ui/input.tsx?raw"
 import {
   Field,
   FieldDescription,
   FieldLabel,
-} from "../../registry/spindyzel/ui/field"
-import { Input } from "../../registry/spindyzel/ui/input"
+} from "../../registry/stylebase/ui/field"
+import { Input } from "../../registry/stylebase/ui/input"
 import {
   CodeFile,
   ComponentHeader,
