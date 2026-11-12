@@ -838,6 +838,18 @@
       ]
     },
     {
+      "name": "region-dach",
+      "type": "registry:ui",
+      "title": "DACH Region",
+      "description": "DACH map with fading neighbours and a pastel band along the border, switchable to the US, China, India, Brazil or Japan.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/region-dach.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",

@@ -12,6 +12,7 @@ import ComboboxPage from "@/pages/combobox"
 import CommentThreadPage from "@/pages/comment-thread"
 import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
+import RegionDachPage from "@/pages/region-dach"
 import ModelWheelPage from "@/pages/model-wheel"
 import TextRevealPage from "@/pages/text-reveal"
 import EmptyStatePage from "@/pages/empty-state"
@@ -397,6 +398,13 @@ export const routes: Route[] = [
     title: "Model Wheel",
     group: "Illustrations",
     page: ModelWheelPage,
+    ported: true,
+  },
+  {
+    path: "/illustrations/region-dach",
+    title: "DACH Region",
+    group: "Illustrations",
+    page: RegionDachPage,
     ported: true,
   },
   {
