@@ -12,6 +12,7 @@ import ComboboxPage from "@/pages/combobox"
 import CommentThreadPage from "@/pages/comment-thread"
 import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
+import DropdownMenuPage from "@/pages/dropdown-menu"
 import FilterMenuPage from "@/pages/filter-menu"
 import GridBackgroundPage from "@/pages/grid-background"
 import HomePage from "@/pages/home"
@@ -197,6 +198,13 @@ export const routes: Route[] = [
     title: "Dialog",
     group: "Components",
     page: DialogPage,
+    ported: true,
+  },
+  {
+    path: "/components/dropdown-menu",
+    title: "Dropdown Menu",
+    group: "Components",
+    page: DropdownMenuPage,
     ported: true,
   },
   {

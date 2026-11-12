@@ -1,0 +1,757 @@
+{
+ "name": "dropdown-menu",
+ "title": "Dropdown Menu",
+ "category": "Navigation",
+ "looks": {
+  "clean": {
+   "lead": "Actions and choices behind any trigger – icons, shortcuts, checks, red items and submenus, a gliding highlight, type-ahead and the full menu keyboard.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Actions on one thing behind a ⋯ button: rerun, duplicate, copy link, move, delete"
+        ],
+        [
+         "A short choice that changes a view right away – sort order, period, density – shown as checked items"
+        ],
+        [
+         "Account and workspace menus with a header (who is signed in) and submenus (language, appearance)"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Picking a value for a form field – use the Select"
+        ],
+        [
+         "Searching across many commands or pages – use the Command Menu"
+        ],
+        [
+         "A short form or an explanation next to a button – use the Popover"
+        ],
+        [
+         "Filters with several groups and counts – use the Filter Menu"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Dropdown Menu with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19, Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { Copy01Icon, Delete02Icon, Folder01Icon, MoreHorizontalIcon, RepeatIcon } from \"@hugeicons/core-free-icons\";\nimport { HugeiconsIcon } from \"@hugeicons/react\";\nimport { DropdownMenu } from \"@/components/ui/dropdown-menu\";\n\nexport function RunActions({ run }: { run: { id: string; name: string } }) {\n  return (\n    <DropdownMenu\n      align=\"end\"\n      items={[\n        { label: \"Rerun\", icon: RepeatIcon, shortcut: \"⌘R\", onSelect: () => rerun(run.id) },\n        { label: \"Duplicate\", icon: Copy01Icon, onSelect: () => duplicate(run.id) },\n        {\n          label: \"Move to\",\n          icon: Folder01Icon,\n          divider: true,\n          submenu: folders.map((f) => ({ label: f.name, icon: f.icon, checked: f.id === run.folder, onSelect: () => move(run.id, f.id) })),\n        },\n        { label: \"Delete run\", icon: Delete02Icon, danger: true, divider: true, onSelect: () => remove(run.id) },\n      ]}\n      trigger={({ triggerProps }) => (\n        <button type=\"button\" aria-label={`Actions for ${run.name}`} {...triggerProps}>\n          <HugeiconsIcon icon={MoreHorizontalIcon} size={16} />\n        </button>\n      )}\n    />\n  );\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "DropdownMenu",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "trigger"
+           }
+          ],
+          [
+           {
+            "code": "({ open, toggle, triggerProps }) => ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Draws the trigger. Spread triggerProps on it (id, aria-haspopup, aria-expanded, aria-controls, onClick) – or call toggle yourself"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "items"
+           }
+          ],
+          [
+           {
+            "code": "DropdownMenuItem[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "{ label, description?, icon?, logo?, checked?, type?, danger?, shortcut?, divider?, disabled?, keepOpen?, submenu?, onSelect? }"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.icon"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode | HugeIcon",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A 16px glyph before the label – an inline SVG, or a Hugeicons icon object passed as it is"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.logo"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A brand mark in its own colors in place of the icon (Gmail, Slack, a flag)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.checked"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Makes the item a choice with a check on the right; leave it out for a plain action"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.type"
+           }
+          ],
+          [
+           {
+            "code": "\"radio\" | \"checkbox\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"radio\"",
+            "muted": true
+           }
+          ],
+          [
+           "radio: one of a set (menuitemradio) · checkbox: on or off on its own (menuitemcheckbox)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.danger"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Red label and icon, a red-tinted highlight – for Delete and the like"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.shortcut"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown on the right, e.g. \"⌘R\" – only shown, wire the keys up yourself"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.divider"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A hairline above the item, to start a group"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.disabled"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown faint; can't be picked and the arrow keys skip it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.keepOpen"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The menu stays open after the pick – for checkboxes you tick several of"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.submenu"
+           }
+          ],
+          [
+           {
+            "code": "DropdownMenuItem[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Opens beside the item on hover, →, Enter or Space; ← or Esc steps back"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "align"
+           }
+          ],
+          [
+           {
+            "code": "\"start\" | \"end\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"start\"",
+            "muted": true
+           }
+          ],
+          [
+           "Which edges of menu and trigger line up; switches when the menu would stick out"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "side"
+           }
+          ],
+          [
+           {
+            "code": "\"bottom\" | \"top\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"bottom\"",
+            "muted": true
+           }
+          ],
+          [
+           "Where it opens; flips when the other side has more room"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A small gray heading above the items – also the menu's accessible name"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "header"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Anything above the items, e.g. the signed-in user"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "open / defaultOpen / onOpenChange"
+           }
+          ],
+          [
+           {
+            "code": "boolean / boolean / (open) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Controlled or uncontrolled open state"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "width"
+           }
+          ],
+          [
+           {
+            "code": "number | string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The menu's width; by default it fits the items, at least 168px"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "menuClassName"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Classes on the menu panel itself – className goes on the wrapper around the trigger and the menu. The panel carries the trigger's width as a CSS variable, e.g. min-width: var(--ui-dmc-trigger-w) for a menu as wide as its field"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "empty"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Nothing here yet\"",
+            "muted": true
+           }
+          ],
+          [
+           "Shown when items is empty"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "On the inline wrapper around the trigger"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "aria-label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Names the menu when there is no title (otherwise the trigger names it)"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Keyboard interactions",
+     "blocks": [
+      {
+       "keys": [
+        [
+         [
+          {
+           "kbd": "Enter"
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "Space"
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "↓",
+           "square": true
+          }
+         ],
+         [
+          "On the trigger: open with the checked or first item focused"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "↑",
+           "square": true
+          }
+         ],
+         [
+          "On the trigger: open with the last item focused"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "↓",
+           "square": true
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "↑",
+           "square": true
+          }
+         ],
+         [
+          "Next or previous item, wrapping around; disabled ones are skipped"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Home"
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "End"
+          }
+         ],
+         [
+          "First or last item"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "A–Z"
+          }
+         ],
+         [
+          "Jump to the next item that starts with what you type"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Enter"
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "Space"
+          }
+         ],
+         [
+          "Pick the item, or open its submenu"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "→",
+           "square": true
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "←",
+           "square": true
+          }
+         ],
+         [
+          "Into a submenu, and back out of it"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Esc"
+          }
+         ],
+         [
+          "Close the submenu, or the menu – the focus goes back to the trigger"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Tab"
+          }
+         ],
+         [
+          "Close the menu and move on from the trigger"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The menu button pattern: the trigger has aria-haspopup=\"menu\", aria-expanded and aria-controls; the list is role=\"menu\" named by the title or the trigger"
+        ],
+        [
+         "Items are menuitem, menuitemradio or menuitemcheckbox with aria-checked; an item with a submenu has aria-haspopup and aria-expanded; dividers are separators"
+        ],
+        [
+         "Real focus moves through the items (roving focus), so every screen reader follows; disabled items carry aria-disabled"
+        ],
+        [
+         "Opened with the pointer, the focus waits on the menu itself – no item looks picked until you hover or press a key"
+        ],
+        [
+         "However it closes, the focus goes back to the trigger – unless the pick moved it on purpose (e.g. into a rename field)"
+        ],
+        [
+         "The ring shows only under keyboard focus (:focus-visible), inside the row"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The menu fades and scales in from the corner it is attached to; submenus fade in beside their item"
+        ],
+        [
+         "One soft highlight glides between the rows as the pointer or the arrow keys move – red-tinted on a danger item"
+        ],
+        [
+         "The check on a choice draws itself"
+        ],
+        [
+         "With prefers-reduced-motion everything switches instantly"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "It lives in the top layer (popover), so a card's overflow or z-index never cuts it; it follows its trigger on scroll"
+        ],
+        [
+         "Opens where there is room – under or above the trigger, the edges line up the other way near the screen's side; a long menu scrolls"
+        ],
+        [
+         "A submenu opens to the right, to the left when there is no room, and under its item on a narrow phone"
+        ],
+        [
+         "Long labels end in … with the full text on hover; touch screens get 40px rows"
+        ],
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "popover",
+        "select",
+        "filter-menu",
+        "profile-menu"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
