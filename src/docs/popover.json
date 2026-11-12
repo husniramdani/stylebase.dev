@@ -1,0 +1,464 @@
+{
+ "name": "popover",
+ "title": "Popover",
+ "category": "Navigation",
+ "looks": {
+  "clean": {
+   "lead": "A small floating card attached to its trigger – a title and quiet line, any content, flips to stay on screen, closes on a press outside or Escape and hands the focus back.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A short form next to the button that asks for it: a schedule, an invite, a request, a rename"
+        ],
+        [
+         "A few settings or an explanation that should stay close to what it is about"
+        ],
+        [
+         "The base for your own floating panels – it handles where it goes, the top layer, outside presses, Escape and the focus"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A list of actions or choices – use the Dropdown Menu, which adds the menu roles and keys"
+        ],
+        [
+         "Picking a value for a form field – use the Select"
+        ],
+        [
+         "Something that needs the whole attention or a decision first – use a dialog"
+        ],
+        [
+         "A short status after an action – use the Toaster"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Popover with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { useState } from \"react\";\nimport { Popover } from \"@/components/ui/popover\";\n\nexport function InviteButton({ onInvite }: { onInvite: (email: string) => void }) {\n  const [open, setOpen] = useState(false);\n  const [email, setEmail] = useState(\"\");\n\n  return (\n    // The Popover attaches to its parent – wrap the trigger and the Popover in one element\n    <span style={{ display: \"inline-flex\" }}>\n      <button type=\"button\" aria-haspopup=\"dialog\" aria-expanded={open} onClick={() => setOpen((o) => !o)}>\n        Invite members\n      </button>\n      <Popover open={open} onClose={() => setOpen(false)} align=\"end\" width={300} title=\"Invite to the workspace\" description=\"They get an email with a link to join.\">\n        <form\n          onSubmit={(e) => {\n            e.preventDefault();\n            onInvite(email);\n            setOpen(false);\n          }}\n        >\n          <input type=\"email\" value={email} onChange={(e) => setEmail(e.target.value)} placeholder=\"name@company.com\" aria-label=\"Email address\" />\n          <button type=\"submit\">Send invite</button>\n        </form>\n      </Popover>\n    </span>\n  );\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "Popover",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "open"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shows it – the Popover is always controlled"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onClose"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called on a press outside, Escape, or when the focus leaves trigger and popover – set open to false here"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "side"
+           }
+          ],
+          [
+           {
+            "code": "\"bottom\" | \"top\" | \"right\" | \"left\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"bottom\"",
+            "muted": true
+           }
+          ],
+          [
+           "Where it opens; flips to the other side when that has more room, and goes under or above when there is no room beside it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "align"
+           }
+          ],
+          [
+           {
+            "code": "\"start\" | \"center\" | \"end\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"start\"",
+            "muted": true
+           }
+          ],
+          [
+           "Which edges line up – left/right above or below, top/bottom beside it; switches when it would stick out"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "offset"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "6",
+            "muted": true
+           }
+          ],
+          [
+           "Gap to the trigger in px"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "anchor"
+           }
+          ],
+          [
+           {
+            "code": "RefObject<HTMLElement>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "What it attaches to; by default its parent element. The trigger (focused again on close) is the anchor itself or its first control"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A heading at the top – also the popover's accessible name"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "description"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet line under the title, read out with it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "width"
+           }
+          ],
+          [
+           {
+            "code": "number | string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The card's width; by default it fits its content (never wider than the window)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "focusOnOpen"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Moves the focus to the first control inside when it opens, or onto the card when there is none"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "unstyled"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Only the placing, flipping and closing – no card, padding or type of its own, so your className draws it (e.g. a menu or a card you already have)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "role"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"dialog\"",
+            "muted": true
+           }
+          ],
+          [
+           "A non-modal dialog by default"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...div props"
+           }
+          ],
+          [
+           {
+            "code": "ComponentProps<\"div\">",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "className, style, aria-label, id, ref … go to the card"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Keyboard interactions",
+     "blocks": [
+      {
+       "keys": [
+        [
+         [
+          {
+           "kbd": "Tab"
+          }
+         ],
+         [
+          "Moves through the controls inside; tabbing out of trigger and popover closes it"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Esc"
+          }
+         ],
+         [
+          "Closes it – the focus goes back to the trigger. A menu opened inside closes first"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A non-modal role=\"dialog\", named by the title (aria-labelledby) and described by the description; without a title, pass aria-label"
+        ],
+        [
+         "Give the trigger aria-haspopup=\"dialog\" and aria-expanded – the usage shows how"
+        ],
+        [
+         "On open the focus moves to the first control inside; however it closes, if the focus was inside, the trigger gets it back"
+        ],
+        [
+         "Open from the first render (a restored view) it leaves the focus where it is"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Fades and scales in from the side and corner it is attached to – after a flip, from the new side"
+        ],
+        [
+         "With prefers-reduced-motion it appears at once"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "It lives in the top layer (popover), so a card's overflow or z-index never cuts it; it follows its anchor on scroll and resize"
+        ],
+        [
+         "Always fully on screen: it flips sides, switches the edge it lines up with and is pushed inside the window as a last resort; too tall, it scrolls"
+        ],
+        [
+         "Touch screens get 15px text and a little more padding"
+        ],
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "dropdown-menu",
+        "select",
+        "filter-menu"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -24,6 +24,7 @@ import DecisionInboxPage from "@/pages/decision-inbox"
 import MessageActionsPage from "@/pages/message-actions"
 import NotificationStackPage from "@/pages/notification-stack"
 import OTPInputPage from "@/pages/otp-input"
+import PopoverPage from "@/pages/popover"
 import ProfileMenuPage from "@/pages/profile-menu"
 import ProgressTrackerPage from "@/pages/progress-tracker"
 import RadiusPage from "@/pages/radius"
@@ -218,6 +219,13 @@ export const routes: Route[] = [
     title: "OTP Input",
     group: "Components",
     page: OTPInputPage,
+    ported: true,
+  },
+  {
+    path: "/components/popover",
+    title: "Popover",
+    group: "Components",
+    page: PopoverPage,
     ported: true,
   },
   {
