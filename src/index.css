@@ -394,6 +394,9 @@ body {
   border-radius: 18px; background: var(--doc-preview); box-shadow: inset 0 0 0 1px var(--doc-border-soft);
 }
 @media (width <= 640px) { .stage { height: auto; min-height: 400px; padding: 52px 16px; } }
+/* Blocks run edge to edge and grow with their content; a demo's own .stage:has() rules still win */
+.stage--block { height: auto; min-height: 520px; padding: 0; }
+@media (width <= 860px) { .stage--block { padding-top: 28px; } }
 .stage__look { display: grid; place-items: inherit; width: 100%; min-width: 0; height: 100%; animation: look-in 0.32s ease backwards; }
 @keyframes look-in { from { opacity: 0; filter: blur(2px); } }
 @media (prefers-reduced-motion: reduce) { .stage__look { animation: none; } }

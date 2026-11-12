@@ -589,7 +589,9 @@ export function ComponentPage({
           />
         </div>
         {tab === "preview" ? (
-          <div className="stage">
+          <div
+            className={cn("stage", doc.section === "Blocks" && "stage--block")}
+          >
             <div className="stage__look" key={run}>
               {Demo && <Demo />}
             </div>
