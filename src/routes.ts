@@ -25,6 +25,7 @@ import SwitchPage from "@/pages/switch"
 import TagInputPage from "@/pages/tag-input"
 import TextAreaPage from "@/pages/text-area"
 import TextFieldPage from "@/pages/text-field"
+import ThinkingLoaderPage from "@/pages/thinking-loader"
 import TipsPanelPage from "@/pages/tips-panel"
 import ThemingPage from "@/pages/theming"
 import TypographyPage from "@/pages/typography"
@@ -94,6 +95,13 @@ export const routes: Route[] = [
     title: "Shadows",
     group: "Design System",
     page: ShadowsPage,
+  },
+  {
+    path: "/components/thinking-loader",
+    title: "Thinking Loader",
+    group: "Components",
+    page: ThinkingLoaderPage,
+    ported: true,
   },
   {
     path: "/components/checkbox",
