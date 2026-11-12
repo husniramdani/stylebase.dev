@@ -1,0 +1,576 @@
+{
+ "name": "dialog",
+ "title": "Dialog",
+ "category": "Feedback",
+ "looks": {
+  "clean": {
+   "lead": "A modal window on a dimmed backdrop – title and quiet line, content that scrolls under a fixed header and footer, Escape and backdrop close, the focus kept inside and handed back, a sheet on phones, and an AlertDialog to confirm with a red button.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A task that needs the whole attention before going on: create a task, edit an agent, invite people, connect an app"
+        ],
+        [
+         "A confirmation before something that can't be undone – delete an agent, cancel a subscription, revoke a key (use AlertDialog)"
+        ],
+        [
+         "Content that should open over the page and come back to the same place when it closes"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A short form or a few settings next to the button that asks for them – use the Popover, which doesn't block the page"
+        ],
+        [
+         "A list of actions or choices – use the Dropdown Menu"
+        ],
+        [
+         "Searching and running commands – use the Command Menu"
+        ],
+        [
+         "A short status after an action, like \"Saved\" or \"Deleted · Undo\" – use the Toaster; an undo is often kinder than a confirm"
+        ],
+        [
+         "Nothing to show yet – use the Empty State"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Dialog with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { useState } from \"react\";\nimport { Dialog } from \"@/components/ui/dialog\";\nimport { Button } from \"@/components/ui/button\";\n\nexport function EditAgent({ agent, onSave }: { agent: { name: string }; onSave: (name: string) => void }) {\n  const [open, setOpen] = useState(false);\n  const [name, setName] = useState(agent.name);\n\n  return (\n    <Dialog\n      open={open}\n      onOpenChange={setOpen}\n      trigger={<Button variant=\"secondary\">Edit</Button>}\n      title=\"Edit agent\"\n      description=\"Changes apply from its next run.\"\n      footer={\n        <>\n          <Button variant=\"secondary\" onClick={() => setOpen(false)}>\n            Cancel\n          </Button>\n          <Button\n            onClick={() => {\n              onSave(name);\n              setOpen(false);\n            }}\n          >\n            Save\n          </Button>\n        </>\n      }\n    >\n      <input aria-label=\"Name\" value={name} onChange={(e) => setName(e.target.value)} />\n    </Dialog>\n  );\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Examples",
+     "blocks": [
+      {
+       "example": {
+        "title": "Confirm before deleting – AlertDialog",
+        "file": "example.tsx",
+        "code": "import { AlertDialog } from \"@/components/ui/dialog\";\n\n<AlertDialog\n  trigger={<Button variant=\"destructive\">Cancel subscription</Button>}\n  title=\"Cancel your subscription?\"\n  description=\"You keep Pro until March 14, then the workspace moves to Free.\"\n  cancelLabel=\"Keep plan\"\n  confirmLabel=\"Cancel subscription\"\n  danger\n  // A promise keeps it open with a busy button until it settles\n  onConfirm={() => api.cancelSubscription()}\n/>"
+       }
+      },
+      {
+       "example": {
+        "title": "Uncontrolled, with only a trigger",
+        "file": "example.tsx",
+        "code": "<Dialog trigger={<Button variant=\"ghost\">What's a credit?</Button>} title=\"Credits\" size=\"sm\">\n  A run costs what its model reads and writes. Longer runs cost a little more.\n</Dialog>"
+       }
+      },
+      {
+       "example": {
+        "title": "Inside an app frame instead of the whole window",
+        "file": "example.tsx",
+        "code": "// The frame needs position: relative (and usually overflow: hidden)\n<div style={{ position: \"relative\", height: 480, overflow: \"hidden\" }}>\n  <Dialog contained open={open} onOpenChange={setOpen} title=\"New project\">\n    …\n  </Dialog>\n</div>"
+       }
+      },
+      {
+       "example": {
+        "title": "Pick the control that gets the focus",
+        "file": "example.tsx",
+        "code": "const field = useRef<HTMLTextAreaElement>(null);\n\n<Dialog open={open} onOpenChange={setOpen} title=\"Reply\" initialFocus={field}>\n  <textarea ref={field} aria-label=\"Reply\" />\n</Dialog>\n// Or mark it: <textarea data-autofocus />"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "Dialog",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "open"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shows it – pass it with onOpenChange to control it, or leave both out and use trigger"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultOpen"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Open from the start when it isn't controlled"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onOpenChange"
+           }
+          ],
+          [
+           {
+            "code": "(open: boolean) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called with false on Escape, a backdrop press, the × (and AlertDialog's buttons), with true from the trigger"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "trigger"
+           }
+          ],
+          [
+           {
+            "code": "ReactElement",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A button that opens it – it keeps its own onClick, gets aria-haspopup and aria-expanded, and the focus comes back to it on close"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Required. The heading – also the dialog's accessible name (aria-labelledby)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "description"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet line under the title, read out with it (aria-describedby)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "children"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The content – it scrolls when it is taller than the window, a hairline shows at the edge that has more"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "footer"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The actions, aligned to the end – they stay in view while the content scrolls and wrap rather than squeeze"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "\"sm\" | \"md\" | \"lg\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"md\" (AlertDialog \"sm\")",
+            "muted": true
+           }
+          ],
+          [
+           "400, 480 or 720px wide – never wider than the window"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "width"
+           }
+          ],
+          [
+           {
+            "code": "number | string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Any width instead of a size, e.g. 560 or \"40rem\""
+          ]
+         ],
+         [
+          [
+           {
+            "code": "closeOnBackdrop"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "A press on the backdrop closes it. Off, the card gives a small nudge instead. AlertDialog never closes this way"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "closeButton"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "The × in the corner. AlertDialog has none – its Cancel is the way out"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "closeLabel"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Close\"",
+            "muted": true
+           }
+          ],
+          [
+           "The ×'s accessible name and tooltip – for other languages"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "initialFocus"
+           }
+          ],
+          [
+           {
+            "code": "RefObject<HTMLElement>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The control that gets the focus on open. By default: an element with data-autofocus, else the first control in the content, then in the footer"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "contained"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Stays inside its nearest positioned parent – an app frame, a preview – instead of covering the window; Tab still goes round inside"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...dialog props"
+           }
+          ],
+          [
+           {
+            "code": "ComponentProps<\"dialog\">",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "className, style, id, aria-* … go to the <dialog> layer"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Keyboard interactions",
+     "blocks": [
+      {
+       "keys": [
+        [
+         [
+          {
+           "kbd": "Tab"
+          }
+         ],
+         [
+          "Moves through the controls inside and goes round – the page behind can't be reached"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Esc"
+          }
+         ],
+         [
+          "Closes it (AlertDialog: cancels) – a menu or popover opened inside closes first"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Enter"
+          }
+         ],
+         [
+          "Clicks the focused button – in AlertDialog that is the safe one first"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A native <dialog> opened with showModal(): the top layer, everything behind it inert, the focus kept inside by the browser"
+        ],
+        [
+         "Named by its title and described by its description; AlertDialog has role=\"alertdialog\""
+        ],
+        [
+         "On open the focus moves to the first control (or initialFocus); on close it goes back to the trigger, or to whatever had it before"
+        ],
+        [
+         "AlertDialog puts the focus on the safe button, never closes on a backdrop press, and its busy confirm sets aria-busy"
+        ],
+        [
+         "contained keeps aria-modal and loops Tab itself, since the page around it isn't inert"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The backdrop fades in, the card rises and scales from 97% – the way out is quicker and shrinks it slightly"
+        ],
+        [
+         "As a sheet on phones it slides up from the bottom and back down"
+        ],
+        [
+         "With prefers-reduced-motion it appears and goes at once"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "On phones (or in a frame narrower than 520px) it becomes a sheet from the bottom: full width, the actions within the thumb's reach and above the home bar, AlertDialog's two buttons sharing the row"
+        ],
+        [
+         "Long content scrolls inside while the title and the actions stay put; long titles and unbroken words wrap"
+        ],
+        [
+         "The page under it stops scrolling while it is open, without shifting sideways"
+        ],
+        [
+         "Touch screens get bigger buttons and a bigger ×"
+        ],
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "popover",
+        "dropdown-menu",
+        "button"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

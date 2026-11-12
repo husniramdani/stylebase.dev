@@ -22,6 +22,7 @@ import InstallationPage from "@/pages/installation"
 import LayerStackPage from "@/pages/layer-stack"
 import LeadSourcingPage from "@/pages/lead-sourcing"
 import DecisionInboxPage from "@/pages/decision-inbox"
+import DialogPage from "@/pages/dialog"
 import MessageActionsPage from "@/pages/message-actions"
 import NotificationStackPage from "@/pages/notification-stack"
 import OTPInputPage from "@/pages/otp-input"
@@ -185,6 +186,13 @@ export const routes: Route[] = [
     title: "Decision Inbox",
     group: "Components",
     page: DecisionInboxPage,
+    ported: true,
+  },
+  {
+    path: "/components/dialog",
+    title: "Dialog",
+    group: "Components",
+    page: DialogPage,
     ported: true,
   },
   {
