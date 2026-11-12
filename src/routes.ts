@@ -7,6 +7,7 @@ import CheckboxPage from "@/pages/checkbox"
 import ColorsPage from "@/pages/colors"
 import ComboboxPage from "@/pages/combobox"
 import FieldPage from "@/pages/field"
+import EmailDraftPage from "@/pages/email-draft"
 import FilterMenuPage from "@/pages/filter-menu"
 import HomePage from "@/pages/home"
 import InstallationPage from "@/pages/installation"
@@ -206,6 +207,13 @@ export const routes: Route[] = [
     title: "Change Summary",
     group: "Components",
     page: ChangeSummaryPage,
+    ported: true,
+  },
+  {
+    path: "/components/email-draft",
+    title: "Email Draft",
+    group: "Components",
+    page: EmailDraftPage,
     ported: true,
   },
   {

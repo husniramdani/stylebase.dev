@@ -526,6 +526,18 @@
       ]
     },
     {
+      "name": "email-draft",
+      "type": "registry:ui",
+      "title": "Email Draft",
+      "description": "Agent-written email for review – switch recipient and tone, edit inline, remove the attachment, send or discard with undo.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/email-draft.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
