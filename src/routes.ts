@@ -21,6 +21,7 @@ import IntegrationGridPage from "@/pages/integration-grid"
 import InstallationPage from "@/pages/installation"
 import LayerStackPage from "@/pages/layer-stack"
 import LeadSourcingPage from "@/pages/lead-sourcing"
+import CoverFlowPage from "@/pages/cover-flow"
 import DecisionInboxPage from "@/pages/decision-inbox"
 import DialogPage from "@/pages/dialog"
 import MessageActionsPage from "@/pages/message-actions"
@@ -346,6 +347,13 @@ export const routes: Route[] = [
     title: "Testimonial Wall",
     group: "Blocks",
     page: TestimonialWallPage,
+    ported: true,
+  },
+  {
+    path: "/illustrations/cover-flow",
+    title: "Cover Flow",
+    group: "Illustrations",
+    page: CoverFlowPage,
     ported: true,
   },
   {
