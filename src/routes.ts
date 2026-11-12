@@ -12,6 +12,7 @@ import ComboboxPage from "@/pages/combobox"
 import CommentThreadPage from "@/pages/comment-thread"
 import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
+import EmptyStatePage from "@/pages/empty-state"
 import SpinnerPage from "@/pages/spinner"
 import ShimmerLoaderPage from "@/pages/shimmer-loader"
 import DropdownMenuPage from "@/pages/dropdown-menu"
@@ -214,6 +215,13 @@ export const routes: Route[] = [
     title: "Email Draft",
     group: "Components",
     page: EmailDraftPage,
+    ported: true,
+  },
+  {
+    path: "/components/empty-state",
+    title: "Empty State",
+    group: "Components",
+    page: EmptyStatePage,
     ported: true,
   },
   {

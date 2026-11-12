@@ -1,0 +1,302 @@
+{
+ "name": "empty-state",
+ "title": "Empty State",
+ "category": "Feedback",
+ "looks": {
+  "clean": {
+   "lead": "What a list, table or panel shows while it has nothing yet – an icon on a soft tile, a title, one line and a button for the first step, framed or bare.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A list, table or board that has nothing in it yet – say what will show up and offer the first step"
+        ],
+        [
+         "A search or filter that matched nothing – with a button that clears it"
+        ],
+        [
+         "A side panel or page with nothing picked – bare, without a frame"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "While the data is still loading – show skeletons or the Thinking Loader, then the empty state only if it stays empty"
+        ],
+        [
+         "Errors or a failed load – say what went wrong in a Toaster or inline, with a retry"
+        ],
+        [
+         "A first-run checklist with several steps – use the Setup Guide"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Empty State with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19, Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { Calendar03Icon, PlusSignIcon } from \"@hugeicons/core-free-icons\";\nimport { HugeiconsIcon } from \"@hugeicons/react\";\nimport { Button } from \"@/components/ui/button\";\nimport { EmptyState } from \"@/components/ui/empty-state\";\n\nexport function Schedules({ schedules, onNew }: { schedules: { id: string }[]; onNew: () => void }) {\n  if (!schedules.length) {\n    return (\n      <EmptyState\n        icon={Calendar03Icon}\n        title=\"No schedules yet\"\n        text=\"Runs you ask an agent to repeat show up here, with their next time.\"\n        action={\n          <Button variant=\"secondary\" size=\"sm\" icon={<HugeiconsIcon icon={PlusSignIcon} size={15} />} onClick={onNew}>\n            New schedule\n          </Button>\n        }\n      />\n    );\n  }\n  return null; // …the list\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Examples",
+     "blocks": [
+      {
+       "example": {
+        "title": "Bare, filling a panel",
+        "file": "example.tsx",
+        "code": "<div style={{ height: 240 }}>\n  <EmptyState bare tall title=\"Nothing open\" text=\"Pick a run to see its steps, tokens and cost.\" />\n</div>"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "EmptyState",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Required. What's empty, e.g. \"No schedules yet\""
+          ]
+         ],
+         [
+          [
+           {
+            "code": "text"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "One line on what will show up here, or how to get there – balanced over two lines when it wraps"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "action"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first step, usually a small secondary Button; several sit in a row and wrap"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "icon"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode | HugeIcon",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "a file",
+            "muted": true
+           }
+          ],
+          [
+           "The glyph on the soft tile – an inline SVG or a Hugeicons icon object, drawn 18px at a 1.9 stroke; null leaves the tile out"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bare"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Without the frame – for a panel or page where it is the only content"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "tall"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Fills its parent's height and centres itself in it – for a list or table area that keeps its size"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...div props"
+           }
+          ],
+          [
+           {
+            "code": "ComponentProps<\"div\">",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "className, style, id, role, ref and the rest go to the outer <div>"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Plain text and the button you pass – nothing is hidden from screen readers except the decorative icon"
+        ],
+        [
+         "When it replaces a list after a search or filter, announce the change: give a wrapper role=\"status\" or aria-live=\"polite\""
+        ],
+        [
+         "The action keeps its own focus ring; the empty state itself takes no focus"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Centered and as wide as its parent; the text stops at 430px and wraps in balance"
+        ],
+        [
+         "Long titles and unbroken words wrap instead of running out"
+        ],
+        [
+         "Below 560px the frame tightens to 36px top and 18px at the sides"
+        ],
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "button",
+        "thinking-loader"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
