@@ -34,6 +34,7 @@ import ShadowsPage from "@/pages/shadows"
 import SwitchPage from "@/pages/switch"
 import TagInputPage from "@/pages/tag-input"
 import TextAreaPage from "@/pages/text-area"
+import TestimonialWallPage from "@/pages/testimonial-wall"
 import TextFieldPage from "@/pages/text-field"
 import ThinkingLoaderPage from "@/pages/thinking-loader"
 import TipsPanelPage from "@/pages/tips-panel"
@@ -312,6 +313,13 @@ export const routes: Route[] = [
     title: "Logo Marquee",
     group: "Blocks",
     page: LogoMarqueePage,
+    ported: true,
+  },
+  {
+    path: "/blocks/testimonial-wall",
+    title: "Testimonial Wall",
+    group: "Blocks",
+    page: TestimonialWallPage,
     ported: true,
   },
   {
