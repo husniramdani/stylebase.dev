@@ -8,6 +8,7 @@ import ComboboxPage from "@/pages/combobox"
 import FieldPage from "@/pages/field"
 import HomePage from "@/pages/home"
 import InstallationPage from "@/pages/installation"
+import DecisionInboxPage from "@/pages/decision-inbox"
 import OTPInputPage from "@/pages/otp-input"
 import ProfileMenuPage from "@/pages/profile-menu"
 import RadiusPage from "@/pages/radius"
@@ -163,6 +164,13 @@ export const routes: Route[] = [
     title: "Reaction Bar",
     group: "Components",
     page: ReactionBarPage,
+    ported: true,
+  },
+  {
+    path: "/components/decision-inbox",
+    title: "Decision Inbox",
+    group: "Components",
+    page: DecisionInboxPage,
     ported: true,
   },
   {
