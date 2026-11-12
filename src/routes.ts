@@ -2,6 +2,7 @@ import type { ComponentType } from "react"
 import AccessibilityPage from "@/pages/accessibility"
 import AgentSkillsPage from "@/pages/agent-skills"
 import ButtonPage from "@/pages/button"
+import ChangeSummaryPage from "@/pages/change-summary"
 import CheckboxPage from "@/pages/checkbox"
 import ColorsPage from "@/pages/colors"
 import ComboboxPage from "@/pages/combobox"
@@ -172,6 +173,13 @@ export const routes: Route[] = [
     title: "Reaction Bar",
     group: "Components",
     page: ReactionBarPage,
+    ported: true,
+  },
+  {
+    path: "/components/change-summary",
+    title: "Change Summary",
+    group: "Components",
+    page: ChangeSummaryPage,
     ported: true,
   },
   {

@@ -610,6 +610,30 @@
       ]
     },
     {
+      "name": "change-summary",
+      "type": "registry:ui",
+      "title": "Change Summary",
+      "description": "What moved since last time – one metric per row with a colored trend.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/change-summary.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "change-summary-classic",
+      "type": "registry:ui",
+      "title": "Change Summary (Classic)",
+      "description": "What moved since last time – one metric per row with a colored trend.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/change-summary-classic.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
