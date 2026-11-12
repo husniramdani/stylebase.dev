@@ -2,6 +2,7 @@ import type { ComponentType } from "react"
 import AccessibilityPage from "@/pages/accessibility"
 import AgentSkillsPage from "@/pages/agent-skills"
 import AvatarPage from "@/pages/avatar"
+import BadgePage from "@/pages/badge"
 import ButtonPage from "@/pages/button"
 import ChangeSummaryPage from "@/pages/change-summary"
 import CheckboxPage from "@/pages/checkbox"
@@ -143,6 +144,13 @@ export const routes: Route[] = [
     title: "Avatar",
     group: "Components",
     page: AvatarPage,
+    ported: true,
+  },
+  {
+    path: "/components/badge",
+    title: "Badge",
+    group: "Components",
+    page: BadgePage,
     ported: true,
   },
   {
