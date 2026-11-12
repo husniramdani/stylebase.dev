@@ -1,17 +1,12 @@
 import { useState, type ComponentType } from "react"
 
 import { Checkbox as Clean } from "../../registry/stylebase/ui/checkbox"
-import { Checkbox as Classic } from "../../registry/stylebase/ui/checkbox-classic"
 
 // The preview: an email settings form with a Select all over three topics, a card row and a terms box
 // that shows its error until it is checked.
 
 const css = `
 .chk-demo { display: grid; grid-template-columns: minmax(0, 360px); place-content: center; width: 100%; }
-.chk-demo__tray { box-sizing: border-box; min-width: 0; padding: 4px; border-radius: 20px; background: rgb(240, 240, 240); }
-.chk-democ.chk-demo__card { border-radius: 16px; box-shadow: rgb(236, 236, 236) 0 0 0 1px, rgba(0, 0, 0, 0.04) 0 1px 2px; }
-:where(.dark, [data-theme="dark"]) .chk-demo__tray { background: rgb(17, 17, 19); }
-:where(.dark, [data-theme="dark"]) .chk-democ.chk-demo__card { background: rgb(22, 22, 24); box-shadow: rgb(42, 42, 46) 0 0 0 1px; }
 .chk-democ {
   box-sizing: border-box; display: grid; gap: 18px; min-width: 0; margin: 0; padding: 20px; border-radius: 10px; background: rgb(255, 255, 255);
   font-family: Inter, InterVariable, ui-sans-serif, system-ui, sans-serif;
@@ -33,30 +28,39 @@ const css = `
 `
 
 const topics = [
-  { key: "mentions", label: "Mentions", description: "Someone mentions you in a chat or a file" },
-  { key: "approvals", label: "Approvals", description: "An agent waits for your OK before it acts" },
+  {
+    key: "mentions",
+    label: "Mentions",
+    description: "Someone mentions you in a chat or a file",
+  },
+  {
+    key: "approvals",
+    label: "Approvals",
+    description: "An agent waits for your OK before it acts",
+  },
   { key: "weekly", label: "Weekly summary" },
 ]
 
-function demo(Checkbox: typeof Clean, classic: boolean): ComponentType {
+function demo(Checkbox: typeof Clean): ComponentType {
   return function CheckboxDemo() {
-    const [picked, setPicked] = useState<Record<string, boolean>>({ mentions: true })
+    const [picked, setPicked] = useState<Record<string, boolean>>({
+      mentions: true,
+    })
     const [agreed, setAgreed] = useState(false)
     const count = topics.filter((t) => picked[t.key]).length
     const all = count === topics.length
 
     const form = (
-      <form
-        className={classic ? "chk-democ chk-demo__card" : "chk-democ"}
-        onSubmit={(e) => e.preventDefault()}
-      >
+      <form className="chk-democ" onSubmit={(e) => e.preventDefault()}>
         <fieldset className="chk-democ__group">
           <legend>Email me about</legend>
           <Checkbox
             label="Everything"
             checked={all}
             indeterminate={count > 0 && !all}
-            onChange={() => setPicked(Object.fromEntries(topics.map((t) => [t.key, !all])))}
+            onChange={() =>
+              setPicked(Object.fromEntries(topics.map((t) => [t.key, !all])))
+            }
           />
           <div className="chk-democ__children">
             {topics.map((t) => (
@@ -65,7 +69,9 @@ function demo(Checkbox: typeof Clean, classic: boolean): ComponentType {
                 label={t.label}
                 description={t.description}
                 checked={!!picked[t.key]}
-                onChange={(e) => setPicked({ ...picked, [t.key]: e.target.checked })}
+                onChange={(e) =>
+                  setPicked({ ...picked, [t.key]: e.target.checked })
+                }
               />
             ))}
           </div>
@@ -90,13 +96,12 @@ function demo(Checkbox: typeof Clean, classic: boolean): ComponentType {
         <style href="demo-checkbox" precedence="default">
           {css}
         </style>
-        {classic ? <div className="chk-demo__tray">{form}</div> : form}
+        {form}
       </div>
     )
   }
 }
 
 export default {
-  clean: demo(Clean, false),
-  classic: demo(Classic, true),
+  clean: demo(Clean),
 }

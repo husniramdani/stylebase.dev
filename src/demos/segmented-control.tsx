@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState, type ComponentType } from "react"
 
 import { SegmentedControl as Clean } from "../../registry/stylebase/ui/segmented-control"
-import { SegmentedControl as Classic } from "../../registry/stylebase/ui/segmented-control-classic"
 
 // The preview: a card with three labelled rows – dashboard sections, a compact
 // view switch with icons, and an underline billing switch with a badge. After
@@ -65,11 +64,8 @@ const CALENDAR =
 
 const TOUR = ["analytics", "reports", "notifications", "overview"]
 
-function demo(
-  SegmentedControl: typeof Classic,
-  classic: boolean
-): ComponentType {
-  const stroke = classic ? 1.8 : 1.6
+function demo(SegmentedControl: typeof Clean): ComponentType {
+  const stroke = 1.6
   return function SegmentedControlDemo() {
     const id = useId()
     const [section, setSection] = useState("overview")
@@ -88,7 +84,7 @@ function demo(
     }, [])
     return (
       <div
-        className={classic ? "seg-demo" : "seg-demo seg-demo--clean"}
+        className="seg-demo seg-demo--clean"
         onPointerDownCapture={stopTour}
         onKeyDownCapture={stopTour}
       >
@@ -155,6 +151,5 @@ function demo(
 }
 
 export default {
-  clean: demo(Clean, false),
-  classic: demo(Classic, true),
+  clean: demo(Clean),
 }

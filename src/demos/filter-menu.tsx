@@ -4,7 +4,6 @@ import {
   FilterMenu as Clean,
   type FilterGroup,
 } from "../../registry/stylebase/ui/filter-menu"
-import { FilterMenu as Classic } from "../../registry/stylebase/ui/filter-menu-classic"
 
 // The preview: deal filters with a stage, a deal size and a region picked, the first group open.
 
@@ -69,4 +68,4 @@ function demo(FilterMenu: typeof Clean): ComponentType {
   }
 }
 
-export default { clean: demo(Clean), classic: demo(Classic) }
+export default { clean: demo(Clean) }

@@ -1,7 +1,6 @@
 import type { ComponentType } from "react"
 
 import { Switch as Clean } from "../../registry/stylebase/ui/switch"
-import { Switch as Classic } from "../../registry/stylebase/ui/switch-classic"
 
 // The preview: a settings card with four rows and a small switch under it.
 
@@ -19,10 +18,6 @@ const css = `
   background: rgb(20, 20, 22); box-shadow: rgba(255, 255, 255, 0.1) 0 0 0 0.5px, rgba(0, 0, 0, 0.4) 0 1px 2px;
 }
 :where(.dark, [data-theme="dark"]) .sw-democ__rows > * + * { box-shadow: rgba(255, 255, 255, 0.08) 0 0.5px inset; }
-.sw-demo--classic .sw-democ__rows { border-radius: 14px; box-shadow: rgb(236, 236, 236) 0 0 0 1px, rgba(0, 0, 0, 0.04) 0 1px 2px; }
-.sw-demo--classic .sw-democ__rows > * + * { box-shadow: rgb(240, 240, 240) 0 1px inset; }
-:where(.dark, [data-theme="dark"]) .sw-demo--classic .sw-democ__rows { box-shadow: rgb(42, 42, 46) 0 0 0 1px; }
-:where(.dark, [data-theme="dark"]) .sw-demo--classic .sw-democ__rows > * + * { box-shadow: rgb(38, 38, 42) 0 1px inset; }
 .stage:has(.sw-demo) { height: 480px; padding: 40px 24px; }
 @media (width <= 560px) {
   .stage:has(.sw-demo) { height: auto; min-height: 480px; padding: 120px 12px 24px; }
@@ -31,14 +26,14 @@ const css = `
 .doc-card__preview .sw-demo { zoom: 0.55; grid-template-columns: 400px; }
 `
 
-function demo(Switch: typeof Clean, classic: boolean): ComponentType {
+function demo(Switch: typeof Clean): ComponentType {
   return function SwitchDemo() {
     return (
       <div className="sw-demo">
         <style href="demo-switch" precedence="default">
           {css}
         </style>
-        <div className={classic ? "sw-democ sw-demo--classic" : "sw-democ"}>
+        <div className="sw-democ">
           <div className="sw-democ__rows">
             <Switch
               placement="end"
@@ -72,6 +67,5 @@ function demo(Switch: typeof Clean, classic: boolean): ComponentType {
 }
 
 export default {
-  clean: demo(Clean, false),
-  classic: demo(Classic, true),
+  clean: demo(Clean),
 }

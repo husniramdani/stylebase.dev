@@ -10,28 +10,10 @@ import {
   OtpInput as Clean,
   type OtpStatus,
 } from "../../registry/stylebase/ui/otp-input"
-import { OtpInput as Classic } from "../../registry/stylebase/ui/otp-input-classic"
 
 const css = `
 .otp-demo { grid-template-columns: minmax(0px, 400px); place-content: center; width: 100%; display: grid; }
-.otp-demo__tray { box-sizing: border-box; -webkit-font-smoothing: antialiased; background: rgb(240, 240, 240); border-radius: 20px; min-width: 0px; padding: 4px; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.otp-demo__card { text-align: center; background: rgb(255, 255, 255); border-radius: 16px; justify-items: center; padding: 28px 24px 22px; display: grid; box-shadow: rgb(236, 236, 236) 0px 0px 0px 1px, rgba(0, 0, 0, 0.04) 0px 1px 2px; }
-.otp-demo__icon { color: rgb(143, 143, 143); background: rgb(244, 244, 245); border-radius: 12px; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; display: grid; box-shadow: rgb(236, 236, 236) 0px 0px 0px 1px inset; }
-.otp-demo__icon svg { fill: none; stroke: currentcolor; stroke-width: 1.7px; stroke-linecap: round; stroke-linejoin: round; width: 22px; height: 22px; }
-.otp-demo__title { letter-spacing: -0.01em; color: rgb(23, 23, 23); margin: 0px; font-size: 16px; font-weight: 600; }
-.otp-demo__text { color: rgb(143, 143, 143); overflow-wrap: anywhere; margin: 4px 0px 20px; font-size: 13.5px; }
-.otp-demo__text strong { color: rgb(64, 64, 64); font-weight: 500; }
-.otp-demo__hint { text-align: center; color: rgb(143, 143, 143); margin: 0px; padding: 10px 12px 8px; font-size: 12.5px; }
-.otp-demo__hint span { font-variant-numeric: tabular-nums; color: rgb(64, 64, 64); }
-:where(.dark, [data-theme="dark"]) .otp-demo__tray { background: rgb(17, 17, 19); }
-:where(.dark, [data-theme="dark"]) .otp-demo__card { background: rgb(25, 25, 27); box-shadow: rgb(42, 42, 46) 0px 0px 0px 1px, rgba(0, 0, 0, 0.2) 0px 1px 2px; }
-:where(.dark, [data-theme="dark"]) .otp-demo__icon { color: rgb(139, 139, 146); background: rgb(34, 34, 37); box-shadow: rgb(42, 42, 46) 0px 0px 0px 1px inset; }
-:where(.dark, [data-theme="dark"]) .otp-demo__title { color: rgb(237, 237, 237); }
-:where(.dark, [data-theme="dark"]) .otp-demo__text, :where(.dark, [data-theme="dark"]) .otp-demo__hint { color: rgb(139, 139, 146); }
-:where(.dark, [data-theme="dark"]) .otp-demo__text strong, :where(.dark, [data-theme="dark"]) .otp-demo__hint span { color: rgb(200, 200, 204); }
-@media (width <= 420px) { .otp-demo__card { padding: 24px 12px 20px; } }
 .doc-card__preview .otp-demo { grid-template-columns: auto; padding: 40px 0px 6px; position: absolute; inset: 0px; }
-.doc-card__preview .otp-demo__tray { zoom: 0.54; width: 400px; }
 .stage:has(.otp-demo) { height: 480px; padding: 48px 32px; }
 @media (width <= 760px) { .stage:has(.otp-demo) { height: 460px; padding: 52px 12px 16px; } }
 @media (width <= 560px) { .stage:has(.otp-demo) { align-items: start; height: 450px; padding-top: 126px; } }
@@ -57,7 +39,7 @@ const css = `
 const CODE = "482913"
 const WRONG_CODE = "481973"
 
-function demo(OtpInput: typeof Clean, classic: boolean): ComponentType {
+function demo(OtpInput: typeof Clean): ComponentType {
   return function OtpInputDemo() {
     const [code, setCode] = useState("")
     const [status, setStatus] = useState<OtpStatus>("idle")
@@ -121,7 +103,6 @@ function demo(OtpInput: typeof Clean, classic: boolean): ComponentType {
       setCode("")
       setStatus("idle")
     }
-    const part = classic ? "otp-demo" : "otp-democ"
 
     return (
       <div
@@ -133,23 +114,16 @@ function demo(OtpInput: typeof Clean, classic: boolean): ComponentType {
         <style href="demo-otp-input" precedence="default">
           {css}
         </style>
-        <div className={classic ? "otp-demo__tray" : "otp-democ"}>
-          <div className={classic ? "otp-demo__card" : "otp-democ__body"}>
-            <span className={`${part}__icon`} aria-hidden="true">
-              {classic ? (
-                <svg viewBox="0 0 24 24">
-                  <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" />
-                  <path d="M4.5 7.5l7.5 5.5 7.5-5.5" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 16 16">
-                  <rect x="1.75" y="3.25" width="12.5" height="9.5" rx="2" />
-                  <path d="M2.5 4.75l5.5 4 5.5-4" />
-                </svg>
-              )}
+        <div className="otp-democ">
+          <div className="otp-democ__body">
+            <span className="otp-democ__icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16">
+                <rect x="1.75" y="3.25" width="12.5" height="9.5" rx="2" />
+                <path d="M2.5 4.75l5.5 4 5.5-4" />
+              </svg>
             </span>
-            <h3 className={`${part}__title`}>Check your email</h3>
-            <p className={`${part}__text`}>
+            <h3 className="otp-democ__title">Check your email</h3>
+            <p className="otp-democ__text">
               We sent a code to <strong>maya@acme.com</strong>
             </p>
             <OtpInput
@@ -172,7 +146,7 @@ function demo(OtpInput: typeof Clean, classic: boolean): ComponentType {
               resendIn={30}
             />
           </div>
-          <p className={`${part}__hint`}>
+          <p className="otp-democ__hint">
             Demo code: <span>482&nbsp;913</span>
           </p>
         </div>
@@ -182,6 +156,5 @@ function demo(OtpInput: typeof Clean, classic: boolean): ComponentType {
 }
 
 export default {
-  clean: demo(Clean, false),
-  classic: demo(Classic, true),
+  clean: demo(Clean),
 }

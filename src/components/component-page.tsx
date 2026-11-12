@@ -14,7 +14,6 @@ import {
   ViewIcon,
 } from "@/components/doc-icons"
 import { Link, useThemeClass } from "@/components/docs"
-import { StyleRadios, useLook, type Look } from "@/components/style-switch"
 import { useTheme } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
 
@@ -44,12 +43,11 @@ export type ComponentDoc = {
   name: string
   title: string
   category: string
-  looks: Record<Look, LookDoc>
+  looks: { clean: LookDoc }
 }
 
-// Components ported in the Clean style only have no Classic entries; they show Clean in both looks.
-export type Demo = { clean: React.ComponentType; classic?: React.ComponentType }
-export type Sources = { clean: string; classic?: string }
+export type Demo = { clean: React.ComponentType }
+export type Sources = { clean: string }
 
 const docs = import.meta.glob<ComponentDoc>("../docs/*.json", {
   eager: true,
@@ -63,10 +61,8 @@ const demos = import.meta.glob<Demo>("../demos/*.tsx", {
 const docFor = (name: string) => docs[`../docs/${name}.json`]
 const demoFor = (name: string) => demos[`../demos/${name}.tsx`]
 
-const item = (name: string, look: Look) =>
-  look === "clean" ? name : `${name}-classic`
-const addCommand = (name: string, look: Look, run = "pnpm dlx") =>
-  `${run} shadcn@latest add @stylebase/${item(name, look)}`
+const addCommand = (name: string, run = "pnpm dlx") =>
+  `${run} shadcn@latest add @stylebase/${name}`
 
 function useCopy(text: string) {
   return () => navigator.clipboard.writeText(text)
@@ -135,20 +131,12 @@ const managers = {
   bun: "bunx --bun",
 } as const
 
-function Install({
-  name,
-  look,
-  source,
-}: {
-  name: string
-  look: Look
-  source: string
-}) {
+function Install({ name, source }: { name: string; source: string }) {
   const [tab, setTab] = React.useState<"cli" | "manual">("cli")
   const [pm, setPm] = React.useState<keyof typeof managers>("pnpm")
-  const command = addCommand(name, look, managers[pm])
+  const command = addCommand(name, managers[pm])
   const copy = useCopy(command)
-  const file = `${item(name, look)}.tsx`
+  const file = `${name}.tsx`
 
   return (
     <>
@@ -235,23 +223,16 @@ function Table({ head, rows }: { head?: string[]; rows: Run[][][] }) {
   )
 }
 
-function RelatedCard({ name, look }: { name: string; look: Look }) {
+function RelatedCard({ name }: { name: string }) {
   const doc = docFor(name)
-  const demo = demoFor(name)
-  if (!demo?.classic) look = "clean"
-  const Demo = demo?.[look]
-  const copy = useCopy(addCommand(name, look))
+  const Demo = demoFor(name)?.clean
+  const copy = useCopy(addCommand(name))
   if (!doc) return null
   return (
     <article className="doc-card">
       <div className="doc-card__stage">
         {Demo && (
-          <div
-            className="doc-card__preview"
-            data-look={look}
-            aria-hidden="true"
-            inert
-          >
+          <div className="doc-card__preview" aria-hidden="true" inert>
             <Demo />
           </div>
         )}
@@ -260,7 +241,7 @@ function RelatedCard({ name, look }: { name: string; look: Look }) {
         <Link href={`/components/${name}`} className="doc-card__info">
           <h3 className="doc-card__title">{doc.title}</h3>
           <p className="doc-card__desc">
-            {doc.looks[look].lead.replace(/\.$/, "")}
+            {doc.looks.clean.lead.replace(/\.$/, "")}
           </p>
         </Link>
         <button
@@ -278,13 +259,11 @@ function RelatedCard({ name, look }: { name: string; look: Look }) {
 function Section({
   title,
   name,
-  look,
   sources,
   blocks,
 }: {
   title: string
   name: string
-  look: Look
   sources: Sources
   blocks: Block[]
 }) {
@@ -331,18 +310,11 @@ function Section({
           )
         if ("keys" in block) return <Table key={i} rows={block.keys} />
         if ("install" in block)
-          return (
-            <Install
-              key={i}
-              name={name}
-              look={look}
-              source={sources[look] ?? sources.clean}
-            />
-          )
+          return <Install key={i} name={name} source={sources.clean} />
         return (
           <div key={i} className="doc-cards">
             {block.related.map((r) => (
-              <RelatedCard key={r} name={r} look={look} />
+              <RelatedCard key={r} name={r} />
             ))}
           </div>
         )
@@ -388,14 +360,12 @@ const aiTools = [
 
 function PreviewTools({
   title,
-  look,
   command,
   source,
   preview,
   reset,
 }: {
   title: string
-  look: Look
   command: string
   source: string
   preview: boolean
@@ -403,7 +373,7 @@ function PreviewTools({
 }) {
   const [open, setOpen] = React.useState<"view" | "prompt" | null>(null)
   const ref = React.useRef<HTMLDivElement>(null)
-  const prompt = `Use the Stylebase ${title} component in the ${look} style. Install it with:\n${command}\n\nComponent source:\n${source}`
+  const prompt = `Use the Stylebase ${title} component. Install it with:\n${command}\n\nComponent source:\n${source}`
   const copyPrompt = useCopy(prompt)
   const copySource = useCopy(source)
 
@@ -463,11 +433,6 @@ function PreviewTools({
               <ViewIcon />
             </button>
             <div className="doc-view__sets">
-              <div className="doc-view__set">
-                <span>Style</span>
-                <StyleRadios />
-              </div>
-              <span className="stage-sep" aria-hidden="true" />
               <div className="doc-view__set">
                 <span>Theme</span>
                 <ThemeRadios />
@@ -548,14 +513,12 @@ export function ComponentPage({
   name: string
   sources: Sources
 }) {
-  const picked = useLook()
-  const look = sources.classic ? picked : "clean"
   const doc = docFor(name)
-  const page = doc.looks[look]
-  const Demo = demoFor(name)?.[look]
+  const page = doc.looks.clean
+  const Demo = demoFor(name)?.clean
   const [tab, setTab] = React.useState<"preview" | "code">("preview")
   const [run, setRun] = React.useState(0)
-  const command = addCommand(name, look)
+  const command = addCommand(name)
   const copyCommand = useCopy(command)
 
   return (
@@ -614,24 +577,20 @@ export function ComponentPage({
           </div>
           <PreviewTools
             title={doc.title}
-            look={look}
             command={command}
-            source={sources[look] ?? sources.clean}
+            source={sources.clean}
             preview={tab === "preview"}
             reset={() => setRun(run + 1)}
           />
         </div>
         {tab === "preview" ? (
           <div className="stage">
-            <div className="stage__look" key={`${look}-${run}`}>
+            <div className="stage__look" key={run}>
               {Demo && <Demo />}
             </div>
           </div>
         ) : (
-          <CodeBlock
-            code={sources[look] ?? sources.clean}
-            file={`${item(name, look)}.tsx`}
-          />
+          <CodeBlock code={sources.clean} file={`${name}.tsx`} />
         )}
       </section>
 
@@ -640,7 +599,6 @@ export function ComponentPage({
           key={section.h2}
           title={section.h2}
           name={name}
-          look={look}
           sources={sources}
           blocks={section.blocks}
         />

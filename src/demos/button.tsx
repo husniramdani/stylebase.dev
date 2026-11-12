@@ -8,7 +8,6 @@ import {
 } from "react"
 
 import { Button as Clean } from "../../registry/stylebase/ui/button"
-import { Button as Classic } from "../../registry/stylebase/ui/button-classic"
 
 // The preview: three labelled rows (styles, icons and sizes, feedback and states).
 // Copy buttons flash "Copied", the upload button shows its loading state, then a check.
@@ -29,7 +28,13 @@ const css = `
 `
 
 function icons(strokeWidth: number) {
-  const Icon = ({ children, width = strokeWidth }: { children: ReactNode; width?: number }) => (
+  const Icon = ({
+    children,
+    width = strokeWidth,
+  }: {
+    children: ReactNode
+    width?: number
+  }) => (
     <svg
       viewBox="0 0 24 24"
       fill="none"
@@ -91,7 +96,13 @@ function icons(strokeWidth: number) {
 }
 
 /** Holds the width of the button it wraps, so a shorter label never shifts its neighbours */
-function Slot({ children, lock = true }: { children: ReactNode; lock?: boolean }) {
+function Slot({
+  children,
+  lock = true,
+}: {
+  children: ReactNode
+  lock?: boolean
+}) {
   const ref = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
     const slot = ref.current
@@ -141,7 +152,11 @@ function demo(Button: typeof Clean, strokeWidth: number): ComponentType {
       timer.current = window.setTimeout(() => setUpload("done"), 1800)
     }
     const status =
-      upload === "loading" ? "Uploading…" : upload === "done" ? "Upload complete" : " "
+      upload === "loading"
+        ? "Uploading…"
+        : upload === "done"
+          ? "Upload complete"
+          : " "
 
     return (
       <div className="button-demo">
@@ -193,7 +208,11 @@ function demo(Button: typeof Clean, strokeWidth: number): ComponentType {
                 <Button iconRight={<I.Arrow />}>Continue</Button>
               </Slot>
               <Slot>
-                <Button variant="ghost" icon={<I.Dots />} aria-label="More options" />
+                <Button
+                  variant="ghost"
+                  icon={<I.Dots />}
+                  aria-label="More options"
+                />
               </Slot>
               <Slot>
                 <Button variant="secondary" size="lg">
@@ -210,7 +229,9 @@ function demo(Button: typeof Clean, strokeWidth: number): ComponentType {
                   variant="secondary"
                   icon={linkCopied ? <I.Check /> : <I.Copy />}
                   onClick={() => {
-                    navigator.clipboard?.writeText(location.href).catch(() => {})
+                    navigator.clipboard
+                      ?.writeText(location.href)
+                      .catch(() => {})
                     copyLink()
                   }}
                 >
@@ -253,5 +274,4 @@ function demo(Button: typeof Clean, strokeWidth: number): ComponentType {
 
 export default {
   clean: demo(Clean, 1.6),
-  classic: demo(Classic, 1.75),
 }

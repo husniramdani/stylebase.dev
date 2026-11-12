@@ -4,7 +4,6 @@ import {
   NotificationStack as Clean,
   type Notice,
 } from "../../registry/stylebase/ui/notification-stack"
-import { NotificationStack as Classic } from "../../registry/stylebase/ui/notification-stack-classic"
 
 // The preview: three stacked notices. Dismissing the last one brings the
 // stack back after a moment.
@@ -69,5 +68,4 @@ function demo(NotificationStack: typeof Clean): ComponentType {
 
 export default {
   clean: demo(Clean),
-  classic: demo(Classic),
 }

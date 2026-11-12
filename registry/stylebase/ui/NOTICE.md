@@ -1,4 +1,4 @@
-Switch, and the other components that come in a Clean and a Classic file, are adapted from MIT-licensed source:
+Switch, Button and the other single-file components here, which keep their CSS inside the file, are adapted from MIT-licensed source:
 
 MIT License
 

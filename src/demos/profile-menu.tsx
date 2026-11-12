@@ -1,7 +1,6 @@
 import type { ComponentType } from "react"
 
 import { ProfileMenu as Clean } from "../../registry/stylebase/ui/profile-menu"
-import { ProfileMenu as Classic } from "../../registry/stylebase/ui/profile-menu-classic"
 
 const css = `
 .profile-demo { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; width: 100%; }
@@ -28,4 +27,4 @@ function demo(ProfileMenu: typeof Clean): ComponentType {
   }
 }
 
-export default { clean: demo(Clean), classic: demo(Classic) }
+export default { clean: demo(Clean) }

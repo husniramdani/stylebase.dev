@@ -8,7 +8,6 @@ import {
   SidebarChevronIcon,
 } from "@/components/doc-icons"
 import { IconButton, Link, subtle } from "@/components/docs"
-import { StyleMenu } from "@/components/style-switch"
 import { useTheme } from "@/components/theme-provider"
 import { navigate, usePathname } from "@/lib/router"
 import { cn } from "@/lib/utils"
@@ -149,11 +148,6 @@ function Sidebar({
               key={group}
               className={cn(isComponents && "docs-sidebar__components")}
             >
-              {isComponents && (
-                <div className="docs-sidebar__style">
-                  <StyleMenu />
-                </div>
-              )}
               <button
                 onClick={() =>
                   setClosed(

@@ -1,7 +1,6 @@
 import { useState, type ComponentType } from "react"
 
 import { DecisionInbox as Clean } from "../../registry/stylebase/ui/decision-inbox"
-import { DecisionInbox as Classic } from "../../registry/stylebase/ui/decision-inbox-classic"
 
 const css = `
 .decision-demo { grid-template-columns: minmax(0px, 440px); place-content: center; width: 100%; display: grid; }
@@ -54,5 +53,4 @@ function demo(DecisionInbox: typeof Clean): ComponentType {
 
 export default {
   clean: demo(Clean),
-  classic: demo(Classic),
 }

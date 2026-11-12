@@ -1,7 +1,6 @@
 import type { ComponentType } from "react"
 
 import { ChangeSummary as Clean } from "../../registry/stylebase/ui/change-summary"
-import { ChangeSummary as Classic } from "../../registry/stylebase/ui/change-summary-classic"
 
 const css = `
 .change-demo { grid-template-columns: minmax(0px, 480px); place-content: center; width: 100%; display: grid; }
@@ -45,4 +44,4 @@ function demo(ChangeSummary: typeof Clean): ComponentType {
   }
 }
 
-export default { clean: demo(Clean), classic: demo(Classic) }
+export default { clean: demo(Clean) }

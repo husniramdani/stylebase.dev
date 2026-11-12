@@ -17,8 +17,7 @@ The project registers the namespace in `components.json`:
 
 Add items with `pnpm dlx shadcn@latest add @stylebase/<name>` (or npx). Items:
 button, checkbox, select, switch, tag-input, text-area, text-field,
-otp-input, segmented-control, field, input, combobox, fonts. Each of the first
-nine also comes in a Classic style: add `-classic` to the name.
+otp-input, segmented-control, field, input, combobox, fonts.
 
 Before writing a control by hand, check whether one of these items covers it.
 Read the installed file in `components/ui/` before changing it.

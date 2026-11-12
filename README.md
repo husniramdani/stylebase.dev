@@ -14,9 +14,9 @@ The Stylebase shadcn/ui registry: shadcn/ui on Base UI with its own tokens. The 
 | `checkbox`, `switch`, `segmented-control` | Choices and toggles. |
 | `tag-input`, `otp-input` | Several values as chips, and one-time codes. |
 | `field`, `input`, `combobox` | Base UI pieces: a label, description and error around any control, a plain input, and a searchable multi-select. |
-
-Every item in the first five rows also comes in a Classic style: add `-classic` to the name (`button-classic`). Each is one file with its CSS inside and needs only React 19.
 | `skill` | A SKILL.md that teaches coding agents the tokens, components and rules. Installs to `.agents/skills/stylebase/`. |
+
+Each item in the `button` to `tag-input` rows is one file with its CSS inside and needs only React 19.
 
 ## Theming
 
@@ -34,7 +34,7 @@ pnpm build             # registry:build + typecheck + vite build into dist/ (wha
 pnpm preview           # serve dist/
 ```
 
-Add a component: put the Clean and Classic files in `registry/stylebase/ui/` (`<name>.tsx`, `<name>-classic.tsx`) and add both to `registry.json`. Its docs page reads the copy from `src/docs/<name>.json` and the preview from `src/demos/<name>.tsx`; add a page in `src/pages/` and list it in `src/routes.ts`.
+Add a component: put its file in `registry/stylebase/ui/<name>.tsx` and add it to `registry.json`. Its docs page reads the copy from `src/docs/<name>.json` and the preview from `src/demos/<name>.tsx`; add a page in `src/pages/` and list it in `src/routes.ts`.
 
 ## Use in a project
 

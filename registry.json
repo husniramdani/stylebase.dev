@@ -310,18 +310,6 @@
       ]
     },
     {
-      "name": "checkbox-classic",
-      "type": "registry:ui",
-      "title": "Checkbox (Classic)",
-      "description": "A real checkbox with a label and a second line, a some-of-them state for Select all, an error and a card row – the check draws itself.",
-      "files": [
-        {
-          "path": "registry/stylebase/ui/checkbox-classic.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
@@ -329,18 +317,6 @@
       "files": [
         {
           "path": "registry/stylebase/ui/select.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "select-classic",
-      "type": "registry:ui",
-      "title": "Select (Classic)",
-      "description": "Pick one option in the Text Field's look – icons and a second line per option, a gliding highlight, type-ahead and a list that never gets cut off.",
-      "files": [
-        {
-          "path": "registry/stylebase/ui/select-classic.tsx",
           "type": "registry:ui"
         }
       ]
@@ -358,18 +334,6 @@
       ]
     },
     {
-      "name": "switch-classic",
-      "type": "registry:ui",
-      "title": "Switch (Classic)",
-      "description": "On or off for things that apply right away – label and second line, at the start or across a settings row, a thumb that stretches as you press it.",
-      "files": [
-        {
-          "path": "registry/stylebase/ui/switch-classic.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "tag-input",
       "type": "registry:ui",
       "title": "Tag Input",
@@ -377,18 +341,6 @@
       "files": [
         {
           "path": "registry/stylebase/ui/tag-input.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "tag-input-classic",
-      "type": "registry:ui",
-      "title": "Tag Input (Classic)",
-      "description": "Several values in one field as chips – paste a whole list, a check per value, duplicates flash, Backspace and arrow keys to edit.",
-      "files": [
-        {
-          "path": "registry/stylebase/ui/tag-input-classic.tsx",
           "type": "registry:ui"
         }
       ]
@@ -406,18 +358,6 @@
       ]
     },
     {
-      "name": "text-area-classic",
-      "type": "registry:ui",
-      "title": "Text Area (Classic)",
-      "description": "The multi-line twin of the Text Field – grows with the text, a character count, a button for more room and ⌘ Enter to send.",
-      "files": [
-        {
-          "path": "registry/stylebase/ui/text-area-classic.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "text-field",
       "type": "registry:ui",
       "title": "Text Field",
@@ -425,18 +365,6 @@
       "files": [
         {
           "path": "registry/stylebase/ui/text-field.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "text-field-classic",
-      "type": "registry:ui",
-      "title": "Text Field (Classic)",
-      "description": "One input for every form – label, hint and error in place, prefix and suffix, clear, show-password and copy buttons, a character count.",
-      "files": [
-        {
-          "path": "registry/stylebase/ui/text-field-classic.tsx",
           "type": "registry:ui"
         }
       ]
@@ -454,18 +382,6 @@
       ]
     },
     {
-      "name": "otp-input-classic",
-      "type": "registry:ui",
-      "title": "OTP Input (Classic)",
-      "description": "The verification code field done right – a gliding focus ring, paste and SMS autofill, a calm shake on errors and a morph into Verified.",
-      "files": [
-        {
-          "path": "registry/stylebase/ui/otp-input-classic.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "segmented-control",
       "type": "registry:ui",
       "title": "Segmented Control",
@@ -473,18 +389,6 @@
       "files": [
         {
           "path": "registry/stylebase/ui/segmented-control.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "segmented-control-classic",
-      "type": "registry:ui",
-      "title": "Segmented Control (Classic)",
-      "description": "Switch between two to six options – a raised pill or underline that glides, stretches a little and can be dragged across, with icons, counts and badges.",
-      "files": [
-        {
-          "path": "registry/stylebase/ui/segmented-control-classic.tsx",
           "type": "registry:ui"
         }
       ]
@@ -502,18 +406,6 @@
       ]
     },
     {
-      "name": "button-classic",
-      "type": "registry:ui",
-      "title": "Button (Classic)",
-      "description": "Primary, secondary, ghost and destructive buttons with icons, sizes and a shimmering loading state.",
-      "files": [
-        {
-          "path": "registry/stylebase/ui/button-classic.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "reaction-bar",
       "type": "registry:ui",
       "title": "Reaction Bar",
@@ -521,18 +413,6 @@
       "files": [
         {
           "path": "registry/stylebase/ui/reaction-bar.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "reaction-bar-classic",
-      "type": "registry:ui",
-      "title": "Reaction Bar (Classic)",
-      "description": "Like, comment, repost and share in one pill – icons pop and fill, counts roll in digit by digit.",
-      "files": [
-        {
-          "path": "registry/stylebase/ui/reaction-bar-classic.tsx",
           "type": "registry:ui"
         }
       ]
@@ -550,18 +430,6 @@
       ]
     },
     {
-      "name": "profile-menu-classic",
-      "type": "registry:ui",
-      "title": "Profile Menu (Classic)",
-      "description": "Account card with the signed-in user, menu actions and profile setup progress.",
-      "files": [
-        {
-          "path": "registry/stylebase/ui/profile-menu-classic.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "decision-inbox",
       "type": "registry:ui",
       "title": "Decision Inbox",
@@ -569,18 +437,6 @@
       "files": [
         {
           "path": "registry/stylebase/ui/decision-inbox.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "decision-inbox-classic",
-      "type": "registry:ui",
-      "title": "Decision Inbox (Classic)",
-      "description": "Open decisions with two quick answers each – answered ones confirm and fold away.",
-      "files": [
-        {
-          "path": "registry/stylebase/ui/decision-inbox-classic.tsx",
           "type": "registry:ui"
         }
       ]
@@ -598,18 +454,6 @@
       ]
     },
     {
-      "name": "filter-menu-classic",
-      "type": "registry:ui",
-      "title": "Filter Menu (Classic)",
-      "description": "Grouped filters with removable chips, collapsible checkbox groups, Clear all and full keyboard control.",
-      "files": [
-        {
-          "path": "registry/stylebase/ui/filter-menu-classic.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "change-summary",
       "type": "registry:ui",
       "title": "Change Summary",
@@ -622,18 +466,6 @@
       ]
     },
     {
-      "name": "change-summary-classic",
-      "type": "registry:ui",
-      "title": "Change Summary (Classic)",
-      "description": "What moved since last time – one metric per row with a colored trend.",
-      "files": [
-        {
-          "path": "registry/stylebase/ui/change-summary-classic.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "notification-stack",
       "type": "registry:ui",
       "title": "Notification Stack",
@@ -641,18 +473,6 @@
       "files": [
         {
           "path": "registry/stylebase/ui/notification-stack.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "notification-stack-classic",
-      "type": "registry:ui",
-      "title": "Notification Stack (Classic)",
-      "description": "Notice cards stacked behind each other – dismiss the front one to reveal the next.",
-      "files": [
-        {
-          "path": "registry/stylebase/ui/notification-stack-classic.tsx",
           "type": "registry:ui"
         }
       ]
