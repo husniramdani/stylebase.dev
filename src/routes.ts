@@ -14,6 +14,7 @@ import DecisionInboxPage from "@/pages/decision-inbox"
 import NotificationStackPage from "@/pages/notification-stack"
 import OTPInputPage from "@/pages/otp-input"
 import ProfileMenuPage from "@/pages/profile-menu"
+import ProgressTrackerPage from "@/pages/progress-tracker"
 import RadiusPage from "@/pages/radius"
 import ReactionBarPage from "@/pages/reaction-bar"
 import SegmentedControlPage from "@/pages/segmented-control"
@@ -189,6 +190,13 @@ export const routes: Route[] = [
     title: "Change Summary",
     group: "Components",
     page: ChangeSummaryPage,
+    ported: true,
+  },
+  {
+    path: "/components/progress-tracker",
+    title: "Progress Tracker",
+    group: "Components",
+    page: ProgressTrackerPage,
     ported: true,
   },
   {
