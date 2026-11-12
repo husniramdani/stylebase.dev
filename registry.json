@@ -778,6 +778,18 @@
       ]
     },
     {
+      "name": "shimmer-loader",
+      "type": "registry:ui",
+      "title": "Shimmer Loader",
+      "description": "Skeleton blocks that share one soft light sweep, plus shimmering text for “Thinking…” states.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/shimmer-loader.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",

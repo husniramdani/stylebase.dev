@@ -12,6 +12,7 @@ import ComboboxPage from "@/pages/combobox"
 import CommentThreadPage from "@/pages/comment-thread"
 import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
+import ShimmerLoaderPage from "@/pages/shimmer-loader"
 import DropdownMenuPage from "@/pages/dropdown-menu"
 import FilterMenuPage from "@/pages/filter-menu"
 import GridBackgroundPage from "@/pages/grid-background"
@@ -413,6 +414,13 @@ export const routes: Route[] = [
     title: "Number Ticker",
     group: "Motion",
     page: NumberTickerPage,
+    ported: true,
+  },
+  {
+    path: "/motion/shimmer-loader",
+    title: "Shimmer Loader",
+    group: "Motion",
+    page: ShimmerLoaderPage,
     ported: true,
   },
 ]

@@ -1,0 +1,305 @@
+{
+ "name": "shimmer-loader",
+ "title": "Shimmer Loader",
+ "section": "Motion",
+ "category": "Loaders",
+ "looks": {
+  "clean": {
+   "lead": "Skeleton blocks that share one soft light sweep, plus shimmering text for “Thinking…” states.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Placeholders while cards, lists or profiles load, shaped like the content that will arrive"
+        ],
+        [
+         "A shimmering status label while an AI answer or a long task is being generated"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Waits under ~300 ms – a flash of skeletons feels slower than showing nothing"
+        ],
+        [
+         "Progress you can measure; a progress bar tells the user how long is left"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Shimmer Loader with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { Skeleton, ShimmerText } from \"@/components/ui/shimmer-loader\";\n\nexport function PostSkeleton() {\n  return (\n    <div aria-busy=\"true\" className=\"flex items-center gap-3\">\n      <Skeleton circle width={36} />\n      <div className=\"grid gap-2\">\n        <Skeleton width={120} height={10} />\n        <Skeleton width={80} height={8} />\n      </div>\n    </div>\n  );\n}\n\nexport function Thinking() {\n  return <ShimmerText>Generating summary…</ShimmerText>;\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "ShimmerLoader",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "Skeleton · width"
+           }
+          ],
+          [
+           {
+            "code": "number | string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"100%\"",
+            "muted": true
+           }
+          ],
+          [
+           "Width – numbers are px, strings any CSS length"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Skeleton · height"
+           }
+          ],
+          [
+           {
+            "code": "number | string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "12",
+            "muted": true
+           }
+          ],
+          [
+           "Height – numbers are px"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Skeleton · radius"
+           }
+          ],
+          [
+           {
+            "code": "number | string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "6",
+            "muted": true
+           }
+          ],
+          [
+           "Corner radius"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Skeleton · circle"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Round shape that uses width for both sides, e.g. for avatars"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Skeleton · className / style"
+           }
+          ],
+          [
+           {
+            "code": "string / CSSProperties",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class or inline styles on the block"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "ShimmerText · children"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The label the highlight runs through"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "ShimmerText · duration"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "2",
+            "muted": true
+           }
+          ],
+          [
+           "Seconds for one pass of the highlight"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "ShimmerText · className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class – font size and weight are inherited"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Skeletons are aria-hidden – put aria-busy=\"true\" on the container that is loading"
+        ],
+        [
+         "ShimmerText stays real text, so screen readers read the label normally"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The skeleton highlight is pinned to the viewport, so all blocks share one sweep that travels across them together"
+        ],
+        [
+         "Reduced motion shows static placeholders and plain text"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Skeletons fill their container by default; set width for fixed shapes"
+        ],
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
