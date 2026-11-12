@@ -399,7 +399,8 @@ body {
 @media (width <= 860px) { .stage--block { padding-top: 28px; } }
 .stage__look { display: grid; place-items: inherit; width: 100%; min-width: 0; height: 100%; animation: look-in 0.32s ease backwards; }
 @keyframes look-in { from { opacity: 0; filter: blur(2px); } }
-@media (prefers-reduced-motion: reduce) { .stage__look { animation: none; } }
+/* Reduced motion stops every animation and transition, the same as the reference site */
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 0.01ms !important; animation: none !important; } }
 
 /* Component docs page */
 .doc__crumbs { display: flex; align-items: center; gap: 6px; height: 24px; color: var(--doc-muted); }
