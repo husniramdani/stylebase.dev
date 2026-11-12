@@ -579,6 +579,10 @@ body {
   position: relative; width: 100%; min-width: 0; min-height: 230px; aspect-ratio: 16 / 10; overflow: hidden;
   border-radius: calc(14px - var(--card-inset)); background: var(--doc-preview); box-shadow: inset 0 0 0 1px var(--doc-card-stroke);
 }
+.doc-card__tag {
+  position: absolute; top: 10.5px; left: 10.5px; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px;
+  background: var(--doc-card); color: var(--doc-muted); box-shadow: 0 0 0 1px var(--doc-border-soft); font-size: 11px; font-weight: 500; line-height: 18.571px;
+}
 .doc-card__preview { display: grid; place-items: center; height: 100%; padding: 48px 24px; pointer-events: none; animation: look-in 0.32s ease backwards; }
 .doc-card__footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 4px 10px 11.5px; }
 .doc-card__info { min-width: 0; border-radius: 6px; }

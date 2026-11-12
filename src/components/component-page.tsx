@@ -241,6 +241,7 @@ function RelatedCard({ name }: { name: string }) {
             <Demo />
           </div>
         )}
+        <span className="doc-card__tag">{doc.category}</span>
       </div>
       <div className="doc-card__footer">
         <Link href={pathFor(doc)} className="doc-card__info">
