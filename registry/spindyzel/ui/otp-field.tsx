@@ -30,7 +30,7 @@ function OTPFieldInput({ className, ...props }: OTPFieldPrimitive.Input.Props) {
     <OTPFieldPrimitive.Input
       data-slot="otp-field-input"
       className={cn(
-        "size-10 h-11 rounded-lg bg-card text-center text-[15px] font-medium text-foreground tabular-nums caret-ring shadow-card transition-[box-shadow,background-color,color] duration-200 outline-none hover:shadow-card-hover focus:shadow-[0_0_0_1px_var(--ring),0_0_0_3px_color-mix(in_srgb,var(--ring)_25%,transparent)] disabled:cursor-not-allowed data-invalid:bg-destructive-soft data-invalid:text-destructive data-invalid:shadow-none",
+        "size-10 h-11 rounded-lg bg-surface text-center text-[15px] font-medium text-ink tabular-nums caret-focus shadow-card transition-[box-shadow,background-color,color] duration-200 outline-none hover:shadow-card-hover focus:shadow-[0_0_0_1px_var(--sui-focus),0_0_0_3px_color-mix(in_srgb,var(--sui-focus)_25%,transparent)] disabled:cursor-not-allowed data-invalid:bg-danger-soft data-invalid:text-danger data-invalid:shadow-none",
         className
       )}
       {...props}

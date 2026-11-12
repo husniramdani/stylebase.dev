@@ -62,7 +62,7 @@ function TagInput({
       data-slot="tag-input"
       data-disabled={disabled || undefined}
       className={cn(
-        "flex min-h-8 w-full flex-wrap items-center gap-1 rounded-lg bg-card px-1 py-[3px] text-[13px] shadow-card transition-shadow focus-within:shadow-card-focus hover:shadow-card-hover has-aria-invalid:shadow-[0_0_0_1px_color-mix(in_srgb,var(--destructive)_55%,transparent)] data-disabled:cursor-not-allowed data-disabled:opacity-55",
+        "flex min-h-8 w-full flex-wrap items-center gap-1 rounded-lg bg-surface px-1 py-[3px] text-[13px] shadow-card transition-shadow focus-within:shadow-card-focus hover:shadow-card-hover has-aria-invalid:shadow-[0_0_0_1px_color-mix(in_srgb,var(--sui-danger)_55%,transparent)] data-disabled:cursor-not-allowed data-disabled:opacity-55",
         className
       )}
     >
@@ -80,7 +80,7 @@ function TagInput({
         <span
           key={tag}
           data-slot="tag-input-tag"
-          className="flex h-6 max-w-full items-center gap-1 rounded-sm bg-[color-mix(in_srgb,var(--foreground)_4.5%,transparent)] pl-2 text-[12.5px] text-foreground shadow-[inset_0_0_0_0.5px_var(--border)]"
+          className="flex h-6 max-w-full items-center gap-1 rounded-sm bg-[color-mix(in_srgb,var(--sui-ink)_4.5%,transparent)] pl-2 text-[12.5px] text-ink shadow-[inset_0_0_0_0.5px_var(--sui-border)]"
         >
           <span className="truncate">{tag}</span>
           <button
@@ -88,7 +88,7 @@ function TagInput({
             disabled={disabled}
             aria-label={`Remove ${tag}`}
             onClick={() => update(tags.filter((t) => t !== tag))}
-            className="mr-0.5 grid size-[18px] place-items-center rounded-[4px] text-muted-foreground transition-colors outline-none hover:bg-[color-mix(in_srgb,var(--foreground)_10%,transparent)] hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring [&_svg]:size-3"
+            className="mr-0.5 grid size-[18px] place-items-center rounded-[4px] text-muted transition-colors outline-none hover:bg-[color-mix(in_srgb,var(--sui-ink)_10%,transparent)] hover:text-ink focus-visible:outline-2 focus-visible:outline-focus [&_svg]:size-3"
           >
             <XIcon />
           </button>
@@ -121,7 +121,7 @@ function TagInput({
             update(tags.slice(0, -1))
           }
         }}
-        className="h-6 min-w-16 flex-1 bg-transparent px-1.5 text-[13px] text-foreground outline-none placeholder:text-placeholder disabled:cursor-not-allowed aria-disabled:min-w-4 aria-disabled:caret-transparent pointer-coarse:text-base"
+        className="h-6 min-w-16 flex-1 bg-transparent px-1.5 text-[13px] text-ink outline-none placeholder:text-placeholder disabled:cursor-not-allowed aria-disabled:min-w-4 aria-disabled:caret-transparent pointer-coarse:text-base"
       />
     </div>
   )

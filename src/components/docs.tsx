@@ -34,7 +34,7 @@ export function CodeBlock({ children }: { children: string }) {
   const [copied, setCopied] = React.useState(false)
 
   return (
-    <div className="flex max-w-full items-center gap-2 rounded-lg bg-muted py-1 pr-1 pl-3 shadow-[inset_0_0_0_0.5px_var(--border)]">
+    <div className="flex max-w-full items-center gap-2 rounded-lg bg-subtle py-1 pr-1 pl-3 shadow-[inset_0_0_0_0.5px_var(--sui-border)]">
       <code className="min-w-0 flex-1 [scrollbar-width:none] overflow-x-auto font-mono text-xs whitespace-nowrap">
         {children}
       </code>
@@ -75,7 +75,7 @@ export function Page({
           {title ?? meta?.title}
         </h1>
         {(description ?? meta?.description) && (
-          <p className="max-w-xl text-muted-foreground">
+          <p className="max-w-xl text-muted">
             {description ?? meta?.description}
           </p>
         )}
@@ -101,10 +101,10 @@ export function Example({
 }) {
   return (
     <section className="flex flex-col gap-2.5">
-      <h2 className="text-xs font-medium text-muted-foreground">{title}</h2>
+      <h2 className="text-xs font-medium text-muted">{title}</h2>
       <div
         className={cn(
-          "flex min-h-28 flex-wrap items-center gap-3 rounded-xl bg-card p-6 shadow-card",
+          "flex min-h-28 flex-wrap items-center gap-3 rounded-xl bg-surface p-6 shadow-card",
           className
         )}
       >
@@ -133,14 +133,14 @@ export function Section({
 // Body text for written pages: paragraphs, lists and inline code.
 export function Prose({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 leading-relaxed text-muted-foreground [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:py-px [&_code]:font-mono [&_code]:text-xs [&_code]:whitespace-nowrap [&_code]:text-foreground [&_li]:pl-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-medium [&_strong]:text-foreground [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5 [&_ul]:marker:text-border-strong">
+    <div className="flex flex-col gap-3 leading-relaxed text-muted [&_code]:rounded [&_code]:bg-subtle [&_code]:px-1 [&_code]:py-px [&_code]:font-mono [&_code]:text-xs [&_code]:whitespace-nowrap [&_code]:text-ink [&_li]:pl-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-medium [&_strong]:text-ink [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5 [&_ul]:marker:text-border-strong">
       {children}
     </div>
   )
 }
 
 // Secondary text in token lists: section labels, token names and values.
-export const subtle = "text-foreground/[0.62] dark:text-foreground/[0.57]"
+export const subtle = "text-ink/[0.62] dark:text-ink/[0.57]"
 
 // Hairline ring for previews inside token lists.
 export const hairline =
@@ -161,7 +161,7 @@ export function TokenList({
       )}
       <div
         className={cn(
-          "overflow-hidden rounded-[12px] bg-card p-[3px] shadow-[0_0_0_1px_rgba(10,10,10,0.055),0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#19191b] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.05),0_1px_2px_rgba(0,0,0,0.03)]",
+          "overflow-hidden rounded-[12px] bg-surface p-[3px] shadow-[0_0_0_1px_rgba(10,10,10,0.055),0_1px_2px_rgba(0,0,0,0.03)] dark:bg-[#19191b] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.05),0_1px_2px_rgba(0,0,0,0.03)]",
           React.Children.count(children) > 2 &&
             "[&>*:nth-child(even)]:bg-black/[0.024] dark:[&>*:nth-child(even)]:bg-white/[0.03]"
         )}
@@ -197,7 +197,7 @@ export function TokenRow({
         <span
           title={value}
           className={cn(
-            "max-w-28 truncate text-right sm:max-w-60 text-xs leading-[inherit]",
+            "max-w-28 truncate text-right text-xs leading-[inherit] sm:max-w-60",
             subtle
           )}
         >

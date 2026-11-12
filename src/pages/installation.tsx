@@ -47,7 +47,7 @@ export default function InstallationPage() {
         <ol className="flex flex-col gap-5">
           {steps.map((step, index) => (
             <li key={step.title} className="flex gap-3">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium tabular-nums">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-subtle text-xs font-medium tabular-nums">
                 {index + 1}
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-2">

@@ -73,7 +73,7 @@ const countCode = `export function Reply() {
         onChange={(event) => setText(event.target.value)}
         maxLength={280}
       />
-      <p className="text-xs text-muted-foreground">{text.length} / 280</p>
+      <p className="text-xs text-muted">{text.length} / 280</p>
     </div>
   )
 }

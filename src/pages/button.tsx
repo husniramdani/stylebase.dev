@@ -138,8 +138,8 @@ export default function ButtonPage() {
             <>
               To go to another page, use a link. If it must look like a button,
               keep the button and render an anchor with{" "}
-              <code className="font-sans text-foreground">render</code> (see the
-              link example below).
+              <code className="font-sans text-ink">render</code> (see the link
+              example below).
             </>,
             "To switch between a few options, use a Segmented Control. To turn a setting on or off, use a Switch.",
           ]}
@@ -241,7 +241,7 @@ export default function ButtonPage() {
           items={[
             "Renders a native <button>, so focus, keyboard and form submission work without extra code.",
             "Icon-only buttons have no visible text: give each one an aria-label.",
-            "Keyboard focus shows a 2px ring in --sui-ring. Pointer clicks don't show it.",
+            "Keyboard focus shows a 2px ring in --sui-focus. Pointer clicks don't show it.",
             "aria-invalid adds a red ring, for a button that triggers a form with errors.",
           ]}
         />

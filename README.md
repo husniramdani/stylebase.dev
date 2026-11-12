@@ -18,7 +18,7 @@ The Spindyzel shadcn/ui registry: shadcn/ui on Base UI with its own tokens. The 
 
 ## Theming
 
-Every value is a `--sui-*` token (short for Stylebase UI), and each one drives the Tailwind class with the same name: `--sui-card` → `bg-card`, plus `--sui-font` and `--sui-radius`. shadcn's variables (`--background`, `--primary`, …) read from them. Override tokens in your CSS to theme a project; see stylebase.dev/docs/theming.
+Every value is a `--sui-*` token (short for Stylebase UI), and each one drives the Tailwind class with the same name: `--sui-surface` → `bg-surface`, plus `--sui-font` and `--sui-radius-sm`, `--sui-radius`, `--sui-radius-lg`. shadcn's variables (`--background`, `--primary`, …) read from them. Override tokens in your CSS to theme a project; see stylebase.dev/docs/theming.
 
 The tokens are defined in `registry.json` (the `style` item) and mirrored in `src/index.css` for the docs site.
 

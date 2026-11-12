@@ -322,7 +322,7 @@ export default function SegmentedControlPage() {
             "The control is a group of native buttons. Each option has aria-pressed, so screen readers read it as a toggle button that is pressed or not.",
             "Name the group with aria-label or aria-labelledby, so people know what the options choose.",
             "Icon-only options have no visible text: give each one an aria-label.",
-            "Keyboard focus shows a 2px outline in --sui-ring inside the option. Pointer clicks don't show it.",
+            "Keyboard focus shows a 2px outline in --sui-focus inside the option. Pointer clicks don't show it.",
             "Arrow keys only move focus. The active option changes on Enter, Space or a click.",
           ]}
         />

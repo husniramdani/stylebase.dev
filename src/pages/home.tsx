@@ -73,9 +73,9 @@ export default function HomePage() {
             together in any project that installed the style first.
           </p>
         </Prose>
-        <div className="overflow-hidden rounded-xl bg-card shadow-card">
+        <div className="overflow-hidden rounded-xl bg-surface shadow-card">
           <table className="w-full text-left">
-            <thead className="bg-muted">
+            <thead className="bg-subtle">
               <tr>
                 <th className="w-36 px-4 py-2.5 font-medium">Group</th>
                 <th className="px-4 py-2.5 font-medium">Pages</th>
@@ -85,13 +85,13 @@ export default function HomePage() {
               {categories.map(([group, paths]) => (
                 <tr key={group} className="border-t align-top">
                   <td className="px-4 py-3 font-medium">{group}</td>
-                  <td className="px-4 py-3 leading-relaxed text-muted-foreground">
+                  <td className="px-4 py-3 leading-relaxed text-muted">
                     {paths.map((path, index) => (
                       <span key={path}>
                         {index > 0 && ", "}
                         <Link
                           href={path}
-                          className="transition-colors hover:text-foreground hover:underline"
+                          className="transition-colors hover:text-ink hover:underline"
                         >
                           {title(path)}
                         </Link>
@@ -130,10 +130,10 @@ export default function HomePage() {
             <Link
               key={href}
               href={href}
-              className="flex flex-col gap-1 rounded-xl bg-card p-4 shadow-card transition-shadow hover:shadow-card-hover"
+              className="flex flex-col gap-1 rounded-xl bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover"
             >
               <span className="font-medium">{label}</span>
-              <span className="text-muted-foreground">{text}</span>
+              <span className="text-muted">{text}</span>
             </Link>
           ))}
         </div>

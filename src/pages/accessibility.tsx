@@ -68,7 +68,7 @@ export default function AccessibilityPage() {
             together:
           </p>
         </Prose>
-        <pre className="overflow-x-auto rounded-lg bg-muted px-3 py-2.5 font-mono text-xs leading-relaxed shadow-[inset_0_0_0_0.5px_var(--border)]">
+        <pre className="overflow-x-auto rounded-lg bg-subtle px-3 py-2.5 font-mono text-xs leading-relaxed shadow-[inset_0_0_0_0.5px_var(--sui-border)]">
           {fieldExample}
         </pre>
         <Prose>
@@ -83,10 +83,10 @@ export default function AccessibilityPage() {
       <Section title="Color contrast">
         <Prose>
           <p>
-            <code>text-foreground</code> is well above the WCAG AA contrast
-            ratio in both themes. <code>text-muted-foreground</code> is softer,
-            about 3.3:1 on the light background, so use it for secondary text
-            such as hints and metadata, not for content people must read.
+            <code>text-ink</code> is well above the WCAG AA contrast ratio in
+            both themes. <code>text-muted</code> is softer, about 3.3:1 on the
+            light background, so use it for secondary text such as hints and
+            metadata, not for content people must read.
           </p>
           <p>
             Don't rely on color alone for status. Pair the status colors with a

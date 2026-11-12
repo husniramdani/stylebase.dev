@@ -41,7 +41,7 @@ function SidebarIcon() {
 }
 
 const toggleClass =
-  "text-muted-foreground hover:bg-transparent hover:text-foreground [&_svg]:size-4"
+  "text-muted hover:bg-transparent hover:text-ink [&_svg]:size-4"
 
 function Logo() {
   return (
@@ -61,16 +61,16 @@ function Logo() {
 function ThemeSwitch() {
   const { setTheme } = useTheme()
   const option =
-    "flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground [&_svg]:size-3.5"
+    "flex size-6 items-center justify-center rounded-full text-muted transition-colors hover:text-ink [&_svg]:size-3.5"
 
   return (
-    <div className="flex rounded-full bg-muted p-0.5 shadow-[inset_0_0_0_0.5px_var(--border)]">
+    <div className="flex rounded-full bg-subtle p-0.5 shadow-[inset_0_0_0_0.5px_var(--sui-border)]">
       <button
         aria-label="Light theme"
         onClick={() => setTheme("light")}
         className={cn(
           option,
-          "bg-card text-foreground shadow-card dark:bg-transparent dark:text-muted-foreground dark:shadow-none"
+          "bg-surface text-ink shadow-card dark:bg-transparent dark:text-muted dark:shadow-none"
         )}
       >
         <SunIcon />
@@ -78,10 +78,7 @@ function ThemeSwitch() {
       <button
         aria-label="Dark theme"
         onClick={() => setTheme("dark")}
-        className={cn(
-          option,
-          "dark:bg-card dark:text-foreground dark:shadow-card"
-        )}
+        className={cn(option, "dark:bg-surface dark:text-ink dark:shadow-card")}
       >
         <MoonIcon />
       </button>
@@ -120,8 +117,8 @@ function Sidebar({
           <SidebarIcon />
         </Button>
       </div>
-      <label className="flex h-8 items-center gap-2 rounded-lg bg-card px-2.5 shadow-card">
-        <SearchIcon className="size-3.5 shrink-0 text-muted-foreground" />
+      <label className="flex h-8 items-center gap-2 rounded-lg bg-surface px-2.5 shadow-card">
+        <SearchIcon className="size-3.5 shrink-0 text-muted" />
         <input
           ref={searchRef}
           value={query}
@@ -137,9 +134,9 @@ function Sidebar({
           placeholder="Search..."
           className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-placeholder"
         />
-        <kbd className="flex gap-0.5 font-sans text-[11px] text-muted-foreground">
-          <span className="rounded bg-muted px-1">⌘</span>
-          <span className="rounded bg-muted px-1">K</span>
+        <kbd className="flex gap-0.5 font-sans text-[11px] text-muted">
+          <span className="rounded bg-subtle px-1">⌘</span>
+          <span className="rounded bg-subtle px-1">K</span>
         </kbd>
       </label>
       <nav className="-mx-1 flex flex-col gap-3 overflow-y-auto px-1 pb-4">
@@ -161,14 +158,14 @@ function Sidebar({
                 }
                 aria-expanded={open}
                 className={cn(
-                  "flex h-7 w-full items-center gap-2 rounded-lg px-2 text-muted-foreground transition-colors hover:text-foreground",
-                  isComponents && "font-medium text-foreground"
+                  "flex h-7 w-full items-center gap-2 rounded-lg px-2 text-muted transition-colors hover:text-ink",
+                  isComponents && "font-medium text-ink"
                 )}
               >
                 <Icon className="size-4 shrink-0 opacity-70" />
                 {group}
                 {isComponents && (
-                  <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                  <span className="text-xs font-normal text-muted tabular-nums">
                     {items.length}
                   </span>
                 )}
@@ -187,7 +184,7 @@ function Sidebar({
                       href={r.path}
                       onClick={onNavigate}
                       aria-current={r.path === pathname ? "page" : undefined}
-                      className="flex h-7 items-center rounded-lg pr-2 pl-8 text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-foreground"
+                      className="flex h-7 items-center rounded-lg pr-2 pl-8 text-muted transition-colors hover:text-ink aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-ink"
                     >
                       {r.title}
                     </Link>
@@ -224,7 +221,7 @@ function PageLinks({ pathname }: { pathname: string }) {
   const previous = routes[index - 1]
   const next = routes[index + 1]
   const link = cn(
-    "flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 transition-colors duration-150 hover:bg-sidebar-accent hover:text-foreground",
+    "flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 transition-colors duration-150 hover:bg-sidebar-accent hover:text-ink",
     subtle
   )
 
@@ -347,7 +344,7 @@ export default function App() {
                       {route.group}
                     </span>
                     <Caret flip />
-                    <span className="text-foreground">{route.title}</span>
+                    <span className="text-ink">{route.title}</span>
                   </nav>
                 )}
                 <Current />
@@ -356,7 +353,7 @@ export default function App() {
             ) : (
               <div className="flex flex-col gap-2">
                 <h1 className="text-xl font-semibold">Page not found</h1>
-                <Link href="/" className="text-muted-foreground underline">
+                <Link href="/" className="text-muted underline">
                   Back to the introduction
                 </Link>
               </div>

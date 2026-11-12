@@ -355,7 +355,7 @@ export default function OTPFieldPage() {
             "The field is a group of native inputs. Only one box is in the tab order, so Tab enters and leaves the field in one step.",
             "Name the field with a <label> that points at its id, or with FieldLabel inside a Field. The first box takes that label.",
             "Inside a Field with invalid set, every box gets aria-invalid and a soft red fill. Show the reason with FieldError.",
-            "The focused box shows a 1px ring in --sui-ring with a soft halo, for both keyboard and pointer focus.",
+            "The focused box shows a 1px ring in --sui-focus with a soft halo, for both keyboard and pointer focus.",
             'autoComplete="one-time-code" is on by default, so phones can fill a code from a text message.',
           ]}
         />

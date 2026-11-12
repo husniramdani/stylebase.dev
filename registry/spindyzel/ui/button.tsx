@@ -3,19 +3,19 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg text-[13px] leading-5 font-medium whitespace-nowrap transition-[background-color,color,box-shadow] outline-none select-none focus-visible:ring-2 focus-visible:ring-ring active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-2 aria-invalid:ring-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg text-[13px] leading-5 font-medium whitespace-nowrap transition-[background-color,color,box-shadow] outline-none select-none focus-visible:ring-2 focus-visible:ring-focus active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-2 aria-invalid:ring-danger [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        default: "bg-primary text-on-primary hover:bg-primary/80",
         outline:
-          "bg-card text-foreground shadow-card hover:shadow-card-hover aria-expanded:bg-muted [&_svg]:text-muted-foreground",
+          "bg-surface text-ink shadow-card hover:shadow-card-hover aria-expanded:bg-subtle [&_svg]:text-muted",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)] aria-expanded:bg-secondary",
+          "bg-subtle text-ink hover:bg-[color-mix(in_srgb,var(--sui-ink)_6%,transparent)] aria-expanded:bg-subtle",
         ghost:
-          "text-muted-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
+          "text-muted hover:bg-subtle hover:text-ink aria-expanded:bg-subtle aria-expanded:text-ink",
         destructive:
-          "bg-destructive-soft text-destructive hover:bg-[color-mix(in_srgb,var(--destructive)_16%,transparent)]",
+          "bg-danger-soft text-danger hover:bg-[color-mix(in_srgb,var(--sui-danger)_16%,transparent)]",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

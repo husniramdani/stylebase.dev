@@ -25,7 +25,7 @@ export default function ShadowsPage() {
             key={token}
             preview={
               <span
-                className="h-6 w-[30px] rounded-[7px] bg-card"
+                className="h-6 w-[30px] rounded-[7px] bg-surface"
                 style={{ boxShadow: `var(--sui-${token})` }}
               />
             }

@@ -19,7 +19,7 @@ function FieldLabel({ className, ...props }: FieldPrimitive.Label.Props) {
     <FieldPrimitive.Label
       data-slot="field-label"
       className={cn(
-        "flex items-baseline gap-1.5 font-medium text-foreground",
+        "flex items-baseline gap-1.5 font-medium text-ink",
         className
       )}
       {...props}
@@ -34,7 +34,7 @@ function FieldDescription({
   return (
     <FieldPrimitive.Description
       data-slot="field-description"
-      className={cn("text-xs text-muted-foreground", className)}
+      className={cn("text-xs text-muted", className)}
       {...props}
     />
   )
@@ -44,7 +44,7 @@ function FieldError({ className, ...props }: FieldPrimitive.Error.Props) {
   return (
     <FieldPrimitive.Error
       data-slot="field-error"
-      className={cn("text-xs text-destructive", className)}
+      className={cn("text-xs text-danger", className)}
       {...props}
     />
   )

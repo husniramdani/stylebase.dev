@@ -15,18 +15,17 @@ const groups: [string, [string, string, Kind][]][] = [
   [
     "Text",
     [
-      ["Foreground", "foreground", "text"],
-      ["Muted foreground", "muted-foreground", "text"],
+      ["Ink", "ink", "text"],
+      ["Muted", "muted", "text"],
       ["Placeholder", "placeholder", "text"],
     ],
   ],
   [
     "Surfaces",
     [
-      ["Background", "background", "fill"],
-      ["Card", "card", "fill"],
-      ["Muted", "muted", "fill"],
-      ["Popover", "popover", "fill"],
+      ["Surface", "surface", "fill"],
+      ["Subtle", "subtle", "fill"],
+      ["Overlay", "overlay", "fill"],
     ],
   ],
   [
@@ -40,13 +39,13 @@ const groups: [string, [string, string, Kind][]][] = [
     "Actions",
     [
       ["Primary", "primary", "fill"],
-      ["Primary foreground", "primary-foreground", "on"],
-      ["Ring", "ring", "fill"],
+      ["On primary", "on-primary", "on"],
+      ["Focus", "focus", "fill"],
     ],
   ],
   [
     "Status",
-    ["destructive", "warning", "success", "info"].flatMap((name) => {
+    ["danger", "warning", "success", "info"].flatMap((name) => {
       const label = name[0].toUpperCase() + name.slice(1)
       return [
         [label, name, "text"],
@@ -54,7 +53,20 @@ const groups: [string, [string, string, Kind][]][] = [
       ] as [string, string, Kind][]
     }),
   ],
-  ["Charts", [1, 2, 3, 4, 5].map((n) => [`Chart ${n}`, `chart-${n}`, "fill"])],
+  [
+    "Palette",
+    [
+      "blue",
+      "green",
+      "amber",
+      "orange",
+      "red",
+      "pink",
+      "purple",
+      "teal",
+      "cyan",
+    ].map((name) => [name[0].toUpperCase() + name.slice(1), name, "fill"]),
+  ],
 ]
 
 function Swatch({ name, kind }: { name: string; kind: Kind }) {
@@ -67,7 +79,7 @@ function Swatch({ name, kind }: { name: string; kind: Kind }) {
       <div
         className={cn(
           base,
-          kind === "text" ? "bg-card" : "bg-primary",
+          kind === "text" ? "bg-surface" : "bg-primary",
           hairline
         )}
         style={{ color }}
@@ -79,7 +91,7 @@ function Swatch({ name, kind }: { name: string; kind: Kind }) {
   if (kind === "border")
     return (
       <div
-        className={cn(base, "bg-card")}
+        className={cn(base, "bg-surface")}
         style={{ boxShadow: `inset 0 0 0 1px ${color}` }}
       />
     )

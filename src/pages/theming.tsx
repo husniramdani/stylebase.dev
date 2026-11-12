@@ -10,19 +10,18 @@ const tokens = [
         "--sui-font-jakarta, --sui-font-pixel",
         "Optional fonts from the fonts item",
       ],
-      [
-        "--sui-radius",
-        "Control corners; the other rounded-* sizes scale from it",
-      ],
+      ["--sui-radius-sm", "Chips and small inner parts (rounded-sm)"],
+      ["--sui-radius", "Buttons, fields and other controls (rounded-lg)"],
+      ["--sui-radius-lg", "Cards, menus and popups (rounded-xl)"],
     ],
   ],
   [
     "Surfaces",
     [
       ["--sui-background", "Page background"],
-      ["--sui-card", "Cards, fields and raised chips"],
-      ["--sui-popover", "Menus, selects and other floating layers"],
-      ["--sui-muted", "Subtle fills: hover rows, code, read-only fields"],
+      ["--sui-surface", "Cards, fields and raised chips"],
+      ["--sui-overlay", "Menus, selects and other floating layers"],
+      ["--sui-subtle", "Subtle fills: hover rows, code, read-only fields"],
       ["--sui-sidebar", "App sidebar background"],
       ["--sui-sidebar-accent", "Active item in the sidebar"],
     ],
@@ -30,13 +29,13 @@ const tokens = [
   [
     "Text",
     [
-      ["--sui-foreground", "Main text, labels and titles"],
-      ["--sui-muted-foreground", "Hints, descriptions and metadata"],
+      ["--sui-ink", "Main text, labels and titles"],
+      ["--sui-muted", "Hints, descriptions and metadata"],
       ["--sui-placeholder", "Placeholder text in fields"],
     ],
   ],
   [
-    "Lines",
+    "Borders",
     [
       ["--sui-border", "Hairline dividers and edges"],
       ["--sui-border-strong", "Control outlines, such as an empty checkbox"],
@@ -46,14 +45,14 @@ const tokens = [
     "Actions",
     [
       ["--sui-primary", "Primary buttons and checked controls"],
-      ["--sui-primary-foreground", "Text and icons on primary"],
-      ["--sui-ring", "Keyboard focus ring"],
+      ["--sui-on-primary", "Text and icons on primary"],
+      ["--sui-focus", "Keyboard focus ring"],
     ],
   ],
   [
     "Status",
     [
-      ["--sui-destructive", "Errors and destructive actions"],
+      ["--sui-danger", "Errors and destructive actions"],
       ["--sui-warning", "Warnings"],
       ["--sui-success", "Success"],
       ["--sui-info", "Neutral notices"],
@@ -63,7 +62,15 @@ const tokens = [
       ],
     ],
   ],
-  ["Charts", [["--sui-chart-1 … 5", "Data series colors"]]],
+  [
+    "Palette",
+    [
+      [
+        "--sui-blue, green, amber, orange, red, pink, purple, teal, cyan",
+        "Accent colors for avatars, tags, labels and charts, such as bg-blue. Charts 1 to 5 use blue, green, amber, purple and teal.",
+      ],
+    ],
+  ],
   [
     "Shadows",
     [
@@ -77,13 +84,13 @@ const tokens = [
 
 const example = `:root {
   --sui-primary: #3b5bdb;
-  --sui-ring: rgba(59, 91, 219, 0.6);
+  --sui-focus: rgba(59, 91, 219, 0.6);
   --sui-radius: 10px;
 }
 
 .dark {
   --sui-primary: #91a7ff;
-  --sui-primary-foreground: #10194d;
+  --sui-on-primary: #10194d;
 }`
 
 export default function ThemingPage() {
@@ -101,19 +108,25 @@ export default function ThemingPage() {
           </p>
           <p>
             Each token drives the Tailwind class with the same name:{" "}
-            <code>--sui-card</code> is <code>bg-card</code>,{" "}
-            <code>--sui-muted-foreground</code> is{" "}
-            <code>text-muted-foreground</code>. shadcn's own variables such as{" "}
-            <code>--background</code> and <code>--primary</code> read from them,
-            so any shadcn component you add picks up your theme too.
+            <code>--sui-surface</code> is <code>bg-surface</code>,{" "}
+            <code>--sui-muted</code> is <code>text-muted</code>. shadcn's own
+            variables such as <code>--background</code> and{" "}
+            <code>--primary</code> read from them, so any shadcn component you
+            add picks up your theme too.
+          </p>
+          <p>
+            One name means two things: <code>text-muted</code> is the quiet text
+            color, while <code>bg-muted</code> keeps shadcn's meaning, the quiet
+            fill, so stock shadcn components still look right. In your own code,
+            use <code>bg-subtle</code> for that fill.
           </p>
         </Prose>
       </Section>
 
       <Section title="Tokens">
-        <div className="overflow-hidden rounded-xl bg-card shadow-card">
+        <div className="overflow-hidden rounded-xl bg-surface shadow-card">
           <table className="w-full text-left">
-            <thead className="bg-muted">
+            <thead className="bg-subtle">
               <tr>
                 <th className="px-4 py-2.5 font-medium">Token</th>
                 <th className="px-4 py-2.5 font-medium">Controls</th>
@@ -124,7 +137,7 @@ export default function ThemingPage() {
                 <tr className="border-t">
                   <td
                     colSpan={2}
-                    className="px-4 pt-3 pb-1 text-xs font-medium text-muted-foreground"
+                    className="px-4 pt-3 pb-1 text-xs font-medium text-muted"
                   >
                     {group}
                   </td>
@@ -134,7 +147,7 @@ export default function ThemingPage() {
                     <td className="px-4 py-1.5 font-mono text-xs whitespace-nowrap">
                       {token}
                     </td>
-                    <td className="px-4 py-1.5 text-muted-foreground">{use}</td>
+                    <td className="px-4 py-1.5 text-muted">{use}</td>
                   </tr>
                 ))}
               </tbody>
@@ -157,16 +170,16 @@ export default function ThemingPage() {
             This makes the primary action blue and the corners a little rounder:
           </p>
         </Prose>
-        <pre className="overflow-x-auto rounded-lg bg-muted px-3 py-2.5 font-mono text-xs leading-relaxed shadow-[inset_0_0_0_0.5px_var(--border)]">
+        <pre className="overflow-x-auto rounded-lg bg-subtle px-3 py-2.5 font-mono text-xs leading-relaxed shadow-[inset_0_0_0_0.5px_var(--sui-border)]">
           {example}
         </pre>
         <Prose>
           <p>
             Keep pairs readable together: when you change{" "}
-            <code>--sui-primary</code>, check{" "}
-            <code>--sui-primary-foreground</code> on top of it, and when you
-            change a status color, change its soft fill too, such as{" "}
-            <code>--sui-success</code> with <code>--sui-success-soft</code>.
+            <code>--sui-primary</code>, check <code>--sui-on-primary</code> on
+            top of it, and when you change a status color, change its soft fill
+            too, such as <code>--sui-success</code> with{" "}
+            <code>--sui-success-soft</code>.
           </p>
         </Prose>
       </Section>
