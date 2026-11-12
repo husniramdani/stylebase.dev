@@ -4,7 +4,7 @@ const steps = [
   {
     title: "Start a project",
     description:
-      "Creates components.json and writes the Spindyzel tokens into your CSS: Base UI, Inter, colors, radius and shadows.",
+      "Creates components.json and writes the Spindyzel tokens into your CSS: Base UI, Inter, Geist Mono, colors, radius and shadows.",
     command: "pnpm dlx shadcn@latest init https://stylebase.dev/r/style.json",
   },
   {
@@ -77,9 +77,9 @@ export default function InstallationPage() {
       <Section title="Optional fonts">
         <Prose>
           <p>
-            Inter comes with the style. The <strong>fonts</strong> item adds
-            Plus Jakarta Sans as <code>font-jakarta</code> and Geist Pixel as{" "}
-            <code>font-pixel</code>.
+            Inter and Geist Mono come with the style. The <strong>fonts</strong>{" "}
+            item adds Plus Jakarta Sans as <code>font-jakarta</code> and Geist
+            Pixel as <code>font-pixel</code>.
           </p>
         </Prose>
         <CodeBlock>pnpm dlx shadcn@latest add @spindyzel/fonts</CodeBlock>

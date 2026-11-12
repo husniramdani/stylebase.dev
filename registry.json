@@ -7,7 +7,7 @@
       "name": "style",
       "type": "registry:base",
       "title": "Spindyzel Style",
-      "description": "The Spindyzel design system: shadcn/ui on Base UI with neutral ink, hairline borders, soft status colors and 7px controls, set in Inter.",
+      "description": "The Spindyzel design system: shadcn/ui on Base UI with neutral ink, hairline borders, soft status colors and 7px controls, set in Inter, with Geist Mono for code.",
       "config": {
         "style": "base-nova",
         "iconLibrary": "lucide",
@@ -16,12 +16,15 @@
         }
       },
       "dependencies": [
-        "@fontsource-variable/inter"
+        "@fontsource-variable/inter",
+        "@fontsource-variable/geist-mono"
       ],
       "css": {
         "@import \"@fontsource-variable/inter\"": {},
+        "@import \"@fontsource-variable/geist-mono\"": {},
         ":root": {
           "--sui-font": "\"Inter Variable\", ui-sans-serif, system-ui, sans-serif",
+          "--sui-font-mono": "\"Geist Mono Variable\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace",
           "--sui-radius-sm": "5px",
           "--sui-radius": "7px",
           "--sui-radius-lg": "10px",
@@ -103,6 +106,7 @@
         "theme": {
           "font-sans": "var(--sui-font)",
           "font-heading": "var(--sui-font)",
+          "font-mono": "var(--sui-font-mono)",
           "radius-sm": "var(--sui-radius-sm)",
           "radius-xl": "var(--sui-radius-lg)",
           "color-ink": "var(--sui-ink)",

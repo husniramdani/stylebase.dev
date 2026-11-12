@@ -6,7 +6,7 @@ The Spindyzel shadcn/ui registry: shadcn/ui on Base UI with its own tokens. The 
 
 | Item | What it installs |
 |---|---|
-| `style` | The whole design system (`registry:base`): Base UI (`base-nova`), Inter as the main font, colors, radius, shadows, status colors. |
+| `style` | The whole design system (`registry:base`): Base UI (`base-nova`), Inter as the main font, Geist Mono for code, colors, radius, shadows, status colors. |
 | `fonts` | Plus Jakarta Sans and Geist Pixel as `--sui-font-jakarta` and `--sui-font-pixel`, used with `font-jakarta` and `font-pixel`. Works in any framework. |
 | `button` | Button in six variants and four sizes, with icons before, after or on their own. |
 | `field` | Label, description and error around any control. |

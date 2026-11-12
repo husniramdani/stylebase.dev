@@ -3,6 +3,12 @@ import { Page, TokenList, TokenRow } from "@/components/docs"
 const fonts = [
   ["Font", "--sui-font", "font-sans", "Main font, Inter. Set with the style."],
   [
+    "Font mono",
+    "--sui-font-mono",
+    "font-mono",
+    "Geist Mono, for code, keys and IDs. Set with the style.",
+  ],
+  [
     "Font Jakarta",
     "--sui-font-jakarta",
     "font-jakarta",
@@ -22,7 +28,7 @@ export default function TypographyPage() {
               <span
                 className={`text-[22px] leading-[18.571px] ${className === "font-pixel" ? "font-normal" : "font-medium"} ${className}`}
               >
-                Ag
+                {className === "font-mono" ? "0x" : "Ag"}
               </span>
             }
             name={name}

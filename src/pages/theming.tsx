@@ -6,6 +6,7 @@ const tokens = [
     "Type and shape",
     [
       ["--sui-font", "Body and heading font (font-sans)"],
+      ["--sui-font-mono", "Code, keys and IDs (font-mono)"],
       [
         "--sui-font-jakarta, --sui-font-pixel",
         "Optional fonts from the fonts item",
@@ -198,9 +199,10 @@ export default function ThemingPage() {
       <Section title="Fonts">
         <Prose>
           <p>
-            <code>--sui-font</code> is Inter. To use another font, install it
-            (for example from Fontsource), import it at the top of your CSS, and
-            point the token at it:
+            <code>--sui-font</code> is Inter and <code>--sui-font-mono</code> is
+            Geist Mono. To use another font, install it (for example from
+            Fontsource), import it at the top of your CSS, and point the token
+            at it:
           </p>
         </Prose>
         <CodeBlock>{`--sui-font: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;`}</CodeBlock>

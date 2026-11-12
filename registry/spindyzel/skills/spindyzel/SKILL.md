@@ -35,7 +35,7 @@ Read the installed file in `components/ui/` before changing it.
   Use `border` (hairline) only for dividers inside a surface.
 - Radius: `rounded-lg` (`--sui-radius`, 7px) for controls, `rounded-xl` (`--sui-radius-lg`, 10px) for cards and menus,
   `rounded-sm` (`--sui-radius-sm`, 5px) for chips.
-- Text: Inter via `font-sans`, 13px body (`text-[13px]`), `text-xs` for hints,
+- Text: Inter via `font-sans`, Geist Mono via `font-mono` for code, keys and IDs, 13px body (`text-[13px]`), `text-xs` for hints,
   `font-medium` for labels. Optional fonts from the fonts item: `font-jakarta`, `font-pixel`.
 - To change the theme, override `--sui-*` tokens in CSS, never shadcn's variables
   directly. Each `--sui-X` drives the class `X`: `--sui-surface` is `bg-surface`,

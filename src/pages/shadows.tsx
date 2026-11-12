@@ -8,8 +8,6 @@ import {
 
 const shadows = [
   ["Shadow card", "shadow-card"],
-  ["Shadow card hover", "shadow-card-hover"],
-  ["Shadow card focus", "shadow-card-focus"],
   ["Shadow popover", "shadow-popover"],
 ] as const
 
