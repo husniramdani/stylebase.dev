@@ -12,6 +12,7 @@ import ComboboxPage from "@/pages/combobox"
 import CommentThreadPage from "@/pages/comment-thread"
 import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
+import IntegrationBeamPage from "@/pages/integration-beam"
 import GlowCloudPage from "@/pages/glow-cloud"
 import FrostCloudPage from "@/pages/frost-cloud"
 import EnrichmentOrbitPage from "@/pages/enrichment-orbit"
@@ -413,6 +414,13 @@ export const routes: Route[] = [
     title: "Glow Cloud",
     group: "Illustrations",
     page: GlowCloudPage,
+    ported: true,
+  },
+  {
+    path: "/illustrations/integration-beam",
+    title: "Integration Beam",
+    group: "Illustrations",
+    page: IntegrationBeamPage,
     ported: true,
   },
   {
