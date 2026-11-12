@@ -11,6 +11,7 @@ import FilterMenuPage from "@/pages/filter-menu"
 import HomePage from "@/pages/home"
 import InstallationPage from "@/pages/installation"
 import DecisionInboxPage from "@/pages/decision-inbox"
+import MessageActionsPage from "@/pages/message-actions"
 import NotificationStackPage from "@/pages/notification-stack"
 import OTPInputPage from "@/pages/otp-input"
 import ProfileMenuPage from "@/pages/profile-menu"
@@ -148,6 +149,13 @@ export const routes: Route[] = [
     title: "Segmented Control",
     group: "Components",
     page: SegmentedControlPage,
+    ported: true,
+  },
+  {
+    path: "/components/message-actions",
+    title: "Message Actions",
+    group: "Components",
+    page: MessageActionsPage,
     ported: true,
   },
   {
