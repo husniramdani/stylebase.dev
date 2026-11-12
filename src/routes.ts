@@ -12,6 +12,7 @@ import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
 import FilterMenuPage from "@/pages/filter-menu"
 import HomePage from "@/pages/home"
+import LogoMarqueePage from "@/pages/logo-marquee"
 import IntegrationGridPage from "@/pages/integration-grid"
 import InstallationPage from "@/pages/installation"
 import DecisionInboxPage from "@/pages/decision-inbox"
@@ -287,6 +288,13 @@ export const routes: Route[] = [
     title: "Field",
     group: "Components",
     page: FieldPage,
+  },
+  {
+    path: "/blocks/logo-marquee",
+    title: "Logo Marquee",
+    group: "Blocks",
+    page: LogoMarqueePage,
+    ported: true,
   },
   {
     path: "/illustrations/integration-grid",
