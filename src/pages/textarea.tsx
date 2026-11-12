@@ -28,8 +28,8 @@ export function TextareaDemo() {
     <div className="flex w-80 flex-col gap-4">
       <Textarea placeholder="Write something. It grows as you type." />
       <Field>
-        <FieldLabel htmlFor="bio">Bio</FieldLabel>
-        <Textarea id="bio" placeholder="A few lines about you" />
+        <FieldLabel>Bio</FieldLabel>
+        <Textarea placeholder="A few lines about you" />
         <FieldDescription>Shown on your public profile.</FieldDescription>
       </Field>
       <Textarea defaultValue="Read only" readOnly />
@@ -52,8 +52,8 @@ export function FeedbackForm() {
 `
 
 const fieldCode = `<Field>
-  <FieldLabel htmlFor="notes">Notes</FieldLabel>
-  <Textarea id="notes" placeholder="Anything we should know?" />
+  <FieldLabel>Notes</FieldLabel>
+  <Textarea placeholder="Anything we should know?" />
   <FieldDescription>Only your team can see this.</FieldDescription>
 </Field>
 `
@@ -92,11 +92,8 @@ export default function TextareaPage() {
         </PreviewGroup>
         <PreviewGroup label="With a label">
           <Field className="w-80">
-            <FieldLabel htmlFor="textarea-demo-bio">Bio</FieldLabel>
-            <Textarea
-              id="textarea-demo-bio"
-              placeholder="A few lines about you"
-            />
+            <FieldLabel>Bio</FieldLabel>
+            <Textarea placeholder="A few lines about you" />
             <FieldDescription>Shown on your public profile.</FieldDescription>
           </Field>
         </PreviewGroup>
@@ -217,7 +214,7 @@ export default function TextareaPage() {
         <DocList
           items={[
             "Renders a native <textarea>, so typing, selection and form submission work without extra code.",
-            "Give every textarea a visible label. Inside a Field, set htmlFor on FieldLabel to the textarea's id.",
+            "Give every textarea a visible label. Inside a Field, FieldLabel, FieldDescription and FieldError link to it on their own.",
             "A placeholder is not a label. It disappears as soon as someone types.",
             "Set aria-invalid when the value has an error, and show the message in a FieldError or FieldDescription.",
           ]}

@@ -192,6 +192,18 @@ export default function InputPage() {
               "Shows a red edge. Inside a Field, it is set for you when the field is invalid.",
             ],
             [
+              "onValueChange",
+              ["(value: string) => void"],
+              null,
+              "Called with the new text on every change. An easier alternative to onChange.",
+            ],
+            [
+              "render",
+              ["ReactElement", "function"],
+              null,
+              "Renders another element with the input's styles and behavior.",
+            ],
+            [
               "...props",
               ["input attributes"],
               null,

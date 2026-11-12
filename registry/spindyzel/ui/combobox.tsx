@@ -41,6 +41,7 @@ function ComboboxInput({
       {showClear && (
         <ComboboxPrimitive.Clear
           data-slot="combobox-clear"
+          aria-label="Clear"
           disabled={disabled}
           className={iconButton}
         >
@@ -121,7 +122,7 @@ function ComboboxItem({
     <ComboboxPrimitive.Item
       data-slot="combobox-item"
       className={cn(
-        "relative flex min-h-8 w-full cursor-default items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-[13px] outline-hidden select-none data-disabled:pointer-events-none data-disabled:text-placeholder data-highlighted:bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)] data-selected:font-medium pointer-coarse:min-h-10 pointer-coarse:text-[15px] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
+        "relative flex min-h-8 w-full cursor-default items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-[13px] outline-hidden select-none data-highlighted:bg-[color-mix(in_srgb,var(--foreground)_5%,transparent)] pointer-coarse:min-h-10 pointer-coarse:text-[15px] data-selected:font-medium data-disabled:pointer-events-none data-disabled:text-placeholder [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
         className
       )}
       {...props}
@@ -149,7 +150,10 @@ function ComboboxLabel({
   return (
     <ComboboxPrimitive.GroupLabel
       data-slot="combobox-label"
-      className={cn("px-2 pt-1.5 pb-1 text-xs text-muted-foreground", className)}
+      className={cn(
+        "px-2 pt-1.5 pb-1 text-xs text-muted-foreground",
+        className
+      )}
       {...props}
     />
   )
@@ -196,7 +200,7 @@ function ComboboxChips({
     <ComboboxPrimitive.Chips
       data-slot="combobox-chips"
       className={cn(
-        "flex min-h-8 w-full flex-wrap items-center gap-1 rounded-lg bg-card px-1 py-[3px] text-[13px] shadow-card transition-shadow hover:shadow-card-hover focus-within:shadow-card-focus has-aria-invalid:shadow-[0_0_0_1px_color-mix(in_srgb,var(--destructive)_55%,transparent)]",
+        "flex min-h-8 w-full flex-wrap items-center gap-1 rounded-lg bg-card px-1 py-[3px] text-[13px] shadow-card transition-shadow focus-within:shadow-card-focus hover:shadow-card-hover has-aria-invalid:shadow-[0_0_0_1px_color-mix(in_srgb,var(--destructive)_55%,transparent)]",
         className
       )}
       {...props}
@@ -225,6 +229,11 @@ function ComboboxChip({
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
           data-slot="combobox-chip-remove"
+          aria-label={
+            typeof children === "string" || typeof children === "number"
+              ? `Remove ${children}`
+              : "Remove"
+          }
           className="mr-0.5 grid size-[18px] place-items-center rounded-[4px] text-muted-foreground transition-colors hover:bg-[color-mix(in_srgb,var(--foreground)_10%,transparent)] hover:text-foreground [&_svg]:size-3"
         >
           <XIcon />

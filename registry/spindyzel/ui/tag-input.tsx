@@ -12,17 +12,23 @@ type TagInputProps = Omit<
   defaultValue?: string[]
   onValueChange?: (value: string[]) => void
   max?: number
+  /** Submits each tag as its own form field under this name. */
+  name?: string
 }
 
 // Free-form tags: Enter or comma adds, Backspace on an empty input removes the last one.
+// Typed or pasted text with commas becomes one tag per comma-separated part.
 function TagInput({
   className,
   value,
   defaultValue = [],
   onValueChange,
   max,
+  name,
   disabled,
   placeholder,
+  onKeyDown,
+  onBlur,
   ...props
 }: TagInputProps) {
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
@@ -35,10 +41,20 @@ function TagInput({
     onValueChange?.(next)
   }
 
+  // Adds each new, non-empty part until the limit; skips duplicates.
+  function add(parts: string[]) {
+    const next = [...tags]
+    for (const part of parts) {
+      const tag = part.trim()
+      if (max !== undefined && next.length >= max) break
+      if (tag && !next.includes(tag)) next.push(tag)
+    }
+    if (next.length !== tags.length) update(next)
+  }
+
   function commit() {
-    const tag = draft.trim()
+    add([draft])
     setDraft("")
-    if (tag && !full && !tags.includes(tag)) update([...tags, tag])
   }
 
   return (
@@ -46,10 +62,20 @@ function TagInput({
       data-slot="tag-input"
       data-disabled={disabled || undefined}
       className={cn(
-        "flex min-h-8 w-full flex-wrap items-center gap-1 rounded-lg bg-card px-1 py-[3px] text-[13px] shadow-card transition-shadow hover:shadow-card-hover focus-within:shadow-card-focus has-aria-invalid:shadow-[0_0_0_1px_color-mix(in_srgb,var(--destructive)_55%,transparent)] data-disabled:cursor-not-allowed data-disabled:opacity-55",
+        "flex min-h-8 w-full flex-wrap items-center gap-1 rounded-lg bg-card px-1 py-[3px] text-[13px] shadow-card transition-shadow focus-within:shadow-card-focus hover:shadow-card-hover has-aria-invalid:shadow-[0_0_0_1px_color-mix(in_srgb,var(--destructive)_55%,transparent)] data-disabled:cursor-not-allowed data-disabled:opacity-55",
         className
       )}
     >
+      {name &&
+        tags.map((tag) => (
+          <input
+            key={tag}
+            type="hidden"
+            name={name}
+            value={tag}
+            disabled={disabled}
+          />
+        ))}
       {tags.map((tag) => (
         <span
           key={tag}
@@ -71,11 +97,23 @@ function TagInput({
       <input
         data-slot="tag-input-input"
         value={draft}
-        disabled={disabled || full}
+        {...props}
+        disabled={disabled}
+        aria-disabled={full || undefined}
         placeholder={tags.length ? undefined : placeholder}
-        onChange={(event) => setDraft(event.target.value.replace(",", ""))}
-        onBlur={commit}
+        onChange={(event) => {
+          // Everything before the last comma becomes tags; the rest stays as the draft.
+          const parts = event.target.value.split(",")
+          setDraft(full ? "" : parts.pop()!)
+          if (parts.length) add(parts)
+        }}
+        onBlur={(event) => {
+          onBlur?.(event)
+          if (!event.defaultPrevented) commit()
+        }}
         onKeyDown={(event) => {
+          onKeyDown?.(event)
+          if (event.defaultPrevented) return
           if (event.key === "Enter" || event.key === ",") {
             event.preventDefault()
             commit()
@@ -83,8 +121,7 @@ function TagInput({
             update(tags.slice(0, -1))
           }
         }}
-        className="h-6 min-w-16 flex-1 bg-transparent px-1.5 text-[13px] text-foreground outline-none placeholder:text-placeholder disabled:cursor-not-allowed pointer-coarse:text-base"
-        {...props}
+        className="h-6 min-w-16 flex-1 bg-transparent px-1.5 text-[13px] text-foreground outline-none placeholder:text-placeholder disabled:cursor-not-allowed aria-disabled:min-w-4 aria-disabled:caret-transparent pointer-coarse:text-base"
       />
     </div>
   )

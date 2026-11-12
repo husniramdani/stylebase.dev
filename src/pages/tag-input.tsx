@@ -72,11 +72,15 @@ const maxCode = `<TagInput
 `
 
 const formCode = `export function PostForm() {
-  const [tags, setTags] = React.useState<string[]>([])
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const tags = new FormData(event.currentTarget).getAll("tags")
+    // ["design", "react"]
+  }
   return (
-    <form>
-      <TagInput aria-label="Tags" value={tags} onValueChange={setTags} />
-      <input type="hidden" name="tags" value={tags.join(",")} />
+    <form onSubmit={onSubmit}>
+      <TagInput aria-label="Tags" name="tags" defaultValue={["design"]} />
+      <button type="submit">Save</button>
     </form>
   )
 }
@@ -167,15 +171,17 @@ export default function TagInputPage() {
         <div className="pt-3" />
         <DocH3>With a limit</DocH3>
         <DocText>
-          When the limit is reached, the text input is disabled. Remove a tag to
-          add another.
+          At the limit, new text is ignored but the input keeps focus, so
+          Backspace still removes the last tag.
         </DocText>
         <CodeFile code={maxCode} />
         <div className="pt-3" />
         <DocH3>In a form</DocH3>
         <DocText>
-          The tags are not part of the form data on their own. Keep them in
-          state and send them in a hidden input.
+          Give it a name and each tag is sent as its own form field under that
+          name, like a group of checkboxes. Read them with FormData.getAll().
+          Text still being typed is added as a tag when the input loses focus,
+          so it is sent too.
         </DocText>
         <CodeFile code={formCode} />
       </DocSection>
@@ -206,13 +212,19 @@ export default function TagInputPage() {
               "max",
               ["number"],
               null,
-              "The most tags allowed. At the limit, the text input is disabled.",
+              "The most tags allowed. At the limit, typing adds nothing and the input is marked aria-disabled; Backspace and the remove buttons still work.",
+            ],
+            [
+              "name",
+              ["string"],
+              null,
+              "Sends each tag with the form as its own field under this name. The text being typed is not sent.",
             ],
             [
               "disabled",
               ["boolean"],
               "false",
-              "Blocks typing and the remove buttons, and fades the whole field.",
+              "Blocks typing and the remove buttons, fades the whole field, and leaves the tags out of the form data.",
             ],
             [
               "placeholder",
@@ -236,7 +248,7 @@ export default function TagInputPage() {
               "...props",
               ["input attributes"],
               null,
-              "Passed to the text input: id, name, aria-label, autoFocus and more. Don't pass onKeyDown or onBlur: they replace the built-in handlers.",
+              "Passed to the text input: id, aria-label, autoFocus, onKeyDown, onBlur and more. Your onKeyDown and onBlur run first; call preventDefault() to skip the built-in behavior.",
             ],
           ]}
         />
@@ -268,7 +280,7 @@ export default function TagInputPage() {
             "The text input is a native <input>. Give it a label: an aria-label, or a FieldLabel with htmlFor set to its id.",
             'Each tag has a real remove button with an aria-label such as "Remove design".',
             "Text is trimmed before it becomes a tag. Tags are unique and case-sensitive.",
-            "Pasted text is not split into several tags. It becomes one tag when added.",
+            'Typed or pasted text with commas becomes one tag per part, such as "design, tokens" into two tags.',
             "Set aria-invalid on the component to add a red ring around the whole field.",
           ]}
         />

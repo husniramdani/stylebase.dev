@@ -385,7 +385,7 @@ export default function ComboboxPage() {
               "showClear",
               ["boolean"],
               "false",
-              "Shows an × button that clears the value.",
+              'Shows an × button, labeled "Clear", that clears the value.',
             ],
             [
               "disabled",
@@ -500,7 +500,7 @@ export default function ComboboxPage() {
               "showRemove",
               ["boolean"],
               "true",
-              "Shows the × button that removes the chip.",
+              'Shows the × button that removes the chip. When the chip\'s children are text, the button is labeled "Remove" plus that text; otherwise just "Remove".',
             ],
           ]}
         />
@@ -539,7 +539,7 @@ export default function ComboboxPage() {
           items={[
             "The input has the combobox role. Focus stays in the input, and the highlighted item is announced as the active option.",
             "Every combobox needs a name: a FieldLabel inside a Field, or an aria-label on ComboboxInput or ComboboxChipsInput.",
-            "The clear button and the chip × buttons are not in the tab order. Keyboard users clear with Esc and remove chips with Backspace.",
+            'The clear button is labeled "Clear" and each chip\'s × button "Remove" plus the chip\'s text. Neither is in the tab order, so keyboard users clear with Esc and remove chips with Backspace.',
             "The chosen item has a check mark and medium weight, so it doesn't rely on color.",
             "aria-invalid on the input adds a red edge to the whole box.",
           ]}
