@@ -12,6 +12,7 @@ import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
 import FilterMenuPage from "@/pages/filter-menu"
 import HomePage from "@/pages/home"
+import IconButtonPage from "@/pages/icon-button"
 import LogoMarqueePage from "@/pages/logo-marquee"
 import IntegrationGridPage from "@/pages/integration-grid"
 import InstallationPage from "@/pages/installation"
@@ -184,6 +185,13 @@ export const routes: Route[] = [
     title: "Filter Menu",
     group: "Components",
     page: FilterMenuPage,
+    ported: true,
+  },
+  {
+    path: "/components/icon-button",
+    title: "Icon Button",
+    group: "Components",
+    page: IconButtonPage,
     ported: true,
   },
   {
