@@ -11,6 +11,7 @@ import FilterMenuPage from "@/pages/filter-menu"
 import HomePage from "@/pages/home"
 import InstallationPage from "@/pages/installation"
 import DecisionInboxPage from "@/pages/decision-inbox"
+import NotificationStackPage from "@/pages/notification-stack"
 import OTPInputPage from "@/pages/otp-input"
 import ProfileMenuPage from "@/pages/profile-menu"
 import RadiusPage from "@/pages/radius"
@@ -187,6 +188,13 @@ export const routes: Route[] = [
     title: "Decision Inbox",
     group: "Components",
     page: DecisionInboxPage,
+    ported: true,
+  },
+  {
+    path: "/components/notification-stack",
+    title: "Notification Stack",
+    group: "Components",
+    page: NotificationStackPage,
     ported: true,
   },
   {

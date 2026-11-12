@@ -634,6 +634,30 @@
       ]
     },
     {
+      "name": "notification-stack",
+      "type": "registry:ui",
+      "title": "Notification Stack",
+      "description": "Notice cards stacked behind each other – dismiss the front one to reveal the next.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/notification-stack.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "notification-stack-classic",
+      "type": "registry:ui",
+      "title": "Notification Stack (Classic)",
+      "description": "Notice cards stacked behind each other – dismiss the front one to reveal the next.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/notification-stack-classic.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
