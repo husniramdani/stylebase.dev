@@ -33,6 +33,7 @@ import RadiusPage from "@/pages/radius"
 import ReactionBarPage from "@/pages/reaction-bar"
 import SegmentedControlPage from "@/pages/segmented-control"
 import SelectPage from "@/pages/select"
+import SkeletonPage from "@/pages/skeleton"
 import SmartRecommendationPage from "@/pages/smart-recommendation"
 import ShadowsPage from "@/pages/shadows"
 import SwitchPage from "@/pages/switch"
@@ -270,6 +271,13 @@ export const routes: Route[] = [
     title: "Select",
     group: "Components",
     page: SelectPage,
+    ported: true,
+  },
+  {
+    path: "/components/skeleton",
+    title: "Skeleton",
+    group: "Components",
+    page: SkeletonPage,
     ported: true,
   },
   {
