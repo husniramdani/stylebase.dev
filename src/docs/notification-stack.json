@@ -1,0 +1,461 @@
+{
+ "name": "notification-stack",
+ "title": "Notification Stack",
+ "category": "Feedback",
+ "looks": {
+  "clean": {
+   "lead": "Notice cards stacked behind each other – dismiss the front one to reveal the next.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A few announcements or notices in a corner of an app – releases, maintenance, invites"
+        ],
+        [
+         "Toast-style messages that stay until someone dismisses them"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Messages that need an answer before people continue – use a dialog"
+        ],
+        [
+         "Many notifications at once – past three or four, use an inbox or activity list"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Notification Stack with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { NotificationStack } from \"@/components/ui/notification-stack\";\n\nconst notices = [\n  {\n    id: \"maintenance\",\n    badge: \"Notice\",\n    title: \"Scheduled maintenance\",\n    text: \"We'll be offline on Sunday from 02:00 to 03:00 UTC.\",\n    action: { label: \"View status\", href: \"/status\", external: true },\n    pattern: \"grid\",\n  },\n];\n\nexport function Notices() {\n  return <NotificationStack notices={notices} onDismiss={(n) => markRead(n.id)} />;\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "NotificationStack",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "notices"
+           }
+          ],
+          [
+           {
+            "code": "Notice[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, badge, title, text, action ({ label, href, onClick, external }) and pattern"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onDismiss"
+           }
+          ],
+          [
+           {
+            "code": "(notice: Notice) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when a notice is dismissed with its close button"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the stack"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Keyboard interactions",
+     "blocks": [
+      {
+       "keys": [
+        [
+         [
+          {
+           "kbd": "Tab"
+          }
+         ],
+         [
+          "Move through the front card's buttons"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Enter"
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "Space"
+          }
+         ],
+         [
+          "Run the action or dismiss the notice"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The stack is a labelled region; each card is an article named by its title"
+        ],
+        [
+         "Only the front card is read out and focusable; the next one takes its place after a dismiss"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A dismissed card slides away and the next one moves up into its place; reduced motion turns this off"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "decision-inbox",
+        "tips-panel"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "classic": {
+   "lead": "Notice cards stacked behind each other – dismiss the front one to reveal the next.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A few announcements or notices in a corner of an app – releases, maintenance, invites"
+        ],
+        [
+         "Toast-style messages that stay until someone dismisses them"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Messages that need an answer before people continue – use a dialog"
+        ],
+        [
+         "Many notifications at once – past three or four, use an inbox or activity list"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Notification Stack with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { NotificationStack } from \"@/components/ui/notification-stack-classic\";\n\nconst notices = [\n  {\n    id: \"maintenance\",\n    badge: \"Notice\",\n    title: \"Scheduled maintenance\",\n    text: \"We'll be offline on Sunday from 02:00 to 03:00 UTC.\",\n    action: { label: \"View status\", href: \"/status\", external: true },\n    pattern: \"grid\",\n  },\n];\n\nexport function Notices() {\n  return <NotificationStack notices={notices} onDismiss={(n) => markRead(n.id)} />;\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "NotificationStack",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "notices"
+           }
+          ],
+          [
+           {
+            "code": "Notice[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, badge, title, text, action ({ label, href, onClick, external }) and pattern"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onDismiss"
+           }
+          ],
+          [
+           {
+            "code": "(notice: Notice) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when a notice is dismissed with its close button"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the stack"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Keyboard interactions",
+     "blocks": [
+      {
+       "keys": [
+        [
+         [
+          {
+           "kbd": "Tab"
+          }
+         ],
+         [
+          "Move through the front card's buttons"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Enter"
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "Space"
+          }
+         ],
+         [
+          "Run the action or dismiss the notice"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The stack is a labelled region; each card is an article named by its title"
+        ],
+        [
+         "Only the front card is read out and focusable; the next one takes its place after a dismiss"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A dismissed card slides away and the next one moves up into its place; reduced motion turns this off"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "decision-inbox",
+        "tips-panel"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

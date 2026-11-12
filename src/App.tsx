@@ -11,6 +11,7 @@ import {
 
 import { Button } from "../registry/stylebase/ui/button"
 import { Link, subtle } from "@/components/docs"
+import { StyleMenu } from "@/components/style-switch"
 import { useTheme } from "@/components/theme-provider"
 import { navigate, usePathname } from "@/lib/router"
 import { cn } from "@/lib/utils"
@@ -148,6 +149,11 @@ function Sidebar({
 
           return (
             <div key={group} className={cn(isComponents && "mt-3")}>
+              {isComponents && (
+                <div className="mb-3">
+                  <StyleMenu />
+                </div>
+              )}
               <button
                 onClick={() =>
                   setClosed(
@@ -332,7 +338,7 @@ export default function App() {
           >
             {Current ? (
               <>
-                {route.group !== "Design System" && (
+                {route.group !== "Design System" && !route.ported && (
                   <nav
                     aria-label="Breadcrumb"
                     className={cn(
@@ -348,7 +354,7 @@ export default function App() {
                   </nav>
                 )}
                 <Current />
-                <PageLinks pathname={pathname} />
+                {!route.ported && <PageLinks pathname={pathname} />}
               </>
             ) : (
               <div className="flex flex-col gap-2">

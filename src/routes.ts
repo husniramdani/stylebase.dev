@@ -27,6 +27,8 @@ type Route = {
   title: string
   group: "Docs" | "Design System" | "Components"
   page: ComponentType
+  // Ported pages draw their own breadcrumb and header
+  ported?: boolean
 }
 
 export const routes: Route[] = [
@@ -138,6 +140,7 @@ export const routes: Route[] = [
     title: "Switch",
     group: "Components",
     page: SwitchPage,
+    ported: true,
   },
   {
     path: "/components/tag-input",

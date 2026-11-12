@@ -1,0 +1,1023 @@
+{
+ "name": "text-area",
+ "title": "Text Area",
+ "category": "Inputs",
+ "looks": {
+  "clean": {
+   "lead": "The multi-line twin of the Text Field – grows with the text, a character count, a button for more room and ⌘ Enter to send.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Anything longer than a line in a form: descriptions, notes, bios, feedback, instructions or context for an assistant"
+        ],
+        [
+         "Settings and creation dialogs next to Text Fields – same label, hint, error and focus, so a form reads as one"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A single line – names, emails, URLs – use the Text Field"
+        ],
+        [
+         "Writing to an assistant or a person with send, attachments or a model picker – use the Chat Composer"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Text Area with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { useState } from \"react\";\nimport { TextArea } from \"@/components/ui/text-area\";\n\nexport function CompanyContext({ onSave }: { onSave: (text: string) => void }) {\n  const [text, setText] = useState(\"\");\n\n  return (\n    <TextArea\n      label=\"Company context\"\n      hint=\"Added to every chat in this workspace.\"\n      value={text}\n      onChange={(e) => setText(e.target.value)}\n      maxLength={2000}\n      counter\n      minRows={3}\n      maxRows={8}\n      expandable\n      onSubmitShortcut={onSave}\n    />\n  );\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "TextArea",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown above the field; clicking it focuses the textarea"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hint"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet line under the field – the error takes its place while there is one"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Marks the field invalid (red edge, aria-invalid) and shows the message where the hint was"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "optional"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Adds \"Optional\" next to the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "counter"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Shows \"120/2,000\" under the field, red once a prefilled value is over the limit; needs maxLength"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "minRows"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "3",
+            "muted": true
+           }
+          ],
+          [
+           "Height when empty, in lines"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "maxRows"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "10",
+            "muted": true
+           }
+          ],
+          [
+           "It grows with the text up to this many lines, then scrolls inside"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "expandable"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A small button in the top corner that gives the field more room – and back"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "expandedRows"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "16",
+            "muted": true
+           }
+          ],
+          [
+           "Lines while expanded"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "expanded"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Controls the expanded state from outside; pair with onExpandedChange"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onExpandedChange"
+           }
+          ],
+          [
+           {
+            "code": "(expanded: boolean) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when the button gives more or less room"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onSubmitShortcut"
+           }
+          ],
+          [
+           {
+            "code": "(value: string) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "⌘/Ctrl+Enter – save or send without reaching for the mouse; Enter alone still makes a new line"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "inputClassName"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the textarea itself, e.g. a monospace font for prompts"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the wrapper"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...textarea props"
+           }
+          ],
+          [
+           {
+            "code": "ComponentProps<\"textarea\">",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Everything else – value, defaultValue, onChange, name, placeholder, required, disabled, readOnly, maxLength, ref – goes to the textarea"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Keyboard interactions",
+     "blocks": [
+      {
+       "keys": [
+        [
+         [
+          {
+           "kbd": "Enter"
+          }
+         ],
+         [
+          "A new line"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "⌘",
+           "square": true
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "Enter"
+          }
+         ],
+         [
+          "Calls onSubmitShortcut (Ctrl+Enter on Windows and Linux)"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Tab"
+          }
+         ],
+         [
+          "Moves on to the More room button, then out of the field"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A real <textarea> with a <label> tied to it – works with forms, autofill and screen readers"
+        ],
+        [
+         "The hint, the error and the count are linked with aria-describedby; an error sets aria-invalid and is announced politely"
+        ],
+        [
+         "The More room button reports its state with aria-pressed and points at the field with aria-controls; the shortcut is listed in aria-keyshortcuts"
+        ],
+        [
+         "Without a label, a text placeholder becomes the field's accessible name – better still, pass aria-label"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "No focus ring: the hairline edge firms up on hover and a little more on focus"
+        ],
+        [
+         "The field grows line by line as you type, without animation – it never lags behind the caret"
+        ],
+        [
+         "More room glides the height open and closed; the corner icon swaps out of a short blur"
+        ],
+        [
+         "An error nudges the field once and its message slides in where the hint was – nothing below moves"
+        ],
+        [
+         "With prefers-reduced-motion everything switches instantly"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Fills its container; it measures again when its width changes, because the text wraps differently"
+        ],
+        [
+         "On touch screens it uses 16px text, so iOS doesn't zoom in on focus, and the corner button grows to 32px"
+        ],
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "text-field",
+        "button"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "classic": {
+   "lead": "The multi-line twin of the Text Field – grows with the text, a character count, a button for more room and ⌘ Enter to send.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Anything longer than a line in a form: descriptions, notes, bios, feedback, instructions or context for an assistant"
+        ],
+        [
+         "Settings and creation dialogs next to Text Fields – same label, hint, error and focus, so a form reads as one"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A single line – names, emails, URLs – use the Text Field"
+        ],
+        [
+         "Writing to an assistant or a person with send, attachments or a model picker – use the Chat Composer"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Text Area with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { useState } from \"react\";\nimport { TextArea } from \"@/components/ui/text-area-classic\";\n\nexport function CompanyContext({ onSave }: { onSave: (text: string) => void }) {\n  const [text, setText] = useState(\"\");\n\n  return (\n    <TextArea\n      label=\"Company context\"\n      hint=\"Added to every chat in this workspace.\"\n      value={text}\n      onChange={(e) => setText(e.target.value)}\n      maxLength={2000}\n      counter\n      minRows={3}\n      maxRows={8}\n      expandable\n      onSubmitShortcut={onSave}\n    />\n  );\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "TextArea",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown above the field; clicking it focuses the textarea"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hint"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet line under the field – the error takes its place while there is one"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Marks the field invalid (red edge and a faint red fill, aria-invalid) and shows the message where the hint was"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "optional"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Adds \"Optional\" next to the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "counter"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Shows \"120/2,000\" under the field, red once a prefilled value is over the limit; needs maxLength"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "minRows"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "3",
+            "muted": true
+           }
+          ],
+          [
+           "Height when empty, in lines"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "maxRows"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "10",
+            "muted": true
+           }
+          ],
+          [
+           "It grows with the text up to this many lines, then scrolls inside"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "expandable"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A small button in the top corner that gives the field more room – and back"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "expandedRows"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "16",
+            "muted": true
+           }
+          ],
+          [
+           "Lines while expanded"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "expanded"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Controls the expanded state from outside; pair with onExpandedChange"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onExpandedChange"
+           }
+          ],
+          [
+           {
+            "code": "(expanded: boolean) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when the button gives more or less room"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onSubmitShortcut"
+           }
+          ],
+          [
+           {
+            "code": "(value: string) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "⌘/Ctrl+Enter – save or send without reaching for the mouse; Enter alone still makes a new line"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "inputClassName"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the textarea itself, e.g. a monospace font for prompts"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the wrapper"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...textarea props"
+           }
+          ],
+          [
+           {
+            "code": "ComponentProps<\"textarea\">",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Everything else – value, defaultValue, onChange, name, placeholder, required, disabled, readOnly, maxLength, ref – goes to the textarea"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Keyboard interactions",
+     "blocks": [
+      {
+       "keys": [
+        [
+         [
+          {
+           "kbd": "Enter"
+          }
+         ],
+         [
+          "A new line"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "⌘",
+           "square": true
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "Enter"
+          }
+         ],
+         [
+          "Calls onSubmitShortcut (Ctrl+Enter on Windows and Linux)"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Tab"
+          }
+         ],
+         [
+          "Moves on to the More room button, then out of the field"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A real <textarea> with a <label> tied to it – works with forms, autofill and screen readers"
+        ],
+        [
+         "The hint, the error and the count are linked with aria-describedby; an error sets aria-invalid and is announced politely"
+        ],
+        [
+         "The More room button reports its state with aria-pressed and points at the field with aria-controls; the shortcut is listed in aria-keyshortcuts"
+        ],
+        [
+         "Without a label, a text placeholder becomes the field's accessible name – better still, pass aria-label"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "No focus ring: the gray edge darkens on hover and a little more on focus"
+        ],
+        [
+         "The field grows line by line as you type, without animation – it never lags behind the caret"
+        ],
+        [
+         "More room glides the height open and closed; the corner icon swaps out of a short blur"
+        ],
+        [
+         "An error nudges the field once and its message slides in where the hint was – nothing below moves"
+        ],
+        [
+         "With prefers-reduced-motion everything switches instantly"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Fills its container; it measures again when its width changes, because the text wraps differently"
+        ],
+        [
+         "On touch screens it uses 16px text, so iOS doesn't zoom in on focus, and the corner button grows to 32px"
+        ],
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "text-field",
+        "button"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

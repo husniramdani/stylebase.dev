@@ -1,0 +1,543 @@
+{
+ "name": "smart-recommendation",
+ "title": "Smart Recommendation",
+ "category": "Cards",
+ "looks": {
+  "clean": {
+   "lead": "Suggestion card with a confidence signal, alternatives to switch to and accept with undo.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Suggesting the next step an app or assistant thinks is best – with a way out"
+        ],
+        [
+         "Settings people rarely change but should get a nudge on, like sync modes or plans"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Choices without a clear favorite – show them side by side instead"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Smart Recommendation with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { SmartRecommendation } from \"@/components/ui/smart-recommendation\";\n\nconst options = [\n  { id: \"incremental\", label: \"Incremental sync\", reason: \"Only 4% of rows changed.\", signal: 3 },\n  { id: \"full\", label: \"Full refresh\", reason: \"Rebuilds every table.\", signal: 1 },\n];\n\nexport function Sync() {\n  return <SmartRecommendation options={options} onAccept={(o) => api.setMode(o.id)} />;\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "SmartRecommendation",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "options"
+           }
+          ],
+          [
+           {
+            "code": "Recommendation[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first is recommended, the rest are alternatives – id, label, reason and signal (0–3)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onAccept"
+           }
+          ],
+          [
+           {
+            "code": "(option) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when an option is accepted"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onUndo"
+           }
+          ],
+          [
+           {
+            "code": "(option) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when an accept is undone"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultOpen"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Starts with the reason visible"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Smart recommendation\"",
+            "muted": true
+           }
+          ],
+          [
+           "Heading of the card"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Keyboard interactions",
+     "blocks": [
+      {
+       "keys": [
+        [
+         [
+          {
+           "kbd": "Enter"
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "Space"
+          }
+         ],
+         [
+          "Fold the card, open alternatives or accept"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Escape"
+          }
+         ],
+         [
+          "Close the alternatives"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The heading is a button with aria-expanded; alternatives are a menu of radio items"
+        ],
+        [
+         "The signal is written out in words next to the bars"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The reason swaps softly when an alternative is picked; reduced motion turns this off"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "decision-inbox",
+        "comment-thread"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "classic": {
+   "lead": "Suggestion card with a confidence signal, alternatives to switch to and accept with undo.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Suggesting the next step an app or assistant thinks is best – with a way out"
+        ],
+        [
+         "Settings people rarely change but should get a nudge on, like sync modes or plans"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Choices without a clear favorite – show them side by side instead"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Smart Recommendation with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { SmartRecommendation } from \"@/components/ui/smart-recommendation-classic\";\n\nconst options = [\n  { id: \"incremental\", label: \"Incremental sync\", reason: \"Only 4% of rows changed.\", signal: 3 },\n  { id: \"full\", label: \"Full refresh\", reason: \"Rebuilds every table.\", signal: 1 },\n];\n\nexport function Sync() {\n  return <SmartRecommendation options={options} onAccept={(o) => api.setMode(o.id)} />;\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "SmartRecommendation",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "options"
+           }
+          ],
+          [
+           {
+            "code": "Recommendation[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first is recommended, the rest are alternatives – id, label, reason and signal (0–3)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onAccept"
+           }
+          ],
+          [
+           {
+            "code": "(option) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when an option is accepted"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onUndo"
+           }
+          ],
+          [
+           {
+            "code": "(option) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when an accept is undone"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultOpen"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Starts with the reason visible"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Smart recommendation\"",
+            "muted": true
+           }
+          ],
+          [
+           "Heading of the card"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Keyboard interactions",
+     "blocks": [
+      {
+       "keys": [
+        [
+         [
+          {
+           "kbd": "Enter"
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "Space"
+          }
+         ],
+         [
+          "Fold the card, open alternatives or accept"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Escape"
+          }
+         ],
+         [
+          "Close the alternatives"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The heading is a button with aria-expanded; alternatives are a menu of radio items"
+        ],
+        [
+         "The signal is written out in words next to the bars"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The reason swaps softly when an alternative is picked; reduced motion turns this off"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "decision-inbox",
+        "comment-thread"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

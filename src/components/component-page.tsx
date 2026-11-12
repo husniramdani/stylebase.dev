@@ -1,0 +1,482 @@
+import * as React from "react"
+import { highlight } from "sugar-high"
+
+import {
+  CodeIcon,
+  CopyIcon,
+  CrumbIcon,
+  FileIcon,
+  MoonIcon,
+  PreviewIcon,
+  ResetIcon,
+  SunIcon,
+} from "@/components/doc-icons"
+import { Link, useThemeClass } from "@/components/docs"
+import { StyleRadios, useLook, type Look } from "@/components/style-switch"
+import { useTheme } from "@/components/theme-provider"
+import { cn } from "@/lib/utils"
+
+// A component page in the ported library: copy from src/docs/<name>.json, the live demo from
+// src/demos/<name>.tsx and the two source files, in the style picked in the sidebar.
+
+type Run =
+  | string
+  | { code: string; muted?: boolean }
+  | { kbd: string; square?: boolean }
+  | { muted: string }
+
+type Block =
+  | { list: Run[][] }
+  | { p: Run[] }
+  | { h3: string; code: boolean }
+  | { code: { file: string; code: string } }
+  | { example: { title: string; file: string; code: string } }
+  | { props: { head: string[]; rows: Run[][][] } }
+  | { keys: Run[][][] }
+  | { related: string[] }
+  | { install: true }
+
+type LookDoc = { lead: string; sections: { h2: string; blocks: Block[] }[] }
+
+export type ComponentDoc = {
+  name: string
+  title: string
+  category: string
+  looks: Record<Look, LookDoc>
+}
+
+export type Demo = Record<Look, React.ComponentType>
+
+const docs = import.meta.glob<ComponentDoc>("../docs/*.json", {
+  eager: true,
+  import: "default",
+})
+const demos = import.meta.glob<Demo>("../demos/*.tsx", {
+  eager: true,
+  import: "default",
+})
+
+const docFor = (name: string) => docs[`../docs/${name}.json`]
+const demoFor = (name: string) => demos[`../demos/${name}.tsx`]
+
+const item = (name: string, look: Look) =>
+  look === "clean" ? name : `${name}-classic`
+const addCommand = (name: string, look: Look, run = "pnpm dlx") =>
+  `${run} shadcn@latest add @stylebase/${item(name, look)}`
+
+function useCopy(text: string) {
+  return () => navigator.clipboard.writeText(text)
+}
+
+function Inline({ runs }: { runs: Run[] }) {
+  return runs.map((run, i) => {
+    if (typeof run === "string") return run
+    if ("code" in run)
+      return (
+        <code
+          key={i}
+          className={cn("doc-token", run.muted && "doc-token--muted")}
+        >
+          {run.code}
+        </code>
+      )
+    if ("kbd" in run)
+      return (
+        <kbd key={i} className="doc-kbd" data-square={run.square || undefined}>
+          {run.kbd}
+        </kbd>
+      )
+    return (
+      <span key={i} className="doc-muted">
+        {run.muted}
+      </span>
+    )
+  })
+}
+
+function CodeBlock({
+  code,
+  file,
+  maxHeight,
+}: {
+  code: string
+  file: string
+  maxHeight?: number
+}) {
+  const copy = useCopy(code)
+  const html = React.useMemo(() => highlight(code.replace(/\n$/, "")), [code])
+  return (
+    <div className="doc-code">
+      <div className="doc-code__head">
+        <span className="doc-code__file">
+          <FileIcon />
+          {file}
+        </span>
+        <button className="doc-btn-xs" onClick={copy}>
+          <CopyIcon />
+          Copy
+        </button>
+      </div>
+      <pre className="doc-code__body" style={{ maxHeight }}>
+        <code dangerouslySetInnerHTML={{ __html: html }} />
+      </pre>
+    </div>
+  )
+}
+
+const managers = {
+  pnpm: "pnpm dlx",
+  npm: "npx",
+  yarn: "yarn dlx",
+  bun: "bunx --bun",
+} as const
+
+function Install({
+  name,
+  look,
+  source,
+}: {
+  name: string
+  look: Look
+  source: string
+}) {
+  const [tab, setTab] = React.useState<"cli" | "manual">("cli")
+  const [pm, setPm] = React.useState<keyof typeof managers>("pnpm")
+  const command = addCommand(name, look, managers[pm])
+  const copy = useCopy(command)
+  const file = `${item(name, look)}.tsx`
+
+  return (
+    <>
+      <div className="doc-tabs" role="tablist" aria-label="Installation method">
+        {(["cli", "manual"] as const).map((value) => (
+          <button
+            key={value}
+            role="tab"
+            aria-selected={tab === value}
+            onClick={() => setTab(value)}
+          >
+            {value === "cli" ? "CLI" : "Manual"}
+          </button>
+        ))}
+      </div>
+      {tab === "cli" ? (
+        <div className="doc-install">
+          <div className="doc-install__head">
+            <div className="doc-pm" role="tablist" aria-label="Package manager">
+              {(Object.keys(managers) as (keyof typeof managers)[]).map(
+                (value) => (
+                  <button
+                    key={value}
+                    role="tab"
+                    aria-selected={pm === value}
+                    onClick={() => setPm(value)}
+                  >
+                    {value}
+                  </button>
+                )
+              )}
+            </div>
+            <button className="doc-btn-xs" onClick={copy}>
+              <CopyIcon />
+              Copy
+            </button>
+          </div>
+          <pre className="doc-install__cmd">
+            <code>{command}</code>
+          </pre>
+        </div>
+      ) : (
+        <div className="doc-manual">
+          <p className="doc__p">
+            1. Copy the component into{" "}
+            <code className="doc-token">components/ui/{file}</code>
+          </p>
+          <CodeBlock code={source} file={file} maxHeight={360} />
+        </div>
+      )}
+    </>
+  )
+}
+
+function Table({ head, rows }: { head?: string[]; rows: Run[][][] }) {
+  return (
+    <div className="doc-table-wrap">
+      <table className="doc-table">
+        {head && (
+          <thead>
+            <tr>
+              {head.map((h) => (
+                <th key={h}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+        )}
+        <tbody>
+          {rows.map((row, i) => (
+            <tr key={i}>
+              {row.map((cell, j) => (
+                <td key={j} className={cn(!head && j === 0 && "doc-table__keys")}>
+                  <Inline runs={cell} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function RelatedCard({ name, look }: { name: string; look: Look }) {
+  const doc = docFor(name)
+  const Demo = demoFor(name)?.[look]
+  const copy = useCopy(addCommand(name, look))
+  if (!doc) return null
+  return (
+    <article className="doc-card">
+      <div className="doc-card__stage">
+        {Demo && (
+          <div className="doc-card__preview" data-look={look} aria-hidden="true" inert>
+            <Demo />
+          </div>
+        )}
+      </div>
+      <div className="doc-card__footer">
+        <Link href={`/components/${name}`} className="doc-card__info">
+          <h3 className="doc-card__title">{doc.title}</h3>
+          <p className="doc-card__desc">
+            {doc.looks[look].lead.replace(/\.$/, "")}
+          </p>
+        </Link>
+        <button
+          className="doc-icon-btn doc-icon-btn--card"
+          aria-label="Copy to clipboard"
+          onClick={copy}
+        >
+          <CopyIcon />
+        </button>
+      </div>
+    </article>
+  )
+}
+
+function Section({
+  title,
+  name,
+  look,
+  sources,
+  blocks,
+}: {
+  title: string
+  name: string
+  look: Look
+  sources: Record<Look, string>
+  blocks: Block[]
+}) {
+  return (
+    <section className="doc__section">
+      <h2 className="doc__h2">{title}</h2>
+      {blocks.map((block, i) => {
+        if ("list" in block)
+          return (
+            <ul key={i} className="doc__list">
+              {block.list.map((runs, j) => (
+                <li key={j}>
+                  <Inline runs={runs} />
+                </li>
+              ))}
+            </ul>
+          )
+        if ("p" in block)
+          return (
+            <p key={i} className="doc__p">
+              <Inline runs={block.p} />
+            </p>
+          )
+        if ("h3" in block)
+          return (
+            <h3 key={i} className="doc__h3">
+              {block.h3}
+            </h3>
+          )
+        if ("example" in block)
+          return (
+            <div key={i} className="doc__example">
+              <h3 className="doc__h3">{block.example.title}</h3>
+              <CodeBlock code={block.example.code} file={block.example.file} />
+            </div>
+          )
+        if ("code" in block)
+          return (
+            <CodeBlock key={i} code={block.code.code} file={block.code.file} />
+          )
+        if ("props" in block)
+          return <Table key={i} head={block.props.head} rows={block.props.rows} />
+        if ("keys" in block) return <Table key={i} rows={block.keys} />
+        if ("install" in block)
+          return (
+            <Install key={i} name={name} look={look} source={sources[look]} />
+          )
+        return (
+          <div key={i} className="doc-cards">
+            {block.related.map((r) => (
+              <RelatedCard key={r} name={r} look={look} />
+            ))}
+          </div>
+        )
+      })}
+    </section>
+  )
+}
+
+function ThemeRadios() {
+  const { setTheme } = useTheme()
+  const dark = useThemeClass().includes("dark")
+  return (
+    <div className="stage-radios" role="radiogroup" aria-label="Preview theme">
+      {(
+        [
+          ["light", "Light", <SunIcon key="s" />],
+          ["dark", "Dark", <MoonIcon key="m" />],
+        ] as const
+      ).map(([value, label, icon]) => (
+        <button
+          key={value}
+          type="button"
+          role="radio"
+          aria-checked={(value === "dark") === dark}
+          aria-label={`${label} theme`}
+          data-tip={label}
+          className="stage-btn"
+          onClick={() => setTheme(value)}
+        >
+          {icon}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function ComponentPage({
+  name,
+  sources,
+}: {
+  name: string
+  sources: Record<Look, string>
+}) {
+  const look = useLook()
+  const doc = docFor(name)
+  const page = doc.looks[look]
+  const Demo = demoFor(name)[look]
+  const [tab, setTab] = React.useState<"preview" | "code">("preview")
+  const [run, setRun] = React.useState(0)
+  const command = addCommand(name, look)
+  const copyCommand = useCopy(command)
+  const copySource = useCopy(sources[look])
+
+  return (
+    <article className="doc__article">
+      <nav className="doc__crumbs" aria-label="Breadcrumb">
+        <span>Components</span>
+        <CrumbIcon />
+        <span>{doc.category}</span>
+        <CrumbIcon />
+        <span aria-current="page">{doc.title}</span>
+      </nav>
+      <header className="doc__header">
+        <h1 className="doc__title">{doc.title}</h1>
+        <p className="doc__lead">{page.lead}</p>
+        <div className="doc__install">
+          <div className="doc-command">
+            <code>
+              <span className="doc-command__prompt">$</span> {command}
+            </code>
+            <button
+              className="doc-icon-btn"
+              aria-label="Copy to clipboard"
+              onClick={copyCommand}
+            >
+              <CopyIcon />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <section className="doc__section doc__section--preview">
+        <div className="doc-bar">
+          <div
+            className="doc-seg"
+            role="tablist"
+            aria-label={`${doc.title} preview`}
+          >
+            {(
+              [
+                ["preview", "Preview", <PreviewIcon key="p" />],
+                ["code", "Code", <CodeIcon key="c" />],
+              ] as const
+            ).map(([value, label, icon]) => (
+              <button
+                key={value}
+                role="tab"
+                aria-selected={tab === value}
+                aria-label={label}
+                onClick={() => setTab(value)}
+              >
+                {icon} <span className="doc-bar__tab-label">{label}</span>
+              </button>
+            ))}
+          </div>
+          <div className="doc-bar__end">
+            {tab === "preview" && (
+              <div className="stage-controls">
+                <StyleRadios />
+                <span className="stage-sep" aria-hidden="true" />
+                <ThemeRadios />
+                <span className="stage-sep" aria-hidden="true" />
+                <button
+                  type="button"
+                  className="stage-btn"
+                  aria-label="Reset preview"
+                  data-tip="Reset preview"
+                  onClick={() => setRun(run + 1)}
+                >
+                  <ResetIcon />
+                </button>
+              </div>
+            )}
+            <button
+              type="button"
+              className="doc-copy-dark"
+              title="Copy the source code"
+              onClick={copySource}
+            >
+              <CopyIcon />
+              Copy
+            </button>
+          </div>
+        </div>
+        {tab === "preview" ? (
+          <div className="stage">
+            <div className="stage__look" key={`${look}-${run}`}>
+              <Demo />
+            </div>
+          </div>
+        ) : (
+          <CodeBlock code={sources[look]} file={`${item(name, look)}.tsx`} />
+        )}
+      </section>
+
+      {page.sections.map((section) => (
+        <Section
+          key={section.h2}
+          title={section.h2}
+          name={name}
+          look={look}
+          sources={sources}
+          blocks={section.blocks}
+        />
+      ))}
+    </article>
+  )
+}

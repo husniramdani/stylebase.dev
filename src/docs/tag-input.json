@@ -1,0 +1,1071 @@
+{
+ "name": "tag-input",
+ "title": "Tag Input",
+ "category": "Inputs",
+ "looks": {
+  "clean": {
+   "lead": "Several values in one field as chips – paste a whole list, a check per value, duplicates flash, Backspace and arrow keys to edit.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Several short values in one field: email addresses to invite, labels, keywords, domains, stop words"
+        ],
+        [
+         "Lists people paste from elsewhere – commas, spaces or new lines turn into chips at once"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Picking from a fixed list – use the Combobox, which suggests as you type"
+        ],
+        [
+         "A single value – use the Text Field"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Tag Input with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { useState } from \"react\";\nimport { TagInput } from \"@/components/ui/tag-input\";\n\nconst EMAIL = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/;\n\nexport function InviteField() {\n  const [emails, setEmails] = useState<string[]>([]);\n\n  return (\n    <TagInput\n      label=\"Invite people\"\n      value={emails}\n      onChange={setEmails}\n      placeholder=\"name@company.com\"\n      avatar\n      splitOnSpace\n      max={10}\n      normalize={(t) => t.trim().toLowerCase()}\n      validate={(t) => (EMAIL.test(t) ? true : `“${t}” doesn't look like an email address.`)}\n      name=\"emails\"\n    />\n  );\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "TagInput",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "value"
+           }
+          ],
+          [
+           {
+            "code": "string[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The chips – makes it controlled"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultValue"
+           }
+          ],
+          [
+           {
+            "code": "string[]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "[]",
+            "muted": true
+           }
+          ],
+          [
+           "Starting chips when uncontrolled"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onChange"
+           }
+          ],
+          [
+           {
+            "code": "(tags: string[]) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when a chip is added or removed"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "validate"
+           }
+          ],
+          [
+           {
+            "code": "(tag: string) => true | string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Checks a value before it becomes a chip; a message keeps it in the field and shows under it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "normalize"
+           }
+          ],
+          [
+           {
+            "code": "(tag: string) => string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "trim",
+            "muted": true
+           }
+          ],
+          [
+           "Cleans a value first, e.g. lowercases an email"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "splitOnSpace"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Also split on spaces – right for emails and single words, wrong for labels with spaces"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "max"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "At most this many chips; shows \"3/10\" under the field"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "avatar"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A small circle with the first letter on every chip, for people"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown above the field and tied to its input"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hint"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet line under the field – a message takes its place while there is one"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Marks the field invalid from outside and shows the message"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "optional"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Adds \"Optional\" next to the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "placeholder"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Add…\"",
+            "muted": true
+           }
+          ],
+          [
+           "Shown while there are no chips; \"Add more…\" after the first"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "name"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Sends the chips with a form, one hidden input per chip"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "disabled"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Dims the field and ignores input"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Keyboard interactions",
+     "blocks": [
+      {
+       "keys": [
+        [
+         [
+          {
+           "kbd": "Enter"
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": ",",
+           "square": true
+          }
+         ],
+         [
+          "Turns what you typed into a chip (Tab does too, then moves on)"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Space"
+          }
+         ],
+         [
+          "Also adds, with splitOnSpace"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "⌫",
+           "square": true
+          }
+         ],
+         [
+          "On an empty field: the first press marks the last chip, the second removes it"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "←",
+           "square": true
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "→",
+           "square": true
+          }
+         ],
+         [
+          "Walk the chips; Backspace or Delete removes the one in focus"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Esc"
+          }
+         ],
+         [
+          "Empties what you were typing"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A real text input with a label; the chips sit before it, each with a labelled Remove button"
+        ],
+        [
+         "Added and removed values are announced in a polite live region; a message sets aria-invalid on the input"
+        ],
+        [
+         "Chips are reachable with ← from the start of the field, so Tab still moves straight on to the next control"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "New chips pop in out of a short blur; a duplicate makes the chip it repeats flash instead of adding it twice"
+        ],
+        [
+         "No focus ring on the field – its edge firms up; a chip in keyboard focus gets the ring"
+        ],
+        [
+         "With prefers-reduced-motion everything switches instantly"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Chips wrap onto new lines; after about five lines the field scrolls inside"
+        ],
+        [
+         "Long values end in … with the full text on hover"
+        ],
+        [
+         "Touch screens get taller chips, a bigger × and 16px text; dark mode built in via .dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "text-field",
+        "select",
+        "button"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "classic": {
+   "lead": "Several values in one field as chips – paste a whole list, a check per value, duplicates flash, Backspace and arrow keys to edit.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Several short values in one field: email addresses to invite, labels, keywords, domains, stop words"
+        ],
+        [
+         "Lists people paste from elsewhere – commas, spaces or new lines turn into chips at once"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Picking from a fixed list – use the Combobox, which suggests as you type"
+        ],
+        [
+         "A single value – use the Text Field"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Tag Input with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { useState } from \"react\";\nimport { TagInput } from \"@/components/ui/tag-input-classic\";\n\nconst EMAIL = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/;\n\nexport function InviteField() {\n  const [emails, setEmails] = useState<string[]>([]);\n\n  return (\n    <TagInput\n      label=\"Invite people\"\n      value={emails}\n      onChange={setEmails}\n      placeholder=\"name@company.com\"\n      avatar\n      splitOnSpace\n      max={10}\n      normalize={(t) => t.trim().toLowerCase()}\n      validate={(t) => (EMAIL.test(t) ? true : `“${t}” doesn't look like an email address.`)}\n      name=\"emails\"\n    />\n  );\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "TagInput",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "value"
+           }
+          ],
+          [
+           {
+            "code": "string[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The chips – makes it controlled"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultValue"
+           }
+          ],
+          [
+           {
+            "code": "string[]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "[]",
+            "muted": true
+           }
+          ],
+          [
+           "Starting chips when uncontrolled"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onChange"
+           }
+          ],
+          [
+           {
+            "code": "(tags: string[]) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when a chip is added or removed"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "validate"
+           }
+          ],
+          [
+           {
+            "code": "(tag: string) => true | string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Checks a value before it becomes a chip; a message keeps it in the field and shows under it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "normalize"
+           }
+          ],
+          [
+           {
+            "code": "(tag: string) => string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "trim",
+            "muted": true
+           }
+          ],
+          [
+           "Cleans a value first, e.g. lowercases an email"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "splitOnSpace"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Also split on spaces – right for emails and single words, wrong for labels with spaces"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "max"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "At most this many chips; shows \"3/10\" under the field"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "avatar"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A small circle with the first letter on every chip, for people"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown above the field and tied to its input"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hint"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet line under the field – a message takes its place while there is one"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Marks the field invalid from outside and shows the message"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "optional"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Adds \"Optional\" next to the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "placeholder"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Add…\"",
+            "muted": true
+           }
+          ],
+          [
+           "Shown while there are no chips; \"Add more…\" after the first"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "name"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Sends the chips with a form, one hidden input per chip"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "disabled"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Dims the field and ignores input"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Keyboard interactions",
+     "blocks": [
+      {
+       "keys": [
+        [
+         [
+          {
+           "kbd": "Enter"
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": ",",
+           "square": true
+          }
+         ],
+         [
+          "Turns what you typed into a chip (Tab does too, then moves on)"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Space"
+          }
+         ],
+         [
+          "Also adds, with splitOnSpace"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "⌫",
+           "square": true
+          }
+         ],
+         [
+          "On an empty field: the first press marks the last chip, the second removes it"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "←",
+           "square": true
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "→",
+           "square": true
+          }
+         ],
+         [
+          "Walk the chips; Backspace or Delete removes the one in focus"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Esc"
+          }
+         ],
+         [
+          "Empties what you were typing"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A real text input with a label; the chips sit before it, each with a labelled Remove button"
+        ],
+        [
+         "Added and removed values are announced in a polite live region; a message sets aria-invalid on the input"
+        ],
+        [
+         "Chips are reachable with ← from the start of the field, so Tab still moves straight on to the next control"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "New chips pop in out of a short blur; a duplicate makes the chip it repeats flash instead of adding it twice"
+        ],
+        [
+         "No focus ring on the field – its edge firms up; a chip in keyboard focus gets the ring"
+        ],
+        [
+         "With prefers-reduced-motion everything switches instantly"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Chips wrap onto new lines; after about five lines the field scrolls inside"
+        ],
+        [
+         "Long values end in … with the full text on hover"
+        ],
+        [
+         "Touch screens get taller chips, a bigger × and 16px text; dark mode built in via .dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "text-field",
+        "select",
+        "button"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

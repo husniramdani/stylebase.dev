@@ -1,0 +1,565 @@
+{
+ "name": "tips-panel",
+ "title": "Tips Panel",
+ "category": "Cards",
+ "looks": {
+  "clean": {
+   "lead": "Grid of short tips with one action each – taken tips turn into a done state.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Pointing new users to features they haven't tried yet"
+        ],
+        [
+         "A “What's new” or getting-started panel in a dashboard or a dialog"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Steps that build on each other – use the Setup Guide"
+        ],
+        [
+         "A single announcement – a banner or toast is lighter"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Tips Panel with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { Kbd, TipsPanel } from \"@/components/ui/tips-panel\";\n\nconst tips = [\n  { id: \"search\", title: \"Quick search\", description: <>Press <Kbd>⌘K</Kbd> to jump anywhere.</>, action: \"Try it\" },\n  { id: \"pro\", title: \"Ready for Pro?\", description: \"Unlimited projects and priority support.\", action: \"See plans\", primary: true },\n];\n\nexport function Tips() {\n  return <TipsPanel tips={tips} onClose={() => setOpen(false)} />;\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "TipsPanel",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "tips"
+           }
+          ],
+          [
+           {
+            "code": "Tip[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, title, description, action, doneLabel, primary and onAction"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Tips\"",
+            "muted": true
+           }
+          ],
+          [
+           "Heading at the top of the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onClose"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shows a Close button in the last row of the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "closeLabel"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Close\"",
+            "muted": true
+           }
+          ],
+          [
+           "Text of the Close button"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the card"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Keyboard interactions",
+     "blocks": [
+      {
+       "keys": [
+        [
+         [
+          {
+           "kbd": "Tab"
+          }
+         ],
+         [
+          "Move between the tip actions and Close"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Enter"
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "Space"
+          }
+         ],
+         [
+          "Take the focused action"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Each tip is a list item with a real button; the done state is announced as a status"
+        ],
+        [
+         "The counter in the heading is a polite live region"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Tips fade in one after another; a taken tip pops into its done state"
+        ],
+        [
+         "Reduced motion turns both off"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Set --ui-tpc-max-height on the panel to change how tall the list grows before it scrolls (420px by default)"
+        ],
+        [
+         "Three columns, two below 560px panel width, one below 380px – based on the panel's own width"
+        ],
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "decision-inbox"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "classic": {
+   "lead": "Grid of short tips with one action each – taken tips turn into a done state.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Pointing new users to features they haven't tried yet"
+        ],
+        [
+         "A “What's new” or getting-started panel in a dashboard or a dialog"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Steps that build on each other – use the Setup Guide"
+        ],
+        [
+         "A single announcement – a banner or toast is lighter"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Tips Panel with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { Kbd, TipsPanel } from \"@/components/ui/tips-panel-classic\";\n\nconst tips = [\n  { id: \"search\", title: \"Quick search\", description: <>Press <Kbd>⌘K</Kbd> to jump anywhere.</>, action: \"Try it\" },\n  { id: \"pro\", title: \"Ready for Pro?\", description: \"Unlimited projects and priority support.\", action: \"See plans\", primary: true },\n];\n\nexport function Tips() {\n  return <TipsPanel tips={tips} onClose={() => setOpen(false)} />;\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "TipsPanel",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "tips"
+           }
+          ],
+          [
+           {
+            "code": "Tip[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, title, description, action, doneLabel, primary and onAction"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Tips\"",
+            "muted": true
+           }
+          ],
+          [
+           "Heading in the gray tray"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onClose"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shows a Close button in the footer"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "closeLabel"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Close\"",
+            "muted": true
+           }
+          ],
+          [
+           "Text of the Close button"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the tray"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Keyboard interactions",
+     "blocks": [
+      {
+       "keys": [
+        [
+         [
+          {
+           "kbd": "Tab"
+          }
+         ],
+         [
+          "Move between the tip actions and Close"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Enter"
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "Space"
+          }
+         ],
+         [
+          "Take the focused action"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Each tip is a list item with a real button; the done state is announced as a status"
+        ],
+        [
+         "The counter in the heading is a polite live region"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Tips fade in one after another; a taken tip pops into its done state"
+        ],
+        [
+         "Reduced motion turns both off"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Set --ui-tp-max-height on the panel to change how tall the list grows before it scrolls (420px by default)"
+        ],
+        [
+         "Three columns, two below 560px panel width, one below 380px – based on the panel's own width"
+        ],
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "decision-inbox"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

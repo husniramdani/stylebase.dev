@@ -1,0 +1,837 @@
+{
+ "name": "email-draft",
+ "title": "Email Draft",
+ "category": "Cards",
+ "looks": {
+  "clean": {
+   "lead": "Agent-written email for review – switch recipient and tone, edit inline, remove the attachment, send or discard with undo.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Human-in-the-loop flows where an agent drafts an email and someone approves it – renewals, reminders, follow-ups"
+        ],
+        [
+         "Inboxes or task lists of pending outreach, one card per record"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Writing long emails from scratch – use a full editor"
+        ],
+        [
+         "Messages that go out without review – then a simple activity row is enough"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Email Draft with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { EmailDraft } from \"@/components/ui/email-draft\";\n\nexport function RenewalReview() {\n  return (\n    <EmailDraft\n      reference=\"SUB-1182\"\n      account=\"Northwind Logistics\"\n      amount=\"$8,900\"\n      status=\"Renews in 5 days\"\n      agent=\"Renewal agent\"\n      contacts={[{ name: \"Jonas Weber\", email: \"jonas@northwind.io\" }]}\n      attachment=\"Renewal-quote.pdf\"\n      link={{ label: \"Review quote\", href: \"/quotes/1182\" }}\n      onSend={(email) => api.send(email)}\n    />\n  );\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "EmailDraft",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "reference"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"SUB-1182\"",
+            "muted": true
+           }
+          ],
+          [
+           "Reference of the record the email is about"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "account"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Northwind Logistics\"",
+            "muted": true
+           }
+          ],
+          [
+           "Account or company under the reference"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "amount"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"$8,900\"",
+            "muted": true
+           }
+          ],
+          [
+           "Amount on the right"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "status"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Renews in 5 days\"",
+            "muted": true
+           }
+          ],
+          [
+           "Status chip next to the reference"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "agent"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Renewal agent\"",
+            "muted": true
+           }
+          ],
+          [
+           "Who wrote the draft, shown in the last row of the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "contacts"
+           }
+          ],
+          [
+           {
+            "code": "DraftContact[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "People the email can go to – the first is preselected"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "attachment"
+           }
+          ],
+          [
+           {
+            "code": "string | null",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "File name of the attachment; it can be removed and added back"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "tones"
+           }
+          ],
+          [
+           {
+            "code": "DraftTone[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Text variants { id, label, body(contact) } – Friendly, Short and Formal by default"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "link"
+           }
+          ],
+          [
+           {
+            "code": "{ label, href }",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Link appended to the email text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onSend"
+           }
+          ],
+          [
+           {
+            "code": "({ to, body, attachment }) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called after Send with the final email"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onDiscard"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when the draft is discarded"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Keyboard interactions",
+     "blocks": [
+      {
+       "keys": [
+        [
+         [
+          {
+           "kbd": "⌘",
+           "square": true
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "Enter"
+          }
+         ],
+         [
+          "Sends the email while editing"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Esc"
+          }
+         ],
+         [
+          "Leaves editing, or closes the recipient menu"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The recipient is a button that opens a listbox; tones are toggle buttons with aria-pressed"
+        ],
+        [
+         "The text is a plain paragraph; clicking it or the pencil swaps in a labelled text field"
+        ],
+        [
+         "Sent and discarded states are announced as a status with an Undo button"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Switching tone fades the new text in; the recipient menu scales in from its corner"
+        ],
+        [
+         "Sending shows a spinner, then the email folds into a one-line receipt – only the content glides to its new height, the last row stays put"
+        ],
+        [
+         "With prefers-reduced-motion changes happen instantly"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Fills its container up to 480px; on narrow screens the email address, the shortcut hint and the agent name hide"
+        ],
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "classic": {
+   "lead": "Agent-written email for review – switch recipient and tone, edit inline, remove the attachment, send or discard with undo.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Human-in-the-loop flows where an agent drafts an email and someone approves it – renewals, reminders, follow-ups"
+        ],
+        [
+         "Inboxes or task lists of pending outreach, one card per record"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Writing long emails from scratch – use a full editor"
+        ],
+        [
+         "Messages that go out without review – then a simple activity row is enough"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Email Draft with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { EmailDraft } from \"@/components/ui/email-draft-classic\";\n\nexport function RenewalReview() {\n  return (\n    <EmailDraft\n      reference=\"SUB-1182\"\n      account=\"Northwind Logistics\"\n      amount=\"$8,900\"\n      status=\"Renews in 5 days\"\n      agent=\"Renewal agent\"\n      contacts={[{ name: \"Jonas Weber\", email: \"jonas@northwind.io\" }]}\n      attachment=\"Renewal-quote.pdf\"\n      link={{ label: \"Review quote\", href: \"/quotes/1182\" }}\n      onSend={(email) => api.send(email)}\n    />\n  );\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "EmailDraft",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "reference"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"SUB-1182\"",
+            "muted": true
+           }
+          ],
+          [
+           "Reference of the record the email is about"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "account"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Northwind Logistics\"",
+            "muted": true
+           }
+          ],
+          [
+           "Account or company under the reference"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "amount"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"$8,900\"",
+            "muted": true
+           }
+          ],
+          [
+           "Amount on the right"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "status"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Renews in 5 days\"",
+            "muted": true
+           }
+          ],
+          [
+           "Status chip next to the reference"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "agent"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Renewal agent\"",
+            "muted": true
+           }
+          ],
+          [
+           "Who wrote the draft, shown in the footer"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "contacts"
+           }
+          ],
+          [
+           {
+            "code": "DraftContact[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "People the email can go to – the first is preselected"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "attachment"
+           }
+          ],
+          [
+           {
+            "code": "string | null",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "File name of the attachment; it can be removed and added back"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "tones"
+           }
+          ],
+          [
+           {
+            "code": "DraftTone[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Text variants { id, label, body(contact) } – Friendly, Short and Formal by default"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "link"
+           }
+          ],
+          [
+           {
+            "code": "{ label, href }",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Link appended to the email text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onSend"
+           }
+          ],
+          [
+           {
+            "code": "({ to, body, attachment }) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called after Send with the final email"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onDiscard"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when the draft is discarded"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Keyboard interactions",
+     "blocks": [
+      {
+       "keys": [
+        [
+         [
+          {
+           "kbd": "⌘",
+           "square": true
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "Enter"
+          }
+         ],
+         [
+          "Sends the email while editing"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Esc"
+          }
+         ],
+         [
+          "Leaves editing, or closes the recipient menu"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The recipient is a button that opens a listbox; tones are toggle buttons with aria-pressed"
+        ],
+        [
+         "The text is a plain paragraph; clicking it or the pencil swaps in a labelled text field"
+        ],
+        [
+         "Sent and discarded states are announced as a status with an Undo button"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Switching tone fades the new text in; the recipient menu scales in from its corner"
+        ],
+        [
+         "Sending shows a spinner, then the card folds into a one-line receipt – the height glides between them"
+        ],
+        [
+         "With prefers-reduced-motion changes happen instantly"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Fills its container up to 520px; on narrow screens the email address and the shortcut hint hide"
+        ],
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

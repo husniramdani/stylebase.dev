@@ -384,14 +384,22 @@
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
-      "description": "On/off toggle, 32×20 or 26×16.",
-      "dependencies": [
-        "@base-ui/react",
-        "cn"
-      ],
+      "description": "On or off for things that apply right away – label and second line, at the start or across a settings row, a thumb that stretches as you press it.",
       "files": [
         {
           "path": "registry/stylebase/ui/switch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch-classic",
+      "type": "registry:ui",
+      "title": "Switch (Classic)",
+      "description": "On or off for things that apply right away – label and second line, at the start or across a settings row, a thumb that stretches as you press it.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/switch-classic.tsx",
           "type": "registry:ui"
         }
       ]

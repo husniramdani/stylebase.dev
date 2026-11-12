@@ -1,0 +1,577 @@
+{
+ "name": "switch",
+ "title": "Switch",
+ "category": "Inputs",
+ "looks": {
+  "clean": {
+   "lead": "On or off for things that apply right away – label and second line, at the start or across a settings row, a thumb that stretches as you press it.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Settings that apply the moment you flip them: notifications, features, a mode"
+        ],
+        [
+         "Settings rows with the label on the left and the switch on the right – placement=\"end\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Choices that are saved later with a form, or agreeing to something – use the Checkbox"
+        ],
+        [
+         "More than two states – use the Segmented Control or the Select"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Switch with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { useState } from \"react\";\nimport { Switch } from \"@/components/ui/switch\";\n\nexport function DigestSetting({ onSave }: { onSave: (on: boolean) => void }) {\n  const [on, setOn] = useState(true);\n\n  return (\n    <Switch\n      placement=\"end\"\n      label=\"Daily digest\"\n      description=\"Approvals waiting, runs that finished or failed\"\n      checked={on}\n      onChange={(e) => {\n        setOn(e.target.checked);\n        onSave(e.target.checked);\n      }}\n    />\n  );\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "Switch",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown next to the switch; clicking it toggles"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "description"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet second line under the label, linked with aria-describedby"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "placement"
+           }
+          ],
+          [
+           {
+            "code": "\"start\" | \"end\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"start\"",
+            "muted": true
+           }
+          ],
+          [
+           "start: the switch before the text · end: the text first and the switch on the far right of the row"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "\"sm\" | \"md\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"md\"",
+            "muted": true
+           }
+          ],
+          [
+           "26 × 16 or 32 × 20; bigger on touch screens"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...input props"
+           }
+          ],
+          [
+           {
+            "code": "ComponentProps<\"input\">",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "checked, defaultChecked, onChange, name, disabled, aria-label, ref – everything goes to the real input"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Keyboard interactions",
+     "blocks": [
+      {
+       "keys": [
+        [
+         [
+          {
+           "kbd": "Space"
+          }
+         ],
+         [
+          "Turns it on or off"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Tab"
+          }
+         ],
+         [
+          "Moves to the next control"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A real checkbox with role=\"switch\": screen readers say on and off, and forms send it like a checkbox"
+        ],
+        [
+         "The label is tied to it, so clicking the text toggles too; the description is linked with aria-describedby"
+        ],
+        [
+         "Without a visible label, pass aria-label"
+        ],
+        [
+         "The ring shows only under keyboard focus (:focus-visible), never after a click"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The thumb slides across; while it's pressed it stretches toward where it's going"
+        ],
+        [
+         "The track fades between its off and on colors"
+        ],
+        [
+         "With prefers-reduced-motion everything switches instantly"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Long labels wrap; the switch stays on the first line"
+        ],
+        [
+         "Touch screens get a 40 × 24 switch, 15px text and a hit area larger than the track"
+        ],
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "checkbox",
+        "segmented-control",
+        "select",
+        "button"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "classic": {
+   "lead": "On or off for things that apply right away – label and second line, at the start or across a settings row, a thumb that stretches as you press it.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Settings that apply the moment you flip them: notifications, features, a mode"
+        ],
+        [
+         "Settings rows with the label on the left and the switch on the right – placement=\"end\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Choices that are saved later with a form, or agreeing to something – use the Checkbox"
+        ],
+        [
+         "More than two states – use the Segmented Control or the Select"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Switch with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { useState } from \"react\";\nimport { Switch } from \"@/components/ui/switch-classic\";\n\nexport function DigestSetting({ onSave }: { onSave: (on: boolean) => void }) {\n  const [on, setOn] = useState(true);\n\n  return (\n    <Switch\n      placement=\"end\"\n      label=\"Daily digest\"\n      description=\"Approvals waiting, runs that finished or failed\"\n      checked={on}\n      onChange={(e) => {\n        setOn(e.target.checked);\n        onSave(e.target.checked);\n      }}\n    />\n  );\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "Switch",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown next to the switch; clicking it toggles"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "description"
+           }
+          ],
+          [
+           {
+            "code": "ReactNode",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet second line under the label, linked with aria-describedby"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "placement"
+           }
+          ],
+          [
+           {
+            "code": "\"start\" | \"end\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"start\"",
+            "muted": true
+           }
+          ],
+          [
+           "start: the switch before the text · end: the text first and the switch on the far right of the row"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "\"sm\" | \"md\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"md\"",
+            "muted": true
+           }
+          ],
+          [
+           "26 × 16 or 32 × 20; bigger on touch screens"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...input props"
+           }
+          ],
+          [
+           {
+            "code": "ComponentProps<\"input\">",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "checked, defaultChecked, onChange, name, disabled, aria-label, ref – everything goes to the real input"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Keyboard interactions",
+     "blocks": [
+      {
+       "keys": [
+        [
+         [
+          {
+           "kbd": "Space"
+          }
+         ],
+         [
+          "Turns it on or off"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Tab"
+          }
+         ],
+         [
+          "Moves to the next control"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A real checkbox with role=\"switch\": screen readers say on and off, and forms send it like a checkbox"
+        ],
+        [
+         "The label is tied to it, so clicking the text toggles too; the description is linked with aria-describedby"
+        ],
+        [
+         "Without a visible label, pass aria-label"
+        ],
+        [
+         "The ring shows only under keyboard focus (:focus-visible), never after a click"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The thumb slides across; while it's pressed it stretches toward where it's going"
+        ],
+        [
+         "The track fades between its off and on colors"
+        ],
+        [
+         "With prefers-reduced-motion everything switches instantly"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Long labels wrap; the switch stays on the first line"
+        ],
+        [
+         "Touch screens get a 40 × 24 switch, 15px text and a hit area larger than the track"
+        ],
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "checkbox",
+        "segmented-control",
+        "select",
+        "button"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
