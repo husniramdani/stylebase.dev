@@ -12,6 +12,7 @@ import ComboboxPage from "@/pages/combobox"
 import CommentThreadPage from "@/pages/comment-thread"
 import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
+import GhostedChatPage from "@/pages/ghosted-chat"
 import IntegrationBeamPage from "@/pages/integration-beam"
 import GlowCloudPage from "@/pages/glow-cloud"
 import FrostCloudPage from "@/pages/frost-cloud"
@@ -456,6 +457,13 @@ export const routes: Route[] = [
     title: "Tab Overload",
     group: "Illustrations",
     page: TabOverloadPage,
+    ported: true,
+  },
+  {
+    path: "/illustrations/ghosted-chat",
+    title: "Ghosted Chat",
+    group: "Illustrations",
+    page: GhostedChatPage,
     ported: true,
   },
   {

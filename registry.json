@@ -958,6 +958,18 @@
       ]
     },
     {
+      "name": "ghosted-chat",
+      "type": "registry:ui",
+      "title": "Ghosted Chat",
+      "description": "Unanswered chat messages marked as read, with a thumbs-down reply on hover.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/ghosted-chat.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
