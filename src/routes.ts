@@ -1,5 +1,6 @@
 import type { ComponentType } from "react"
 import AccessibilityPage from "@/pages/accessibility"
+import AgentTeamPage from "@/pages/agent-team"
 import AgentSkillsPage from "@/pages/agent-skills"
 import AvatarPage from "@/pages/avatar"
 import BadgePage from "@/pages/badge"
@@ -310,6 +311,13 @@ export const routes: Route[] = [
     title: "Logo Marquee",
     group: "Blocks",
     page: LogoMarqueePage,
+    ported: true,
+  },
+  {
+    path: "/illustrations/agent-team",
+    title: "Agent Team",
+    group: "Illustrations",
+    page: AgentTeamPage,
     ported: true,
   },
   {

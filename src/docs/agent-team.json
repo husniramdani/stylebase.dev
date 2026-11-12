@@ -1,0 +1,223 @@
+{
+ "name": "agent-team",
+ "title": "Agent Team",
+ "section": "Illustrations",
+ "category": "Card illustrations",
+ "looks": {
+  "clean": {
+   "lead": "A prompt types itself and branches out into three agents, each with a role and overlapping tool logos.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "AI and automation products where one prompt sets up several agents or roles"
+        ],
+        [
+         "Feature cards about teams, delegation or workflows that span several tools"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Real org charts or live agent status – the scene is decorative and loops on its own"
+        ],
+        [
+         "More than three agents – the layout is built for exactly three"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Agent Team with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { AgentTeam } from \"@/components/ui/agent-team\";\n\nexport function FeatureCard() {\n  return (\n    <article style={{ maxWidth: 560 }}>\n      <AgentTeam\n        prompt=\"Build a team to work my inbound pipeline\"\n        members={[\n          { role: \"Lead Researcher\", avatar: \"/team/lena.jpg\", tools: [\"linkedin\", \"hubspot\"] },\n          { role: \"Inbound Qualifier\", avatar: \"/team/theo.jpg\", tools: [\"hubspot\", \"slack\"] },\n          { role: \"Outbound SDR\", avatar: \"/team/noah.jpg\", tools: [\"gmail\", \"salesforce\"] },\n        ]}\n      />\n    </article>\n  );\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "AgentTeam",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "prompt"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Build a team to work my inbound pipeline\"",
+            "muted": true
+           }
+          ],
+          [
+           "Text that types itself into the prompt pill"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "members"
+           }
+          ],
+          [
+           {
+            "code": "[AgentTeamMember, AgentTeamMember, AgentTeamMember]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Required. Three agents, left to right – { role, avatar, tools? } with up to two of linkedin, hubspot, slack, gmail, salesforce"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Accessible description – by default built from the prompt and the roles"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root, e.g. for width or margins"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Exposed as one image with a label built from the prompt and the roles; everything inside is hidden from screen readers"
+        ],
+        [
+         "Nothing in the scene is interactive"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The prompt types itself, the send button presses and a soft pink-to-violet glow blooms behind it, dashed lines draw down and the three agents pop in one after another – then it starts over"
+        ],
+        [
+         "Each status dot pops in last; the tool circles overlap slightly"
+        ],
+        [
+         "With prefers-reduced-motion it shows the finished team and stays still"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Transparent background, so it sits on any light or dark surface"
+        ],
+        [
+         "Keeps a 3 : 2 aspect ratio and scales to the width of its container – text and shapes are sized in container units"
+        ],
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
