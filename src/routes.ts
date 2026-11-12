@@ -21,6 +21,7 @@ import IntegrationGridPage from "@/pages/integration-grid"
 import InstallationPage from "@/pages/installation"
 import LayerStackPage from "@/pages/layer-stack"
 import LeadSourcingPage from "@/pages/lead-sourcing"
+import LogoClusterPage from "@/pages/logo-cluster"
 import CoverFlowPage from "@/pages/cover-flow"
 import DecisionInboxPage from "@/pages/decision-inbox"
 import DialogPage from "@/pages/dialog"
@@ -355,6 +356,13 @@ export const routes: Route[] = [
     title: "Cover Flow",
     group: "Illustrations",
     page: CoverFlowPage,
+    ported: true,
+  },
+  {
+    path: "/illustrations/logo-cluster",
+    title: "Logo Cluster",
+    group: "Illustrations",
+    page: LogoClusterPage,
     ported: true,
   },
   {

@@ -1,0 +1,213 @@
+{
+ "name": "logo-cluster",
+ "title": "Logo Cluster",
+ "section": "Illustrations",
+ "category": "Card illustrations",
+ "looks": {
+  "clean": {
+   "lead": "Your mark on a white disc in the middle – company logos bounce out of it and settle around it.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Integration or ecosystem sections – \"works with the tools you already use\""
+        ],
+        [
+         "Feature cards that need a lively, friendly picture around your own brand"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Listing your real integrations – the logos are examples"
+        ],
+        [
+         "Places where people need to read or click the logos"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Logo Cluster with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { LogoCluster } from \"@/components/ui/logo-cluster\";\n\nexport function IntegrationsCard() {\n  return (\n    <article style={{ maxWidth: 360 }}>\n      <LogoCluster />\n      <h3>Connects with everything</h3>\n    </article>\n  );\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "LogoCluster",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"A product mark surrounded by…\"",
+            "muted": true
+           }
+          ],
+          [
+           "Accessible description of the illustration"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root, e.g. for width"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Exposed as one image with a descriptive label; the bubbles are hidden from screen readers"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "When the cluster comes into view the middle circle appears, then the logos quickly bounce out of it one after another"
+        ],
+        [
+         "Once they land, the ring turns slowly clockwise while every logo stays upright – paused while off screen"
+        ],
+        [
+         "Hovering a bubble grows it slightly with a springy ease and a softer shadow"
+        ],
+        [
+         "With prefers-reduced-motion everything is in place right away"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Square, scales with the width of its container (max 420px) – every size is in container units"
+        ],
+        [
+         "Light and dark mode via a .dark class or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Notes for AI",
+     "blocks": [
+      {
+       "p": [
+        "Give your coding assistant this summary instead of screenshots."
+       ]
+      },
+      {
+       "list": [
+        [
+         "Swap the mark in the middle for your own logo: replace the MARK path and its viewBox"
+        ],
+        [
+         "Company logos belong to their owners – check you may show them before you ship"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "integration-grid",
+        "model-wheel"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
