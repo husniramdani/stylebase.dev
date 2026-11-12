@@ -12,6 +12,7 @@ import ComboboxPage from "@/pages/combobox"
 import CommentThreadPage from "@/pages/comment-thread"
 import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
+import TeamInvitePage from "@/pages/team-invite"
 import TabOverloadPage from "@/pages/tab-overload"
 import EmptyCalendarPage from "@/pages/empty-calendar"
 import TooltipPage from "@/pages/tooltip"
@@ -444,6 +445,13 @@ export const routes: Route[] = [
     title: "Side Folder",
     group: "Illustrations",
     page: SideFolderPage,
+    ported: true,
+  },
+  {
+    path: "/illustrations/team-invite",
+    title: "Team Invite",
+    group: "Illustrations",
+    page: TeamInvitePage,
     ported: true,
   },
   {
