@@ -30,6 +30,7 @@ import TextAreaPage from "@/pages/text-area"
 import TextFieldPage from "@/pages/text-field"
 import ThinkingLoaderPage from "@/pages/thinking-loader"
 import TipsPanelPage from "@/pages/tips-panel"
+import ToolCallCardPage from "@/pages/tool-call-card"
 import ThemingPage from "@/pages/theming"
 import TypographyPage from "@/pages/typography"
 import UsingWithAIPage from "@/pages/using-with-ai"
@@ -181,6 +182,13 @@ export const routes: Route[] = [
     title: "Tips Panel",
     group: "Components",
     page: TipsPanelPage,
+    ported: true,
+  },
+  {
+    path: "/components/tool-call-card",
+    title: "Tool Call Card",
+    group: "Components",
+    page: ToolCallCardPage,
     ported: true,
   },
   {
