@@ -61,14 +61,24 @@ export const routes: Route[] = [
     group: "Docs",
     page: AgentSkillsPage,
   },
-  { path: "/colors", title: "Colors", group: "Design System", page: ColorsPage },
+  {
+    path: "/colors",
+    title: "Colors",
+    group: "Design System",
+    page: ColorsPage,
+  },
   {
     path: "/typography",
     title: "Typography",
     group: "Design System",
     page: TypographyPage,
   },
-  { path: "/radius", title: "Radius", group: "Design System", page: RadiusPage },
+  {
+    path: "/radius",
+    title: "Radius",
+    group: "Design System",
+    page: RadiusPage,
+  },
   {
     path: "/shadows",
     title: "Shadows",
