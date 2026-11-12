@@ -538,6 +538,30 @@
       ]
     },
     {
+      "name": "profile-menu",
+      "type": "registry:ui",
+      "title": "Profile Menu",
+      "description": "Account card with the signed-in user, menu actions and profile setup progress.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/profile-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "profile-menu-classic",
+      "type": "registry:ui",
+      "title": "Profile Menu (Classic)",
+      "description": "Account card with the signed-in user, menu actions and profile setup progress.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/profile-menu-classic.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",

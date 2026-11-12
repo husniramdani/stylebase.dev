@@ -9,6 +9,7 @@ import FieldPage from "@/pages/field"
 import HomePage from "@/pages/home"
 import InstallationPage from "@/pages/installation"
 import OTPInputPage from "@/pages/otp-input"
+import ProfileMenuPage from "@/pages/profile-menu"
 import RadiusPage from "@/pages/radius"
 import ReactionBarPage from "@/pages/reaction-bar"
 import SegmentedControlPage from "@/pages/segmented-control"
@@ -141,6 +142,13 @@ export const routes: Route[] = [
     title: "Segmented Control",
     group: "Components",
     page: SegmentedControlPage,
+    ported: true,
+  },
+  {
+    path: "/components/profile-menu",
+    title: "Profile Menu",
+    group: "Components",
+    page: ProfileMenuPage,
     ported: true,
   },
   {
