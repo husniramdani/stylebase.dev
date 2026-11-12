@@ -20,6 +20,7 @@ import LogoMarqueePage from "@/pages/logo-marquee"
 import IntegrationGridPage from "@/pages/integration-grid"
 import InstallationPage from "@/pages/installation"
 import LayerStackPage from "@/pages/layer-stack"
+import LeadSourcingPage from "@/pages/lead-sourcing"
 import DecisionInboxPage from "@/pages/decision-inbox"
 import MessageActionsPage from "@/pages/message-actions"
 import NotificationStackPage from "@/pages/notification-stack"
@@ -329,6 +330,13 @@ export const routes: Route[] = [
     title: "Testimonial Wall",
     group: "Blocks",
     page: TestimonialWallPage,
+    ported: true,
+  },
+  {
+    path: "/illustrations/lead-sourcing",
+    title: "Lead Sourcing",
+    group: "Illustrations",
+    page: LeadSourcingPage,
     ported: true,
   },
   {
