@@ -910,6 +910,18 @@
       ]
     },
     {
+      "name": "enrichment-orbit",
+      "type": "registry:ui",
+      "title": "Enrichment Orbit",
+      "description": "Grok tile inside two rings with comets and data nodes orbiting around it.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/enrichment-orbit.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",

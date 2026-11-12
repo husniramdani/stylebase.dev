@@ -12,6 +12,7 @@ import ComboboxPage from "@/pages/combobox"
 import CommentThreadPage from "@/pages/comment-thread"
 import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
+import EnrichmentOrbitPage from "@/pages/enrichment-orbit"
 import TeamInvitePage from "@/pages/team-invite"
 import TabOverloadPage from "@/pages/tab-overload"
 import EmptyCalendarPage from "@/pages/empty-calendar"
@@ -438,6 +439,13 @@ export const routes: Route[] = [
     title: "Lead Sourcing",
     group: "Illustrations",
     page: LeadSourcingPage,
+    ported: true,
+  },
+  {
+    path: "/illustrations/enrichment-orbit",
+    title: "Enrichment Orbit",
+    group: "Illustrations",
+    page: EnrichmentOrbitPage,
     ported: true,
   },
   {
