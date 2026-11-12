@@ -670,6 +670,18 @@
       ]
     },
     {
+      "name": "grid-background",
+      "type": "registry:ui",
+      "title": "Grid Background",
+      "description": "A fine line grid that drifts slowly behind your content and fades out towards the edges.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/grid-background.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",

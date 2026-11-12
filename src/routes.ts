@@ -13,6 +13,7 @@ import CommentThreadPage from "@/pages/comment-thread"
 import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
 import FilterMenuPage from "@/pages/filter-menu"
+import GridBackgroundPage from "@/pages/grid-background"
 import HomePage from "@/pages/home"
 import IconButtonPage from "@/pages/icon-button"
 import LogoMarqueePage from "@/pages/logo-marquee"
@@ -341,6 +342,13 @@ export const routes: Route[] = [
     title: "Integration Grid",
     group: "Illustrations",
     page: IntegrationGridPage,
+    ported: true,
+  },
+  {
+    path: "/motion/grid-background",
+    title: "Grid Background",
+    group: "Motion",
+    page: GridBackgroundPage,
     ported: true,
   },
 ]
