@@ -12,6 +12,7 @@ import ComboboxPage from "@/pages/combobox"
 import CommentThreadPage from "@/pages/comment-thread"
 import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
+import TooltipPage from "@/pages/tooltip"
 import SideFolderPage from "@/pages/side-folder"
 import RegionDachPage from "@/pages/region-dach"
 import ModelWheelPage from "@/pages/model-wheel"
@@ -352,6 +353,13 @@ export const routes: Route[] = [
     title: "Tips Panel",
     group: "Components",
     page: TipsPanelPage,
+    ported: true,
+  },
+  {
+    path: "/components/tooltip",
+    title: "Tooltip",
+    group: "Components",
+    page: TooltipPage,
     ported: true,
   },
   {
