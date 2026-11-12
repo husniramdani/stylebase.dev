@@ -12,6 +12,7 @@ import ComboboxPage from "@/pages/combobox"
 import CommentThreadPage from "@/pages/comment-thread"
 import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
+import SpinnerPage from "@/pages/spinner"
 import ShimmerLoaderPage from "@/pages/shimmer-loader"
 import DropdownMenuPage from "@/pages/dropdown-menu"
 import FilterMenuPage from "@/pages/filter-menu"
@@ -297,6 +298,13 @@ export const routes: Route[] = [
     title: "Smart Recommendation",
     group: "Components",
     page: SmartRecommendationPage,
+    ported: true,
+  },
+  {
+    path: "/components/spinner",
+    title: "Spinner",
+    group: "Components",
+    page: SpinnerPage,
     ported: true,
   },
   {

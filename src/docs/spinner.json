@@ -1,0 +1,241 @@
+{
+ "name": "spinner",
+ "title": "Spinner",
+ "category": "Feedback",
+ "looks": {
+  "clean": {
+   "lead": "A small turning arc for work that runs right now – a faint ring in the text color, any size, inside a button or a status row, announced only when it has a label.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Something that works right now and ends on its own: a run, a check, a connect, a save"
+        ],
+        [
+         "In place of a button's icon while its action runs – the button keeps its width"
+        ],
+        [
+         "As the status icon of a row that is still running, next to rows that show a check"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A whole area waiting for its data – use the Skeleton, so the page keeps its shape"
+        ],
+        [
+         "An agent thinking or writing – use the Thinking Loader or the agent's own pixel mark"
+        ],
+        [
+         "Work with a known length – show its progress, like the Progress Tracker"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Spinner with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { Spinner } from \"@/components/ui/spinner\";\n\nexport function ConnectButton({ busy, onConnect }: { busy: boolean; onConnect: () => void }) {\n  return (\n    <button type=\"button\" aria-disabled={busy || undefined} onClick={() => !busy && onConnect()}>\n      {busy ? <Spinner /> : <PlugIcon />}\n      {busy ? \"Connecting\" : \"Connect GitHub\"}\n    </button>\n  );\n}\n\n// On its own, without words next to it: give it a label\n<Spinner size={12} label=\"Checking domain\" />"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "Spinner",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "14",
+            "muted": true
+           }
+          ],
+          [
+           "Width and height in px"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Announced as a status (role=\"status\" with aria-label). Leave it out when text next to it already says what happens – then it is hidden from screen readers"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra classes – color it with color, it draws in currentColor"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...svg props"
+           }
+          ],
+          [
+           {
+            "code": "ComponentProps<\"svg\">",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "style, ref, data-* – everything goes to the <svg>"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "With label: role=\"status\" and aria-label, so screen readers say what is loading"
+        ],
+        [
+         "Without label: aria-hidden – the text next to it (\"Running\", \"Connecting\") carries the meaning, nothing is read twice"
+        ],
+        [
+         "Drawn in currentColor, so it always has the contrast of the text around it"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "One turn every 800ms, linear – the arc on a ring at 18% of the color"
+        ],
+        [
+         "With prefers-reduced-motion it keeps turning, slowly (2.4s): it is the only sign that something still runs"
+        ],
+        [
+         "Speed as a variable: --ui-spnc-speed on .ui-spnc"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A fixed size in px, so it never pushes text around; sits on the text's middle with vertical-align"
+        ],
+        [
+         "Dark mode needs nothing: it takes the text color"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "skeleton",
+        "button",
+        "thinking-loader",
+        "progress-tracker"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
