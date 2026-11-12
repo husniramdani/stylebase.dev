@@ -12,6 +12,7 @@ import ComboboxPage from "@/pages/combobox"
 import CommentThreadPage from "@/pages/comment-thread"
 import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
+import TabOverloadPage from "@/pages/tab-overload"
 import EmptyCalendarPage from "@/pages/empty-calendar"
 import TooltipPage from "@/pages/tooltip"
 import SideFolderPage from "@/pages/side-folder"
@@ -422,6 +423,13 @@ export const routes: Route[] = [
     title: "Empty Calendar",
     group: "Illustrations",
     page: EmptyCalendarPage,
+    ported: true,
+  },
+  {
+    path: "/illustrations/tab-overload",
+    title: "Tab Overload",
+    group: "Illustrations",
+    page: TabOverloadPage,
     ported: true,
   },
   {

@@ -1,0 +1,188 @@
+{
+ "name": "tab-overload",
+ "title": "Tab Overload",
+ "section": "Illustrations",
+ "category": "Card illustrations",
+ "looks": {
+  "clean": {
+   "lead": "Overlapping browser windows where the highlight follows the hovered tab.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A problem card about context switching, research in too many tabs or manual busywork"
+        ],
+        [
+         "Bento grids and feature cards that need a small illustration above the text"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Showing real browser content – the windows only contain placeholder blocks"
+        ],
+        [
+         "Places where the right and bottom edge must stay sharp – the scene fades out there by design"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Tab Overload with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { TabOverload } from \"@/components/ui/tab-overload\";\n\nexport function FeatureCard() {\n  return (\n    <article style={{ maxWidth: 360 }}>\n      <TabOverload />\n      <h3>Card title</h3>\n      <p>Short description of the problem or step.</p>\n    </article>\n  );\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "TabOverload",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Three overlapping browser windows…\"",
+            "muted": true
+           }
+          ],
+          [
+           "Accessible description of the illustration"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root, e.g. for width or margins"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Exposed as one image with a descriptive label; the windows inside are hidden from screen readers"
+        ],
+        [
+         "The hover highlight is purely decorative, nothing needs to be reached with the keyboard"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The placeholder blocks shimmer softly"
+        ],
+        [
+         "The front window is highlighted with colored dots, an outline and a glow; hover a window behind it and the highlight moves over"
+        ],
+        [
+         "With prefers-reduced-motion the shimmer stops and the highlight switches instantly"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Transparent background; the whole scene fades out towards the right and bottom edge with a CSS mask, so it blends into any surface"
+        ],
+        [
+         "Keeps a 3 : 2 aspect ratio and scales to the width of its container – set a width or max-width via className"
+        ],
+        [
+         "The hover swap uses the CSS :has() selector; in browsers without it the front window simply stays highlighted"
+        ],
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
