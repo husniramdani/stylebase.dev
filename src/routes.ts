@@ -25,6 +25,7 @@ import CoverFlowPage from "@/pages/cover-flow"
 import DecisionInboxPage from "@/pages/decision-inbox"
 import DialogPage from "@/pages/dialog"
 import MessageActionsPage from "@/pages/message-actions"
+import NumberTickerPage from "@/pages/number-ticker"
 import NotificationStackPage from "@/pages/notification-stack"
 import OTPInputPage from "@/pages/otp-input"
 import PopoverPage from "@/pages/popover"
@@ -389,6 +390,13 @@ export const routes: Route[] = [
     title: "Grid Background",
     group: "Motion",
     page: GridBackgroundPage,
+    ported: true,
+  },
+  {
+    path: "/motion/number-ticker",
+    title: "Number Ticker",
+    group: "Motion",
+    page: NumberTickerPage,
     ported: true,
   },
 ]
