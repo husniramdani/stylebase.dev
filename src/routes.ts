@@ -1,26 +1,25 @@
 import type { ComponentType } from "react"
-
+import AccessibilityPage from "@/pages/accessibility"
+import AgentSkillsPage from "@/pages/agent-skills"
 import ButtonPage from "@/pages/button"
 import CheckboxPage from "@/pages/checkbox"
 import ColorsPage from "@/pages/colors"
 import ComboboxPage from "@/pages/combobox"
 import FieldPage from "@/pages/field"
-import AccessibilityPage from "@/pages/accessibility"
-import AgentSkillsPage from "@/pages/agent-skills"
 import HomePage from "@/pages/home"
 import InstallationPage from "@/pages/installation"
+import OTPInputPage from "@/pages/otp-input"
 import RadiusPage from "@/pages/radius"
-import ThemingPage from "@/pages/theming"
-import UsingWithAIPage from "@/pages/using-with-ai"
-import InputPage from "@/pages/input"
-import OTPFieldPage from "@/pages/otp-field"
 import SegmentedControlPage from "@/pages/segmented-control"
 import SelectPage from "@/pages/select"
 import ShadowsPage from "@/pages/shadows"
 import SwitchPage from "@/pages/switch"
 import TagInputPage from "@/pages/tag-input"
-import TextareaPage from "@/pages/textarea"
+import TextAreaPage from "@/pages/text-area"
+import TextFieldPage from "@/pages/text-field"
+import ThemingPage from "@/pages/theming"
 import TypographyPage from "@/pages/typography"
+import UsingWithAIPage from "@/pages/using-with-ai"
 
 type Route = {
   path: string
@@ -88,52 +87,18 @@ export const routes: Route[] = [
     page: ShadowsPage,
   },
   {
-    path: "/components/button",
-    title: "Button",
-    group: "Components",
-    page: ButtonPage,
-  },
-  {
     path: "/components/checkbox",
     title: "Checkbox",
     group: "Components",
     page: CheckboxPage,
-  },
-  {
-    path: "/components/combobox",
-    title: "Combobox",
-    group: "Components",
-    page: ComboboxPage,
-  },
-  {
-    path: "/components/field",
-    title: "Field",
-    group: "Components",
-    page: FieldPage,
-  },
-  {
-    path: "/components/input",
-    title: "Input",
-    group: "Components",
-    page: InputPage,
-  },
-  {
-    path: "/components/otp-field",
-    title: "OTP Field",
-    group: "Components",
-    page: OTPFieldPage,
-  },
-  {
-    path: "/components/segmented-control",
-    title: "Segmented Control",
-    group: "Components",
-    page: SegmentedControlPage,
+    ported: true,
   },
   {
     path: "/components/select",
     title: "Select",
     group: "Components",
     page: SelectPage,
+    ported: true,
   },
   {
     path: "/components/switch",
@@ -147,11 +112,53 @@ export const routes: Route[] = [
     title: "Tag Input",
     group: "Components",
     page: TagInputPage,
+    ported: true,
   },
   {
-    path: "/components/textarea",
-    title: "Textarea",
+    path: "/components/text-area",
+    title: "Text Area",
     group: "Components",
-    page: TextareaPage,
+    page: TextAreaPage,
+    ported: true,
+  },
+  {
+    path: "/components/text-field",
+    title: "Text Field",
+    group: "Components",
+    page: TextFieldPage,
+    ported: true,
+  },
+  {
+    path: "/components/otp-input",
+    title: "OTP Input",
+    group: "Components",
+    page: OTPInputPage,
+    ported: true,
+  },
+  {
+    path: "/components/segmented-control",
+    title: "Segmented Control",
+    group: "Components",
+    page: SegmentedControlPage,
+    ported: true,
+  },
+  {
+    path: "/components/button",
+    title: "Button",
+    group: "Components",
+    page: ButtonPage,
+    ported: true,
+  },
+  {
+    path: "/components/combobox",
+    title: "Combobox",
+    group: "Components",
+    page: ComboboxPage,
+  },
+  {
+    path: "/components/field",
+    title: "Field",
+    group: "Components",
+    page: FieldPage,
   },
 ]

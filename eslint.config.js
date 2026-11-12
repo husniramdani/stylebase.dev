@@ -22,4 +22,15 @@ export default defineConfig([
       'react-refresh/only-export-components': 'off',
     },
   },
+  {
+    // The Clean/Classic components are ported as written, so their look and motion stay exact.
+    // They read refs and set state in effects on purpose (measuring for animations).
+    files: ['registry/stylebase/ui/*.tsx'],
+    ignores: ['registry/stylebase/ui/{combobox,field,input}.tsx'],
+    rules: {
+      'react-hooks/refs': 'off',
+      'react-hooks/set-state-in-effect': 'off',
+      'react-hooks/purity': 'off',
+    },
+  },
 ])

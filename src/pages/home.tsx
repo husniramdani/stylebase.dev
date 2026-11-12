@@ -7,11 +7,11 @@ const categories = [
   [
     "Text entry",
     [
-      "/components/field",
-      "/components/input",
-      "/components/textarea",
+      "/components/text-field",
+      "/components/text-area",
       "/components/tag-input",
-      "/components/otp-field",
+      "/components/otp-input",
+      "/components/field",
     ],
   ],
   [

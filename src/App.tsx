@@ -9,8 +9,7 @@ import {
   SunIcon,
 } from "lucide-react"
 
-import { Button } from "../registry/stylebase/ui/button"
-import { Link, subtle } from "@/components/docs"
+import { IconButton, Link, subtle } from "@/components/docs"
 import { StyleMenu } from "@/components/style-switch"
 import { useTheme } from "@/components/theme-provider"
 import { navigate, usePathname } from "@/lib/router"
@@ -108,15 +107,13 @@ function Sidebar({
     <>
       <div className="flex h-8 items-center justify-between">
         <Logo />
-        <Button
-          size="icon-sm"
-          variant="ghost"
+        <IconButton
           aria-label="Close sidebar"
           className={toggleClass}
           onClick={onToggle}
         >
           <SidebarIcon />
-        </Button>
+        </IconButton>
       </div>
       <label className="flex h-8 items-center gap-2 rounded-lg bg-surface px-2.5 shadow-card">
         <SearchIcon className="size-3.5 shrink-0 text-muted" />
@@ -312,9 +309,7 @@ export default function App() {
         <main className="flex-1 bg-background md:rounded-[18px] md:border md:border-black/[0.035] md:shadow-[0_1px_0_rgba(0,0,0,0.04),0_2px_1px_-1px_rgba(0,0,0,0.05)] dark:md:border-white/[0.09] dark:md:shadow-[0_1px_0_rgba(0,0,0,0.45),0_2px_1px_-1px_rgba(0,0,0,0.5)]">
           <header className="flex h-14 items-center justify-between gap-3 px-4 md:h-11 md:px-7 md:pt-4">
             <div className="flex items-center gap-2">
-              <Button
-                size="icon-sm"
-                variant="ghost"
+              <IconButton
                 aria-label="Open sidebar"
                 className={cn(toggleClass, !collapsed && "md:hidden")}
                 onClick={() => {
@@ -323,7 +318,7 @@ export default function App() {
                 }}
               >
                 <SidebarIcon />
-              </Button>
+              </IconButton>
               <span className="md:hidden">
                 <Logo />
               </span>

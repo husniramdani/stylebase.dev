@@ -368,7 +368,7 @@ export function ComponentPage({
   const look = useLook()
   const doc = docFor(name)
   const page = doc.looks[look]
-  const Demo = demoFor(name)[look]
+  const Demo = demoFor(name)?.[look]
   const [tab, setTab] = React.useState<"preview" | "code">("preview")
   const [run, setRun] = React.useState(0)
   const command = addCommand(name, look)
@@ -459,7 +459,7 @@ export function ComponentPage({
         {tab === "preview" ? (
           <div className="stage">
             <div className="stage__look" key={`${look}-${run}`}>
-              <Demo />
+              {Demo && <Demo />}
             </div>
           </div>
         ) : (

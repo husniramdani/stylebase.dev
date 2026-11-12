@@ -22,7 +22,7 @@ const steps = [
     title: "Add components",
     description:
       "Install any item by name. Several names in one command work too.",
-    command: "pnpm dlx shadcn@latest add @stylebase/button @stylebase/input",
+    command: "pnpm dlx shadcn@latest add @stylebase/button @stylebase/text-field",
   },
 ]
 

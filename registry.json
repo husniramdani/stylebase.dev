@@ -265,23 +265,6 @@
       }
     },
     {
-      "name": "button",
-      "type": "registry:ui",
-      "title": "Button",
-      "description": "Base UI button in six variants and four sizes, with icons before, after or on their own.",
-      "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority",
-        "cn"
-      ],
-      "files": [
-        {
-          "path": "registry/stylebase/ui/button.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
@@ -315,16 +298,25 @@
       ]
     },
     {
-      "name": "textarea",
+      "name": "checkbox",
       "type": "registry:ui",
-      "title": "Textarea",
-      "description": "Multi-line text field that grows with its content.",
-      "dependencies": [
-        "cn"
-      ],
+      "title": "Checkbox",
+      "description": "A real checkbox with a label and a second line, a some-of-them state for Select all, an error and a card row – the check draws itself.",
       "files": [
         {
-          "path": "registry/stylebase/ui/textarea.tsx",
+          "path": "registry/stylebase/ui/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkbox-classic",
+      "type": "registry:ui",
+      "title": "Checkbox (Classic)",
+      "description": "A real checkbox with a label and a second line, a some-of-them state for Select all, an error and a card row – the check draws itself.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/checkbox-classic.tsx",
           "type": "registry:ui"
         }
       ]
@@ -333,12 +325,7 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "One or more choices from a floating list, with a check on each selected option.",
-      "dependencies": [
-        "@base-ui/react",
-        "cn",
-        "lucide-react"
-      ],
+      "description": "Pick one option in the Text Field's look – icons and a second line per option, a gliding highlight, type-ahead and a list that never gets cut off.",
       "files": [
         {
           "path": "registry/stylebase/ui/select.tsx",
@@ -347,35 +334,13 @@
       ]
     },
     {
-      "name": "combobox",
+      "name": "select-classic",
       "type": "registry:ui",
-      "title": "Combobox",
-      "description": "Searchable select, single or multiple with chips.",
-      "dependencies": [
-        "@base-ui/react",
-        "cn",
-        "lucide-react"
-      ],
+      "title": "Select (Classic)",
+      "description": "Pick one option in the Text Field's look – icons and a second line per option, a gliding highlight, type-ahead and a list that never gets cut off.",
       "files": [
         {
-          "path": "registry/stylebase/ui/combobox.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "name": "checkbox",
-      "type": "registry:ui",
-      "title": "Checkbox",
-      "description": "16px box with a solid fill when checked; supports indeterminate.",
-      "dependencies": [
-        "@base-ui/react",
-        "cn",
-        "lucide-react"
-      ],
-      "files": [
-        {
-          "path": "registry/stylebase/ui/checkbox.tsx",
+          "path": "registry/stylebase/ui/select-classic.tsx",
           "type": "registry:ui"
         }
       ]
@@ -405,30 +370,10 @@
       ]
     },
     {
-      "name": "segmented-control",
-      "type": "registry:ui",
-      "title": "Segmented Control",
-      "description": "A row of options where at most one is active, shown as a raised chip.",
-      "dependencies": [
-        "@base-ui/react",
-        "cn"
-      ],
-      "files": [
-        {
-          "path": "registry/stylebase/ui/segmented-control.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
       "name": "tag-input",
       "type": "registry:ui",
       "title": "Tag Input",
-      "description": "Free-form tags: Enter or comma adds, Backspace on an empty input removes the last.",
-      "dependencies": [
-        "cn",
-        "lucide-react"
-      ],
+      "description": "Several values in one field as chips – paste a whole list, a check per value, duplicates flash, Backspace and arrow keys to edit.",
       "files": [
         {
           "path": "registry/stylebase/ui/tag-input.tsx",
@@ -437,17 +382,150 @@
       ]
     },
     {
-      "name": "otp-field",
+      "name": "tag-input-classic",
       "type": "registry:ui",
-      "title": "OTP Field",
-      "description": "One-time code input with one box per character, built on Base UI OTP Field.",
+      "title": "Tag Input (Classic)",
+      "description": "Several values in one field as chips – paste a whole list, a check per value, duplicates flash, Backspace and arrow keys to edit.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/tag-input-classic.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "text-area",
+      "type": "registry:ui",
+      "title": "Text Area",
+      "description": "The multi-line twin of the Text Field – grows with the text, a character count, a button for more room and ⌘ Enter to send.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/text-area.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "text-area-classic",
+      "type": "registry:ui",
+      "title": "Text Area (Classic)",
+      "description": "The multi-line twin of the Text Field – grows with the text, a character count, a button for more room and ⌘ Enter to send.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/text-area-classic.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "text-field",
+      "type": "registry:ui",
+      "title": "Text Field",
+      "description": "One input for every form – label, hint and error in place, prefix and suffix, clear, show-password and copy buttons, a character count.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/text-field.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "text-field-classic",
+      "type": "registry:ui",
+      "title": "Text Field (Classic)",
+      "description": "One input for every form – label, hint and error in place, prefix and suffix, clear, show-password and copy buttons, a character count.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/text-field-classic.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "otp-input",
+      "type": "registry:ui",
+      "title": "OTP Input",
+      "description": "The verification code field done right – a gliding focus ring, paste and SMS autofill, a calm shake on errors and a morph into Verified.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/otp-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "otp-input-classic",
+      "type": "registry:ui",
+      "title": "OTP Input (Classic)",
+      "description": "The verification code field done right – a gliding focus ring, paste and SMS autofill, a calm shake on errors and a morph into Verified.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/otp-input-classic.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented Control",
+      "description": "Switch between two to six options – a raised pill or underline that glides, stretches a little and can be dragged across, with icons, counts and badges.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/segmented-control.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control-classic",
+      "type": "registry:ui",
+      "title": "Segmented Control (Classic)",
+      "description": "Switch between two to six options – a raised pill or underline that glides, stretches a little and can be dragged across, with icons, counts and badges.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/segmented-control-classic.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Primary, secondary, ghost and destructive buttons with icons, sizes and a shimmering loading state.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "button-classic",
+      "type": "registry:ui",
+      "title": "Button (Classic)",
+      "description": "Primary, secondary, ghost and destructive buttons with icons, sizes and a shimmering loading state.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/button-classic.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Searchable select, single or multiple with chips.",
       "dependencies": [
         "@base-ui/react",
-        "cn"
+        "cn",
+        "lucide-react"
       ],
       "files": [
         {
-          "path": "registry/stylebase/ui/otp-field.tsx",
+          "path": "registry/stylebase/ui/combobox.tsx",
           "type": "registry:ui"
         }
       ]

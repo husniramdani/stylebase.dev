@@ -2,7 +2,6 @@ import * as React from "react"
 import { CheckIcon, CopyIcon } from "lucide-react"
 
 import registry from "../../registry.json"
-import { Button } from "../../registry/stylebase/ui/button"
 import { navigate } from "@/lib/router"
 import { cn } from "@/lib/utils"
 
@@ -30,6 +29,23 @@ export function Link({ href, onClick, ...props }: React.ComponentProps<"a">) {
   )
 }
 
+// Square ghost icon button for the docs chrome.
+export function IconButton({
+  className,
+  ...props
+}: React.ComponentProps<"button">) {
+  return (
+    <button
+      type="button"
+      className={cn(
+        "inline-flex size-6 shrink-0 items-center justify-center rounded-lg text-muted transition-colors outline-none hover:bg-subtle hover:text-ink focus-visible:ring-2 focus-visible:ring-focus [&_svg]:pointer-events-none [&_svg]:size-3.5",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 export function CodeBlock({ children }: { children: string }) {
   const [copied, setCopied] = React.useState(false)
 
@@ -38,9 +54,7 @@ export function CodeBlock({ children }: { children: string }) {
       <code className="min-w-0 flex-1 [scrollbar-width:none] overflow-x-auto font-mono text-xs whitespace-nowrap">
         {children}
       </code>
-      <Button
-        size="icon-sm"
-        variant="ghost"
+      <IconButton
         aria-label="Copy command"
         onClick={() => {
           navigator.clipboard.writeText(children)
@@ -49,7 +63,7 @@ export function CodeBlock({ children }: { children: string }) {
         }}
       >
         {copied ? <CheckIcon /> : <CopyIcon />}
-      </Button>
+      </IconButton>
     </div>
   )
 }

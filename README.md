@@ -8,12 +8,14 @@ The Stylebase shadcn/ui registry: shadcn/ui on Base UI with its own tokens. The 
 |---|---|
 | `style` | The whole design system (`registry:base`): Base UI (`base-nova`), Inter as the main font, Geist Mono for code, colors, radius, shadows, status colors. |
 | `fonts` | Plus Jakarta Sans and Geist Pixel as `--sui-font-jakarta` and `--sui-font-pixel`, used with `font-jakarta` and `font-pixel`. Works in any framework. |
-| `button` | Button in six variants and four sizes, with icons before, after or on their own. |
-| `field` | Label, description and error around any control. |
-| `input`, `textarea` | Text fields. |
-| `select`, `combobox` | Pick from a list; combobox is searchable and supports multiple. |
+| `button` | Primary, secondary, ghost and destructive buttons with icons, sizes and a loading state. |
+| `text-field`, `text-area` | Text fields with label, hint, error and a character count. |
+| `select` | Pick one option. |
 | `checkbox`, `switch`, `segmented-control` | Choices and toggles. |
-| `tag-input`, `otp-field` | Free-form tags and one-time codes. |
+| `tag-input`, `otp-input` | Several values as chips, and one-time codes. |
+| `field`, `input`, `combobox` | Base UI pieces: a label, description and error around any control, a plain input, and a searchable multi-select. |
+
+Every item in the first five rows also comes in a Classic style: add `-classic` to the name (`button-classic`). Each is one file with its CSS inside and needs only React 19.
 | `skill` | A SKILL.md that teaches coding agents the tokens, components and rules. Installs to `.agents/skills/stylebase/`. |
 
 ## Theming
@@ -32,7 +34,7 @@ pnpm build             # registry:build + typecheck + vite build into dist/ (wha
 pnpm preview           # serve dist/
 ```
 
-Add a component: put the file in `registry/stylebase/ui/`, add an item to `registry.json`, then add a page in `src/pages/` and list it in `src/routes.ts`. The page's title, description and install command come from `registry.json`.
+Add a component: put the Clean and Classic files in `registry/stylebase/ui/` (`<name>.tsx`, `<name>-classic.tsx`) and add both to `registry.json`. Its docs page reads the copy from `src/docs/<name>.json` and the preview from `src/demos/<name>.tsx`; add a page in `src/pages/` and list it in `src/routes.ts`.
 
 ## Use in a project
 
@@ -44,5 +46,5 @@ pnpm dlx shadcn@latest init https://stylebase.dev/r/style.json
 pnpm dlx shadcn@latest registry add @stylebase=https://stylebase.dev/r/{name}.json
 
 # 3. Add components
-pnpm dlx shadcn@latest add @stylebase/button @stylebase/input @stylebase/fonts
+pnpm dlx shadcn@latest add @stylebase/button @stylebase/text-field @stylebase/fonts
 ```
