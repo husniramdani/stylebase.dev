@@ -12,6 +12,7 @@ import ComboboxPage from "@/pages/combobox"
 import CommentThreadPage from "@/pages/comment-thread"
 import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
+import FrostCloudPage from "@/pages/frost-cloud"
 import EnrichmentOrbitPage from "@/pages/enrichment-orbit"
 import TeamInvitePage from "@/pages/team-invite"
 import TabOverloadPage from "@/pages/tab-overload"
@@ -397,6 +398,13 @@ export const routes: Route[] = [
     title: "Cover Flow",
     group: "Illustrations",
     page: CoverFlowPage,
+    ported: true,
+  },
+  {
+    path: "/illustrations/frost-cloud",
+    title: "Frost Cloud",
+    group: "Illustrations",
+    page: FrostCloudPage,
     ported: true,
   },
   {
