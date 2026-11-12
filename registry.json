@@ -934,6 +934,18 @@
       ]
     },
     {
+      "name": "glow-cloud",
+      "type": "registry:ui",
+      "title": "Glow Cloud",
+      "description": "A glowing cloud with eyes in red-orange or blue – it floats, turns to look around, blinks, follows the pointer and bounces with a wink when clicked.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/glow-cloud.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",

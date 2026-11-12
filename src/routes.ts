@@ -12,6 +12,7 @@ import ComboboxPage from "@/pages/combobox"
 import CommentThreadPage from "@/pages/comment-thread"
 import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
+import GlowCloudPage from "@/pages/glow-cloud"
 import FrostCloudPage from "@/pages/frost-cloud"
 import EnrichmentOrbitPage from "@/pages/enrichment-orbit"
 import TeamInvitePage from "@/pages/team-invite"
@@ -405,6 +406,13 @@ export const routes: Route[] = [
     title: "Frost Cloud",
     group: "Illustrations",
     page: FrostCloudPage,
+    ported: true,
+  },
+  {
+    path: "/illustrations/glow-cloud",
+    title: "Glow Cloud",
+    group: "Illustrations",
+    page: GlowCloudPage,
     ported: true,
   },
   {
