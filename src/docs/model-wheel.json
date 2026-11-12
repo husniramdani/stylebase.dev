@@ -1,0 +1,264 @@
+{
+ "name": "model-wheel",
+ "title": "Model Wheel",
+ "section": "Illustrations",
+ "category": "Card illustrations",
+ "looks": {
+  "clean": {
+   "lead": "AI model names on a turning drum – the rows bend away at the edges and each model lands on a soft gray fill.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Feature cards about model choice, routing or \"bring your own model\""
+        ],
+        [
+         "Landing pages that list supported AI providers in a calm, moving way"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A real model picker – the wheel can be spun, but it doesn't report a choice"
+        ],
+        [
+         "Long lists – the drum shows about seven rows at a time"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Model Wheel with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { ModelWheel } from \"@/components/ui/model-wheel\";\n\nexport function FeatureCard() {\n  return (\n    <article style={{ maxWidth: 360 }}>\n      <ModelWheel />\n      <h3>Every model, one workspace</h3>\n    </article>\n  );\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Examples",
+     "blocks": [
+      {
+       "example": {
+        "title": "Slower, with your own models",
+        "file": "example.tsx",
+        "code": "import { ModelWheel, defaultModels } from \"@/components/ui/model-wheel\";\n\n<ModelWheel\n  hold={2400}\n  models={defaultModels.filter((m) => m.name !== \"Llama\")}\n/>"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "ModelWheel",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "models"
+           }
+          ],
+          [
+           {
+            "code": "{ name, viewBox, color, d }[]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "8 popular models",
+            "muted": true
+           }
+          ],
+          [
+           "Models on the wheel, each with its brand mark as one SVG path; use at least 7 to keep the drum full"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hold"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "1500",
+            "muted": true
+           }
+          ],
+          [
+           "Milliseconds a model stays in the middle"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"AI models on a turning wheel…\"",
+            "muted": true
+           }
+          ],
+          [
+           "Accessible description of the illustration"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Exposed as one image with a descriptive label; the rows are hidden from screen readers"
+        ],
+        [
+         "Hovering holds the wheel, so nothing moves while someone reads it"
+        ],
+        [
+         "Spinning by hand also works with touch; the automatic turn starts again after a short pause"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The rows sit on a cylinder: towards the top and bottom they tilt away, shrink and fade"
+        ],
+        [
+         "Every turn runs on a soft spring: the drum gathers speed, overshoots a touch and locks onto the next model like a magnet"
+        ],
+        [
+         "Grab the wheel and drag it up or down to spin it; a quick flick keeps it turning, then it snaps onto the closest model"
+        ],
+        [
+         "The wheel turns downwards; the model in the middle sits on a gray fill that grows or shrinks to its name"
+        ],
+        [
+         "Runs only while on screen; with prefers-reduced-motion it doesn't turn by itself; spun by hand it follows the finger and lands on the closest model without swinging"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Fixed height of seven rows; the width follows its container"
+        ],
+        [
+         "Light and dark mode via a .dark class or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Notes for AI",
+     "blocks": [
+      {
+       "p": [
+        "Give your coding assistant this summary instead of screenshots."
+       ]
+      },
+      {
+       "list": [
+        [
+         "Brand marks belong to their owners – check you may show them before you ship"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
