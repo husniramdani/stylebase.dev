@@ -1,6 +1,7 @@
 import type { ComponentType } from "react"
 import AccessibilityPage from "@/pages/accessibility"
 import AgentSkillsPage from "@/pages/agent-skills"
+import AvatarPage from "@/pages/avatar"
 import ButtonPage from "@/pages/button"
 import ChangeSummaryPage from "@/pages/change-summary"
 import CheckboxPage from "@/pages/checkbox"
@@ -133,6 +134,13 @@ export const routes: Route[] = [
     title: "Tool Call Card",
     group: "Components",
     page: ToolCallCardPage,
+    ported: true,
+  },
+  {
+    path: "/components/avatar",
+    title: "Avatar",
+    group: "Components",
+    page: AvatarPage,
     ported: true,
   },
   {

@@ -1,0 +1,494 @@
+{
+ "name": "avatar",
+ "title": "Avatar",
+ "category": "Data display",
+ "looks": {
+  "clean": {
+   "lead": "A person's picture or initials on a soft color of their own – rounded squares for workspaces, an agent's pixel mark that twinkles while it works, a status dot and a group that overlaps and ends in +N.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A person next to their name: comments, members, assignees, the account menu"
+        ],
+        [
+         "A workspace, team or org – shape=\"square\" with its initial or logo"
+        ],
+        [
+         "An AI agent – kind=\"agent\" draws its own pixel mark in its color, twinkling while it works"
+        ],
+        [
+         "Who is on something, in little space – AvatarGroup overlaps them and ends in +N"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A status on its own, without a person – use the Badge"
+        ],
+        [
+         "A tool or app logo inside text – use an inline icon, like Tool Call Card does"
+        ],
+        [
+         "Picking people – use the Tag Input or a Combobox, with an avatar in each option"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Avatar with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { Avatar, AvatarGroup } from \"@/components/ui/avatar\";\n\ntype Member = { id: string; name: string; picture?: string; online?: boolean };\n\nexport function Reviewers({ members }: { members: Member[] }) {\n  return (\n    <AvatarGroup size={24} max={4} aria-label={`${members.length} reviewers`}>\n      {members.map((m) => (\n        <Avatar key={m.id} seed={m.id} name={m.name} src={m.picture} status={m.online ? \"online\" : undefined} />\n      ))}\n      <Avatar kind=\"agent\" seed=\"triage\" name=\"Triage agent\" />\n    </AvatarGroup>\n  );\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Examples",
+     "blocks": [
+      {
+       "example": {
+        "title": "An agent while it works",
+        "file": "example.tsx",
+        "code": "<Avatar kind=\"agent\" seed={agent.id} name={agent.name} color=\"#a651f0\" working={agent.status === \"running\"} />"
+       }
+      },
+      {
+       "example": {
+        "title": "Next to a visible name",
+        "file": "example.tsx",
+        "code": "{/* The name is already there as text – hide the avatar from screen readers */}\n<Avatar name={user.name} src={user.picture} size={24} aria-hidden />\n<span>{user.name}</span>"
+       }
+      },
+      {
+       "example": {
+        "title": "Only the first few loaded",
+        "file": "example.tsx",
+        "code": "<AvatarGroup total={team.memberCount} max={3}>\n  {team.firstMembers.map((m) => <Avatar key={m.id} seed={m.id} name={m.name} src={m.picture} />)}\n</AvatarGroup>"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "Avatar",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "name"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Who it is – the initials (first and last word), the accessible name and the color come from it. Left out: a person outline on gray"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "src"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The picture. The initials show while it loads and stay when it fails to load"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "20 | 24 | 32 | 40",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "32",
+            "muted": true
+           }
+          ],
+          [
+           "Width and height in pixels; the initials, the status dot and an agent's mark scale with it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "shape"
+           }
+          ],
+          [
+           {
+            "code": "\"circle\" | \"square\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"circle\" (agents: \"square\")",
+            "muted": true
+           }
+          ],
+          [
+           "circle for people · square, a rounded square, for workspaces, teams and agents"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "status"
+           }
+          ],
+          [
+           {
+            "code": "\"online\" | \"away\" | \"busy\"",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A green, amber or red dot on the corner – added to the accessible name, e.g. \"Mara Lindqvist, online\""
+          ]
+         ],
+         [
+          [
+           {
+            "code": "kind"
+           }
+          ],
+          [
+           {
+            "code": "\"person\" | \"agent\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"person\"",
+            "muted": true
+           }
+          ],
+          [
+           "agent: the agent's own 3×3 pixel mark on a white tile instead of initials – never a monogram. A src still shows its logo"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "seed"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "name",
+            "muted": true
+           }
+          ],
+          [
+           "What the color and an agent's pattern are made from – pass a stable id so a rename keeps them"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "color"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "blue",
+            "muted": true
+           }
+          ],
+          [
+           "agent: the mark's color – use the same color the agent has elsewhere"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "working"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "agent: the squares twinkle in a diagonal wave while it works"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...span props"
+           }
+          ],
+          [
+           {
+            "code": "ComponentProps<\"span\">",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "className, style, title, aria-label, aria-hidden, ref and the rest go to the outer <span>"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "AvatarGroup max"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "4",
+            "muted": true
+           }
+          ],
+          [
+           "How many show before the rest becomes +N (99+ above 99)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "AvatarGroup size"
+           }
+          ],
+          [
+           {
+            "code": "20 | 24 | 32 | 40",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "32",
+            "muted": true
+           }
+          ],
+          [
+           "Sets the size of every Avatar in it and of the +N"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "AvatarGroup total"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "How many there are in all, when you pass only the first few – +N counts from it"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "With a name it is an image named after the person (role=\"img\"), plus the status – \"Jonas Weber, away\""
+        ],
+        [
+         "Next to the written name, pass aria-hidden so screen readers don't say the name twice; without a name it is hidden on its own"
+        ],
+        [
+         "The picture itself has an empty alt – the name is on the avatar, never read twice"
+        ],
+        [
+         "AvatarGroup is a group: give it an aria-label like \"9 reviewers\"; +N reads \"5 more\""
+        ],
+        [
+         "The status color is never the only signal – it is part of the accessible name"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A picture fades in once it has loaded, over the initials – no empty circle while it loads"
+        ],
+        [
+         "working: the agent's squares fade down and back in a diagonal wave, 1.2s"
+        ],
+        [
+         "With prefers-reduced-motion the picture appears at once and the mark stays still"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Initials are whole characters (Intl.Segmenter): accents, emoji with skin tones and flags never split; a name that starts with an emoji shows just that emoji"
+        ],
+        [
+         "\"III\", \"Jr.\" and the like don't make an initial, nor do brackets or quotes in front of a word – \"Christopher Montgomery III\" is CM"
+        ],
+        [
+         "Right-to-left: the status dot and the overlap mirror to the other side"
+        ],
+        [
+         "The group's ring and the status ring use --ui-avtc-ring – set it to the background the avatars sit on (white by default)"
+        ],
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Notes for AI",
+     "blocks": [
+      {
+       "p": [
+        "Give your coding assistant this summary instead of screenshots."
+       ]
+      },
+      {
+       "list": [
+        [
+         "Agents never get initials, sparkles or a bot glyph – always kind=\"agent\" with the agent's id as seed"
+        ],
+        [
+         "Pass a stable id as seed, so a person's color doesn't change when they edit their name"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "badge",
+        "comment-thread",
+        "tag-input",
+        "profile-menu"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
