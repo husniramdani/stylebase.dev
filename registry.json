@@ -874,6 +874,18 @@
       ]
     },
     {
+      "name": "empty-calendar",
+      "type": "registry:ui",
+      "title": "Empty Calendar",
+      "description": "Stack of calendar cards marked empty, fanning out on hover.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/empty-calendar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",

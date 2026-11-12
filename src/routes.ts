@@ -12,6 +12,7 @@ import ComboboxPage from "@/pages/combobox"
 import CommentThreadPage from "@/pages/comment-thread"
 import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
+import EmptyCalendarPage from "@/pages/empty-calendar"
 import TooltipPage from "@/pages/tooltip"
 import SideFolderPage from "@/pages/side-folder"
 import RegionDachPage from "@/pages/region-dach"
@@ -414,6 +415,13 @@ export const routes: Route[] = [
     title: "DACH Region",
     group: "Illustrations",
     page: RegionDachPage,
+    ported: true,
+  },
+  {
+    path: "/illustrations/empty-calendar",
+    title: "Empty Calendar",
+    group: "Illustrations",
+    page: EmptyCalendarPage,
     ported: true,
   },
   {

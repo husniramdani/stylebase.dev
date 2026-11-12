@@ -1,0 +1,185 @@
+{
+ "name": "empty-calendar",
+ "title": "Empty Calendar",
+ "section": "Illustrations",
+ "category": "Card illustrations",
+ "looks": {
+  "clean": {
+   "lead": "Stack of calendar cards marked empty, fanning out on hover.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A problem or pain-point card about an empty pipeline or no booked meetings"
+        ],
+        [
+         "Bento grids and feature cards that need a small, friendly illustration above the text"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Showing a real calendar – the cards are decorative and contain placeholder lines only"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Empty Calendar with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ]
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ]
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { EmptyCalendar } from \"@/components/ui/empty-calendar\";\n\nexport function FeatureCard() {\n  return (\n    <article style={{ maxWidth: 360 }}>\n      <EmptyCalendar />\n      <h3>Card title</h3>\n      <p>Short description of the problem or step.</p>\n    </article>\n  );\n}"
+       }
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "EmptyCalendar",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Stacked calendar cards marked empty…\"",
+            "muted": true
+           }
+          ],
+          [
+           "Accessible description of the illustration"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root, e.g. for width or margins"
+          ]
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Exposed as one image with a descriptive label; the cards and texts inside are hidden from screen readers"
+        ],
+        [
+         "Hover effects are purely decorative, nothing needs to be reached with the keyboard"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The placeholder lines shimmer softly and the colored glow under the front card breathes"
+        ],
+        [
+         "Hover the front card to lift and tilt it; hover a back card to slide it further out"
+        ],
+        [
+         "With prefers-reduced-motion the shimmer and glow stop and hover changes happen instantly"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Transparent background, so it sits on any light or dark surface"
+        ],
+        [
+         "Keeps a 3 : 2 aspect ratio and scales to the width of its container – set a width or max-width via className"
+        ],
+        [
+         "Drawn on a 320 × 240 viewBox, so text and cards scale crisply at any size"
+        ],
+        [
+         "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
