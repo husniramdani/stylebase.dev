@@ -11,6 +11,7 @@ import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
 import FilterMenuPage from "@/pages/filter-menu"
 import HomePage from "@/pages/home"
+import IntegrationGridPage from "@/pages/integration-grid"
 import InstallationPage from "@/pages/installation"
 import DecisionInboxPage from "@/pages/decision-inbox"
 import MessageActionsPage from "@/pages/message-actions"
@@ -278,5 +279,12 @@ export const routes: Route[] = [
     title: "Field",
     group: "Components",
     page: FieldPage,
+  },
+  {
+    path: "/illustrations/integration-grid",
+    title: "Integration Grid",
+    group: "Illustrations",
+    page: IntegrationGridPage,
+    ported: true,
   },
 ]

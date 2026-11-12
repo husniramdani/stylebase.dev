@@ -574,6 +574,18 @@
       ]
     },
     {
+      "name": "integration-grid",
+      "type": "registry:ui",
+      "title": "Integration Grid",
+      "description": "Honeycomb-like wall of integration logos around a bright centre tile with your product mark, fading out toward the edges.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/integration-grid.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
