@@ -514,6 +514,30 @@
       ]
     },
     {
+      "name": "reaction-bar",
+      "type": "registry:ui",
+      "title": "Reaction Bar",
+      "description": "Like, comment, repost and share in one pill – icons pop and fill, counts roll in digit by digit.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/reaction-bar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "reaction-bar-classic",
+      "type": "registry:ui",
+      "title": "Reaction Bar (Classic)",
+      "description": "Like, comment, repost and share in one pill – icons pop and fill, counts roll in digit by digit.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/reaction-bar-classic.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",

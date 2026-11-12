@@ -10,6 +10,7 @@ import HomePage from "@/pages/home"
 import InstallationPage from "@/pages/installation"
 import OTPInputPage from "@/pages/otp-input"
 import RadiusPage from "@/pages/radius"
+import ReactionBarPage from "@/pages/reaction-bar"
 import SegmentedControlPage from "@/pages/segmented-control"
 import SelectPage from "@/pages/select"
 import ShadowsPage from "@/pages/shadows"
@@ -147,6 +148,13 @@ export const routes: Route[] = [
     title: "Button",
     group: "Components",
     page: ButtonPage,
+    ported: true,
+  },
+  {
+    path: "/components/reaction-bar",
+    title: "Reaction Bar",
+    group: "Components",
+    page: ReactionBarPage,
     ported: true,
   },
   {
