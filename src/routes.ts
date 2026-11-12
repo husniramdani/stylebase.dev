@@ -6,6 +6,7 @@ import CheckboxPage from "@/pages/checkbox"
 import ColorsPage from "@/pages/colors"
 import ComboboxPage from "@/pages/combobox"
 import FieldPage from "@/pages/field"
+import FilterMenuPage from "@/pages/filter-menu"
 import HomePage from "@/pages/home"
 import InstallationPage from "@/pages/installation"
 import DecisionInboxPage from "@/pages/decision-inbox"
@@ -157,6 +158,13 @@ export const routes: Route[] = [
     title: "Button",
     group: "Components",
     page: ButtonPage,
+    ported: true,
+  },
+  {
+    path: "/components/filter-menu",
+    title: "Filter Menu",
+    group: "Components",
+    page: FilterMenuPage,
     ported: true,
   },
   {

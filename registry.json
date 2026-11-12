@@ -586,6 +586,30 @@
       ]
     },
     {
+      "name": "filter-menu",
+      "type": "registry:ui",
+      "title": "Filter Menu",
+      "description": "Grouped filters with removable chips, collapsible checkbox groups, Clear all and full keyboard control.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/filter-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "filter-menu-classic",
+      "type": "registry:ui",
+      "title": "Filter Menu (Classic)",
+      "description": "Grouped filters with removable chips, collapsible checkbox groups, Clear all and full keyboard control.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/filter-menu-classic.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
