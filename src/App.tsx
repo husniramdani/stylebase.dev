@@ -1,14 +1,12 @@
 import * as React from "react"
-import {
-  BookOpenIcon,
-  ChevronDownIcon,
-  LayoutGridIcon,
-  MoonIcon,
-  PaletteIcon,
-  SearchIcon,
-  SunIcon,
-} from "lucide-react"
+import { MoonIcon, SearchIcon, SunIcon } from "lucide-react"
 
+import {
+  ComponentsIcon,
+  DesignSystemIcon,
+  DocsIcon,
+  SidebarChevronIcon,
+} from "@/components/doc-icons"
 import { IconButton, Link, subtle } from "@/components/docs"
 import { StyleMenu } from "@/components/style-switch"
 import { useTheme } from "@/components/theme-provider"
@@ -17,9 +15,9 @@ import { cn } from "@/lib/utils"
 import { routes } from "@/routes"
 
 const sections = [
-  { group: "Docs", icon: BookOpenIcon },
-  { group: "Design System", icon: PaletteIcon },
-  { group: "Components", icon: LayoutGridIcon },
+  { group: "Docs", icon: DocsIcon },
+  { group: "Design System", icon: DesignSystemIcon },
+  { group: "Components", icon: ComponentsIcon },
 ] as const
 
 // Sidebar toggle: a window with a narrow left pane holding two items.
@@ -98,24 +96,26 @@ function Sidebar({
   searchRef: React.RefObject<HTMLInputElement | null>
 }) {
   const [query, setQuery] = React.useState("")
-  const [closed, setClosed] = React.useState<string[]>([])
+  const [closed, setClosed] = React.useState<string[]>(() =>
+    pathname.startsWith("/components/") ? ["Docs", "Design System"] : []
+  )
   const matches = routes.filter((r) =>
     r.title.toLowerCase().includes(query.trim().toLowerCase())
   )
 
   return (
     <>
-      <div className="flex h-8 items-center justify-between">
+      <div className="docs-sidebar__head">
         <Logo />
         <IconButton
           aria-label="Close sidebar"
-          className={toggleClass}
+          className={cn(toggleClass, "docs-sidebar__collapse")}
           onClick={onToggle}
         >
           <SidebarIcon />
         </IconButton>
       </div>
-      <label className="flex h-8 items-center gap-2 rounded-lg bg-surface px-2.5 shadow-card">
+      <label className="docs-sidebar__search">
         <SearchIcon className="size-3.5 shrink-0 text-muted" />
         <input
           ref={searchRef}
@@ -137,7 +137,7 @@ function Sidebar({
           <span className="rounded bg-subtle px-1">K</span>
         </kbd>
       </label>
-      <nav className="-mx-1 flex flex-col gap-3 overflow-y-auto px-1 pb-4">
+      <nav className="docs-sidebar__nav">
         {sections.map(({ group, icon: Icon }) => {
           const items = matches.filter((r) => r.group === group)
           if (!items.length) return null
@@ -145,9 +145,12 @@ function Sidebar({
           const isComponents = group === "Components"
 
           return (
-            <div key={group} className={cn(isComponents && "mt-3")}>
+            <div
+              key={group}
+              className={cn(isComponents && "docs-sidebar__components")}
+            >
               {isComponents && (
-                <div className="mb-3">
+                <div className="docs-sidebar__style">
                   <StyleMenu />
                 </div>
               )}
@@ -161,33 +164,31 @@ function Sidebar({
                 }
                 aria-expanded={open}
                 className={cn(
-                  "flex h-7 w-full items-center gap-2 rounded-lg px-2 text-muted transition-colors hover:text-ink",
-                  isComponents && "font-medium text-ink"
+                  "docs-sidebar__group",
+                  isComponents && "docs-sidebar__group--components"
                 )}
               >
-                <Icon className="size-4 shrink-0 opacity-70" />
+                <Icon />
                 {group}
                 {isComponents && (
-                  <span className="text-xs font-normal text-muted tabular-nums">
-                    {items.length}
-                  </span>
+                  <span className="docs-sidebar__count">{items.length}</span>
                 )}
-                <ChevronDownIcon
-                  className={cn(
-                    "size-3.5 opacity-60 transition-transform",
-                    !open && "-rotate-90"
-                  )}
-                />
+                <span
+                  className="docs-sidebar__chevron"
+                  data-open={open || undefined}
+                >
+                  <SidebarChevronIcon />
+                </span>
               </button>
               {open && (
-                <div className="mt-0.5 flex flex-col gap-px">
+                <div className="docs-sidebar__items">
                   {items.map((r) => (
                     <Link
                       key={r.path}
                       href={r.path}
                       onClick={onNavigate}
                       aria-current={r.path === pathname ? "page" : undefined}
-                      className="flex h-7 items-center rounded-lg pr-2 pl-8 text-muted transition-colors hover:text-ink aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-ink"
+                      className="docs-sidebar__link"
                     >
                       {r.title}
                     </Link>
@@ -276,20 +277,11 @@ export default function App() {
   }, [])
 
   return (
-    <div className="flex min-h-svh bg-sidebar text-[13px] leading-[1.4286] antialiased">
+    <div className="docs-shell" data-collapsed={collapsed || undefined}>
       {mobileOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/30 md:hidden"
-          onClick={() => setMobileOpen(false)}
-        />
+        <div className="docs-scrim" onClick={() => setMobileOpen(false)} />
       )}
-      <aside
-        className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col gap-3 bg-sidebar px-2.5 py-3 transition-transform md:sticky md:top-0 md:z-auto md:h-svh md:translate-x-0",
-          mobileOpen ? "translate-x-0" : "-translate-x-full",
-          collapsed && "md:hidden"
-        )}
-      >
+      <aside className="docs-sidebar" data-open={mobileOpen || undefined}>
         <Sidebar
           pathname={pathname}
           searchRef={searchRef}
@@ -300,34 +292,45 @@ export default function App() {
           }}
         />
       </aside>
-      <div
-        className={cn(
-          "flex min-w-0 flex-1 flex-col md:py-2 md:pr-2",
-          collapsed && "md:pl-2"
-        )}
-      >
-        <main className="flex-1 bg-background md:rounded-[18px] md:border md:border-black/[0.035] md:shadow-[0_1px_0_rgba(0,0,0,0.04),0_2px_1px_-1px_rgba(0,0,0,0.05)] dark:md:border-white/[0.09] dark:md:shadow-[0_1px_0_rgba(0,0,0,0.45),0_2px_1px_-1px_rgba(0,0,0,0.5)]">
-          <header className="flex h-14 items-center justify-between gap-3 px-4 md:h-11 md:px-7 md:pt-4">
-            <div className="flex items-center gap-2">
-              <IconButton
-                aria-label="Open sidebar"
-                className={cn(toggleClass, !collapsed && "md:hidden")}
-                onClick={() => {
-                  setCollapsed(false)
-                  setMobileOpen(true)
-                }}
-              >
+      <div className="docs-main-col">
+        <div
+          className="docs-frame-edge docs-frame-edge--top"
+          aria-hidden="true"
+        />
+        <main className="docs-panel">
+          <header className="docs-topbar">
+            <IconButton
+              aria-label="Open sidebar"
+              className={cn(
+                toggleClass,
+                "docs-topbar__menu",
+                !collapsed && "docs-topbar__menu--mobile"
+              )}
+              onClick={() => {
+                setCollapsed(false)
+                setMobileOpen(true)
+              }}
+            >
+              <span className="docs-topbar__icon-desktop">
                 <SidebarIcon />
-              </IconButton>
-              <span className="md:hidden">
-                <Logo />
               </span>
+              <svg
+                className="docs-topbar__icon-mobile"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden
+              >
+                <path d="M3 5a1 1 0 0 1 1-1h16a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1Zm0 7a1 1 0 0 1 1-1h16a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1Zm0 7a1 1 0 0 1 1-1h16a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1Z" />
+              </svg>
+            </IconButton>
+            <span className="docs-topbar__logo">Stylebase</span>
+            <div className="docs-topbar__theme">
+              <ThemeSwitch />
             </div>
-            <ThemeSwitch />
           </header>
           <div
             className={cn(
-              "mx-auto px-6 pt-4 pb-16 md:box-content md:px-12 md:pt-9",
+              "docs-content",
               route?.group === "Components" ? "max-w-[894px]" : "max-w-[720px]"
             )}
           >
@@ -361,6 +364,10 @@ export default function App() {
             )}
           </div>
         </main>
+        <div
+          className="docs-frame-edge docs-frame-edge--bottom"
+          aria-hidden="true"
+        />
       </div>
     </div>
   )

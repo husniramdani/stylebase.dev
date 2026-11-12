@@ -2,6 +2,7 @@ import * as React from "react"
 import { highlight } from "sugar-high"
 
 import {
+  CaretDownIcon,
   CodeIcon,
   CopyIcon,
   CrumbIcon,
@@ -10,6 +11,7 @@ import {
   PreviewIcon,
   ResetIcon,
   SunIcon,
+  ViewIcon,
 } from "@/components/doc-icons"
 import { Link, useThemeClass } from "@/components/docs"
 import { StyleRadios, useLook, type Look } from "@/components/style-switch"
@@ -216,7 +218,10 @@ function Table({ head, rows }: { head?: string[]; rows: Run[][][] }) {
           {rows.map((row, i) => (
             <tr key={i}>
               {row.map((cell, j) => (
-                <td key={j} className={cn(!head && j === 0 && "doc-table__keys")}>
+                <td
+                  key={j}
+                  className={cn(!head && j === 0 && "doc-table__keys")}
+                >
                   <Inline runs={cell} />
                 </td>
               ))}
@@ -237,7 +242,12 @@ function RelatedCard({ name, look }: { name: string; look: Look }) {
     <article className="doc-card">
       <div className="doc-card__stage">
         {Demo && (
-          <div className="doc-card__preview" data-look={look} aria-hidden="true" inert>
+          <div
+            className="doc-card__preview"
+            data-look={look}
+            aria-hidden="true"
+            inert
+          >
             <Demo />
           </div>
         )}
@@ -312,7 +322,9 @@ function Section({
             <CodeBlock key={i} code={block.code.code} file={block.code.file} />
           )
         if ("props" in block)
-          return <Table key={i} head={block.props.head} rows={block.props.rows} />
+          return (
+            <Table key={i} head={block.props.head} rows={block.props.rows} />
+          )
         if ("keys" in block) return <Table key={i} rows={block.keys} />
         if ("install" in block)
           return (
@@ -358,6 +370,168 @@ function ThemeRadios() {
   )
 }
 
+const aiTools = [
+  { id: "claude", label: "Claude", href: "https://claude.ai/new" },
+  { id: "chatgpt", label: "ChatGPT / Codex", href: "https://chatgpt.com/" },
+  { id: "cursor", label: "Cursor", href: "https://cursor.com/" },
+  { id: "v0", label: "v0", href: "https://v0.dev/" },
+]
+
+function PreviewTools({
+  title,
+  look,
+  command,
+  source,
+  preview,
+  reset,
+}: {
+  title: string
+  look: Look
+  command: string
+  source: string
+  preview: boolean
+  reset: () => void
+}) {
+  const [open, setOpen] = React.useState<"view" | "prompt" | null>(null)
+  const ref = React.useRef<HTMLDivElement>(null)
+  const prompt = `Use the Stylebase ${title} component in the ${look} style. Install it with:\n${command}\n\nComponent source:\n${source}`
+  const copyPrompt = useCopy(prompt)
+  const copySource = useCopy(source)
+
+  React.useEffect(() => {
+    if (!open) return
+    function close(event: Event) {
+      if (event instanceof KeyboardEvent) {
+        if (event.key !== "Escape") return
+        ref.current
+          ?.querySelector<HTMLButtonElement>("[aria-expanded=true]")
+          ?.focus()
+      } else if (ref.current?.contains(event.target as Node)) return
+      setOpen(null)
+    }
+    document.addEventListener("pointerdown", close)
+    document.addEventListener("keydown", close)
+    return () => {
+      document.removeEventListener("pointerdown", close)
+      document.removeEventListener("keydown", close)
+    }
+  }, [open])
+
+  const tools = aiTools.map((tool) => (
+    <a
+      key={tool.id}
+      className="doc-ai__tool"
+      href={tool.href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`Copy prompt and open in ${tool.label}`}
+      data-tip={tool.label}
+      onClick={() => {
+        void copyPrompt()
+        setOpen(null)
+      }}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <use href={`/tool-icons.svg#${tool.id}`} />
+      </svg>
+      <span className="doc-ai__tool-label">{tool.label}</span>
+    </a>
+  ))
+
+  return (
+    <div className="doc-bar__end" ref={ref}>
+      {preview && (
+        <div className="stage-controls">
+          <div className="doc-view" data-open={open === "view" || undefined}>
+            <button
+              className="stage-btn doc-view__trigger"
+              aria-label="View settings"
+              aria-haspopup="true"
+              aria-expanded={open === "view"}
+              data-tip="View"
+              onClick={() => setOpen(open === "view" ? null : "view")}
+            >
+              <ViewIcon />
+            </button>
+            <div className="doc-view__sets">
+              <div className="doc-view__set">
+                <span>Style</span>
+                <StyleRadios />
+              </div>
+              <span className="stage-sep" aria-hidden="true" />
+              <div className="doc-view__set">
+                <span>Theme</span>
+                <ThemeRadios />
+              </div>
+            </div>
+          </div>
+          <span className="stage-sep" aria-hidden="true" />
+          <button
+            className="stage-btn"
+            aria-label="Reset preview"
+            data-tip="Reset preview"
+            onClick={reset}
+          >
+            <ResetIcon />
+          </button>
+        </div>
+      )}
+      <div className="doc-ai">
+        <div
+          className="doc-ai__tools"
+          role="group"
+          aria-label="Copy prompt and open in an AI tool"
+        >
+          {tools}
+          <Link
+            href="/docs/using-with-ai"
+            className="doc-ai__tool doc-ai__mcp"
+            data-tip="Connect the MCP server"
+            aria-label="Connect the shadcn MCP server"
+          >
+            MCP
+          </Link>
+        </div>
+        <div className="doc-ai__split">
+          <button
+            className="doc-copy-dark"
+            title="Copy the source code"
+            onClick={copySource}
+          >
+            <CopyIcon />
+            Copy
+          </button>
+          <button
+            className="doc-ai__more"
+            aria-label="Copy a prompt for an AI tool"
+            aria-haspopup="true"
+            aria-expanded={open === "prompt"}
+            onClick={() => setOpen(open === "prompt" ? null : "prompt")}
+          >
+            <CaretDownIcon />
+          </button>
+          {open === "prompt" && (
+            <div className="doc-ai__menu" role="group" aria-label="AI tools">
+              <span className="doc-ai__menu-label">
+                Copy prompt and open in
+              </span>
+              {tools}
+              <Link
+                href="/docs/using-with-ai"
+                className="doc-ai__tool"
+                onClick={() => setOpen(null)}
+              >
+                <span className="doc-ai__menu-mcp">MCP</span>Connect the MCP
+                server
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function ComponentPage({
   name,
   sources,
@@ -373,7 +547,6 @@ export function ComponentPage({
   const [run, setRun] = React.useState(0)
   const command = addCommand(name, look)
   const copyCommand = useCopy(command)
-  const copySource = useCopy(sources[look])
 
   return (
     <article className="doc__article">
@@ -385,20 +558,22 @@ export function ComponentPage({
         <span aria-current="page">{doc.title}</span>
       </nav>
       <header className="doc__header">
-        <h1 className="doc__title">{doc.title}</h1>
-        <p className="doc__lead">{page.lead}</p>
-        <div className="doc__install">
-          <div className="doc-command">
-            <code>
-              <span className="doc-command__prompt">$</span> {command}
-            </code>
-            <button
-              className="doc-icon-btn"
-              aria-label="Copy to clipboard"
-              onClick={copyCommand}
-            >
-              <CopyIcon />
-            </button>
+        <div>
+          <h1 className="doc__title">{doc.title}</h1>
+          <p className="doc__lead">{page.lead}</p>
+          <div className="doc__install">
+            <div className="doc-command">
+              <code>
+                <span className="doc-command__prompt">$</span> {command}
+              </code>
+              <button
+                className="doc-icon-btn"
+                aria-label="Copy to clipboard"
+                onClick={copyCommand}
+              >
+                <CopyIcon />
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -427,34 +602,14 @@ export function ComponentPage({
               </button>
             ))}
           </div>
-          <div className="doc-bar__end">
-            {tab === "preview" && (
-              <div className="stage-controls">
-                <StyleRadios />
-                <span className="stage-sep" aria-hidden="true" />
-                <ThemeRadios />
-                <span className="stage-sep" aria-hidden="true" />
-                <button
-                  type="button"
-                  className="stage-btn"
-                  aria-label="Reset preview"
-                  data-tip="Reset preview"
-                  onClick={() => setRun(run + 1)}
-                >
-                  <ResetIcon />
-                </button>
-              </div>
-            )}
-            <button
-              type="button"
-              className="doc-copy-dark"
-              title="Copy the source code"
-              onClick={copySource}
-            >
-              <CopyIcon />
-              Copy
-            </button>
-          </div>
+          <PreviewTools
+            title={doc.title}
+            look={look}
+            command={command}
+            source={sources[look]}
+            preview={tab === "preview"}
+            reset={() => setRun(run + 1)}
+          />
         </div>
         {tab === "preview" ? (
           <div className="stage">
@@ -477,6 +632,9 @@ export function ComponentPage({
           blocks={section.blocks}
         />
       ))}
+      <footer className="doc__footer">
+        <span>Stylebase · Free component library</span>
+      </footer>
     </article>
   )
 }
