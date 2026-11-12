@@ -430,6 +430,18 @@
       ]
     },
     {
+      "name": "tips-panel",
+      "type": "registry:ui",
+      "title": "Tips Panel",
+      "description": "Grid of short tips with one action each – taken tips turn into a done state.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/tips-panel.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "decision-inbox",
       "type": "registry:ui",
       "title": "Decision Inbox",

@@ -23,6 +23,7 @@ import SwitchPage from "@/pages/switch"
 import TagInputPage from "@/pages/tag-input"
 import TextAreaPage from "@/pages/text-area"
 import TextFieldPage from "@/pages/text-field"
+import TipsPanelPage from "@/pages/tips-panel"
 import ThemingPage from "@/pages/theming"
 import TypographyPage from "@/pages/typography"
 import UsingWithAIPage from "@/pages/using-with-ai"
@@ -153,6 +154,13 @@ export const routes: Route[] = [
     title: "Profile Menu",
     group: "Components",
     page: ProfileMenuPage,
+    ported: true,
+  },
+  {
+    path: "/components/tips-panel",
+    title: "Tips Panel",
+    group: "Components",
+    page: TipsPanelPage,
     ported: true,
   },
   {
