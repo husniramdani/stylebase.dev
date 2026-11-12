@@ -646,6 +646,18 @@
       ]
     },
     {
+      "name": "layer-stack",
+      "type": "registry:ui",
+      "title": "Layer Stack",
+      "description": "Isometric stack of five layers with a list beside it – the chosen entry lifts its layer out in color.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/layer-stack.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",

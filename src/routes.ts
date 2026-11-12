@@ -18,6 +18,7 @@ import IconButtonPage from "@/pages/icon-button"
 import LogoMarqueePage from "@/pages/logo-marquee"
 import IntegrationGridPage from "@/pages/integration-grid"
 import InstallationPage from "@/pages/installation"
+import LayerStackPage from "@/pages/layer-stack"
 import DecisionInboxPage from "@/pages/decision-inbox"
 import MessageActionsPage from "@/pages/message-actions"
 import NotificationStackPage from "@/pages/notification-stack"
@@ -311,6 +312,13 @@ export const routes: Route[] = [
     title: "Logo Marquee",
     group: "Blocks",
     page: LogoMarqueePage,
+    ported: true,
+  },
+  {
+    path: "/illustrations/layer-stack",
+    title: "Layer Stack",
+    group: "Illustrations",
+    page: LayerStackPage,
     ported: true,
   },
   {
