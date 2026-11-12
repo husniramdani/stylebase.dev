@@ -538,6 +538,18 @@
       ]
     },
     {
+      "name": "smart-recommendation",
+      "type": "registry:ui",
+      "title": "Smart Recommendation",
+      "description": "Suggestion card with a confidence signal, alternatives to switch to and accept with undo.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/smart-recommendation.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",

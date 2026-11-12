@@ -21,6 +21,7 @@ import RadiusPage from "@/pages/radius"
 import ReactionBarPage from "@/pages/reaction-bar"
 import SegmentedControlPage from "@/pages/segmented-control"
 import SelectPage from "@/pages/select"
+import SmartRecommendationPage from "@/pages/smart-recommendation"
 import ShadowsPage from "@/pages/shadows"
 import SwitchPage from "@/pages/switch"
 import TagInputPage from "@/pages/tag-input"
@@ -200,6 +201,13 @@ export const routes: Route[] = [
     title: "Reaction Bar",
     group: "Components",
     page: ReactionBarPage,
+    ported: true,
+  },
+  {
+    path: "/components/smart-recommendation",
+    title: "Smart Recommendation",
+    group: "Components",
+    page: SmartRecommendationPage,
     ported: true,
   },
   {
