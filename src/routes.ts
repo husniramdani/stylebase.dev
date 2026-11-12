@@ -6,6 +6,7 @@ import ChangeSummaryPage from "@/pages/change-summary"
 import CheckboxPage from "@/pages/checkbox"
 import ColorsPage from "@/pages/colors"
 import ComboboxPage from "@/pages/combobox"
+import CommentThreadPage from "@/pages/comment-thread"
 import FieldPage from "@/pages/field"
 import EmailDraftPage from "@/pages/email-draft"
 import FilterMenuPage from "@/pages/filter-menu"
@@ -229,6 +230,13 @@ export const routes: Route[] = [
     title: "Progress Tracker",
     group: "Components",
     page: ProgressTrackerPage,
+    ported: true,
+  },
+  {
+    path: "/components/comment-thread",
+    title: "Comment Thread",
+    group: "Components",
+    page: CommentThreadPage,
     ported: true,
   },
   {

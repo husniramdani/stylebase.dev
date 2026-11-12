@@ -550,6 +550,18 @@
       ]
     },
     {
+      "name": "comment-thread",
+      "type": "registry:ui",
+      "title": "Comment Thread",
+      "description": "One comment with replies – an assistant reports what it did, folds open details and answers @mentions.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/comment-thread.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "registry:ui",
       "title": "Combobox",
