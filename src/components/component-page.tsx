@@ -47,7 +47,9 @@ export type ComponentDoc = {
   looks: Record<Look, LookDoc>
 }
 
-export type Demo = Record<Look, React.ComponentType>
+// Components ported in the Clean style only have no Classic entries; they show Clean in both looks.
+export type Demo = { clean: React.ComponentType; classic?: React.ComponentType }
+export type Sources = { clean: string; classic?: string }
 
 const docs = import.meta.glob<ComponentDoc>("../docs/*.json", {
   eager: true,
@@ -235,7 +237,9 @@ function Table({ head, rows }: { head?: string[]; rows: Run[][][] }) {
 
 function RelatedCard({ name, look }: { name: string; look: Look }) {
   const doc = docFor(name)
-  const Demo = demoFor(name)?.[look]
+  const demo = demoFor(name)
+  if (!demo?.classic) look = "clean"
+  const Demo = demo?.[look]
   const copy = useCopy(addCommand(name, look))
   if (!doc) return null
   return (
@@ -281,7 +285,7 @@ function Section({
   title: string
   name: string
   look: Look
-  sources: Record<Look, string>
+  sources: Sources
   blocks: Block[]
 }) {
   return (
@@ -328,7 +332,12 @@ function Section({
         if ("keys" in block) return <Table key={i} rows={block.keys} />
         if ("install" in block)
           return (
-            <Install key={i} name={name} look={look} source={sources[look]} />
+            <Install
+              key={i}
+              name={name}
+              look={look}
+              source={sources[look] ?? sources.clean}
+            />
           )
         return (
           <div key={i} className="doc-cards">
@@ -537,9 +546,10 @@ export function ComponentPage({
   sources,
 }: {
   name: string
-  sources: Record<Look, string>
+  sources: Sources
 }) {
-  const look = useLook()
+  const picked = useLook()
+  const look = sources.classic ? picked : "clean"
   const doc = docFor(name)
   const page = doc.looks[look]
   const Demo = demoFor(name)?.[look]
@@ -606,7 +616,7 @@ export function ComponentPage({
             title={doc.title}
             look={look}
             command={command}
-            source={sources[look]}
+            source={sources[look] ?? sources.clean}
             preview={tab === "preview"}
             reset={() => setRun(run + 1)}
           />
@@ -618,7 +628,10 @@ export function ComponentPage({
             </div>
           </div>
         ) : (
-          <CodeBlock code={sources[look]} file={`${item(name, look)}.tsx`} />
+          <CodeBlock
+            code={sources[look] ?? sources.clean}
+            file={`${item(name, look)}.tsx`}
+          />
         )}
       </section>
 
