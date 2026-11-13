@@ -422,6 +422,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "change-summary",
+      "type": "registry:ui",
+      "title": "Change Summary",
+      "description": "What moved since last time – one metric per row with a colored trend.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/change-summary/ChangeSummary.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/change-summary/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

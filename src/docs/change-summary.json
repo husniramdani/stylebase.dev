@@ -41,12 +41,26 @@
       {
        "p": [
         "Add Change Summary with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Change Summary with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -60,7 +74,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { ChangeSummary } from \"@/components/ui/change-summary\";\n\nconst changes = [\n  { label: \"Active users\", change: \"Up 6.1% to 18.2K\", tone: \"good\" },\n  { label: \"Churn\", change: \"Down to 2.1% from 2.6%\", tone: \"good\", direction: \"down\" },\n  { label: \"Support tickets\", change: \"Up 14% to 312\", tone: \"bad\", direction: \"up\" },\n];\n\nexport function Recap() {\n  return <ChangeSummary period=\"This week\" changes={changes} />;\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { ChangeSummary, type MetricChange } from \"@/components/ui/change-summary\"\n\nconst changes: MetricChange[] = [\n  { label: \"Active users\", change: \"Up 6.1% to 18.2K\", tone: \"good\" },\n  { label: \"Churn\", change: \"Down to 2.1% from 2.6%\", tone: \"good\", direction: \"down\" },\n  { label: \"Support tickets\", change: \"Up 14% to 312\", tone: \"bad\", direction: \"up\" },\n]\n</script>\n\n<template>\n  <ChangeSummary period=\"This week\" :changes=\"changes\" />\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -179,7 +201,138 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "changes"
+           }
+          ],
+          [
+           {
+            "code": "MetricChange[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "label, change text, tone (good, bad, neutral) and the arrow direction"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"What's changed\"",
+            "muted": true
+           }
+          ],
+          [
+           "Heading in the first row of the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "period"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Small text on the right of the heading"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "icon"
+           }
+          ],
+          [
+           {
+            "code": "Component",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Replaces the icon in front of the heading – e.g. from @lucide/vue"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "#icon"
+           }
+          ],
+          [
+           {
+            "code": "slot",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Any other icon in front of the heading, e.g. an inline SVG"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the card"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },
