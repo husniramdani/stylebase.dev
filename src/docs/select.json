@@ -44,12 +44,26 @@
       {
        "p": [
         "Add Select with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Select with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -63,7 +77,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { useState } from \"react\";\nimport { Select, type SelectOption } from \"@/components/ui/select\";\n\nconst models: SelectOption[] = [\n  { value: \"auto\", label: \"Auto\", description: \"Picks the model for each message\" },\n  { value: \"opus\", label: \"Claude Opus 5.5\", description: \"Best for hard, long questions\" },\n  { value: \"custom\", label: \"Your own model\", description: \"Add an endpoint first\", disabled: true },\n];\n\nexport function ModelSetting() {\n  const [model, setModel] = useState<string | null>(\"auto\");\n  return <Select label=\"Default model\" options={models} value={model} onChange={setModel} name=\"model\" />;\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nimport { Select, type SelectOption } from \"@/components/ui/select\"\n\nconst models: SelectOption[] = [\n  { value: \"auto\", label: \"Auto\", description: \"Picks the model for each message\" },\n  { value: \"opus\", label: \"Claude Opus 5.5\", description: \"Best for hard, long questions\" },\n  { value: \"custom\", label: \"Your own model\", description: \"Add an endpoint first\", disabled: true },\n]\n\nconst model = ref<string | null>(\"auto\")\n</script>\n\n<template>\n  <Select v-model=\"model\" label=\"Default model\" :options=\"models\" name=\"model\" />\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -403,7 +425,340 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "options"
+           }
+          ],
+          [
+           {
+            "code": "SelectOption[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "{ value, label, description?, icon?, disabled? } – icon is a component; an icon and a quiet second line are optional per option"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "v-model"
+           }
+          ],
+          [
+           {
+            "code": "string | null",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The chosen value; null shows the placeholder"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultValue"
+           }
+          ],
+          [
+           {
+            "code": "string | null",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Starting value when uncontrolled"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@change"
+           }
+          ],
+          [
+           {
+            "code": "(value: string, option: SelectOption) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when another option is picked"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "placeholder"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Choose…\"",
+            "muted": true
+           }
+          ],
+          [
+           "Shown in gray while nothing is chosen"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown above the field and used as the list's name – or the #label slot"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hint"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet line under the field – the error takes its place while there is one"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error"
+           }
+          ],
+          [
+           {
+            "code": "string | boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Marks the field invalid (red edge, aria-invalid); a string shows where the hint was"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "optional"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Adds \"Optional\" next to the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "\"sm\" | \"md\" | \"lg\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"md\"",
+            "muted": true
+           }
+          ],
+          [
+           "28 · 32 · 36px high, like the Text Field; taller on touch screens"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "disabled"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Dims the field and ignores input"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "name"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Sends the value with a form, through a hidden input"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "required"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Sets aria-required – check it on submit like any other field"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "aria-label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Accessible name when there is no visible label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the wrapper, e.g. a fixed width in a settings row"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "focus()"
+           }
+          ],
+          [
+           {
+            "code": "exposed",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Focuses the field's button through a template ref – e.g. after a validation error"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },
