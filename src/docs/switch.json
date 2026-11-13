@@ -41,12 +41,26 @@
       {
        "p": [
         "Add Switch with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Switch with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -60,7 +74,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { useState } from \"react\";\nimport { Switch } from \"@/components/ui/switch\";\n\nexport function DigestSetting({ onSave }: { onSave: (on: boolean) => void }) {\n  const [on, setOn] = useState(true);\n\n  return (\n    <Switch\n      placement=\"end\"\n      label=\"Daily digest\"\n      description=\"Approvals waiting, runs that finished or failed\"\n      checked={on}\n      onChange={(e) => {\n        setOn(e.target.checked);\n        onSave(e.target.checked);\n      }}\n    />\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { ref, watch } from \"vue\"\nimport { Switch } from \"@/components/ui/switch\"\n\nconst emit = defineEmits<{ save: [on: boolean] }>()\nconst on = ref(true)\nwatch(on, (value) => emit(\"save\", value))\n</script>\n\n<template>\n  <Switch\n    v-model=\"on\"\n    placement=\"end\"\n    label=\"Daily digest\"\n    description=\"Approvals waiting, runs that finished or failed\"\n  />\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -182,7 +204,141 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "v-model"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "On or off. Leave it unbound and set checked for a starting state the switch then keeps itself"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown next to the switch; clicking it toggles. The #label slot takes more than text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "description"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet second line under the label, linked with aria-describedby. Or the #description slot"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "placement"
+           }
+          ],
+          [
+           {
+            "code": "\"start\" | \"end\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"start\"",
+            "muted": true
+           }
+          ],
+          [
+           "start: the switch before the text · end: the text first and the switch on the far right of the row"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "\"sm\" | \"md\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"md\"",
+            "muted": true
+           }
+          ],
+          [
+           "26 × 16 or 32 × 20; bigger on touch screens"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...attrs"
+           }
+          ],
+          [
+           {
+            "code": "input attributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "name, disabled, aria-label, @change – everything goes to the real input; class and style go to the wrapper"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },

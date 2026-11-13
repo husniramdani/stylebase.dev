@@ -70,6 +70,38 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A real checkbox with a label and a second line, a some-of-them state for Select all, an error and a card row – the check draws itself.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/checkbox/Checkbox.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/checkbox/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "On or off for things that apply right away – label and second line, at the start or across a settings row, a thumb that stretches as you press it.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/switch/Switch.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/switch/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

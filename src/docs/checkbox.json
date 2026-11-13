@@ -41,12 +41,26 @@
       {
        "p": [
         "Add Checkbox with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Checkbox with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -60,7 +74,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { useState } from \"react\";\nimport { Checkbox } from \"@/components/ui/checkbox\";\n\nexport function Topics() {\n  const all = [\"mentions\", \"approvals\", \"summary\"];\n  const [picked, setPicked] = useState<string[]>([]);\n\n  return (\n    <fieldset>\n      <legend>Email me about</legend>\n      <Checkbox\n        label=\"Everything\"\n        checked={picked.length === all.length}\n        indeterminate={picked.length > 0 && picked.length < all.length}\n        onChange={() => setPicked(picked.length === all.length ? [] : all)}\n      />\n      {all.map((id) => (\n        <Checkbox\n          key={id}\n          label={id}\n          checked={picked.includes(id)}\n          onChange={(e) => setPicked((p) => (e.target.checked ? [...p, id] : p.filter((x) => x !== id)))}\n        />\n      ))}\n    </fieldset>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { computed, ref } from \"vue\"\nimport { Checkbox } from \"@/components/ui/checkbox\"\n\nconst all = [\"mentions\", \"approvals\", \"summary\"]\nconst picked = ref<string[]>([])\nconst allPicked = computed(() => picked.value.length === all.length)\n\nfunction pick(id: string, on: boolean) {\n  picked.value = on ? [...picked.value, id] : picked.value.filter((x) => x !== id)\n}\n</script>\n\n<template>\n  <fieldset>\n    <legend>Email me about</legend>\n    <Checkbox\n      label=\"Everything\"\n      :model-value=\"allPicked\"\n      :indeterminate=\"picked.length > 0 && !allPicked\"\n      @update:model-value=\"picked = allPicked ? [] : all\"\n    />\n    <Checkbox\n      v-for=\"id in all\"\n      :key=\"id\"\n      :label=\"id\"\n      :model-value=\"picked.includes(id)\"\n      @update:model-value=\"(on) => pick(id, on)\"\n    />\n  </fieldset>\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -201,7 +223,160 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "v-model"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Checked or not. Leave it unbound and set checked for a starting state the box then keeps itself"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown next to the box; clicking it toggles. The #label slot takes more than text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "description"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet second line under the label, linked with aria-describedby. Or the #description slot"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "indeterminate"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Some of them – a dash instead of the check; set it on a Select all whose list is partly picked"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error"
+           }
+          ],
+          [
+           {
+            "code": "string | boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Marks it invalid (red edge, aria-invalid); a string also shows under it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "variant"
+           }
+          ],
+          [
+           {
+            "code": "\"plain\" | \"card\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"plain\"",
+            "muted": true
+           }
+          ],
+          [
+           "card: a bordered row that is clickable as a whole; checked, its edge turns dark"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...attrs"
+           }
+          ],
+          [
+           {
+            "code": "input attributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "name, value, required, disabled, aria-label, @change – everything goes to the real checkbox; class and style go to the wrapper"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },
