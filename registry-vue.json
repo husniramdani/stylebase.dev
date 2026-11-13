@@ -965,6 +965,162 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "logo-cluster",
+      "type": "registry:ui",
+      "title": "Logo Cluster",
+      "description": "Your mark on a white disc in the middle – company logos bounce out of it and settle around it.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/logo-cluster/LogoCluster.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/logo-cluster/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "model-wheel",
+      "type": "registry:ui",
+      "title": "Model Wheel",
+      "description": "AI model names on a turning drum – the rows bend away at the edges and each model lands on a soft gray fill.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/model-wheel/ModelWheel.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/model-wheel/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "enrichment-orbit",
+      "type": "registry:ui",
+      "title": "Enrichment Orbit",
+      "description": "Grok tile inside two rings with comets and data nodes orbiting around it.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/enrichment-orbit/EnrichmentOrbit.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/enrichment-orbit/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "integration-grid",
+      "type": "registry:ui",
+      "title": "Integration Grid",
+      "description": "Honeycomb-like wall of integration logos around a bright centre tile with your product mark, fading out toward the edges.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/integration-grid/IntegrationGrid.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/integration-grid/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "lead-sourcing",
+      "type": "registry:ui",
+      "title": "Lead Sourcing",
+      "description": "ChatGPT tile linked to Gmail and Grok, with a shine running along the connection.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/lead-sourcing/LeadSourcing.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/lead-sourcing/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "agent-team",
+      "type": "registry:ui",
+      "title": "Agent Team",
+      "description": "A prompt types itself and branches out into three agents, each with a role and overlapping tool logos.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/agent-team/AgentTeam.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/agent-team/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "integration-beam",
+      "type": "registry:ui",
+      "title": "Integration Beam",
+      "description": "Your product between the tools it connects – light pulses flow along curved beams, hover to focus a tool, click to pause it.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/integration-beam/IntegrationBeam.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/integration-beam/BeamLogo.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/integration-beam/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "logo-marquee",
+      "type": "registry:ui",
+      "title": "Logo Marquee",
+      "description": "The endless “Trusted by” strip – a seamless loop that eases to a stop on hover, scrubs with inertia and lifts the hovered logo to colour.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/logo-marquee/LogoMarquee.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/logo-marquee/MarqueeItem.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/logo-marquee/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "testimonial-wall",
+      "type": "registry:ui",
+      "title": "Testimonial Wall",
+      "description": "The landing-page wall of quotes – columns that scroll endlessly in opposite directions, ease to a stop on hover and scrub with inertia.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/testimonial-wall/TestimonialWall.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/testimonial-wall/TestimonialCard.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/testimonial-wall/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
