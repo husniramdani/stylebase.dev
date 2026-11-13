@@ -248,7 +248,7 @@ type LayerProps = Omit<Shared, "defaultOpen" | "onOpenChange" | "trigger"> & {
   children?: ReactNode
 }
 
-/** How long the way out takes – the backdrop and the card fade, a sheet slides down (the css says 200ms too) */
+/** How long the way out takes – the backdrop and the card fade, a sheet slides down. The css below writes it out as 200ms */
 const EXIT_MS = 200
 
 function Layer({
