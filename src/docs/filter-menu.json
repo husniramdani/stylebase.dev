@@ -41,12 +41,26 @@
       {
        "p": [
         "Add Filter Menu with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Filter Menu with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -60,7 +74,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { FilterMenu } from \"@/components/ui/filter-menu\";\n\nconst groups = [\n  { id: \"stage\", label: \"Stage\", options: [{ id: \"new\", label: \"New lead\" }, { id: \"won\", label: \"Won\" }] },\n  { id: \"size\", label: \"Deal size\", chipPrefix: \"Deal: \", options: [{ id: \"s\", label: \"Under $5k\" }, { id: \"l\", label: \"Over $50k\" }] },\n];\n\nexport function DealFilters() {\n  const [filters, setFilters] = useState({});\n  return <FilterMenu groups={groups} value={filters} onChange={setFilters} />;\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { FilterMenu, type FilterValue } from \"$lib/components/ui/filter-menu/index.js\";\n\n  const groups = [\n    { id: \"stage\", label: \"Stage\", options: [{ id: \"new\", label: \"New lead\" }, { id: \"won\", label: \"Won\" }] },\n    { id: \"size\", label: \"Deal size\", chipPrefix: \"Deal: \", options: [{ id: \"s\", label: \"Under $5k\" }, { id: \"l\", label: \"Over $50k\" }] },\n  ];\n\n  let filters = $state<FilterValue>({});\n</script>\n\n<FilterMenu {groups} bind:value={filters} />"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -245,7 +267,185 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "groups"
+           }
+          ],
+          [
+           {
+            "code": "FilterGroup[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Required. Each { id, label, options: { id, label }[], chipPrefix? }"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:value"
+           }
+          ],
+          [
+           {
+            "code": "Record<string, string[]>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Picked option ids per group – bind it to keep your variable in step"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultValue"
+           }
+          ],
+          [
+           {
+            "code": "Record<string, string[]>",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "{}",
+            "muted": true
+           }
+          ],
+          [
+           "Starting filters when uncontrolled"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onValueChange"
+           }
+          ],
+          [
+           {
+            "code": "(value: FilterValue) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called with the new filters after every change"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultOpen"
+           }
+          ],
+          [
+           {
+            "code": "string[]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "the first group",
+            "muted": true
+           }
+          ],
+          [
+           "Groups that start open"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Filters\"",
+            "muted": true
+           }
+          ],
+          [
+           "Heading on top"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hints"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Shows the keyboard hints as the last row of the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

@@ -215,6 +215,58 @@
       ]
     },
     {
+      "name": "profile-menu",
+      "type": "registry:ui",
+      "title": "Profile Menu",
+      "description": "Account card with the signed-in user, menu actions and profile setup progress.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/profile-menu/profile-menu.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/profile-menu/apps-icon.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/profile-menu/docs-icon.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/profile-menu/language-icon.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/profile-menu/logout-icon.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/profile-menu/settings-icon.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/profile-menu/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "filter-menu",
+      "type": "registry:ui",
+      "title": "Filter Menu",
+      "description": "Grouped filters with removable chips, collapsible checkbox groups, Clear all and full keyboard control.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/filter-menu/filter-menu.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/filter-menu/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
@@ -267,6 +319,46 @@
       ]
     },
     {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A small floating card attached to its trigger – a title and quiet line, any content, flips to stay on screen, closes on a press outside or Escape and hands the focus back.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/popover/popover.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/popover/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A modal window on a dimmed backdrop – title and quiet line, content that scrolls under a fixed header and footer, Escape and backdrop close, the focus kept inside and handed back, a sheet on phones, and an AlertDialog to confirm with a red button.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/dialog/dialog.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/dialog/alert-dialog.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/dialog/dialog-layer.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/dialog/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
@@ -287,6 +379,30 @@
       ]
     },
     {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown Menu",
+      "description": "Actions and choices behind any trigger – icons, shortcuts, checks, red items and submenus, a gliding highlight, type-ahead and the full menu keyboard.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/dropdown-menu/dropdown-menu.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/dropdown-menu/dropdown-menu-level.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/dropdown-menu/dropdown-menu-sub.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/dropdown-menu/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
@@ -298,6 +414,22 @@
         },
         {
           "path": "registry/stylebase-svelte/ui/spinner/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A small dark label for one control – shows on hover after a short wait and at once under keyboard focus, neighbours follow instantly, an optional shortcut inside, flips to stay on screen.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/tooltip/tooltip.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/tooltip/index.ts",
           "type": "registry:ui"
         }
       ]

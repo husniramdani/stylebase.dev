@@ -41,12 +41,26 @@
       {
        "p": [
         "Add Profile Menu with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Profile Menu with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -60,7 +74,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { ProfileMenu, SettingsIcon, LogoutIcon } from \"@/components/ui/profile-menu\";\n\nexport function Account() {\n  return (\n    <ProfileMenu\n      name=\"Lena Hartmann\"\n      email=\"lena.hartmann@fastmail.com\"\n      items={[\n        { id: \"settings\", label: \"Settings\", icon: <SettingsIcon />, onSelect: openSettings },\n        { id: \"logout\", label: \"Logout\", icon: <LogoutIcon />, onSelect: signOut },\n      ]}\n      setup={{ done: 3, total: 5, next: \"Add a profile photo\", onContinue: openProfile }}\n    />\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { ProfileMenu, SettingsIcon, LogoutIcon } from \"$lib/components/ui/profile-menu/index.js\";\n</script>\n\n{#snippet settings()}<SettingsIcon />{/snippet}\n{#snippet logout()}<LogoutIcon />{/snippet}\n\n<ProfileMenu\n  name=\"Lena Hartmann\"\n  email=\"lena.hartmann@fastmail.com\"\n  items={[\n    { id: \"settings\", label: \"Settings\", icon: settings, onSelect: openSettings },\n    { id: \"logout\", label: \"Logout\", icon: logout, onSelect: signOut },\n  ]}\n  setup={{ done: 3, total: 5, next: \"Add a profile photo\", onContinue: openProfile }}\n/>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -195,7 +217,135 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "name"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Name of the signed-in user"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "email"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Email under the name, cut off with an ellipsis when long"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "avatar"
+           }
+          ],
+          [
+           {
+            "code": "Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Replaces the default avatar, e.g. a snippet with an <img>"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "items"
+           }
+          ],
+          [
+           {
+            "code": "ProfileMenuItem[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Actions with label, icon (a snippet), optional badge and onSelect"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "setup"
+           }
+          ],
+          [
+           {
+            "code": "ProfileSetup",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Profile setup progress: done, total, the next step and onContinue – leave empty to hide"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the card"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

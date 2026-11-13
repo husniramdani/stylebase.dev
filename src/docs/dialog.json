@@ -53,12 +53,26 @@
       {
        "p": [
         "Add Dialog with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Dialog with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -72,7 +86,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { useState } from \"react\";\nimport { Dialog } from \"@/components/ui/dialog\";\nimport { Button } from \"@/components/ui/button\";\n\nexport function EditAgent({ agent, onSave }: { agent: { name: string }; onSave: (name: string) => void }) {\n  const [open, setOpen] = useState(false);\n  const [name, setName] = useState(agent.name);\n\n  return (\n    <Dialog\n      open={open}\n      onOpenChange={setOpen}\n      trigger={<Button variant=\"secondary\">Edit</Button>}\n      title=\"Edit agent\"\n      description=\"Changes apply from its next run.\"\n      footer={\n        <>\n          <Button variant=\"secondary\" onClick={() => setOpen(false)}>\n            Cancel\n          </Button>\n          <Button\n            onClick={() => {\n              onSave(name);\n              setOpen(false);\n            }}\n          >\n            Save\n          </Button>\n        </>\n      }\n    >\n      <input aria-label=\"Name\" value={name} onChange={(e) => setName(e.target.value)} />\n    </Dialog>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { Dialog } from \"$lib/components/ui/dialog/index.js\";\n  import { Button } from \"$lib/components/ui/button/index.js\";\n\n  let { agent, onSave }: { agent: { name: string }; onSave: (name: string) => void } = $props();\n  let open = $state(false);\n  let name = $state(\"\");\n</script>\n\n<Dialog\n  bind:open\n  onOpenChange={(next) => next && (name = agent.name)}\n  title=\"Edit agent\"\n  description=\"Changes apply from its next run.\"\n>\n  {#snippet trigger(props)}\n    <Button variant=\"secondary\" {...props}>Edit</Button>\n  {/snippet}\n  {#snippet footer()}\n    <Button variant=\"secondary\" onclick={() => (open = false)}>Cancel</Button>\n    <Button\n      onclick={() => {\n        onSave(name);\n        open = false;\n      }}\n    >\n      Save\n    </Button>\n  {/snippet}\n  <input aria-label=\"Name\" bind:value={name} />\n</Dialog>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -84,28 +106,64 @@
         "title": "Confirm before deleting – AlertDialog",
         "file": "example.tsx",
         "code": "import { AlertDialog } from \"@/components/ui/dialog\";\n\n<AlertDialog\n  trigger={<Button variant=\"destructive\">Cancel subscription</Button>}\n  title=\"Cancel your subscription?\"\n  description=\"You keep Pro until March 14, then the workspace moves to Free.\"\n  cancelLabel=\"Keep plan\"\n  confirmLabel=\"Cancel subscription\"\n  danger\n  // A promise keeps it open with a busy button until it settles\n  onConfirm={() => api.cancelSubscription()}\n/>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Confirm before deleting – AlertDialog",
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { AlertDialog } from \"$lib/components/ui/dialog/index.js\";\n</script>\n\n<!-- A promise from onConfirm keeps it open with a busy button until it settles -->\n<AlertDialog\n  title=\"Cancel your subscription?\"\n  description=\"You keep Pro until March 14, then the workspace moves to Free.\"\n  cancelLabel=\"Keep plan\"\n  confirmLabel=\"Cancel subscription\"\n  danger\n  onConfirm={() => api.cancelSubscription()}\n>\n  {#snippet trigger(props)}\n    <Button variant=\"destructive\" {...props}>Cancel subscription</Button>\n  {/snippet}\n</AlertDialog>"
+       },
+       "framework": "svelte"
       },
       {
        "example": {
         "title": "Uncontrolled, with only a trigger",
         "file": "example.tsx",
         "code": "<Dialog trigger={<Button variant=\"ghost\">What's a credit?</Button>} title=\"Credits\" size=\"sm\">\n  A run costs what its model reads and writes. Longer runs cost a little more.\n</Dialog>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Uncontrolled, with only a trigger",
+        "file": "example.svelte",
+        "code": "<Dialog title=\"Credits\" size=\"sm\">\n  {#snippet trigger(props)}\n    <Button variant=\"ghost\" {...props}>What's a credit?</Button>\n  {/snippet}\n  A run costs what its model reads and writes. Longer runs cost a little more.\n</Dialog>"
+       },
+       "framework": "svelte"
       },
       {
        "example": {
         "title": "Inside an app frame instead of the whole window",
         "file": "example.tsx",
         "code": "// The frame needs position: relative (and usually overflow: hidden)\n<div style={{ position: \"relative\", height: 480, overflow: \"hidden\" }}>\n  <Dialog contained open={open} onOpenChange={setOpen} title=\"New project\">\n    …\n  </Dialog>\n</div>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Inside an app frame instead of the whole window",
+        "file": "example.svelte",
+        "code": "<!-- The frame needs position: relative (and usually overflow: hidden) -->\n<div style=\"position: relative; height: 480px; overflow: hidden\">\n  <Dialog contained bind:open title=\"New project\">\n    …\n  </Dialog>\n</div>"
+       },
+       "framework": "svelte"
       },
       {
        "example": {
         "title": "Pick the control that gets the focus",
         "file": "example.tsx",
         "code": "const field = useRef<HTMLTextAreaElement>(null);\n\n<Dialog open={open} onOpenChange={setOpen} title=\"Reply\" initialFocus={field}>\n  <textarea ref={field} aria-label=\"Reply\" />\n</Dialog>\n// Or mark it: <textarea data-autofocus />"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Pick the control that gets the focus",
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  let field = $state<HTMLTextAreaElement | null>(null);\n</script>\n\n<Dialog bind:open title=\"Reply\" initialFocus={field}>\n  <textarea bind:this={field} aria-label=\"Reply\"></textarea>\n</Dialog>\n<!-- Or mark it: <textarea data-autofocus></textarea> -->"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -448,7 +506,343 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "bind:open"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shows it – bind it (or pass it with onOpenChange) to control it, or leave it out and use trigger"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultOpen"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Open from the start when it isn't controlled"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onOpenChange"
+           }
+          ],
+          [
+           {
+            "code": "(open: boolean) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called with false on Escape, a backdrop press, the × (and AlertDialog's buttons), with true from the trigger"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "trigger"
+           }
+          ],
+          [
+           {
+            "code": "Snippet<[TriggerProps]>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A button that opens it – spread the props the snippet gets onto it: the click, aria-haspopup and aria-expanded; the focus comes back to it on close"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Required. The heading – also the dialog's accessible name (aria-labelledby)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "description"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet line under the title, read out with it (aria-describedby)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "children"
+           }
+          ],
+          [
+           {
+            "code": "Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The content – it scrolls when it is taller than the window, a hairline shows at the edge that has more"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "footer"
+           }
+          ],
+          [
+           {
+            "code": "Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The actions, aligned to the end – they stay in view while the content scrolls and wrap rather than squeeze"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "\"sm\" | \"md\" | \"lg\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"md\" (AlertDialog \"sm\")",
+            "muted": true
+           }
+          ],
+          [
+           "400, 480 or 720px wide – never wider than the window"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "width"
+           }
+          ],
+          [
+           {
+            "code": "number | string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Any width instead of a size, e.g. 560 or \"40rem\""
+          ]
+         ],
+         [
+          [
+           {
+            "code": "closeOnBackdrop"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "A press on the backdrop closes it. Off, the card gives a small nudge instead. AlertDialog never closes this way"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "closeButton"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "The × in the corner. AlertDialog has none – its Cancel is the way out"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "closeLabel"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Close\"",
+            "muted": true
+           }
+          ],
+          [
+           "The ×'s accessible name and tooltip – for other languages"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "initialFocus"
+           }
+          ],
+          [
+           {
+            "code": "HTMLElement | null",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The control that gets the focus on open, e.g. from bind:this. By default: an element with data-autofocus, else the first control in the content, then in the footer"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "contained"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Stays inside its nearest positioned parent – an app frame, a preview – instead of covering the window; Tab still goes round inside"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...dialog props"
+           }
+          ],
+          [
+           {
+            "code": "HTMLDialogAttributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "class, style, id, aria-* … go to the <dialog> layer"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },
