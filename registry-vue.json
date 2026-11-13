@@ -414,6 +414,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "agent-team",
+      "type": "registry:ui",
+      "title": "Agent Team",
+      "description": "A prompt types itself and branches out into three agents, each with a role and overlapping tool logos.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/agent-team/AgentTeam.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/agent-team/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
