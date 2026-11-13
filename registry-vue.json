@@ -366,6 +366,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "enrichment-orbit",
+      "type": "registry:ui",
+      "title": "Enrichment Orbit",
+      "description": "Grok tile inside two rings with comets and data nodes orbiting around it.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/enrichment-orbit/EnrichmentOrbit.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/enrichment-orbit/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
