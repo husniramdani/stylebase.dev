@@ -80,8 +80,6 @@ function Say({ hover, touch }: { hover: string; touch: string }) {
   )
 }
 
-const isTouch = () => window.matchMedia("(hover: none)").matches
-
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = React.useState(false)
   return (
@@ -280,21 +278,28 @@ function Hero() {
 /* ---------- Product: scenes built only from components ---------- */
 
 // Wraps one component in a scene; while inspected it gets a frame, handles and its name.
+// A mouse inspects what it points at. A finger has no hover, so after a touch the frame
+// stays on the last part touched or used until another part is touched.
 const InspectContext = React.createContext<{
   active: string | null
   setActive: (name: string | null) => void
-}>({ active: null, setActive: () => {} })
+  release: () => void
+}>({ active: null, setActive: () => {}, release: () => {} })
 
 function Part({ name, className, children }: { name: string; className?: string; children: React.ReactNode }) {
-  const { active, setActive } = React.useContext(InspectContext)
+  const { active, setActive, release } = React.useContext(InspectContext)
   return (
     <div
       className={cn("home-part", className)}
       data-active={active === name || undefined}
       onPointerEnter={(e) => e.pointerType === "mouse" && setActive(name)}
-      onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
-      // A finger has no hover: a tap frames the part and the frame stays.
-      onPointerDown={(e) => e.pointerType !== "mouse" && setActive(name)}
+      onPointerLeave={release}
+      // A finger frames a part when the touch ends, so a scroll that starts on it doesn't.
+      // Capture, so a component that stops its own pointer events still gets framed.
+      onPointerUpCapture={(e) => e.pointerType !== "mouse" && setActive(name)}
+      // Focus frames it too: tabbing, or the arrows above a phone keyboard.
+      onFocusCapture={() => setActive(name)}
+      onBlurCapture={release}
     >
       {children}
       <span className="home-part__frame" aria-hidden>
@@ -509,13 +514,24 @@ function Terminal({ parts }: { parts: readonly string[] }) {
 function Product() {
   const [scene, setScene] = React.useState<SceneKey>("agent")
   const [active, setActive] = React.useState<string | null>(null)
+  // Whether the last pointer was a finger or pen; then leaving or blurring keeps the frame.
+  const touched = React.useRef(false)
+  // A chip tapped while not yet inspected only inspects; the next tap opens its docs.
+  const armed = React.useRef(false)
+  const release = React.useCallback(() => {
+    if (!touched.current) setActive(null)
+  }, [])
   const { Scene, ...meta } = scenes[scene]
   const head = useReveal<HTMLElement>()
   const stage = useReveal<HTMLDivElement>()
 
   return (
-    <InspectContext.Provider value={{ active, setActive }}>
-      <section className="home-section home-product">
+    <InspectContext.Provider value={{ active, setActive, release }}>
+      <section
+        className="home-section home-product"
+        onPointerDownCapture={(e) => (touched.current = e.pointerType !== "mouse")}
+        onPointerOverCapture={(e) => e.pointerType === "mouse" && (touched.current = false)}
+      >
         <header ref={head} className="home-reveal home-section__head">
           <h2 className="home-h2">
             Real screens,
@@ -542,15 +558,16 @@ function Product() {
                     className="home-chip"
                     data-active={active === name || undefined}
                     onPointerEnter={(e) => e.pointerType === "mouse" && setActive(name)}
-                    onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
-                    // On touch the first tap inspects the part, the second opens its docs.
+                    onPointerLeave={release}
+                    onPointerDown={(e) => (armed.current = e.pointerType !== "mouse" && active !== name)}
                     onClick={(e) => {
-                      if (active === name || !isTouch()) return
+                      if (!armed.current) return
+                      armed.current = false
                       e.preventDefault()
                       setActive(name)
                     }}
                     onFocus={() => setActive(name)}
-                    onBlur={() => setActive(null)}
+                    onBlur={release}
                   >
                     {name}
                   </Link>

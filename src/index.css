@@ -755,8 +755,10 @@ body {
   .home-lede { font-size: 16px; line-height: 1.95; }
   .home-pill { height: 30px; padding-right: 10px; gap: 6px; }
   .home-pill__glyph { width: 22px; height: 22px; }
-  .home-command { align-items: flex-start; }
-  .home-command code { white-space: normal; overflow-wrap: anywhere; line-height: 20px; }
+  /* The command wraps on phones: the box grows with it and the next line starts after the "$ " */
+  .home-command { height: auto; min-height: 34px; align-items: flex-start; padding-block: 7px; }
+  .home-command code { padding-left: 2ch; text-indent: -2ch; white-space: normal; overflow-wrap: anywhere; line-height: 20px; }
+  .home-command .doc-icon-btn { margin-block: -3px; }
   .home-strip ul { gap: 4px 14px; font-size: 12px; }
   .home-strip li + li::before { margin-right: 14px; }
   .home-h2 { font-size: clamp(30px, 8.6vw, 38px); }
