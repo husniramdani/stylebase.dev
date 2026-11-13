@@ -2,6 +2,7 @@
   "name": "design-system",
   "private": true,
   "version": "0.0.1",
+  "author": "husniramdani (https://github.com/husniramdani)",
   "type": "module",
   "scripts": {
     "dev": "vite",

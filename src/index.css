@@ -411,6 +411,8 @@ body {
 .doc__header { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-top: 14px; }
 .doc__header > div { min-width: 0; max-width: 100%; }
 .doc__footer { display: flex; justify-content: space-between; margin-top: 112px; padding: 20px 0 32px; border-top: 1px solid var(--doc-border-soft); color: var(--doc-subtle); font-size: 12px; }
+.doc__footer-link { color: var(--doc-muted); text-underline-offset: 3px; }
+.doc__footer-link:hover { text-decoration: underline; }
 .doc__title { font-size: 32px; font-weight: 600; line-height: 44px; letter-spacing: -0.8px; }
 .doc__lead { padding-top: 8px; font-size: 16px; line-height: 24px; color: var(--doc-muted); }
 .doc__install { padding-top: 16px; }

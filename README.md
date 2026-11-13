@@ -48,3 +48,7 @@ pnpm dlx shadcn@latest registry add @stylebase=https://stylebase.dev/r/{name}.js
 # 3. Add components
 pnpm dlx shadcn@latest add @stylebase/button @stylebase/text-field @stylebase/fonts
 ```
+
+## Author
+
+Stylebase is made by [husniramdani](https://github.com/husniramdani).

@@ -3,6 +3,7 @@ Switch, Button and the other single-file components here, which keep their CSS i
 MIT License
 
 Copyright (c) 2026 Florian Höller
+Copyright (c) 2026 husniramdani (https://github.com/husniramdani)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
