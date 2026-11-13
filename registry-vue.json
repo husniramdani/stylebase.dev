@@ -446,6 +446,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "glow-cloud",
+      "type": "registry:ui",
+      "title": "Glow Cloud",
+      "description": "A glowing cloud with eyes in red-orange or blue – it floats, turns to look around, blinks, follows the pointer and bounces with a wink when clicked.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/glow-cloud/GlowCloud.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/glow-cloud/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
