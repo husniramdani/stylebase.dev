@@ -382,6 +382,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "ghosted-chat",
+      "type": "registry:ui",
+      "title": "Ghosted Chat",
+      "description": "Unanswered chat messages marked as read, with a thumbs-down reply on hover.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/ghosted-chat/GhostedChat.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/ghosted-chat/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
