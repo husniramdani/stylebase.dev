@@ -246,7 +246,7 @@
          "Transparent background; the whole scene fades out towards the right and bottom edge with a CSS mask, so it blends into any surface"
         ],
         [
-         "Keeps a 3 : 2 aspect ratio and scales to the width of its container – set a width or max-width via className"
+         "Keeps a 3 : 2 aspect ratio and scales to the width of its container – set a width or max-width with a class"
         ],
         [
          "The hover swap uses the CSS :has() selector; in browsers without it the front window simply stays highlighted"

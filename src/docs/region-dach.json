@@ -524,7 +524,7 @@
          "Transparent background; the neighbouring countries fade out towards the edges, so it sits on any light or dark surface"
         ],
         [
-         "Keeps a 540 : 440 aspect ratio and scales to the width of its container – set a width or max-width via className"
+         "Keeps a 540 : 440 aspect ratio and scales to the width of its container – set a width or max-width with a class"
         ],
         [
          "The menu scales down with the illustration (to about 60 %) so it still fits in small previews"

@@ -243,7 +243,7 @@
          "Transparent background, so it sits on any light or dark surface"
         ],
         [
-         "Keeps a 3 : 2 aspect ratio and scales to the width of its container – set a width or max-width via className"
+         "Keeps a 3 : 2 aspect ratio and scales to the width of its container – set a width or max-width with a class"
         ],
         [
          "Drawn on a 320 × 240 viewBox, so text and cards scale crisply at any size"
