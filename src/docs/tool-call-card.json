@@ -47,12 +47,26 @@
       {
        "p": [
         "Add Tool Call Card with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Tool Call Card with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -66,7 +80,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { ToolCallCard, ToolCallGroup } from \"@/components/ui/tool-call-card\";\n\nexport function ToolCalls({ calls }: { calls: ToolCall[] }) {\n  return (\n    <ToolCallGroup>\n      {calls.map((call) => (\n        <ToolCallCard\n          key={call.id}\n          name={call.name}\n          summary={call.summary}\n          status={call.status}\n          args={call.args}\n          result={call.result}\n          error={call.error}\n          startedAt={call.startedAt}\n          duration={call.durationMs}\n          onRetry={() => retryToolCall(call.id)}\n        />\n      ))}\n    </ToolCallGroup>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { ToolCallCard, ToolCallGroup } from \"@/components/ui/tool-call-card\"\n\ndefineProps<{ calls: ToolCall[] }>()\n</script>\n\n<template>\n  <ToolCallGroup>\n    <ToolCallCard\n      v-for=\"call in calls\"\n      :key=\"call.id\"\n      :name=\"call.name\"\n      :summary=\"call.summary\"\n      :status=\"call.status\"\n      :args=\"call.args\"\n      :result=\"call.result\"\n      :error=\"call.error\"\n      :started-at=\"call.startedAt\"\n      :duration=\"call.durationMs\"\n      @retry=\"retryToolCall(call.id)\"\n    />\n  </ToolCallGroup>\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -78,14 +100,32 @@
         "title": "A single call with your own icon",
         "file": "example.tsx",
         "code": "<ToolCallCard\n  name=\"search_web\"\n  icon={<GlobeIcon />}\n  status=\"success\"\n  summary=\"Searched the web for 'CRM pricing 2026'\"\n  args={{ query: \"CRM pricing 2026\", max_results: 5 }}\n  result={searchResults}\n  duration={1420}\n/>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "A single call with your own icon",
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { GlobeIcon } from \"@lucide/vue\"\n</script>\n\n<template>\n  <ToolCallCard\n    name=\"search_web\"\n    :icon=\"GlobeIcon\"\n    status=\"success\"\n    summary=\"Searched the web for 'CRM pricing 2026'\"\n    :args=\"{ query: 'CRM pricing 2026', max_results: 5 }\"\n    :result=\"searchResults\"\n    :duration=\"1420\"\n  />\n</template>"
+       },
+       "framework": "vue"
       },
       {
        "example": {
         "title": "Failed call with retry, group open by default",
         "file": "example.tsx",
         "code": "<ToolCallGroup defaultOpen label=\"Checked the knowledge base\">\n  <ToolCallCard name=\"kb.search\" status=\"success\" args={{ q: \"refund policy\" }} result={hits} duration={380} />\n  <ToolCallCard\n    name=\"kb.fetch\"\n    status=\"error\"\n    args={{ id: \"doc_381\" }}\n    error=\"403 – the agent has no access to this space\"\n    onRetry={() => rerun(\"kb.fetch\")}\n  />\n</ToolCallGroup>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Failed call with retry, group open by default",
+        "file": "example.vue",
+        "code": "<ToolCallGroup default-open label=\"Checked the knowledge base\">\n  <ToolCallCard name=\"kb.search\" status=\"success\" :args=\"{ q: 'refund policy' }\" :result=\"hits\" :duration=\"380\" />\n  <ToolCallCard\n    name=\"kb.fetch\"\n    status=\"error\"\n    :args=\"{ id: 'doc_381' }\"\n    error=\"403 – the agent has no access to this space\"\n    @retry=\"rerun('kb.fetch')\"\n  />\n</ToolCallGroup>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -545,7 +585,441 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "name"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Tool name as the agent calls it, shown in mono – e.g. \"search_web\""
+          ]
+         ],
+         [
+          [
+           {
+            "code": "status"
+           }
+          ],
+          [
+           {
+            "code": "\"running\" | \"success\" | \"error\"",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Blue spinner with a live timer, a solid blue check with the duration, or a red \"Failed\""
+          ]
+         ],
+         [
+          [
+           {
+            "code": "summary"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Short human summary next to the name; truncates with an ellipsis. For markup use the #summary slot"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "icon"
+           }
+          ],
+          [
+           {
+            "code": "Component",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "wrench icon",
+            "muted": true
+           }
+          ],
+          [
+           "Icon on the left, drawn in the icon gray without a tile – a 16px stroke SVG component fits best; the group shows it too"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "args"
+           }
+          ],
+          [
+           {
+            "code": "unknown",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Arguments – objects are pretty-printed and highlighted, JSON strings are parsed; the section is hidden when undefined"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "result"
+           }
+          ],
+          [
+           {
+            "code": "unknown",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "What the tool returned – like args; other strings are shown as plain text. While running without a result, \"Waiting for result…\" is shown"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Error message, shown in the body when status is \"error\""
+          ]
+         ],
+         [
+          [
+           {
+            "code": "started-at"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Start time in ms since epoch – the live timer counts from here instead of from when the card turned running"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "duration"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Final duration in ms – otherwise the time measured while the card was running"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "default-open"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Start expanded when unbound"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "v-model:open"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Expanded state; @update:open is emitted when the header is toggled, also when unbound"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "open-on-error"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Opens the card when the call fails and closes it on the next run, unless someone toggled it by hand (unbound only)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@retry"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Listening shows a Retry button next to the error message"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "max-code-height"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "220",
+            "muted": true
+           }
+          ],
+          [
+           "Height in px after which arguments and result are capped with a fade and a \"Show all\" toggle"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "ToolCallGroup · #default"
+           }
+          ],
+          [
+           {
+            "code": "slot of ToolCallCard",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The cards – the group reads their icon, status, started-at and duration props for its header, so put them straight in the slot (v-for and v-if are fine)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "ToolCallGroup · label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Used N tools\"",
+            "muted": true
+           }
+          ],
+          [
+           "Header label once nothing is running"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "ToolCallGroup · running-label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Using tools…\"",
+            "muted": true
+           }
+          ],
+          [
+           "Shimmering header label while any card is running"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "ToolCallGroup · duration"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Total in ms – otherwise the sum of the cards' duration props, or the time measured while any card was running"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "ToolCallGroup · default-open / v-model:open"
+           }
+          ],
+          [
+           {
+            "code": "boolean / boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Expanded state, unbound or bound"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "ToolCallGroup · class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },
