@@ -248,7 +248,7 @@ type LayerProps = Omit<Shared, "defaultOpen" | "onOpenChange" | "trigger"> & {
   children?: ReactNode
 }
 
-/** How long the way out takes – the backdrop and the card fade, a sheet slides down */
+/** How long the way out takes – the backdrop and the card fade, a sheet slides down. The css below writes it out as 200ms */
 const EXIT_MS = 200
 
 function Layer({
@@ -772,7 +772,7 @@ const css = /* css */ `
 }
 
 /* The way out: the backdrop fades, the card shrinks a little as it goes */
-.ui-dlgc[data-leaving] { pointer-events: none; animation: ui-dlgc-scrim-out ${EXIT_MS}ms ease both; }
+.ui-dlgc[data-leaving] { pointer-events: none; animation: ui-dlgc-scrim-out 200ms ease both; }
 .ui-dlgc[data-leaving] .ui-dlgc__panel { animation: ui-dlgc-out 150ms ease-in both; }
 
 @keyframes ui-dlgc-scrim { from { background-color: transparent; } }
@@ -800,7 +800,7 @@ const css = /* css */ `
   }
   .ui-dlgc__foot, .ui-dlgc__head:last-child { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
   .ui-dlgc__panel[data-alert] .ui-dlgc__btn { flex: 1 1 0; }
-  .ui-dlgc[data-leaving] .ui-dlgc__panel { animation: ui-dlgc-sheet-out ${EXIT_MS}ms cubic-bezier(0.4, 0, 1, 1) both; }
+  .ui-dlgc[data-leaving] .ui-dlgc__panel { animation: ui-dlgc-sheet-out 200ms cubic-bezier(0.4, 0, 1, 1) both; }
 }
 
 /* Touch screens: bigger targets – the look stays */
