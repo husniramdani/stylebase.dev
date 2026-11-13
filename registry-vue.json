@@ -438,6 +438,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "grid-background",
+      "type": "registry:ui",
+      "title": "Grid Background",
+      "description": "A fine line grid that drifts slowly behind your content and fades out towards the edges.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/grid-background/GridBackground.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/grid-background/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
