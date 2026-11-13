@@ -38,12 +38,26 @@
       {
        "p": [
         "Add Comment Thread with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Comment Thread with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -57,7 +71,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { AssistantMark, CommentThread } from \"@/components/ui/comment-thread\";\n\nconst atlas = { name: \"Atlas\", avatar: <AssistantMark />, assistant: true };\n\nexport function Thread({ messages, me }) {\n  return (\n    <CommentThread\n      messages={messages}\n      currentUser={me}\n      assistant={atlas}\n      onReply={async (text) => (text.includes(\"@Atlas\") ? await api.ask(text) : undefined)}\n    />\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport {\n  AssistantMark,\n  CommentThread,\n  type ThreadAuthor,\n  type ThreadMessage,\n} from \"@/components/ui/comment-thread\"\n\ndefineProps<{ messages: ThreadMessage[]; me: ThreadAuthor }>()\n\nconst atlas: ThreadAuthor = { name: \"Atlas\", avatar: AssistantMark, assistant: true }\n\nasync function reply(text: string) {\n  return text.includes(\"@Atlas\") ? await api.ask(text) : undefined\n}\n</script>\n\n<template>\n  <CommentThread\n    :messages=\"messages\"\n    :current-user=\"me\"\n    :assistant=\"atlas\"\n    :on-reply=\"reply\"\n  />\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -195,7 +217,157 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "messages"
+           }
+          ],
+          [
+           {
+            "code": "ThreadMessage[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, author, createdAt, text – assistant replies can add a status line with folding details. Read once, when the thread mounts"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "current-user"
+           }
+          ],
+          [
+           {
+            "code": "ThreadAuthor",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Author of new replies"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "assistant"
+           }
+          ],
+          [
+           {
+            "code": "ThreadAuthor",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown with a thinking state while an answer is on its way. An author's avatar is a picture URL or a component, such as AssistantMark"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "on-reply"
+           }
+          ],
+          [
+           {
+            "code": "(text) => ThreadMessage | Promise<ThreadMessage | void> | void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Return a message (or a promise) for the assistant to answer, nothing to just post. A function prop, since its return value matters"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@close"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Listening shows a close button"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Comment\"",
+            "muted": true
+           }
+          ],
+          [
+           "Heading at the top of the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the card"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },

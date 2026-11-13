@@ -366,6 +366,30 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "comment-thread",
+      "type": "registry:ui",
+      "title": "Comment Thread",
+      "description": "One comment with replies – an assistant reports what it did, folds open details and answers @mentions.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/comment-thread/CommentThread.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/comment-thread/ThreadAvatar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/comment-thread/AssistantMark.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/comment-thread/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
