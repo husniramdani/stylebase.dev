@@ -4,6 +4,57 @@
   "homepage": "https://stylebase.dev",
   "items": [
     {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field",
+      "description": "Label, description and error around any control; wires up ids and validation, with the same states as the React Field.",
+      "dependencies": [
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/field/field.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/field/field-description.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/field/field-error.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/field/field-label.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/field/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Text field: card surface with a hairline edge that firms up on hover and focus. 28/32/36px.",
+      "dependencies": [
+        "cn",
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/input/input.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/input/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
@@ -20,6 +71,22 @@
       ]
     },
     {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Pick one option in the Text Field's look – icons and a second line per option, a gliding highlight, type-ahead and a list that never gets cut off.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/select/select.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/select/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
@@ -31,6 +98,70 @@
         },
         {
           "path": "registry/stylebase-svelte/ui/switch/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tag-input",
+      "type": "registry:ui",
+      "title": "Tag Input",
+      "description": "Several values in one field as chips – paste a whole list, a check per value, duplicates flash, Backspace and arrow keys to edit.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/tag-input/tag-input.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/tag-input/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "text-area",
+      "type": "registry:ui",
+      "title": "Text Area",
+      "description": "The multi-line twin of the Text Field – grows with the text, a character count, a button for more room and ⌘ Enter to send.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/text-area/text-area.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/text-area/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "text-field",
+      "type": "registry:ui",
+      "title": "Text Field",
+      "description": "One input for every form – label, hint and error in place, prefix and suffix, clear, show-password and copy buttons, a character count.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/text-field/text-field.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/text-field/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "otp-input",
+      "type": "registry:ui",
+      "title": "OTP Input",
+      "description": "The verification code field done right – a gliding focus ring, paste and SMS autofill, a calm shake on errors and a morph into Verified.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/otp-input/otp-input.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/otp-input/index.ts",
           "type": "registry:ui"
         }
       ]
@@ -167,6 +298,79 @@
         },
         {
           "path": "registry/stylebase-svelte/ui/spinner/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Searchable select, single or multiple with chips.",
+      "dependencies": [
+        "bits-ui",
+        "@lucide/svelte",
+        "cn"
+      ],
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/combobox/combobox.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/combobox/combobox-chip.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/combobox/combobox-chips-input.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/combobox/combobox-chips.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/combobox/combobox-collection.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/combobox/combobox-content.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/combobox/combobox-empty.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/combobox/combobox-group.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/combobox/combobox-input.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/combobox/combobox-item.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/combobox/combobox-label.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/combobox/combobox-list.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/combobox/combobox-separator.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/combobox/combobox-value.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/combobox/index.ts",
           "type": "registry:ui"
         }
       ]

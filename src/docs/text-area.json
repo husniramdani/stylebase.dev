@@ -41,12 +41,26 @@
       {
        "p": [
         "Add Text Area with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Text Area with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -60,7 +74,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { useState } from \"react\";\nimport { TextArea } from \"@/components/ui/text-area\";\n\nexport function CompanyContext({ onSave }: { onSave: (text: string) => void }) {\n  const [text, setText] = useState(\"\");\n\n  return (\n    <TextArea\n      label=\"Company context\"\n      hint=\"Added to every chat in this workspace.\"\n      value={text}\n      onChange={(e) => setText(e.target.value)}\n      maxLength={2000}\n      counter\n      minRows={3}\n      maxRows={8}\n      expandable\n      onSubmitShortcut={onSave}\n    />\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { TextArea } from \"$lib/components/ui/text-area/index.js\";\n\n  let { onSave }: { onSave: (text: string) => void } = $props();\n  let text = $state(\"\");\n</script>\n\n<TextArea\n  label=\"Company context\"\n  hint=\"Added to every chat in this workspace.\"\n  bind:value={text}\n  maxlength={2000}\n  counter\n  minRows={3}\n  maxRows={8}\n  expandable\n  onSubmitShortcut={onSave}\n/>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -384,7 +406,403 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown above the field; clicking it focuses the textarea"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hint"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet line under the field – the error takes its place while there is one"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error"
+           }
+          ],
+          [
+           {
+            "code": "boolean | string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Marks the field invalid (red edge, aria-invalid) and shows the message where the hint was"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "optional"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Adds \"Optional\" next to the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "counter"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Shows \"120/2,000\" under the field, red once a prefilled value is over the limit; needs maxlength"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "minRows"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "3",
+            "muted": true
+           }
+          ],
+          [
+           "Height when empty, in lines"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "maxRows"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "10",
+            "muted": true
+           }
+          ],
+          [
+           "It grows with the text up to this many lines, then scrolls inside"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "expandable"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A small button in the top corner that gives the field more room – and back"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "expandedRows"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "16",
+            "muted": true
+           }
+          ],
+          [
+           "Lines while expanded"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:expanded"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "More room or not; bind it to control the expanded state from outside"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onExpandedChange"
+           }
+          ],
+          [
+           {
+            "code": "(expanded: boolean) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called with the new state when the button gives more or less room"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onSubmitShortcut"
+           }
+          ],
+          [
+           {
+            "code": "(value: string) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "⌘/Ctrl+Enter – save or send without reaching for the mouse; Enter alone still makes a new line"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "inputClass"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the textarea itself, e.g. a monospace font for prompts"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the wrapper"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:value"
+           }
+          ],
+          [
+           {
+            "code": "string | null",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The text; bind it to keep your variable in step"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultValue"
+           }
+          ],
+          [
+           {
+            "code": "string | null",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The starting text when value isn't set"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onValueChange"
+           }
+          ],
+          [
+           {
+            "code": "(value: string) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called with the new text on every edit"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:ref"
+           }
+          ],
+          [
+           {
+            "code": "HTMLTextAreaElement | null",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The underlying textarea element, for focus or measuring"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...textarea props"
+           }
+          ],
+          [
+           {
+            "code": "HTMLTextareaAttributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Everything else – name, placeholder, required, disabled, readonly, maxlength, oninput – goes to the textarea"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

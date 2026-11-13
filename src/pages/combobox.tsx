@@ -19,13 +19,16 @@ import {
   DocList,
   DocSection,
   DocText,
+  exampleFile,
   Install,
   KeyTable,
   Preview,
   PreviewGroup,
   PropsTable,
   Related,
+  useItemFramework,
 } from "@/components/component-doc"
+import type { Framework } from "@/frameworks"
 
 const frameworks = ["Next.js", "Vite", "Remix", "Astro", "SvelteKit", "Nuxt"]
 
@@ -234,12 +237,298 @@ const clearCode = `<Combobox items={frameworks} defaultValue="Astro">
 </Combobox>
 `
 
+const sveltePreviewCode = `<script lang="ts">
+  import {
+    Combobox,
+    ComboboxContent,
+    ComboboxEmpty,
+    ComboboxInput,
+    ComboboxItem,
+    ComboboxList,
+  } from "$lib/components/ui/combobox/index.js"
+
+  const frameworks = ["Next.js", "Vite", "Remix", "Astro", "SvelteKit", "Nuxt"]
+</script>
+
+<Combobox items={frameworks}>
+  <ComboboxInput
+    placeholder="Search frameworks"
+    aria-label="Framework"
+    showClear
+    class="w-60"
+  />
+  <ComboboxContent>
+    <ComboboxEmpty>No framework found.</ComboboxEmpty>
+    <ComboboxList>
+      {#snippet children(item: string)}
+        <ComboboxItem value={item}>{item}</ComboboxItem>
+      {/snippet}
+    </ComboboxList>
+  </ComboboxContent>
+</Combobox>
+`
+
+const svelteUsageCode = `<script lang="ts">
+  import {
+    Combobox,
+    ComboboxContent,
+    ComboboxEmpty,
+    ComboboxInput,
+    ComboboxItem,
+    ComboboxList,
+  } from "$lib/components/ui/combobox/index.js"
+  import { Field, FieldLabel } from "$lib/components/ui/field/index.js"
+
+  const frameworks = ["Next.js", "Vite", "Remix", "Astro", "SvelteKit", "Nuxt"]
+
+  let framework = $state<string | null>(null)
+</script>
+
+<Field>
+  <FieldLabel>Framework</FieldLabel>
+  <Combobox items={frameworks} bind:value={framework}>
+    <ComboboxInput placeholder="Search frameworks" class="max-w-sm" />
+    <ComboboxContent>
+      <ComboboxEmpty>No framework found.</ComboboxEmpty>
+      <ComboboxList>
+        {#snippet children(item: string)}
+          <ComboboxItem value={item}>{item}</ComboboxItem>
+        {/snippet}
+      </ComboboxList>
+    </ComboboxContent>
+  </Combobox>
+</Field>
+`
+
+const svelteMultipleCode = `<script lang="ts">
+  const anchor = useComboboxAnchor()
+</script>
+
+<Combobox items={frameworks} multiple defaultValue={["Vite"]}>
+  <ComboboxChips bind:ref={anchor.current} class="max-w-sm">
+    <ComboboxValue>
+      {#snippet children(values: string[])}
+        {#each values as value (value)}
+          <ComboboxChip>{value}</ComboboxChip>
+        {/each}
+      {/snippet}
+    </ComboboxValue>
+    <ComboboxChipsInput placeholder="Add framework" />
+  </ComboboxChips>
+  <ComboboxContent {anchor}>
+    <ComboboxEmpty>No framework found.</ComboboxEmpty>
+    <ComboboxList>
+      {#snippet children(item: string)}
+        <ComboboxItem value={item}>{item}</ComboboxItem>
+      {/snippet}
+    </ComboboxList>
+  </ComboboxContent>
+</Combobox>
+`
+
+const svelteObjectsCode = `<script lang="ts">
+  const countries = [
+    { value: "id", label: "Indonesia" },
+    { value: "jp", label: "Japan" },
+    { value: "nl", label: "Netherlands" },
+  ]
+</script>
+
+<Combobox items={countries}>
+  <ComboboxInput placeholder="Search countries" aria-label="Country" />
+  <ComboboxContent>
+    <ComboboxEmpty>No country found.</ComboboxEmpty>
+    <ComboboxList>
+      {#snippet children(country: { value: string; label: string })}
+        <ComboboxItem value={country}>{country.label}</ComboboxItem>
+      {/snippet}
+    </ComboboxList>
+  </ComboboxContent>
+</Combobox>
+`
+
+const svelteClearCode = `<Combobox items={frameworks} defaultValue="Astro">
+  <ComboboxInput
+    placeholder="Search frameworks"
+    aria-label="Framework"
+    showClear
+    showTrigger={false}
+  />
+  <ComboboxContent>
+    <ComboboxList>
+      {#snippet children(item: string)}
+        <ComboboxItem value={item}>{item}</ComboboxItem>
+      {/snippet}
+    </ComboboxList>
+  </ComboboxContent>
+</Combobox>
+`
+
+type Row = [string, string[], string | null, string]
+
+// The page's code samples, text and props rows for each framework; a framework without its own falls back to React
+const docs = {
+  react: {
+    cli: "shadcn",
+    preview: previewCode,
+    usage: usageCode,
+    multiple: multipleCode,
+    objects: objectsCode,
+    clear: clearCode,
+    usageText:
+      "Pass the list to items. ComboboxList takes a function and calls it for each item that matches what the user typed.",
+    multipleText:
+      "With multiple, the value is an array. Use ComboboxChips in place of ComboboxInput, and pass its ref to ComboboxContent as the anchor so the list opens under the whole box.",
+    partsText:
+      "ComboboxChips takes a ref and standard attributes. ComboboxChipsInput takes input attributes such as placeholder. ComboboxEmpty shows its text only when nothing matches. useComboboxAnchor returns a ref for ComboboxChips.",
+    root: [
+      [
+        "value",
+        ["Value", "Value[]", "null"],
+        null,
+        "The chosen value, when you control it.",
+      ],
+      [
+        "onValueChange",
+        ["(value, details) => void"],
+        null,
+        "Runs when the user picks, removes or clears a value.",
+      ],
+      [
+        "inputValue",
+        ["string"],
+        null,
+        "The typed text, when you control it. Pair it with onInputValueChange.",
+      ],
+      [
+        "filter",
+        ["(item, query) => boolean", "null"],
+        null,
+        "Your own match rule. Pass null to turn filtering off, for example when the server filters.",
+      ],
+    ] as Row[],
+    input: [
+      [
+        "className",
+        ["string"],
+        null,
+        "Goes on the outer box, not the text field, so use it to set the width.",
+      ],
+      [
+        "...props",
+        ["input attributes"],
+        null,
+        "placeholder, aria-label, aria-invalid and other input attributes go to the text field.",
+      ],
+    ] as Row[],
+    anchor: [
+      "anchor",
+      ["RefObject", "Element"],
+      null,
+      "What the list lines up with. Pass the ref from useComboboxAnchor when you use chips.",
+    ] as Row,
+    list: [
+      "children",
+      ["(item, index) => ReactNode", "ReactNode"],
+      null,
+      "A function that renders one ComboboxItem per matching item.",
+    ] as Row,
+    value: [
+      "children",
+      ["(value) => ReactNode", "ReactNode"],
+      null,
+      "Renders the current value. With multiple, map the array to chips.",
+    ] as Row,
+  },
+  svelte: {
+    cli: "shadcn-svelte",
+    preview: sveltePreviewCode,
+    usage: svelteUsageCode,
+    multiple: svelteMultipleCode,
+    objects: svelteObjectsCode,
+    clear: svelteClearCode,
+    usageText:
+      "Pass the list to items. ComboboxList takes a children snippet and renders it for each item that matches what the user typed.",
+    multipleText:
+      "With multiple, the value is an array. Use ComboboxChips in place of ComboboxInput, bind its ref to the anchor from useComboboxAnchor, and pass that anchor to ComboboxContent so the list opens under the whole box.",
+    partsText:
+      "ComboboxChips takes bind:ref and standard attributes. ComboboxChipsInput takes input attributes such as placeholder. ComboboxEmpty shows its text only when nothing matches. useComboboxAnchor returns { current } to bind ComboboxChips' ref to.",
+    root: [
+      [
+        "value",
+        ["Value", "Value[]", "null"],
+        null,
+        "The chosen value. Use bind:value to keep it in sync with your state.",
+      ],
+      [
+        "onValueChange",
+        ["(value, details) => void"],
+        null,
+        "Runs when the user picks, removes or clears a value.",
+      ],
+      [
+        "inputValue",
+        ["string"],
+        null,
+        "The typed text. Use bind:inputValue to keep it in sync with your state.",
+      ],
+      [
+        "filter",
+        ["(item, query) => boolean", "null"],
+        null,
+        "Your own match rule. Pass null to turn filtering off, for example when the server filters.",
+      ],
+    ] as Row[],
+    input: [
+      [
+        "class",
+        ["string"],
+        null,
+        "Goes on the outer box, not the text field, so use it to set the width.",
+      ],
+      [
+        "bind:ref",
+        ["HTMLInputElement", "null"],
+        "null",
+        "The text field element.",
+      ],
+      [
+        "...rest",
+        ["input attributes"],
+        null,
+        "placeholder, aria-label, aria-invalid and other input attributes go to the text field.",
+      ],
+    ] as Row[],
+    anchor: [
+      "anchor",
+      ["{ current: Element | null }", "Element"],
+      null,
+      "What the list lines up with. Pass the anchor from useComboboxAnchor when you use chips.",
+    ] as Row,
+    list: [
+      "children",
+      ["Snippet<[item, index]>"],
+      null,
+      "A snippet that renders one ComboboxItem per matching item.",
+    ] as Row,
+    value: [
+      "children",
+      ["Snippet<[value]>"],
+      null,
+      "Renders the current value. With multiple, loop over the array with {#each} to render chips.",
+    ] as Row,
+  },
+} satisfies { react: unknown } & Partial<Record<Framework, unknown>>
+
 export default function ComboboxPage() {
+  const framework = useItemFramework("combobox")
+  const doc = docs[framework as keyof typeof docs] ?? docs.react
+  const file = exampleFile(framework)
   return (
     <article>
       <ComponentHeader item="combobox" />
 
-      <Preview item="combobox" code={previewCode}>
+      <Preview item="combobox" code={doc.preview}>
         <PreviewGroup label="Single">
           <SingleCombobox showClear />
           <SingleCombobox defaultValue="Astro" />
@@ -272,7 +561,7 @@ export default function ComboboxPage() {
 
       <DocSection title="Installation">
         <DocText>
-          Add Combobox with the shadcn CLI, after the setup steps in
+          Add Combobox with the {doc.cli} CLI, after the setup steps in
           Installation.
         </DocText>
         <Install
@@ -283,31 +572,24 @@ export default function ComboboxPage() {
       </DocSection>
 
       <DocSection title="Usage">
-        <DocText>
-          Pass the list to items. ComboboxList takes a function and calls it for
-          each item that matches what the user typed.
-        </DocText>
-        <CodeFile code={usageCode} />
+        <DocText>{doc.usageText}</DocText>
+        <CodeFile code={doc.usage} file={file} />
       </DocSection>
 
       <DocSection title="Examples">
         <DocH3>Multiple with chips</DocH3>
-        <DocText>
-          With multiple, the value is an array. Use ComboboxChips in place of
-          ComboboxInput, and pass its ref to ComboboxContent as the anchor so
-          the list opens under the whole box.
-        </DocText>
-        <CodeFile code={multipleCode} />
+        <DocText>{doc.multipleText}</DocText>
+        <CodeFile code={doc.multiple} file={file} />
         <div className="pt-3" />
         <DocH3>Object items</DocH3>
         <DocText>
           Items shaped like {"{ value, label }"} need no extra setup. The input
           shows the label and filters on it.
         </DocText>
-        <CodeFile code={objectsCode} />
+        <CodeFile code={doc.objects} file={file} />
         <div className="pt-3" />
         <DocH3>Clear button without the chevron</DocH3>
-        <CodeFile code={clearCode} />
+        <CodeFile code={doc.clear} file={file} />
       </DocSection>
 
       <DocSection title="API reference">
@@ -326,36 +608,16 @@ export default function ComboboxPage() {
               null,
               "The value at first render, when you don't control it. Use an array with multiple.",
             ],
-            [
-              "value",
-              ["Value", "Value[]", "null"],
-              null,
-              "The chosen value, when you control it.",
-            ],
-            [
-              "onValueChange",
-              ["(value, details) => void"],
-              null,
-              "Runs when the user picks, removes or clears a value.",
-            ],
+            doc.root[0],
+            doc.root[1],
             [
               "multiple",
               ["boolean"],
               "false",
               "Lets the user pick more than one item.",
             ],
-            [
-              "inputValue",
-              ["string"],
-              null,
-              "The typed text, when you control it. Pair it with onInputValueChange.",
-            ],
-            [
-              "filter",
-              ["(item, query) => boolean", "null"],
-              null,
-              "Your own match rule. Pass null to turn filtering off, for example when the server filters.",
-            ],
+            doc.root[2],
+            doc.root[3],
             [
               "autoHighlight",
               ["boolean"],
@@ -393,30 +655,14 @@ export default function ComboboxPage() {
               "false",
               "Dims the field and blocks the input and both buttons.",
             ],
-            [
-              "className",
-              ["string"],
-              null,
-              "Goes on the outer box, not the text field, so use it to set the width.",
-            ],
-            [
-              "...props",
-              ["input attributes"],
-              null,
-              "placeholder, aria-label, aria-invalid and other input attributes go to the text field.",
-            ],
+            ...doc.input,
           ]}
         />
         <div className="pt-3" />
         <DocH3>ComboboxContent</DocH3>
         <PropsTable
           rows={[
-            [
-              "anchor",
-              ["RefObject", "Element"],
-              null,
-              "What the list lines up with. Pass the ref from useComboboxAnchor when you use chips.",
-            ],
+            doc.anchor,
             [
               "side",
               [
@@ -452,16 +698,7 @@ export default function ComboboxPage() {
         />
         <div className="pt-3" />
         <DocH3>ComboboxList</DocH3>
-        <PropsTable
-          rows={[
-            [
-              "children",
-              ["(item, index) => ReactNode", "ReactNode"],
-              null,
-              "A function that renders one ComboboxItem per matching item.",
-            ],
-          ]}
-        />
+        <PropsTable rows={[doc.list]} />
         <div className="pt-3" />
         <DocH3>ComboboxItem</DocH3>
         <PropsTable
@@ -482,16 +719,7 @@ export default function ComboboxPage() {
         />
         <div className="pt-3" />
         <DocH3>ComboboxValue</DocH3>
-        <PropsTable
-          rows={[
-            [
-              "children",
-              ["(value) => ReactNode", "ReactNode"],
-              null,
-              "Renders the current value. With multiple, map the array to chips.",
-            ],
-          ]}
-        />
+        <PropsTable rows={[doc.value]} />
         <div className="pt-3" />
         <DocH3>ComboboxChip</DocH3>
         <PropsTable
@@ -504,12 +732,7 @@ export default function ComboboxPage() {
             ],
           ]}
         />
-        <DocText>
-          ComboboxChips takes a ref and standard attributes. ComboboxChipsInput
-          takes input attributes such as placeholder. ComboboxEmpty shows its
-          text only when nothing matches. useComboboxAnchor returns a ref for
-          ComboboxChips.
-        </DocText>
+        <DocText>{doc.partsText}</DocText>
       </DocSection>
 
       <DocSection title="Keyboard interactions">

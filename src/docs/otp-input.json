@@ -41,12 +41,26 @@
       {
        "p": [
         "Add OTP Input with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add OTP Input with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -60,7 +74,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { useState } from \"react\";\nimport { OtpInput, type OtpStatus } from \"@/components/ui/otp-input\";\n\nexport function VerifyEmail() {\n  const [code, setCode] = useState(\"\");\n  const [status, setStatus] = useState<OtpStatus>(\"idle\");\n  const [triesLeft, setTriesLeft] = useState(3);\n\n  async function verify(value: string) {\n    setStatus(\"verifying\");\n    const res = await fetch(\"/api/verify\", { method: \"POST\", body: JSON.stringify({ code: value }) });\n    if (res.ok) {\n      setStatus(\"success\");\n      router.push(\"/dashboard\");\n    } else {\n      setTriesLeft((n) => n - 1);\n      setStatus(\"error\");\n    }\n  }\n\n  return (\n    <OtpInput\n      value={code}\n      onChange={(next) => {\n        setCode(next);\n        if (status === \"error\" && next) setStatus(\"idle\");\n      }}\n      onComplete={verify}\n      status={status}\n      errorMessage={`That code didn't work. ${triesLeft} tries left.`}\n      separator\n      autoFocus\n      onResend={() => fetch(\"/api/send-code\", { method: \"POST\" })}\n      resendIn={30}\n    />\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { goto } from \"$app/navigation\";\n  import { OtpInput, type OtpStatus } from \"$lib/components/ui/otp-input/index.js\";\n\n  let code = $state(\"\");\n  let status = $state<OtpStatus>(\"idle\");\n  let triesLeft = $state(3);\n\n  async function verify(value: string) {\n    status = \"verifying\";\n    const res = await fetch(\"/api/verify\", { method: \"POST\", body: JSON.stringify({ code: value }) });\n    if (res.ok) {\n      status = \"success\";\n      goto(\"/dashboard\");\n    } else {\n      triesLeft -= 1;\n      status = \"error\";\n    }\n  }\n</script>\n\n<OtpInput\n  bind:value={code}\n  onValueChange={(next) => {\n    if (status === \"error\" && next) status = \"idle\";\n  }}\n  onComplete={verify}\n  {status}\n  errorMessage={`That code didn't work. ${triesLeft} tries left.`}\n  separator\n  autoFocus\n  onResend={() => fetch(\"/api/send-code\", { method: \"POST\" })}\n  resendIn={30}\n/>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -462,7 +484,402 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "length"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "6",
+            "muted": true
+           }
+          ],
+          [
+           "Number of boxes"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "separator"
+           }
+          ],
+          [
+           {
+            "code": "boolean | number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A small dash between the boxes – true puts it in the middle, a number after that many boxes"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "numeric"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Digits only with the numeric keyboard on phones; false allows letters too, shown in capitals"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:value"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The code; bind it to keep your variable in step"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultValue"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"\"",
+            "muted": true
+           }
+          ],
+          [
+           "Starting code when uncontrolled"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onValueChange"
+           }
+          ],
+          [
+           {
+            "code": "(code: string) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called with the new code on every change: typing, Backspace, paste, autofill and the clearing after an error"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onComplete"
+           }
+          ],
+          [
+           {
+            "code": "(code: string) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called once the last box is filled by the user – the place to start verifying"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "status"
+           }
+          ],
+          [
+           {
+            "code": "\"idle\" | \"verifying\" | \"error\" | \"success\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"idle\"",
+            "muted": true
+           }
+          ],
+          [
+           "Verifying shimmers and locks the field, error shakes and shows the message, success morphs into the \"Verified\" chip"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "errorMessage"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"That code didn't work. Try again.\"",
+            "muted": true
+           }
+          ],
+          [
+           "Shown below the boxes after an error, until the user types again"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "clearOnError"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Clears the boxes shortly after the shake, ready for the next try"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "successLabel"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Verified\"",
+            "muted": true
+           }
+          ],
+          [
+           "Text in the chip on success"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onResend"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shows \"Didn't get a code?\" below the boxes with a countdown that becomes a tab-style Resend button; clicking restarts the countdown"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "resendIn"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "30",
+            "muted": true
+           }
+          ],
+          [
+           "Seconds until the code can be resent"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "align"
+           }
+          ],
+          [
+           {
+            "code": "\"start\" | \"center\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"start\"",
+            "muted": true
+           }
+          ],
+          [
+           "Where the boxes and the lines below them sit"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "disabled"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Dims the field and ignores input"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "autoFocus"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Focuses the field on mount (without scrolling)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Verification code\"",
+            "muted": true
+           }
+          ],
+          [
+           "Accessible name; the number of digits is added"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

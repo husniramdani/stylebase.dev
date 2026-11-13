@@ -1,3 +1,5 @@
+import type { ComponentProps } from "react"
+
 import source from "../../registry/stylebase/ui/field.tsx?raw"
 import {
   Field,
@@ -19,7 +21,10 @@ import {
   PreviewGroup,
   PropsTable,
   Related,
+  exampleFile,
+  useItemFramework,
 } from "@/components/component-doc"
+import type { Framework } from "@/frameworks"
 
 function checkEmail(value: unknown) {
   return String(value).includes("@") ? null : "Enter a full email address."
@@ -112,12 +117,233 @@ const externalCode = `// The error comes from your server or form library.
 </Field>
 `
 
+const sveltePreviewCode = `<script lang="ts">
+  import {
+    Field,
+    FieldDescription,
+    FieldError,
+    FieldLabel,
+  } from "$lib/components/ui/field/index.js";
+  import { Input } from "$lib/components/ui/input/index.js";
+
+  const checkEmail = (value: unknown) =>
+    String(value).includes("@") ? null : "Enter a full email address.";
+</script>
+
+<div class="flex flex-col gap-6">
+  <Field class="w-72">
+    <FieldLabel>Name</FieldLabel>
+    <Input placeholder="Ada Lovelace" />
+    <FieldDescription>Shown on your profile.</FieldDescription>
+  </Field>
+  <Field invalid class="w-72">
+    <FieldLabel>Email</FieldLabel>
+    <Input defaultValue="ada@" />
+    <FieldError match>This email is already in use.</FieldError>
+  </Field>
+  <Field validationMode="onBlur" validate={checkEmail} class="w-72">
+    <FieldLabel>Work email</FieldLabel>
+    <Input placeholder="ada@example.com" />
+    <FieldError />
+  </Field>
+</div>
+`
+
+const svelteUsageCode = `<script lang="ts">
+  import {
+    Field,
+    FieldDescription,
+    FieldError,
+    FieldLabel,
+  } from "$lib/components/ui/field/index.js";
+  import { Input } from "$lib/components/ui/input/index.js";
+</script>
+
+<Field name="name">
+  <FieldLabel>Name</FieldLabel>
+  <Input required placeholder="Ada Lovelace" />
+  <FieldDescription>Shown on your profile.</FieldDescription>
+  <FieldError />
+</Field>
+`
+
+const svelteValidateCode = `<Field
+  name="username"
+  validationMode="onChange"
+  validationDebounceTime={300}
+  validate={(value) =>
+    String(value).length < 3 ? "Use at least 3 characters." : null}
+>
+  <FieldLabel>Username</FieldLabel>
+  <Input />
+  <FieldError />
+</Field>
+`
+
+const svelteExternalCode = `<!-- The error comes from your server or form library. -->
+<Field name="email" invalid={Boolean(serverError)}>
+  <FieldLabel>Email</FieldLabel>
+  <Input type="email" />
+  <FieldError match={Boolean(serverError)}>{serverError}</FieldError>
+</Field>
+`
+
+type Rows = ComponentProps<typeof PropsTable>["rows"]
+
+// What differs between frameworks: code samples, the install line, and the framework-specific props
+const docs: Partial<
+  Record<
+    Framework,
+    {
+      preview: string
+      usage: string
+      validate: string
+      native: string
+      external: string
+      install: string
+      fieldRows: Rows
+      labelRows: Rows
+      description: string
+      errorRows: Rows
+    }
+  >
+> = {
+  react: {
+    preview: previewCode,
+    usage: usageCode,
+    validate: validateCode,
+    native: nativeCode,
+    external: externalCode,
+    install:
+      "Add Field with the shadcn CLI, after the setup steps in Installation.",
+    fieldRows: [
+      [
+        "actionsRef",
+        ["RefObject<{ validate: () => void }>"],
+        null,
+        "Gives you a validate() function to run the check from code.",
+      ],
+      [
+        "render",
+        ["ReactElement", "function"],
+        null,
+        "Renders another element in place of the <div>.",
+      ],
+      [
+        "...props",
+        ["div attributes"],
+        null,
+        "Anything a div accepts, such as className and id.",
+      ],
+    ],
+    labelRows: [
+      [
+        "nativeLabel",
+        ["boolean"],
+        "true",
+        "Set to false when render replaces the <label> with an element that is not a label.",
+      ],
+      [
+        "render",
+        ["ReactElement", "function"],
+        null,
+        "Renders another element in place of the <label>.",
+      ],
+      [
+        "...props",
+        ["label attributes"],
+        null,
+        "Anything a label accepts, such as className.",
+      ],
+    ],
+    description:
+      "Renders a <p>. It takes the same attributes as a paragraph, plus render.",
+    errorRows: [
+      [
+        "children",
+        ["ReactNode"],
+        null,
+        "The message. Leave it empty to show the browser's message or the one from validate.",
+      ],
+      [
+        "...props",
+        ["div attributes"],
+        null,
+        "Anything a div accepts, plus render.",
+      ],
+    ],
+  },
+  svelte: {
+    preview: sveltePreviewCode,
+    usage: svelteUsageCode,
+    validate: svelteValidateCode,
+    native: nativeCode,
+    external: svelteExternalCode,
+    install:
+      "Add Field with the shadcn-svelte CLI, after the setup steps in Installation.",
+    fieldRows: [
+      [
+        "bind:this",
+        ["{ validate: () => void }"],
+        null,
+        "Gives you a validate() function to run the check from code.",
+      ],
+      [
+        "bind:ref",
+        ["HTMLDivElement | null"],
+        null,
+        "The <div> element, for focus or measuring.",
+      ],
+      [
+        "...props",
+        ["div attributes"],
+        null,
+        "Anything a div accepts, such as class and id.",
+      ],
+    ],
+    labelRows: [
+      [
+        "bind:ref",
+        ["HTMLLabelElement | null"],
+        null,
+        "The <label> element, for focus or measuring.",
+      ],
+      [
+        "...props",
+        ["label attributes"],
+        null,
+        "Anything a label accepts, such as class.",
+      ],
+    ],
+    description:
+      "Renders a <p>. It takes the same attributes as a paragraph, plus bind:ref.",
+    errorRows: [
+      [
+        "children",
+        ["Snippet"],
+        null,
+        "The message. Leave it empty to show the browser's message or the one from validate.",
+      ],
+      [
+        "bind:ref",
+        ["HTMLDivElement | null"],
+        null,
+        "The <div> element, for focus or measuring.",
+      ],
+      ["...props", ["div attributes"], null, "Anything a div accepts."],
+    ],
+  },
+}
+
 export default function FieldPage() {
+  const framework = useItemFramework("field")
+  const doc = docs[framework] ?? docs.react!
+  const file = exampleFile(framework)
   return (
     <article>
       <ComponentHeader item="field" />
 
-      <Preview item="field" code={previewCode}>
+      <Preview item="field" code={doc.preview}>
         <PreviewGroup label="Label and description">
           <Field className="w-72">
             <FieldLabel>Name</FieldLabel>
@@ -160,9 +386,7 @@ export default function FieldPage() {
       </DocSection>
 
       <DocSection title="Installation">
-        <DocText>
-          Add Field with the shadcn CLI, after the setup steps in Installation.
-        </DocText>
+        <DocText>{doc.install}</DocText>
         <Install
           item="field"
           source={source}
@@ -171,18 +395,18 @@ export default function FieldPage() {
       </DocSection>
 
       <DocSection title="Usage">
-        <CodeFile code={usageCode} />
+        <CodeFile code={doc.usage} file={file} />
       </DocSection>
 
       <DocSection title="Examples">
         <DocH3>Custom validation</DocH3>
-        <CodeFile code={validateCode} />
+        <CodeFile code={doc.validate} file={file} />
         <div className="pt-3" />
         <DocH3>Native rules</DocH3>
-        <CodeFile code={nativeCode} />
+        <CodeFile code={doc.native} file={file} />
         <div className="pt-3" />
         <DocH3>Errors from outside</DocH3>
-        <CodeFile code={externalCode} />
+        <CodeFile code={doc.external} file={file} />
       </DocSection>
 
       <DocSection title="API reference">
@@ -237,56 +461,15 @@ export default function FieldPage() {
               null,
               "Sets the touched state yourself, for example from a form library.",
             ],
-            [
-              "actionsRef",
-              ["RefObject<{ validate: () => void }>"],
-              null,
-              "Gives you a validate() function to run the check from code.",
-            ],
-            [
-              "render",
-              ["ReactElement", "function"],
-              null,
-              "Renders another element in place of the <div>.",
-            ],
-            [
-              "...props",
-              ["div attributes"],
-              null,
-              "Anything a div accepts, such as className and id.",
-            ],
+            ...doc.fieldRows,
           ]}
         />
         <div className="pt-3" />
         <DocH3>FieldLabel</DocH3>
-        <PropsTable
-          rows={[
-            [
-              "nativeLabel",
-              ["boolean"],
-              "true",
-              "Set to false when render replaces the <label> with an element that is not a label.",
-            ],
-            [
-              "render",
-              ["ReactElement", "function"],
-              null,
-              "Renders another element in place of the <label>.",
-            ],
-            [
-              "...props",
-              ["label attributes"],
-              null,
-              "Anything a label accepts, such as className.",
-            ],
-          ]}
-        />
+        <PropsTable rows={doc.labelRows} />
         <div className="pt-3" />
         <DocH3>FieldDescription</DocH3>
-        <DocText>
-          Renders a {"<p>"}. It takes the same attributes as a paragraph, plus
-          render.
-        </DocText>
+        <DocText>{doc.description}</DocText>
         <DocH3>FieldError</DocH3>
         <PropsTable
           rows={[
@@ -296,18 +479,7 @@ export default function FieldPage() {
               null,
               "When to show the message. true always shows it. A key such as valueMissing shows it only for that failed rule. Without it, the message shows whenever the field is invalid.",
             ],
-            [
-              "children",
-              ["ReactNode"],
-              null,
-              "The message. Leave it empty to show the browser's message or the one from validate.",
-            ],
-            [
-              "...props",
-              ["div attributes"],
-              null,
-              "Anything a div accepts, plus render.",
-            ],
+            ...doc.errorRows,
           ]}
         />
       </DocSection>

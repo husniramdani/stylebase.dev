@@ -44,12 +44,26 @@
       {
        "p": [
         "Add Text Field with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Text Field with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -63,7 +77,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { useState } from \"react\";\nimport { TextField } from \"@/components/ui/text-field\";\n\nexport function WorkspaceForm() {\n  const [slug, setSlug] = useState(\"\");\n  const valid = /^[a-z0-9-]*$/.test(slug);\n\n  return (\n    <form className=\"grid gap-4\">\n      <TextField label=\"Workspace name\" name=\"name\" maxLength={32} counter clearable required />\n      <TextField\n        label=\"Workspace URL\"\n        prefix=\"acme.app/\"\n        value={slug}\n        onChange={(e) => setSlug(e.target.value)}\n        hint=\"Lowercase letters, numbers and dashes.\"\n        error={valid ? undefined : \"Only lowercase letters, numbers and dashes.\"}\n      />\n      <TextField label=\"Password\" type=\"password\" name=\"password\" autoComplete=\"new-password\" />\n      <TextField label=\"API key\" value={apiKey} readOnly copyable />\n    </form>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { TextField } from \"$lib/components/ui/text-field/index.js\";\n\n  let { apiKey }: { apiKey: string } = $props();\n  let slug = $state(\"\");\n  const valid = $derived(/^[a-z0-9-]*$/.test(slug));\n</script>\n\n<form class=\"grid gap-4\">\n  <TextField label=\"Workspace name\" name=\"name\" maxlength={32} counter clearable required />\n  <TextField\n    label=\"Workspace URL\"\n    prefix=\"acme.app/\"\n    bind:value={slug}\n    hint=\"Lowercase letters, numbers and dashes.\"\n    error={valid ? undefined : \"Only lowercase letters, numbers and dashes.\"}\n  />\n  <TextField label=\"Password\" type=\"password\" name=\"password\" autocomplete=\"new-password\" />\n  <TextField label=\"API key\" value={apiKey} readonly copyable />\n</form>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -387,7 +409,403 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown above the field; clicking it focuses the input"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hint"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet line under the field – the error takes its place while there is one"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error"
+           }
+          ],
+          [
+           {
+            "code": "boolean | string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Marks the field invalid (red edge, aria-invalid) and shows the message where the hint was"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "prefix"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Text or a 16px icon (as a snippet) inside the field before the value – e.g. \"https://\" or a search icon"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "suffix"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Text or an icon (as a snippet) after the value – e.g. \".acme.app\", \"USD\" or \"%\""
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "\"sm\" | \"md\" | \"lg\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"md\"",
+            "muted": true
+           }
+          ],
+          [
+           "28 · 32 · 36px high; taller on touch screens"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "optional"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Adds \"Optional\" next to the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "clearable"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A small × (and Esc) that empties the field while it has a value; bind:value, oninput and onValueChange run as if the user had deleted the text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "copyable"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A copy button that turns into a green check – pair it with readOnly for keys, links and IDs"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "counter"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Shows \"12/40\" under the field, red once a prefilled value is over the limit; needs maxlength"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "type"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"text\"",
+            "muted": true
+           }
+          ],
+          [
+           "Any input type – \"password\" adds a show/hide button, \"search\" drops the browser's own ×"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onClear"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called after the × or Esc emptied the field"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "inputClass"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the input itself, e.g. a monospace font"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the wrapper"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:value"
+           }
+          ],
+          [
+           {
+            "code": "string | number | null",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The text; bind it to keep your variable in step"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultValue"
+           }
+          ],
+          [
+           {
+            "code": "string | number | null",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The starting text when value isn't set"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onValueChange"
+           }
+          ],
+          [
+           {
+            "code": "(value: string) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called with the new text on every edit, the × and Esc included"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:ref"
+           }
+          ],
+          [
+           {
+            "code": "HTMLInputElement | null",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The underlying input element, for focus or measuring"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...input props"
+           }
+          ],
+          [
+           {
+            "code": "HTMLInputAttributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Everything else – name, placeholder, required, disabled, readonly, maxlength, autocomplete, oninput – goes to the input"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },
