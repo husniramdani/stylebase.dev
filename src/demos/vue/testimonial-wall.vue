@@ -9,7 +9,7 @@ import {
 const items: Testimonial[] = [
   {
     quote:
-      "We replaced three half-finished internal kits with it in a sprint. Our product finally looks like one product.",
+      "We pointed the --sui-* tokens at our brand colors and every component followed. Our product finally looks like one product.",
     name: "Lena Hartmann",
     role: "Design Lead",
     company: "Fieldnote",
@@ -18,7 +18,7 @@ const items: Testimonial[] = [
   },
   {
     quote:
-      "The motion is the part nobody notices – which is exactly the point.",
+      "We installed the agent skill and connected the shadcn MCP server. Our coding agent now reaches for the tokens instead of inventing hex codes.",
     name: "Jonas Weber",
     role: "Staff Engineer",
     company: "Ledgerline",
@@ -27,7 +27,7 @@ const items: Testimonial[] = [
   },
   {
     quote:
-      "I opened the date range picker expecting to fix the keyboard handling. There was nothing to fix. Focus, arrows, Escape, screen reader labels – all there, and it still felt light.",
+      "I opened the OTP Input expecting to fix the keyboard handling. There was nothing to fix. Paste, SMS autofill, one field for the screen reader instead of six – all there, and it still felt light.",
     name: "Priya Raman",
     role: "Frontend Engineer",
     company: "Tidepool Health",
@@ -35,7 +35,7 @@ const items: Testimonial[] = [
   },
   {
     quote:
-      "Copy, paste, ship. Then actually read the code and learn something.",
+      "Init the style, add a component by name, ship. Then actually read the file and learn something.",
     name: "Mara Lindqvist",
     role: "Product Designer",
     company: "Kitewise",
@@ -44,14 +44,14 @@ const items: Testimonial[] = [
   },
   {
     quote:
-      "Our designers stopped redlining spacing in reviews. The defaults are calm and consistent, and dark mode just works without a second pass.",
+      "Our designers stopped redlining spacing in reviews. The defaults are calm and consistent, and dark mode follows one .dark class without a second pass.",
     name: "Daniel Okafor",
     role: "Head of Design",
     company: "Northpeak",
   },
   {
     quote:
-      "Every component is one file with no dependencies. Our bundle audit took five minutes.",
+      "Most components are one file with their CSS inside and need only Vue 3.5. Our bundle audit took five minutes.",
     name: "Noah Fischer",
     role: "Tech Lead",
     company: "Parcelwise",
@@ -59,7 +59,7 @@ const items: Testimonial[] = [
     verified: true,
   },
   {
-    quote: "It feels like it was built by people who care about the last 5%.",
+    quote: "The Thinking Loader's rays fade one after another instead of spinning. Built by people who care about the last 5%.",
     name: "Camille Roux",
     role: "Design Engineer",
     company: "Sundial",
@@ -67,7 +67,7 @@ const items: Testimonial[] = [
   },
   {
     quote:
-      "We shipped a new onboarding flow in two days. The dropzone and the command menu alone saved us a week of polish – the empty states and the little transitions were already better than what we had planned.",
+      "We shipped our assistant's chat in two days. Tool Call Card and Message Actions alone saved us a week of polish – the live timers, retry on errors and the little copy-to-check transitions were already better than what we had planned.",
     name: "Sofia Marino",
     role: "Product Manager",
     company: "Brightloop",
@@ -76,7 +76,7 @@ const items: Testimonial[] = [
   },
   {
     quote:
-      "Finally a library that doesn't look like every other AI-generated dashboard.",
+      "A Glow Cloud blinks at our visitors now. Finally a hero that doesn't look like every other AI-generated dashboard.",
     name: "Elif Demir",
     role: "Brand Designer",
     company: "Harbor Studio",
@@ -84,7 +84,7 @@ const items: Testimonial[] = [
   },
   {
     quote:
-      "The phone layouts are the real surprise. Everything holds up at 320 pixels, which I can't say about our own app.",
+      "The phone layouts are the real surprise. Integration Beam stacks its beams vertically and still fits a 320-pixel screen, which I can't say about our own app.",
     name: "Theo Brandt",
     role: "Mobile Engineer",
     company: "Copperleaf",
@@ -92,7 +92,7 @@ const items: Testimonial[] = [
   },
   {
     quote:
-      "Accessible by default, without me having to argue for it in planning.",
+      "Reduced motion, focus rings and live regions are already in the file. I didn't have to argue for any of it in planning.",
     name: "Marcus Lee",
     role: "Accessibility Lead",
     company: "Quillstack",
@@ -100,7 +100,7 @@ const items: Testimonial[] = [
   },
   {
     quote:
-      "I use it as a reference as much as a library. When a junior asks how a height animation should feel, I just send them the source.",
+      "I use it as a reference as much as a library. When a junior asks how a fold-away should feel, I just send them the Decision Inbox source.",
     name: "Hana Sato",
     role: "Principal Designer",
     company: "Plainview",
