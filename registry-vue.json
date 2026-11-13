@@ -382,6 +382,26 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "tips-panel",
+      "type": "registry:ui",
+      "title": "Tips Panel",
+      "description": "Grid of short tips with one action each – taken tips turn into a done state.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/tips-panel/TipsPanel.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/tips-panel/Kbd.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/tips-panel/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

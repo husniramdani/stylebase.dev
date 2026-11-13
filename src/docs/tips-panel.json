@@ -41,12 +41,26 @@
       {
        "p": [
         "Add Tips Panel with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Tips Panel with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -60,7 +74,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { Kbd, TipsPanel } from \"@/components/ui/tips-panel\";\n\nconst tips = [\n  { id: \"search\", title: \"Quick search\", description: <>Press <Kbd>⌘K</Kbd> to jump anywhere.</>, action: \"Try it\" },\n  { id: \"pro\", title: \"Ready for Pro?\", description: \"Unlimited projects and priority support.\", action: \"See plans\", primary: true },\n];\n\nexport function Tips() {\n  return <TipsPanel tips={tips} onClose={() => setOpen(false)} />;\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { h } from \"vue\"\nimport { Kbd, TipsPanel, type Tip } from \"@/components/ui/tips-panel\"\n\nconst open = defineModel<boolean>(\"open\")\n\nconst tips: Tip[] = [\n  {\n    id: \"search\",\n    title: \"Quick search\",\n    // Text, or a component for richer content\n    description: () => [\"Press \", h(Kbd, null, () => \"⌘K\"), \" to jump anywhere.\"],\n    action: \"Try it\",\n  },\n  { id: \"pro\", title: \"Ready for Pro?\", description: \"Unlimited projects and priority support.\", action: \"See plans\", primary: true },\n]\n</script>\n\n<template>\n  <TipsPanel v-if=\"open\" :tips=\"tips\" @close=\"open = false\" />\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -182,7 +204,122 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "tips"
+           }
+          ],
+          [
+           {
+            "code": "Tip[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, title, description, action, doneLabel, primary and onAction – description is text or a component, e.g. one that renders a <Kbd>"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Tips\"",
+            "muted": true
+           }
+          ],
+          [
+           "Heading at the top of the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@close"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Listening shows a Close button in the last row of the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "close-label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Close\"",
+            "muted": true
+           }
+          ],
+          [
+           "Text of the Close button"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the card"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },
