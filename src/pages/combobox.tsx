@@ -25,6 +25,8 @@ import {
   PreviewGroup,
   PropsTable,
   Related,
+  exampleFile,
+  useItemFramework,
 } from "@/components/component-doc"
 
 const frameworks = ["Next.js", "Vite", "Remix", "Astro", "SvelteKit", "Nuxt"]
@@ -234,12 +236,180 @@ const clearCode = `<Combobox items={frameworks} defaultValue="Astro">
 </Combobox>
 `
 
+type Row = [
+  prop: string,
+  type: string[],
+  fallback: string | null,
+  description: string,
+]
+
+const vueRootRows: Row[] = [
+  [
+    "items",
+    ["unknown[]"],
+    null,
+    "The full list. ComboboxList renders its slot for each one, and typing hides the ones whose text doesn't match.",
+  ],
+  [
+    "defaultValue",
+    ["Value", "Value[]", "null"],
+    null,
+    "The value at first render, when it's unbound. Use an array with multiple.",
+  ],
+  [
+    "v-model",
+    ["Value", "Value[]", "null"],
+    null,
+    "The chosen value. @update:model-value runs when the user picks, removes or clears one.",
+  ],
+  ["multiple", ["boolean"], "false", "Lets the user pick more than one item."],
+  [
+    "by",
+    ["string", "(a, b) => boolean"],
+    null,
+    'How object items are compared, e.g. by="value".',
+  ],
+  [
+    "ignoreFilter",
+    ["boolean"],
+    "false",
+    "Turns filtering off, for example when the server filters.",
+  ],
+  [
+    "autoHighlight",
+    ["boolean"],
+    "false",
+    "Highlights the first match while the user types, so Enter picks it.",
+  ],
+  ["disabled", ["boolean"], "false", "Blocks all interaction."],
+  ["name", ["string"], null, "The field name used when the form is sent."],
+]
+
+const vuePreviewCode = `<script setup lang="ts">
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox"
+
+const frameworks = ["Next.js", "Vite", "Remix", "Astro", "SvelteKit", "Nuxt"]
+</script>
+
+<template>
+  <Combobox :items="frameworks">
+    <ComboboxInput
+      placeholder="Search frameworks"
+      aria-label="Framework"
+      show-clear
+      class="w-60"
+    />
+    <ComboboxContent>
+      <ComboboxEmpty>No framework found.</ComboboxEmpty>
+      <ComboboxList v-slot="{ item }">
+        <ComboboxItem :value="item">{{ item }}</ComboboxItem>
+      </ComboboxList>
+    </ComboboxContent>
+  </Combobox>
+</template>
+`
+
+const vueUsageCode = `<script setup lang="ts">
+import { ref } from "vue"
+
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox"
+import { Field, FieldLabel } from "@/components/ui/field"
+
+const frameworks = ["Next.js", "Vite", "Remix", "Astro", "SvelteKit", "Nuxt"]
+const framework = ref<string | null>(null)
+</script>
+
+<template>
+  <Field>
+    <FieldLabel>Framework</FieldLabel>
+    <Combobox v-model="framework" :items="frameworks">
+      <ComboboxInput placeholder="Search frameworks" class="max-w-sm" />
+      <ComboboxContent>
+        <ComboboxEmpty>No framework found.</ComboboxEmpty>
+        <ComboboxList v-slot="{ item }">
+          <ComboboxItem :value="item">{{ item }}</ComboboxItem>
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
+  </Field>
+</template>
+`
+
+const vueMultipleCode = `<Combobox :items="frameworks" multiple :default-value="['Vite']">
+  <ComboboxChips class="max-w-sm">
+    <ComboboxValue v-slot="{ value }">
+      <ComboboxChip v-for="v in value" :key="v">{{ v }}</ComboboxChip>
+    </ComboboxValue>
+    <ComboboxChipsInput placeholder="Add framework" />
+  </ComboboxChips>
+  <ComboboxContent>
+    <ComboboxEmpty>No framework found.</ComboboxEmpty>
+    <ComboboxList v-slot="{ item }">
+      <ComboboxItem :value="item">{{ item }}</ComboboxItem>
+    </ComboboxList>
+  </ComboboxContent>
+</Combobox>
+`
+
+const vueObjectsCode = `<script setup lang="ts">
+const countries = [
+  { value: "id", label: "Indonesia" },
+  { value: "jp", label: "Japan" },
+  { value: "nl", label: "Netherlands" },
+]
+</script>
+
+<template>
+  <Combobox :items="countries" by="value">
+    <ComboboxInput placeholder="Search countries" aria-label="Country" />
+    <ComboboxContent>
+      <ComboboxEmpty>No country found.</ComboboxEmpty>
+      <ComboboxList v-slot="{ item }">
+        <ComboboxItem :value="item">{{ item.label }}</ComboboxItem>
+      </ComboboxList>
+    </ComboboxContent>
+  </Combobox>
+</template>
+`
+
+const vueClearCode = `<Combobox :items="frameworks" default-value="Astro">
+  <ComboboxInput
+    placeholder="Search frameworks"
+    aria-label="Framework"
+    show-clear
+    :show-trigger="false"
+  />
+  <ComboboxContent>
+    <ComboboxList v-slot="{ item }">
+      <ComboboxItem :value="item">{{ item }}</ComboboxItem>
+    </ComboboxList>
+  </ComboboxContent>
+</Combobox>
+`
+
 export default function ComboboxPage() {
+  const framework = useItemFramework("combobox")
+  const vue = framework === "vue"
+  const file = exampleFile(framework)
   return (
     <article>
       <ComponentHeader item="combobox" />
 
-      <Preview item="combobox" code={previewCode}>
+      <Preview item="combobox" code={vue ? vuePreviewCode : previewCode}>
         <PreviewGroup label="Single">
           <SingleCombobox showClear />
           <SingleCombobox defaultValue="Astro" />
@@ -272,8 +442,10 @@ export default function ComboboxPage() {
 
       <DocSection title="Installation">
         <DocText>
-          Add Combobox with the shadcn CLI, after the setup steps in
-          Installation.
+          Add Combobox with the {vue ? "shadcn-vue" : "shadcn"} CLI, after the
+          setup steps in Installation.{" "}
+          {vue &&
+            "The Vue version is built on reka-ui, the headless library shadcn-vue uses."}
         </DocText>
         <Install
           item="combobox"
@@ -284,92 +456,98 @@ export default function ComboboxPage() {
 
       <DocSection title="Usage">
         <DocText>
-          Pass the list to items. ComboboxList takes a function and calls it for
-          each item that matches what the user typed.
+          {vue
+            ? "Pass the list to items. ComboboxList renders its slot once per item, and typing hides the items whose text doesn't match."
+            : "Pass the list to items. ComboboxList takes a function and calls it for each item that matches what the user typed."}
         </DocText>
-        <CodeFile code={usageCode} />
+        <CodeFile code={vue ? vueUsageCode : usageCode} file={file} />
       </DocSection>
 
       <DocSection title="Examples">
         <DocH3>Multiple with chips</DocH3>
         <DocText>
-          With multiple, the value is an array. Use ComboboxChips in place of
-          ComboboxInput, and pass its ref to ComboboxContent as the anchor so
-          the list opens under the whole box.
+          {vue
+            ? "With multiple, the value is an array. Use ComboboxChips in place of ComboboxInput; the list opens under the whole box."
+            : "With multiple, the value is an array. Use ComboboxChips in place of ComboboxInput, and pass its ref to ComboboxContent as the anchor so the list opens under the whole box."}
         </DocText>
-        <CodeFile code={multipleCode} />
+        <CodeFile code={vue ? vueMultipleCode : multipleCode} file={file} />
         <div className="pt-3" />
         <DocH3>Object items</DocH3>
         <DocText>
-          Items shaped like {"{ value, label }"} need no extra setup. The input
-          shows the label and filters on it.
+          {vue
+            ? 'Items shaped like { value, label } show their label in the input and filter on it. Set by="value" so a chosen item is found again by its value.'
+            : "Items shaped like { value, label } need no extra setup. The input shows the label and filters on it."}
         </DocText>
-        <CodeFile code={objectsCode} />
+        <CodeFile code={vue ? vueObjectsCode : objectsCode} file={file} />
         <div className="pt-3" />
         <DocH3>Clear button without the chevron</DocH3>
-        <CodeFile code={clearCode} />
+        <CodeFile code={vue ? vueClearCode : clearCode} file={file} />
       </DocSection>
 
       <DocSection title="API reference">
         <DocH3>Combobox</DocH3>
         <PropsTable
-          rows={[
-            [
-              "items",
-              ["any[]"],
-              null,
-              "The full list. The combobox filters it as the user types and passes the matches to ComboboxList.",
-            ],
-            [
-              "defaultValue",
-              ["Value", "Value[]", "null"],
-              null,
-              "The value at first render, when you don't control it. Use an array with multiple.",
-            ],
-            [
-              "value",
-              ["Value", "Value[]", "null"],
-              null,
-              "The chosen value, when you control it.",
-            ],
-            [
-              "onValueChange",
-              ["(value, details) => void"],
-              null,
-              "Runs when the user picks, removes or clears a value.",
-            ],
-            [
-              "multiple",
-              ["boolean"],
-              "false",
-              "Lets the user pick more than one item.",
-            ],
-            [
-              "inputValue",
-              ["string"],
-              null,
-              "The typed text, when you control it. Pair it with onInputValueChange.",
-            ],
-            [
-              "filter",
-              ["(item, query) => boolean", "null"],
-              null,
-              "Your own match rule. Pass null to turn filtering off, for example when the server filters.",
-            ],
-            [
-              "autoHighlight",
-              ["boolean"],
-              "false",
-              "Highlights the first match while the user types, so Enter picks it.",
-            ],
-            ["disabled", ["boolean"], "false", "Blocks all interaction."],
-            [
-              "name",
-              ["string"],
-              null,
-              "The field name used when the form is sent.",
-            ],
-          ]}
+          rows={
+            vue
+              ? vueRootRows
+              : [
+                  [
+                    "items",
+                    ["any[]"],
+                    null,
+                    "The full list. The combobox filters it as the user types and passes the matches to ComboboxList.",
+                  ],
+                  [
+                    "defaultValue",
+                    ["Value", "Value[]", "null"],
+                    null,
+                    "The value at first render, when you don't control it. Use an array with multiple.",
+                  ],
+                  [
+                    "value",
+                    ["Value", "Value[]", "null"],
+                    null,
+                    "The chosen value, when you control it.",
+                  ],
+                  [
+                    "onValueChange",
+                    ["(value, details) => void"],
+                    null,
+                    "Runs when the user picks, removes or clears a value.",
+                  ],
+                  [
+                    "multiple",
+                    ["boolean"],
+                    "false",
+                    "Lets the user pick more than one item.",
+                  ],
+                  [
+                    "inputValue",
+                    ["string"],
+                    null,
+                    "The typed text, when you control it. Pair it with onInputValueChange.",
+                  ],
+                  [
+                    "filter",
+                    ["(item, query) => boolean", "null"],
+                    null,
+                    "Your own match rule. Pass null to turn filtering off, for example when the server filters.",
+                  ],
+                  [
+                    "autoHighlight",
+                    ["boolean"],
+                    "false",
+                    "Highlights the first match while the user types, so Enter picks it.",
+                  ],
+                  ["disabled", ["boolean"], "false", "Blocks all interaction."],
+                  [
+                    "name",
+                    ["string"],
+                    null,
+                    "The field name used when the form is sent.",
+                  ],
+                ]
+          }
         />
         <div className="pt-3" />
         <DocH3>ComboboxInput</DocH3>
@@ -394,13 +572,23 @@ export default function ComboboxPage() {
               "Dims the field and blocks the input and both buttons.",
             ],
             [
-              "className",
+              vue ? "class" : "className",
               ["string"],
               null,
               "Goes on the outer box, not the text field, so use it to set the width.",
             ],
+            ...(vue
+              ? ([
+                  [
+                    "displayValue",
+                    ["(value) => string"],
+                    null,
+                    "The text the input shows for the chosen item. By default its label, or the item itself.",
+                  ],
+                ] as Row[])
+              : []),
             [
-              "...props",
+              vue ? "...attrs" : "...props",
               ["input attributes"],
               null,
               "placeholder, aria-label, aria-invalid and other input attributes go to the text field.",
@@ -411,22 +599,28 @@ export default function ComboboxPage() {
         <DocH3>ComboboxContent</DocH3>
         <PropsTable
           rows={[
-            [
-              "anchor",
-              ["RefObject", "Element"],
-              null,
-              "What the list lines up with. Pass the ref from useComboboxAnchor when you use chips.",
-            ],
+            ...(vue
+              ? []
+              : ([
+                  [
+                    "anchor",
+                    ["RefObject", "Element"],
+                    null,
+                    "What the list lines up with. Pass the ref from useComboboxAnchor when you use chips.",
+                  ],
+                ] as Row[])),
             [
               "side",
-              [
-                '"top"',
-                '"bottom"',
-                '"left"',
-                '"right"',
-                '"inline-start"',
-                '"inline-end"',
-              ],
+              vue
+                ? ['"top"', '"bottom"', '"left"', '"right"']
+                : [
+                    '"top"',
+                    '"bottom"',
+                    '"left"',
+                    '"right"',
+                    '"inline-start"',
+                    '"inline-end"',
+                  ],
               '"bottom"',
               "Which side the list opens on. It flips when there is no room.",
             ],
@@ -454,12 +648,19 @@ export default function ComboboxPage() {
         <DocH3>ComboboxList</DocH3>
         <PropsTable
           rows={[
-            [
-              "children",
-              ["(item, index) => ReactNode", "ReactNode"],
-              null,
-              "A function that renders one ComboboxItem per matching item.",
-            ],
+            vue
+              ? [
+                  "default slot",
+                  ["{ item, index }"],
+                  null,
+                  "Renders one ComboboxItem per item. Without items on Combobox, put the items in the slot yourself.",
+                ]
+              : [
+                  "children",
+                  ["(item, index) => ReactNode", "ReactNode"],
+                  null,
+                  "A function that renders one ComboboxItem per matching item.",
+                ],
           ]}
         />
         <div className="pt-3" />
@@ -478,18 +679,35 @@ export default function ComboboxPage() {
               "false",
               "Grays the item out so it can't be picked.",
             ],
+            ...(vue
+              ? ([
+                  [
+                    "textValue",
+                    ["string"],
+                    null,
+                    "The text typing filters by, when the slot isn't plain text.",
+                  ],
+                ] as Row[])
+              : []),
           ]}
         />
         <div className="pt-3" />
         <DocH3>ComboboxValue</DocH3>
         <PropsTable
           rows={[
-            [
-              "children",
-              ["(value) => ReactNode", "ReactNode"],
-              null,
-              "Renders the current value. With multiple, map the array to chips.",
-            ],
+            vue
+              ? [
+                  "default slot",
+                  ["{ value }"],
+                  null,
+                  "Renders the current value. With multiple, v-for over the array to make chips. Without a slot, it shows the label.",
+                ]
+              : [
+                  "children",
+                  ["(value) => ReactNode", "ReactNode"],
+                  null,
+                  "Renders the current value. With multiple, map the array to chips.",
+                ],
           ]}
         />
         <div className="pt-3" />
@@ -500,15 +718,16 @@ export default function ComboboxPage() {
               "showRemove",
               ["boolean"],
               "true",
-              'Shows the × button that removes the chip. When the chip\'s children are text, the button is labeled "Remove" plus that text; otherwise just "Remove".',
+              vue
+                ? 'Shows the × button that removes the chip. When the chip\'s slot is text, the button is labeled "Remove" plus that text; otherwise just "Remove". Put one chip per value, in the value\'s order.'
+                : 'Shows the × button that removes the chip. When the chip\'s children are text, the button is labeled "Remove" plus that text; otherwise just "Remove".',
             ],
           ]}
         />
         <DocText>
-          ComboboxChips takes a ref and standard attributes. ComboboxChipsInput
-          takes input attributes such as placeholder. ComboboxEmpty shows its
-          text only when nothing matches. useComboboxAnchor returns a ref for
-          ComboboxChips.
+          {vue
+            ? "ComboboxChips takes standard attributes and is the list's anchor. ComboboxChipsInput takes input attributes such as placeholder. ComboboxEmpty shows its text only when nothing matches. ComboboxGroup, ComboboxLabel, ComboboxSeparator and ComboboxCollection (a group's own items) build grouped lists."
+            : "ComboboxChips takes a ref and standard attributes. ComboboxChipsInput takes input attributes such as placeholder. ComboboxEmpty shows its text only when nothing matches. useComboboxAnchor returns a ref for ComboboxChips."}
         </DocText>
       </DocSection>
 
