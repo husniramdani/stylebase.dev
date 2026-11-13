@@ -1,6 +1,7 @@
 import * as React from "react"
 import { ArrowRightIcon, CheckIcon, CopyIcon, MenuIcon, MoonIcon, PlayIcon, SunIcon, XIcon } from "lucide-react"
 
+import { changelog } from "@/changelog"
 import { demoFor } from "@/components/component-page"
 import { Link, Logo, ThemeSwitch } from "@/components/docs"
 import { useTheme } from "@/components/theme-provider"
@@ -138,17 +139,10 @@ function PhoneMenu() {
 function Header() {
   return (
     <>
-      <Link href="/docs/components" className="home-announce">
+      {/* The newest changelog entry, so the bar updates with each release. */}
+      <Link href="/docs/changelog" className="home-announce">
         <span className="home-announce__tag">New</span>
-        <span className="home-announce__text">
-          <span className="hidden sm:inline">
-            {count("Components")} components, {count("Illustrations")} illustrations and{" "}
-            {count("Motion")} motion effects, all open source ↗
-          </span>
-          <span className="sm:hidden">
-            {count("Components")} components · {count("Illustrations")} illustrations · open source ↗
-          </span>
-        </span>
+        <span className="home-announce__text">{changelog[0].title} ↗</span>
       </Link>
       <header className="home-header">
         <div className="home-header__bar">
@@ -288,10 +282,69 @@ const InspectContext = React.createContext<{
 
 function Part({ name, className, children }: { name: string; className?: string; children: React.ReactNode }) {
   const { active, setActive, release } = React.useContext(InspectContext)
+  const ref = React.useRef<HTMLDivElement>(null)
+  const framed = active === name
+  // While framed, the frame also wraps whatever the part has open outside its box, such as a
+  // menu in the top layer or a tooltip, and shrinks back when it closes.
+  const [reach, setReach] = React.useState<string>()
+  React.useEffect(() => {
+    const part = ref.current
+    if (!framed || !part) return setReach(undefined)
+    let raf = 0
+    const measure = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        const box = part.getBoundingClientRect()
+        let { top, right, bottom, left } = box
+        for (const el of part.querySelectorAll<HTMLElement>(":scope > :not(.home-part__frame), :scope > :not(.home-part__frame) *")) {
+          if (!/^(absolute|fixed)$/.test(getComputedStyle(el).position)) continue
+          // Measured where its open or close animation ends, so the frame moves with a popup
+          // from its first frame instead of following it; the animations seek back untouched.
+          const moving = el.getAnimations().filter((a) => {
+            const { delay = 0, endTime } = { ...a.effect?.getTiming(), ...a.effect?.getComputedTiming() }
+            return a.playState === "running" && Number.isFinite(endTime) && Number(a.currentTime) >= delay
+          })
+          const now = moving.map((a) => a.currentTime)
+          moving.forEach((a) => (a.currentTime = Number(a.effect!.getComputedTiming().endTime) - 0.01))
+          const shown = el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+          const r = el.getBoundingClientRect()
+          moving.forEach((a, i) => (a.currentTime = now[i]))
+          if (!shown) continue
+          // Skips screen-reader-only text, a 1px box that may sit just outside the part
+          if (r.width <= 1 || r.height <= 1) continue
+          top = Math.min(top, r.top)
+          right = Math.max(right, r.right)
+          bottom = Math.max(bottom, r.bottom)
+          left = Math.min(left, r.left)
+        }
+        const grow = [box.top - top, right - box.right, bottom - box.bottom, box.left - left]
+        setReach(grow.some((d) => d >= 1) ? grow.map((d) => `${-6 - Math.round(d)}px`).join(" ") : undefined)
+      })
+    }
+    measure()
+    const events = ["toggle", "transitionstart", "transitionend", "animationstart", "animationend"]
+    events.forEach((type) => part.addEventListener(type, measure, true))
+    window.addEventListener("scroll", measure, { capture: true, passive: true })
+    window.addEventListener("resize", measure)
+    const resized = new ResizeObserver(measure)
+    resized.observe(part)
+    const changed = new MutationObserver(measure)
+    changed.observe(part, { subtree: true, childList: true, attributes: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      events.forEach((type) => part.removeEventListener(type, measure, true))
+      window.removeEventListener("scroll", measure, true)
+      window.removeEventListener("resize", measure)
+      resized.disconnect()
+      changed.disconnect()
+    }
+  }, [framed])
+
   return (
     <div
+      ref={ref}
       className={cn("home-part", className)}
-      data-active={active === name || undefined}
+      data-active={framed || undefined}
       onPointerEnter={(e) => e.pointerType === "mouse" && setActive(name)}
       onPointerLeave={release}
       // A finger frames a part when the touch ends, so a scroll that starts on it doesn't.
@@ -302,7 +355,7 @@ function Part({ name, className, children }: { name: string; className?: string;
       onBlurCapture={release}
     >
       {children}
-      <span className="home-part__frame" aria-hidden>
+      <span className="home-part__frame" style={{ inset: reach }} aria-hidden>
         <span className="home-part__tag">{name}</span>
         <Handles />
       </span>
@@ -991,6 +1044,7 @@ function Footer() {
     ["/docs/components", "Components"],
     ["/docs/illustrations", "Illustrations"],
     ["/docs/using-with-ai", "Using with AI"],
+    ["/docs/changelog", "Changelog"],
   ] as const
   return (
     <footer className="home-footer">

@@ -709,7 +709,8 @@ body {
 .home-part { position: relative; }
 /* In the grid scenes a part keeps its own height, so the inspect frame hugs it instead of the row */
 .grid > .home-part { align-self: start; }
-.home-part__frame { position: absolute; inset: -6px; z-index: 5; border: 1px solid var(--home-blue); border-radius: 3px; pointer-events: none; opacity: 0; transition: opacity .12s; }
+.home-part__frame { position: absolute; inset: -6px; z-index: 5; border: 1px solid var(--home-blue); border-radius: 3px; pointer-events: none; opacity: 0; transition: opacity .12s, inset .15s cubic-bezier(.23, 1, .32, 1); }
+@media (prefers-reduced-motion: reduce) { .home-part__frame { transition: opacity .12s; } }
 .home-part[data-active] > .home-part__frame { opacity: 1; }
 .home-part__tag { position: absolute; bottom: calc(100% + 4px); left: -1px; padding: 1px 6px; border-radius: 3px; background: var(--home-blue); color: #fff; font: 500 10.5px/16px var(--sui-font-mono); white-space: nowrap; }
 
