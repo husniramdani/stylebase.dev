@@ -66,6 +66,9 @@ for (const target of targets) {
 const drifted: string[] = []
 for (const [react, port, target] of pairs) {
   const current = readFileSync(port, "utf8")
+  // A comment line that starts with "<style>" would be taken for the tag and get the css pasted into it
+  if (current.match(/^<style>/gm)!.length > 1)
+    throw new Error(`${port}: more than one line starts with <style> – only the style tag may`)
   const next = current.replace(STYLE, () => `<style>${target.wrap(cssOf(react))}</style>`)
   if (next === current) continue
   if (check) drifted.push(`${port} (from ${react})`)
