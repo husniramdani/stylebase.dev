@@ -334,6 +334,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "logo-cluster",
+      "type": "registry:ui",
+      "title": "Logo Cluster",
+      "description": "Your mark on a white disc in the middle – company logos bounce out of it and settle around it.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/logo-cluster/LogoCluster.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/logo-cluster/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
