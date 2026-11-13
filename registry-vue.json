@@ -470,6 +470,26 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "testimonial-wall",
+      "type": "registry:ui",
+      "title": "Testimonial Wall",
+      "description": "The landing-page wall of quotes – columns that scroll endlessly in opposite directions, ease to a stop on hover and scrub with inertia.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/testimonial-wall/TestimonialWall.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/testimonial-wall/TestimonialCard.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/testimonial-wall/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
