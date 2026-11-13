@@ -1,0 +1,23 @@
+{
+  "$schema": "https://shadcn-svelte.com/schema/registry.json",
+  "name": "stylebase",
+  "homepage": "https://stylebase.dev",
+  "items": [
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Primary, secondary, ghost and destructive buttons with icons, sizes and a shimmering loading state.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/button/button.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/button/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}

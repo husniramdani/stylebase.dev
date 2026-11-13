@@ -27,5 +27,7 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "registry", "registry.json"]
+  "include": ["src", "registry", "registry.json"],
+  // Svelte sources and their mount code are checked by svelte-check (tsconfig.svelte.json)
+  "exclude": ["registry/stylebase-svelte", "src/demos/svelte"]
 }

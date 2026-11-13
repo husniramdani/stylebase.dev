@@ -34,7 +34,10 @@ type Target = {
 }
 
 // Each port adds its folders here
-const targets: Target[] = []
+const targets: Target[] = [
+  // Svelte scopes component styles; :global keeps the class names, so theming overrides work as in React
+  { ui: "registry/stylebase-svelte/ui", demos: "src/demos/svelte", ext: ".svelte", wrap: (css) => `:global {${css}}` },
+]
 
 const pairs: [string, string, Target][] = []
 for (const target of targets) {
