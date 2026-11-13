@@ -462,6 +462,30 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "region-dach",
+      "type": "registry:ui",
+      "title": "DACH Region",
+      "description": "DACH map with fading neighbours and a pastel band along the border, switchable to the US, China, India, Brazil or Japan.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/region-dach/RegionDach.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/region-dach/RegionSwitcher.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/region-dach/index.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/region-dach/regions.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
