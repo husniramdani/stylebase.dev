@@ -414,6 +414,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "layer-stack",
+      "type": "registry:ui",
+      "title": "Layer Stack",
+      "description": "Isometric stack of five layers with a list beside it – the chosen entry lifts its layer out in color.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/layer-stack/LayerStack.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/layer-stack/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
