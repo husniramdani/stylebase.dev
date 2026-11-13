@@ -1,9 +1,11 @@
 import * as React from "react"
 import { ArrowRightIcon, CheckIcon, CopyIcon, MenuIcon, MoonIcon, PlayIcon, SunIcon, XIcon } from "lucide-react"
 
+import registry from "../../registry.json"
 import { demoFor } from "@/components/component-page"
 import { Link, Logo, ThemeSwitch } from "@/components/docs"
 import { useTheme } from "@/components/theme-provider"
+import { frameworks, ports } from "@/frameworks"
 import { navigate } from "@/lib/router"
 import { cn } from "@/lib/utils"
 import { routes } from "@/routes"
@@ -187,6 +189,14 @@ const managers = {
 } as const
 type Manager = keyof typeof managers
 
+// The frameworks that have a version of every component, so the hero stays true as ports finish
+const components = registry.items.filter((item) => item.type === "registry:ui")
+const shipsFor = new Intl.ListFormat("en-GB").format(
+  frameworks
+    .filter(({ id }) => id === "react" || components.every(({ name }) => ports[id]?.sources[name]))
+    .map(({ label }) => label)
+)
+
 // Inline links in the subline: a tinted glyph, the group and its live count.
 const kinds = [
   { href: "/docs/components", label: "Components", group: "Components", tone: "blue", glyph: <rect x="3" y="3" width="10" height="10" rx="3" /> },
@@ -248,7 +258,7 @@ function Hero() {
             <CopyButton text={command} />
           </div>
           <p className="home-note">
-            Tokens are plain CSS for any stack · components ship for React today
+            Tokens are plain CSS for any stack · components ship for {shipsFor} today
           </p>
         </div>
         <div className="home-in flex flex-wrap justify-center gap-3" style={{ "--i": 4 } as React.CSSProperties}>
