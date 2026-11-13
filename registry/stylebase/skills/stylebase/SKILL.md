@@ -1,27 +1,61 @@
 ---
 name: stylebase
-description: Build UI with the Stylebase design system (shadcn/ui on Base UI). Use when adding or styling components, forms, colors, typography, radius or shadows in a project that installed the Stylebase style.
+description: Build UI with the Stylebase design system, a shadcn-style registry for React and Vue. Use when adding or styling components, forms, colors, typography, radius or shadows in a project that installed the Stylebase style.
 ---
 
 # Stylebase
 
-Stylebase is a shadcn/ui registry on Base UI. Docs: https://stylebase.dev/docs. Each item has a page with examples and props,
-such as https://stylebase.dev/docs/components/button.
+Stylebase is a shadcn-style registry of components on shared CSS tokens. Docs: https://stylebase.dev/docs. Each item has
+a page with examples and props, such as https://stylebase.dev/docs/components/button. Add `?framework=vue` to see the
+Vue version of a page.
 
 ## Install components
 
-The project registers the namespace in `components.json`:
+Check which framework the project uses (`package.json`), then install with that framework's CLI. Item names are the
+same in every framework.
+
+### React (shadcn/ui on Base UI)
+
+`components.json` registers the namespace:
 
 ```json
 { "registries": { "@stylebase": "https://stylebase.dev/r/{name}.json" } }
 ```
 
-Add items with `pnpm dlx shadcn@latest add @stylebase/<name>` (or npx). Items:
-button, checkbox, select, switch, tag-input, text-area, text-field,
-otp-input, segmented-control, field, input, combobox, fonts.
+Add items with `pnpm dlx shadcn@latest add @stylebase/<name>` (or npx). Each item is one file in `components/ui/`,
+such as `components/ui/button.tsx`.
 
-Before writing a control by hand, check whether one of these items covers it.
-Read the installed file in `components/ui/` before changing it.
+### Vue (shadcn-vue, on reka-ui where an item needs it)
+
+`components.json` registers the namespace:
+
+```json
+{ "registries": { "@stylebase": "https://stylebase.dev/r/vue/{name}.json" } }
+```
+
+Add items with `pnpm dlx shadcn-vue@latest add @stylebase/<name>` (or npx). Each item is a folder in `components/ui/`
+with its `.vue` files and an `index.ts`; import from the folder: `import { Button } from "@/components/ui/button"`.
+Controls bind their value with `v-model`, callbacks are emits (`@update:…`), and parts the React version takes as
+render props are scoped slots, such as `<ComboboxList v-slot="{ item }">`.
+
+## Items
+
+Before writing a control by hand, check whether an item covers it. Read the installed file before changing it.
+
+- Actions: button, icon-button, reaction-bar
+- Text entry: field, input, otp-input, tag-input, text-area, text-field
+- Choices: checkbox, combobox, segmented-control, select, switch
+- Menus and overlays: dialog, dropdown-menu, filter-menu, popover, profile-menu, tooltip
+- Feedback: empty-state, notification-stack, progress-tracker, skeleton, spinner, tips-panel
+- Display: avatar, badge, change-summary
+- AI and agents: comment-thread, decision-inbox, email-draft, message-actions, smart-recommendation,
+  thinking-loader, tool-call-card
+- Blocks: logo-marquee, testimonial-wall
+- Illustrations: agent-team, enrichment-orbit, integration-beam, integration-grid, lead-sourcing, logo-cluster,
+  model-wheel, cover-flow, region-dach, layer-stack, side-folder, team-invite, empty-calendar, ghosted-chat,
+  tab-overload, frost-cloud, glow-cloud
+- Motion: grid-background, number-ticker, shimmer-loader, text-reveal
+- Shared: style (the tokens), fonts
 
 ## Rules
 
@@ -41,6 +75,7 @@ Read the installed file in `components/ui/` before changing it.
 - To change the theme, override `--sui-*` tokens in CSS, never shadcn's variables
   directly. Each `--sui-X` drives the class `X`: `--sui-surface` is `bg-surface`,
   `--sui-primary` is `bg-primary`. Also `--sui-font` and the three radius tokens above.
+  The tokens are the same in every framework.
 - Dark mode is the `.dark` class on `<html>`. Tokens switch on their own; do not add `dark:` color overrides.
 - Wrap form controls in `Field` with `FieldLabel`, and `FieldDescription` or `FieldError`, so
   labels and errors are linked to the control.

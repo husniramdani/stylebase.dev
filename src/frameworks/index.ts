@@ -30,6 +30,8 @@ export type Port = {
   dir: (name: string) => string
   /** npm packages an item needs, for the Manual tab of pages that list them */
   dependencies?: Record<string, string[]>
+  /** Items the port's registry takes from registry.json as they are, such as the style and the agent skill */
+  shared?: string[]
 }
 
 export const ports: Partial<Record<Framework, Port>> = { vue }

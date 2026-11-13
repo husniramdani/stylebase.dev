@@ -52,6 +52,8 @@ export const vue: Port = {
   sources,
   demos,
   dependencies,
+  // The items scripts/registry-vue.ts copies from registry.json
+  shared: ["style", "fonts", "skill"],
   addCommand: (name, run) => `${run} shadcn-vue@latest add @stylebase/${name}`,
   dir: (name) => `components/ui/${name}/`,
 }
