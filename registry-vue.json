@@ -398,6 +398,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "team-invite",
+      "type": "registry:ui",
+      "title": "Team Invite",
+      "description": "Connected teammates – a cursor drags a new one into the empty slot, the line turns solid and they go online.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/team-invite/TeamInvite.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/team-invite/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
