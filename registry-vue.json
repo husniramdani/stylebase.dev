@@ -350,6 +350,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "model-wheel",
+      "type": "registry:ui",
+      "title": "Model Wheel",
+      "description": "AI model names on a turning drum – the rows bend away at the edges and each model lands on a soft gray fill.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/model-wheel/ModelWheel.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/model-wheel/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
