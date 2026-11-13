@@ -28,13 +28,13 @@ The tokens are defined in `registry.json` (the `style` item) and mirrored in `sr
 
 ```bash
 pnpm install
-pnpm dev               # docs site at http://localhost:5173
+pnpm dev               # site at http://localhost:5173: home page at /, docs under /docs
 pnpm registry:build    # writes public/r/*.json
 pnpm build             # registry:build + typecheck + vite build into dist/ (what deploys run)
 pnpm preview           # serve dist/
 ```
 
-Add a component: put its file in `registry/stylebase/ui/<name>.tsx` and add it to `registry.json`. Its docs page reads the copy from `src/docs/<name>.json` and the preview from `src/demos/<name>.tsx`; add a page in `src/pages/` and list it in `src/routes.ts`.
+Add a component: put its file in `registry/stylebase/ui/<name>.tsx` and add it to `registry.json`. Its docs page reads the copy from `src/docs/<name>.json` and the preview from `src/demos/<name>.tsx`; add a page in `src/pages/` and list it in `src/routes.ts` with a path under `/docs`, such as `/docs/components/<name>`. Old root paths such as `/components/<name>` redirect to `/docs` in `vercel.json` and in the app.
 
 ## Use in a project
 

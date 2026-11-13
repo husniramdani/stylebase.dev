@@ -1,5 +1,5 @@
 import * as React from "react"
-import { MoonIcon, SearchIcon, SunIcon } from "lucide-react"
+import { SearchIcon } from "lucide-react"
 
 import {
   BlocksIcon,
@@ -10,10 +10,10 @@ import {
   MotionIcon,
   SidebarChevronIcon,
 } from "@/components/doc-icons"
-import { IconButton, Link, subtle } from "@/components/docs"
-import { useTheme } from "@/components/theme-provider"
+import { IconButton, Link, Logo, subtle, ThemeSwitch } from "@/components/docs"
 import { navigate, usePathname } from "@/lib/router"
 import { cn } from "@/lib/utils"
+import HomePage from "@/pages/home"
 import { routes } from "@/routes"
 
 const sections = [
@@ -48,49 +48,6 @@ function SidebarIcon() {
 
 const toggleClass =
   "text-muted hover:bg-transparent hover:text-ink [&_svg]:size-4"
-
-function Logo() {
-  return (
-    <Link href="/" className="flex items-center gap-2 px-1 font-semibold">
-      <svg viewBox="0 0 16 16" className="size-4" aria-hidden>
-        <path
-          fillRule="evenodd"
-          fill="currentColor"
-          d="M5 0h6a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5V5a5 5 0 0 1 5-5Zm3 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"
-        />
-      </svg>
-      Stylebase
-    </Link>
-  )
-}
-
-function ThemeSwitch() {
-  const { setTheme } = useTheme()
-  const option =
-    "flex size-6 items-center justify-center rounded-full text-muted transition-colors hover:text-ink [&_svg]:size-3.5"
-
-  return (
-    <div className="flex rounded-full bg-subtle p-0.5 shadow-[inset_0_0_0_0.5px_var(--sui-border)]">
-      <button
-        aria-label="Light theme"
-        onClick={() => setTheme("light")}
-        className={cn(
-          option,
-          "bg-surface text-ink shadow-card dark:bg-transparent dark:text-muted dark:shadow-none"
-        )}
-      >
-        <SunIcon />
-      </button>
-      <button
-        aria-label="Dark theme"
-        onClick={() => setTheme("dark")}
-        className={cn(option, "dark:bg-surface dark:text-ink dark:shadow-card")}
-      >
-        <MoonIcon />
-      </button>
-    </div>
-  )
-}
 
 function Sidebar({
   pathname,
@@ -273,8 +230,7 @@ function PageLinks({ pathname }: { pathname: string }) {
   )
 }
 
-export default function App() {
-  const pathname = usePathname()
+function DocsApp({ pathname }: { pathname: string }) {
   const route = routes.find((r) => r.path === pathname)
   const Current = route?.page
   const [collapsed, setCollapsed] = React.useState(false)
@@ -389,7 +345,7 @@ export default function App() {
             ) : (
               <div className="flex flex-col gap-2">
                 <h1 className="text-xl font-semibold">Page not found</h1>
-                <Link href="/" className="text-muted underline">
+                <Link href="/docs" className="text-muted underline">
                   Back to the introduction
                 </Link>
               </div>
@@ -403,4 +359,33 @@ export default function App() {
       </div>
     </div>
   )
+}
+
+// Docs pages used to live at the root (/components/button); send old links to /docs.
+function legacyPath(pathname: string) {
+  if (pathname === "/surfaces") return "/docs/radius"
+  const moved = `/docs${pathname.replace(/\/$/, "")}`
+  return routes.some((r) => r.path === moved) ? moved : undefined
+}
+
+export default function App() {
+  const pathname = usePathname()
+  const legacy =
+    pathname === "/" || pathname.startsWith("/docs")
+      ? undefined
+      : legacyPath(pathname)
+
+  React.useLayoutEffect(() => {
+    if (!legacy) return
+    window.history.replaceState(
+      null,
+      "",
+      legacy + window.location.search + window.location.hash
+    )
+    window.dispatchEvent(new PopStateEvent("popstate"))
+  }, [legacy])
+
+  if (legacy) return null
+  if (pathname === "/") return <HomePage />
+  return <DocsApp pathname={pathname} />
 }

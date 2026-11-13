@@ -10,6 +10,7 @@ import {
 import registry from "../../registry.json"
 import { Link } from "@/components/docs"
 import { cn } from "@/lib/utils"
+import { routes } from "@/routes"
 
 // Building blocks for component pages: header, live preview, install, code, API tables.
 
@@ -533,7 +534,10 @@ export function Related({ items }: { items: string[] }) {
         return (
           <Link
             key={name}
-            href={`/components/${name}`}
+            href={
+              routes.find((r) => r.path.endsWith(`/${name}`))?.path ??
+              `/docs/components/${name}`
+            }
             className={cn(
               frame,
               "block p-4 transition-shadow hover:shadow-[0_0_0_1px_#d4d4d4] dark:hover:shadow-[0_0_0_1px_rgba(255,255,255,0.16)]"

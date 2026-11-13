@@ -1,4 +1,16 @@
 {
-  "redirects": [{ "source": "/surfaces", "destination": "/radius", "permanent": true }],
+  "redirects": [
+    { "source": "/surfaces", "destination": "/docs/radius", "permanent": true },
+    {
+      "source": "/:section(colors|typography|radius|shadows|components|blocks|illustrations|motion)",
+      "destination": "/docs/:section",
+      "permanent": true
+    },
+    {
+      "source": "/:section(colors|typography|radius|shadows|components|blocks|illustrations|motion)/:rest+",
+      "destination": "/docs/:section/:rest+",
+      "permanent": true
+    }
+  ],
   "rewrites": [{ "source": "/((?!r/).*)", "destination": "/index.html" }]
 }

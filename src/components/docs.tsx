@@ -1,7 +1,8 @@
 import * as React from "react"
-import { CheckIcon, CopyIcon } from "lucide-react"
+import { CheckIcon, CopyIcon, MoonIcon, SunIcon } from "lucide-react"
 
 import registry from "../../registry.json"
+import { useTheme } from "@/components/theme-provider"
 import { navigate } from "@/lib/router"
 import { cn } from "@/lib/utils"
 
@@ -254,4 +255,47 @@ export function formatValue(value: string) {
     .trim()
     .replace(/#[0-9a-f]{3,8}\b/gi, hexToRgba)
     .replace(/(^|[\s(,])\.(\d)/g, "$10.$2")
+}
+
+export function Logo() {
+  return (
+    <Link href="/" className="flex items-center gap-2 px-1 font-semibold">
+      <svg viewBox="0 0 16 16" className="size-4" aria-hidden>
+        <path
+          fillRule="evenodd"
+          fill="currentColor"
+          d="M5 0h6a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5V5a5 5 0 0 1 5-5Zm3 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"
+        />
+      </svg>
+      Stylebase
+    </Link>
+  )
+}
+
+export function ThemeSwitch() {
+  const { setTheme } = useTheme()
+  const option =
+    "flex size-6 items-center justify-center rounded-full text-muted transition-colors hover:text-ink [&_svg]:size-3.5"
+
+  return (
+    <div className="flex rounded-full bg-subtle p-0.5 shadow-[inset_0_0_0_0.5px_var(--sui-border)]">
+      <button
+        aria-label="Light theme"
+        onClick={() => setTheme("light")}
+        className={cn(
+          option,
+          "bg-surface text-ink shadow-card dark:bg-transparent dark:text-muted dark:shadow-none"
+        )}
+      >
+        <SunIcon />
+      </button>
+      <button
+        aria-label="Dark theme"
+        onClick={() => setTheme("dark")}
+        className={cn(option, "dark:bg-surface dark:text-ink dark:shadow-card")}
+      >
+        <MoonIcon />
+      </button>
+    </div>
+  )
 }

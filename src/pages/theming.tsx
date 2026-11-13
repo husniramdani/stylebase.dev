@@ -157,9 +157,9 @@ export default function ThemingPage() {
         </div>
         <Prose>
           <p>
-            See the current values on <Link href="/colors">Colors</Link>,{" "}
-            <Link href="/radius">Radius</Link> and{" "}
-            <Link href="/shadows">Shadows</Link>.
+            See the current values on <Link href="/docs/colors">Colors</Link>,{" "}
+            <Link href="/docs/radius">Radius</Link> and{" "}
+            <Link href="/docs/shadows">Shadows</Link>.
           </p>
         </Prose>
       </Section>

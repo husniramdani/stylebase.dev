@@ -5,7 +5,8 @@ description: Build UI with the Stylebase design system (shadcn/ui on Base UI). U
 
 # Stylebase
 
-Stylebase is a shadcn/ui registry on Base UI. Docs: https://stylebase.dev
+Stylebase is a shadcn/ui registry on Base UI. Docs: https://stylebase.dev/docs. Each item has a page with examples and props,
+such as https://stylebase.dev/docs/components/button.
 
 ## Install components
 

@@ -62,7 +62,7 @@ const demos = import.meta.glob<Demo>("../demos/*.tsx", {
 })
 
 const docFor = (name: string) => docs[`../docs/${name}.json`]
-const demoFor = (name: string) => demos[`../demos/${name}.tsx`]
+export const demoFor = (name: string) => demos[`../demos/${name}.tsx`]
 
 const routeFor = (name: string) =>
   routes.find((route) => route.path.endsWith(`/${name}`))

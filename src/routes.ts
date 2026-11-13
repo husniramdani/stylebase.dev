@@ -35,7 +35,7 @@ import ShimmerLoaderPage from "@/pages/shimmer-loader"
 import DropdownMenuPage from "@/pages/dropdown-menu"
 import FilterMenuPage from "@/pages/filter-menu"
 import GridBackgroundPage from "@/pages/grid-background"
-import HomePage from "@/pages/home"
+import IntroductionPage from "@/pages/introduction"
 import IconButtonPage from "@/pages/icon-button"
 import LogoMarqueePage from "@/pages/logo-marquee"
 import IntegrationGridPage from "@/pages/integration-grid"
@@ -91,10 +91,10 @@ type Route = {
 
 export const routes: Route[] = [
   {
-    path: "/",
+    path: "/docs",
     title: "Introduction",
     group: "Docs",
-    page: HomePage,
+    page: IntroductionPage,
   },
   {
     path: "/docs/installation",
@@ -122,37 +122,37 @@ export const routes: Route[] = [
     page: AgentSkillsPage,
   },
   {
-    path: "/colors",
+    path: "/docs/colors",
     title: "Colors",
     group: "Design System",
     page: ColorsPage,
   },
   {
-    path: "/typography",
+    path: "/docs/typography",
     title: "Typography",
     group: "Design System",
     page: TypographyPage,
   },
   {
-    path: "/radius",
+    path: "/docs/radius",
     title: "Radius",
     group: "Design System",
     page: RadiusPage,
   },
   {
-    path: "/shadows",
+    path: "/docs/shadows",
     title: "Shadows",
     group: "Design System",
     page: ShadowsPage,
   },
   {
-    path: "/components",
+    path: "/docs/components",
     title: "Overview",
     group: "Components",
     page: ComponentsOverviewPage,
   },
   {
-    path: "/components/button",
+    path: "/docs/components/button",
     title: "Button",
     group: "Components",
     category: "Actions",
@@ -160,7 +160,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/icon-button",
+    path: "/docs/components/icon-button",
     title: "Icon Button",
     group: "Components",
     category: "Actions",
@@ -168,7 +168,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/reaction-bar",
+    path: "/docs/components/reaction-bar",
     title: "Reaction Bar",
     group: "Components",
     category: "Actions",
@@ -176,14 +176,14 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/field",
+    path: "/docs/components/field",
     title: "Field",
     group: "Components",
     category: "Text entry",
     page: FieldPage,
   },
   {
-    path: "/components/otp-input",
+    path: "/docs/components/otp-input",
     title: "OTP Input",
     group: "Components",
     category: "Text entry",
@@ -191,7 +191,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/tag-input",
+    path: "/docs/components/tag-input",
     title: "Tag Input",
     group: "Components",
     category: "Text entry",
@@ -199,7 +199,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/text-area",
+    path: "/docs/components/text-area",
     title: "Text Area",
     group: "Components",
     category: "Text entry",
@@ -207,7 +207,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/text-field",
+    path: "/docs/components/text-field",
     title: "Text Field",
     group: "Components",
     category: "Text entry",
@@ -215,7 +215,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/checkbox",
+    path: "/docs/components/checkbox",
     title: "Checkbox",
     group: "Components",
     category: "Choices",
@@ -223,14 +223,14 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/combobox",
+    path: "/docs/components/combobox",
     title: "Combobox",
     group: "Components",
     category: "Choices",
     page: ComboboxPage,
   },
   {
-    path: "/components/segmented-control",
+    path: "/docs/components/segmented-control",
     title: "Segmented Control",
     group: "Components",
     category: "Choices",
@@ -238,7 +238,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/select",
+    path: "/docs/components/select",
     title: "Select",
     group: "Components",
     category: "Choices",
@@ -246,7 +246,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/switch",
+    path: "/docs/components/switch",
     title: "Switch",
     group: "Components",
     category: "Choices",
@@ -254,7 +254,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/dialog",
+    path: "/docs/components/dialog",
     title: "Dialog",
     group: "Components",
     category: "Menus & overlays",
@@ -262,7 +262,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/dropdown-menu",
+    path: "/docs/components/dropdown-menu",
     title: "Dropdown Menu",
     group: "Components",
     category: "Menus & overlays",
@@ -270,7 +270,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/filter-menu",
+    path: "/docs/components/filter-menu",
     title: "Filter Menu",
     group: "Components",
     category: "Menus & overlays",
@@ -278,7 +278,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/popover",
+    path: "/docs/components/popover",
     title: "Popover",
     group: "Components",
     category: "Menus & overlays",
@@ -286,7 +286,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/profile-menu",
+    path: "/docs/components/profile-menu",
     title: "Profile Menu",
     group: "Components",
     category: "Menus & overlays",
@@ -294,7 +294,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/tooltip",
+    path: "/docs/components/tooltip",
     title: "Tooltip",
     group: "Components",
     category: "Menus & overlays",
@@ -302,7 +302,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/empty-state",
+    path: "/docs/components/empty-state",
     title: "Empty State",
     group: "Components",
     category: "Feedback",
@@ -310,7 +310,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/notification-stack",
+    path: "/docs/components/notification-stack",
     title: "Notification Stack",
     group: "Components",
     category: "Feedback",
@@ -318,7 +318,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/progress-tracker",
+    path: "/docs/components/progress-tracker",
     title: "Progress Tracker",
     group: "Components",
     category: "Feedback",
@@ -326,7 +326,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/skeleton",
+    path: "/docs/components/skeleton",
     title: "Skeleton",
     group: "Components",
     category: "Feedback",
@@ -334,7 +334,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/spinner",
+    path: "/docs/components/spinner",
     title: "Spinner",
     group: "Components",
     category: "Feedback",
@@ -342,7 +342,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/tips-panel",
+    path: "/docs/components/tips-panel",
     title: "Tips Panel",
     group: "Components",
     category: "Feedback",
@@ -350,7 +350,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/avatar",
+    path: "/docs/components/avatar",
     title: "Avatar",
     group: "Components",
     category: "Display",
@@ -358,7 +358,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/badge",
+    path: "/docs/components/badge",
     title: "Badge",
     group: "Components",
     category: "Display",
@@ -366,7 +366,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/change-summary",
+    path: "/docs/components/change-summary",
     title: "Change Summary",
     group: "Components",
     category: "Display",
@@ -374,7 +374,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/comment-thread",
+    path: "/docs/components/comment-thread",
     title: "Comment Thread",
     group: "Components",
     category: "AI & agents",
@@ -382,7 +382,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/decision-inbox",
+    path: "/docs/components/decision-inbox",
     title: "Decision Inbox",
     group: "Components",
     category: "AI & agents",
@@ -390,7 +390,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/email-draft",
+    path: "/docs/components/email-draft",
     title: "Email Draft",
     group: "Components",
     category: "AI & agents",
@@ -398,7 +398,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/message-actions",
+    path: "/docs/components/message-actions",
     title: "Message Actions",
     group: "Components",
     category: "AI & agents",
@@ -406,7 +406,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/smart-recommendation",
+    path: "/docs/components/smart-recommendation",
     title: "Smart Recommendation",
     group: "Components",
     category: "AI & agents",
@@ -414,7 +414,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/thinking-loader",
+    path: "/docs/components/thinking-loader",
     title: "Thinking Loader",
     group: "Components",
     category: "AI & agents",
@@ -422,7 +422,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/components/tool-call-card",
+    path: "/docs/components/tool-call-card",
     title: "Tool Call Card",
     group: "Components",
     category: "AI & agents",
@@ -430,27 +430,27 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/blocks/logo-marquee",
+    path: "/docs/blocks/logo-marquee",
     title: "Logo Marquee",
     group: "Blocks",
     page: LogoMarqueePage,
     ported: true,
   },
   {
-    path: "/blocks/testimonial-wall",
+    path: "/docs/blocks/testimonial-wall",
     title: "Testimonial Wall",
     group: "Blocks",
     page: TestimonialWallPage,
     ported: true,
   },
   {
-    path: "/illustrations",
+    path: "/docs/illustrations",
     title: "Overview",
     group: "Illustrations",
     page: IllustrationsOverviewPage,
   },
   {
-    path: "/illustrations/agent-team",
+    path: "/docs/illustrations/agent-team",
     title: "Agent Team",
     group: "Illustrations",
     category: "Integrations & AI",
@@ -458,7 +458,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/illustrations/enrichment-orbit",
+    path: "/docs/illustrations/enrichment-orbit",
     title: "Enrichment Orbit",
     group: "Illustrations",
     category: "Integrations & AI",
@@ -466,7 +466,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/illustrations/integration-beam",
+    path: "/docs/illustrations/integration-beam",
     title: "Integration Beam",
     group: "Illustrations",
     category: "Integrations & AI",
@@ -474,7 +474,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/illustrations/integration-grid",
+    path: "/docs/illustrations/integration-grid",
     title: "Integration Grid",
     group: "Illustrations",
     category: "Integrations & AI",
@@ -482,7 +482,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/illustrations/lead-sourcing",
+    path: "/docs/illustrations/lead-sourcing",
     title: "Lead Sourcing",
     group: "Illustrations",
     category: "Integrations & AI",
@@ -490,7 +490,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/illustrations/logo-cluster",
+    path: "/docs/illustrations/logo-cluster",
     title: "Logo Cluster",
     group: "Illustrations",
     category: "Integrations & AI",
@@ -498,7 +498,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/illustrations/model-wheel",
+    path: "/docs/illustrations/model-wheel",
     title: "Model Wheel",
     group: "Illustrations",
     category: "Integrations & AI",
@@ -506,7 +506,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/illustrations/cover-flow",
+    path: "/docs/illustrations/cover-flow",
     title: "Cover Flow",
     group: "Illustrations",
     category: "Product features",
@@ -514,7 +514,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/illustrations/region-dach",
+    path: "/docs/illustrations/region-dach",
     title: "DACH Region",
     group: "Illustrations",
     category: "Product features",
@@ -522,7 +522,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/illustrations/layer-stack",
+    path: "/docs/illustrations/layer-stack",
     title: "Layer Stack",
     group: "Illustrations",
     category: "Product features",
@@ -530,7 +530,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/illustrations/side-folder",
+    path: "/docs/illustrations/side-folder",
     title: "Side Folder",
     group: "Illustrations",
     category: "Product features",
@@ -538,7 +538,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/illustrations/team-invite",
+    path: "/docs/illustrations/team-invite",
     title: "Team Invite",
     group: "Illustrations",
     category: "Product features",
@@ -546,7 +546,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/illustrations/empty-calendar",
+    path: "/docs/illustrations/empty-calendar",
     title: "Empty Calendar",
     group: "Illustrations",
     category: "Pain points",
@@ -554,7 +554,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/illustrations/ghosted-chat",
+    path: "/docs/illustrations/ghosted-chat",
     title: "Ghosted Chat",
     group: "Illustrations",
     category: "Pain points",
@@ -562,7 +562,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/illustrations/tab-overload",
+    path: "/docs/illustrations/tab-overload",
     title: "Tab Overload",
     group: "Illustrations",
     category: "Pain points",
@@ -570,7 +570,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/illustrations/frost-cloud",
+    path: "/docs/illustrations/frost-cloud",
     title: "Frost Cloud",
     group: "Illustrations",
     category: "Characters",
@@ -578,7 +578,7 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/illustrations/glow-cloud",
+    path: "/docs/illustrations/glow-cloud",
     title: "Glow Cloud",
     group: "Illustrations",
     category: "Characters",
@@ -586,28 +586,28 @@ export const routes: Route[] = [
     ported: true,
   },
   {
-    path: "/motion/grid-background",
+    path: "/docs/motion/grid-background",
     title: "Grid Background",
     group: "Motion",
     page: GridBackgroundPage,
     ported: true,
   },
   {
-    path: "/motion/number-ticker",
+    path: "/docs/motion/number-ticker",
     title: "Number Ticker",
     group: "Motion",
     page: NumberTickerPage,
     ported: true,
   },
   {
-    path: "/motion/shimmer-loader",
+    path: "/docs/motion/shimmer-loader",
     title: "Shimmer Loader",
     group: "Motion",
     page: ShimmerLoaderPage,
     ported: true,
   },
   {
-    path: "/motion/text-reveal",
+    path: "/docs/motion/text-reveal",
     title: "Text Reveal",
     group: "Motion",
     page: TextRevealPage,
