@@ -1,13 +1,13 @@
 ---
 name: stylebase
-description: Build UI with the Stylebase design system, a shadcn-style registry for React and Vue. Use when adding or styling components, forms, colors, typography, radius or shadows in a project that installed the Stylebase style.
+description: Build UI with the Stylebase design system, a shadcn-style registry for React, Vue and Svelte. Use when adding or styling components, forms, colors, typography, radius or shadows in a project that installed the Stylebase style.
 ---
 
 # Stylebase
 
 Stylebase is a shadcn-style registry of components on shared CSS tokens. Docs: https://stylebase.dev/docs. Each item has
-a page with examples and props, such as https://stylebase.dev/docs/components/button. Add `?framework=vue` to see the
-Vue version of a page.
+a page with examples and props, such as https://stylebase.dev/docs/components/button. Add `?framework=vue` or
+`?framework=svelte` to see that version of a page.
 
 ## Install components
 
@@ -37,6 +37,15 @@ Add items with `pnpm dlx shadcn-vue@latest add @stylebase/<name>` (or npx). Each
 with its `.vue` files and an `index.ts`; import from the folder: `import { Button } from "@/components/ui/button"`.
 Controls bind their value with `v-model`, callbacks are emits (`@update:…`), and parts the React version takes as
 render props are scoped slots, such as `<ComboboxList v-slot="{ item }">`.
+
+### Svelte (shadcn-svelte, Svelte 5)
+
+shadcn-svelte has no registry namespaces, so add each item by its URL:
+`pnpm dlx shadcn-svelte@latest add https://stylebase.dev/r/svelte/<name>.json` (or npx). Add `style` first. Each item is
+a folder in `src/lib/components/ui/` with its `.svelte` files and an `index.ts`; import from the folder:
+`import { Button } from "$lib/components/ui/button/index.js"`. Controls bind their value with `bind:value` (or
+`bind:checked`, `bind:open`), callbacks are props such as `onValueChange`, `class` replaces `className`, and parts the
+React version takes as React nodes or render props are snippets.
 
 ## Items
 
