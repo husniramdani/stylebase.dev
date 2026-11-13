@@ -269,7 +269,7 @@ const css = /* css */ `
   display: grid;
   place-items: center;
   width: 100%;
-  height: ${ROW * 7}px;
+  height: 308px;
   font-family: inherit;
   -webkit-font-smoothing: antialiased;
   user-select: none;
@@ -280,7 +280,7 @@ const css = /* css */ `
   top: 50%;
   left: 50%;
   width: var(--ui-mw-fill-w, 140px);
-  height: ${ROW - 6}px;
+  height: 38px;
   translate: -50% -50%;
   border-radius: 11px;
   background: var(--ui-mw-fill);
@@ -304,8 +304,8 @@ const css = /* css */ `
   align-items: center;
   justify-content: center;
   gap: 10px;
-  height: ${ROW}px;
-  margin-top: ${-ROW / 2}px;
+  height: 44px;
+  margin-top: -22px;
   backface-visibility: hidden;
   font-size: 16px;
   font-weight: 450;

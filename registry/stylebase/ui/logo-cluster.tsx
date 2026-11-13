@@ -68,9 +68,6 @@ const SLOTS: Slot[] = [
 const MARK =
   "M5 0h6a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5V5a5 5 0 0 1 5-5Zm3 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z";
 
-/** Length in the 320 × 320 frame, scaled to the container */
-const u = (n: number) => `calc(${n} * var(--ui-lc-u))`;
-
 export function LogoCluster({
   className,
   label = "A product mark with company logos bouncing out around it",
@@ -166,8 +163,8 @@ const css = /* css */ `
   z-index: 1;
   display: grid;
   place-items: center;
-  width: ${u(132)};
-  height: ${u(132)};
+  width: calc(132 * var(--ui-lc-u));
+  height: calc(132 * var(--ui-lc-u));
   translate: -50% -50%;
   border-radius: 50%;
   background: var(--ui-lc-mid);
@@ -184,9 +181,9 @@ const css = /* css */ `
   position: absolute;
   left: 50%;
   top: 50%;
-  width: calc(${u(1)} * var(--s));
-  height: calc(${u(1)} * var(--s));
-  margin: calc(${u(-0.5)} * var(--s)) 0 0 calc(${u(-0.5)} * var(--s));
+  width: calc(calc(1 * var(--ui-lc-u)) * var(--s));
+  height: calc(calc(1 * var(--ui-lc-u)) * var(--s));
+  margin: calc(calc(-0.5 * var(--ui-lc-u)) * var(--s)) 0 0 calc(calc(-0.5 * var(--ui-lc-u)) * var(--s));
   opacity: 0;
   translate: 0 0;
   scale: 0.3;
@@ -227,7 +224,7 @@ const css = /* css */ `
 @keyframes ui-lc-out {
   0% { opacity: 0; translate: 0 0; scale: 0.3; }
   25% { opacity: 1; }
-  100% { opacity: 1; translate: calc(${u(1)} * var(--x)) calc(${u(1)} * var(--y)); scale: 1; }
+  100% { opacity: 1; translate: calc(calc(1 * var(--ui-lc-u)) * var(--x)) calc(calc(1 * var(--ui-lc-u)) * var(--y)); scale: 1; }
 }
 @keyframes ui-lc-spin {
   to { rotate: 360deg; }
@@ -245,6 +242,6 @@ const css = /* css */ `
 @media (prefers-reduced-motion: reduce) {
   .ui-lc .ui-lc-mid, .ui-lc .ui-lc-bubble, .ui-lc .ui-lc-face, .ui-lc .ui-lc-orbit { animation: none !important; opacity: 1; scale: 1; }
   .ui-lc .ui-lc-face { transition: none; }
-  .ui-lc .ui-lc-bubble { translate: calc(${u(1)} * var(--x)) calc(${u(1)} * var(--y)); }
+  .ui-lc .ui-lc-bubble { translate: calc(calc(1 * var(--ui-lc-u)) * var(--x)) calc(calc(1 * var(--ui-lc-u)) * var(--y)); }
 }
 `;
