@@ -38,12 +38,26 @@
       {
        "p": [
         "Add Smart Recommendation with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Smart Recommendation with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -57,7 +71,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { SmartRecommendation } from \"@/components/ui/smart-recommendation\";\n\nconst options = [\n  { id: \"incremental\", label: \"Incremental sync\", reason: \"Only 4% of rows changed.\", signal: 3 },\n  { id: \"full\", label: \"Full refresh\", reason: \"Rebuilds every table.\", signal: 1 },\n];\n\nexport function Sync() {\n  return <SmartRecommendation options={options} onAccept={(o) => api.setMode(o.id)} />;\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { SmartRecommendation, type Recommendation } from \"@/components/ui/smart-recommendation\"\n\nconst options: Recommendation[] = [\n  { id: \"incremental\", label: \"Incremental sync\", reason: \"Only 4% of rows changed.\", signal: 3 },\n  { id: \"full\", label: \"Full refresh\", reason: \"Rebuilds every table.\", signal: 1 },\n]\n</script>\n\n<template>\n  <SmartRecommendation :options=\"options\" @accept=\"(o) => api.setMode(o.id)\" />\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -179,7 +201,160 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "options"
+           }
+          ],
+          [
+           {
+            "code": "Recommendation[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first is recommended, the rest are alternatives – id, label, reason (text) and signal (0–3)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "#reason"
+           }
+          ],
+          [
+           {
+            "code": "slot { option, index }",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The reason of the option shown, with markup such as <strong> – in place of its reason text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@accept"
+           }
+          ],
+          [
+           {
+            "code": "(option) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Emitted when an option is accepted"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@undo"
+           }
+          ],
+          [
+           {
+            "code": "(option) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Emitted when an accept is undone"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "default-open"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Starts with the reason visible"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Smart recommendation\"",
+            "muted": true
+           }
+          ],
+          [
+           "Heading of the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the card"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },
