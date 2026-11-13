@@ -5,6 +5,7 @@ import AgentSkillsPage from "@/pages/agent-skills"
 import AvatarPage from "@/pages/avatar"
 import BadgePage from "@/pages/badge"
 import ButtonPage from "@/pages/button"
+import ChangelogPage from "@/pages/changelog"
 import ChangeSummaryPage from "@/pages/change-summary"
 import CheckboxPage from "@/pages/checkbox"
 import ColorsPage from "@/pages/colors"
@@ -120,6 +121,12 @@ export const routes: Route[] = [
     title: "Agent skills",
     group: "Docs",
     page: AgentSkillsPage,
+  },
+  {
+    path: "/docs/changelog",
+    title: "Changelog",
+    group: "Docs",
+    page: ChangelogPage,
   },
   {
     path: "/docs/colors",

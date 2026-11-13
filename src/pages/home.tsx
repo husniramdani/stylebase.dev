@@ -1,6 +1,7 @@
 import * as React from "react"
 import { ArrowRightIcon, CheckIcon, CopyIcon, MenuIcon, MoonIcon, PlayIcon, SunIcon, XIcon } from "lucide-react"
 
+import { changelog } from "@/changelog"
 import { demoFor } from "@/components/component-page"
 import { Link, Logo, ThemeSwitch } from "@/components/docs"
 import { useTheme } from "@/components/theme-provider"
@@ -138,17 +139,10 @@ function PhoneMenu() {
 function Header() {
   return (
     <>
-      <Link href="/docs/components" className="home-announce">
+      {/* The newest changelog entry, so the bar updates with each release. */}
+      <Link href="/docs/changelog" className="home-announce">
         <span className="home-announce__tag">New</span>
-        <span className="home-announce__text">
-          <span className="hidden sm:inline">
-            {count("Components")} components, {count("Illustrations")} illustrations and{" "}
-            {count("Motion")} motion effects, all open source ↗
-          </span>
-          <span className="sm:hidden">
-            {count("Components")} components · {count("Illustrations")} illustrations · open source ↗
-          </span>
-        </span>
+        <span className="home-announce__text">{changelog[0].title} ↗</span>
       </Link>
       <header className="home-header">
         <div className="home-header__bar">
@@ -991,6 +985,7 @@ function Footer() {
     ["/docs/components", "Components"],
     ["/docs/illustrations", "Illustrations"],
     ["/docs/using-with-ai", "Using with AI"],
+    ["/docs/changelog", "Changelog"],
   ] as const
   return (
     <footer className="home-footer">
