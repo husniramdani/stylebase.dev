@@ -490,6 +490,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "text-reveal",
+      "type": "registry:ui",
+      "title": "Text Reveal",
+      "description": "Text that arrives word by word or letter by letter – each piece rises out of a soft blur as it scrolls into view.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/text-reveal/TextReveal.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/text-reveal/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
