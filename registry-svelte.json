@@ -4,6 +4,54 @@
   "homepage": "https://stylebase.dev",
   "items": [
     {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "A real checkbox with a label and a second line, a some-of-them state for Select all, an error and a card row – the check draws itself.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/checkbox/checkbox.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/checkbox/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "On or off for things that apply right away – label and second line, at the start or across a settings row, a thumb that stretches as you press it.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/switch/switch.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/switch/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented Control",
+      "description": "Switch between two to six options – a raised pill or underline that glides, stretches a little and can be dragged across, with icons, counts and badges.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/segmented-control/segmented-control.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/segmented-control/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
@@ -15,6 +63,110 @@
         },
         {
           "path": "registry/stylebase-svelte/ui/button/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "reaction-bar",
+      "type": "registry:ui",
+      "title": "Reaction Bar",
+      "description": "Like, comment, repost and share in one pill – icons pop and fill, counts roll in digit by digit.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/reaction-bar/reaction-bar.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/reaction-bar/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "A person's picture or initials on a soft color of their own – rounded squares for workspaces, an agent's pixel mark that twinkles while it works, a status dot and a group that overlaps and ends in +N.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/avatar/avatar.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/avatar/avatar-group.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/avatar/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "icon-button",
+      "type": "registry:ui",
+      "title": "Icon Button",
+      "description": "A square button that is only an icon – ghost, outlined or solid, two sizes, a pressed state for toggles and its label as the tooltip.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/icon-button/icon-button.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/icon-button/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small status label that carries the color – six soft tones, a leading dot or icon, a live dot that pulses while something runs and a round count up to 99+.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/badge/badge.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/badge/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Gray shapes in the exact size of the content they stand in for – a soft sheen sweeping across all of them in step, a Loading wrapper that tells screen readers and fades in late, so fast loads never flash.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/skeleton/skeleton.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/skeleton/loading.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/skeleton/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "A small turning arc for work that runs right now – a faint ring in the text color, any size, inside a button or a status row, announced only when it has a label.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/spinner/spinner.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/spinner/index.ts",
           "type": "registry:ui"
         }
       ]

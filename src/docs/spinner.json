@@ -47,12 +47,26 @@
       {
        "p": [
         "Add Spinner with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Spinner with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -66,7 +80,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { Spinner } from \"@/components/ui/spinner\";\n\nexport function ConnectButton({ busy, onConnect }: { busy: boolean; onConnect: () => void }) {\n  return (\n    <button type=\"button\" aria-disabled={busy || undefined} onClick={() => !busy && onConnect()}>\n      {busy ? <Spinner /> : <PlugIcon />}\n      {busy ? \"Connecting\" : \"Connect GitHub\"}\n    </button>\n  );\n}\n\n// On its own, without words next to it: give it a label\n<Spinner size={12} label=\"Checking domain\" />"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { Spinner } from \"$lib/components/ui/spinner/index.js\";\n\n  let { busy, onConnect }: { busy: boolean; onConnect: () => void } = $props();\n</script>\n\n<button type=\"button\" aria-disabled={busy || undefined} onclick={() => !busy && onConnect()}>\n  {#if busy}<Spinner />{:else}<PlugIcon />{/if}\n  {busy ? \"Connecting\" : \"Connect GitHub\"}\n</button>\n\n<!-- On its own, without words next to it: give it a label -->\n<Spinner size={12} label=\"Checking domain\" />"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -166,7 +188,122 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "14",
+            "muted": true
+           }
+          ],
+          [
+           "Width and height in px"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Announced as a status (role=\"status\" with aria-label). Leave it out when text next to it already says what happens – then it is hidden from screen readers"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra classes – color it with color, it draws in currentColor"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:ref"
+           }
+          ],
+          [
+           {
+            "code": "SVGSVGElement | null",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The <svg> element"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...svg props"
+           }
+          ],
+          [
+           {
+            "code": "SVGAttributes<SVGSVGElement>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "style, data-*, event handlers – everything goes to the <svg>"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

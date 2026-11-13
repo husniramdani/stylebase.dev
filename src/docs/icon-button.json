@@ -47,12 +47,26 @@
       {
        "p": [
         "Add Icon Button with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Icon Button with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19, Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5, Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -66,7 +80,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { useState } from \"react\";\nimport { FilterHorizontalIcon, PinIcon, PlusSignIcon } from \"@hugeicons/core-free-icons\";\nimport { IconButton } from \"@/components/ui/icon-button\";\n\nexport function RunsToolbar({ onNew }: { onNew: () => void }) {\n  const [pinned, setPinned] = useState(false);\n\n  return (\n    <div style={{ display: \"flex\", gap: 6 }}>\n      <IconButton variant=\"secondary\" icon={FilterHorizontalIcon} label=\"Filter\" />\n      <IconButton\n        variant=\"secondary\"\n        icon={PinIcon}\n        label=\"Pinned runs only\"\n        pressed={pinned}\n        onClick={() => setPinned((p) => !p)}\n      />\n      <IconButton variant=\"primary\" icon={PlusSignIcon} label=\"New run\" onClick={onNew} />\n    </div>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { FilterHorizontalIcon, PinIcon, PlusSignIcon } from \"@hugeicons/core-free-icons\";\n  import { IconButton } from \"$lib/components/ui/icon-button/index.js\";\n\n  let { onNew }: { onNew: () => void } = $props();\n  let pinned = $state(false);\n</script>\n\n<div style=\"display: flex; gap: 6px\">\n  <IconButton variant=\"secondary\" icon={FilterHorizontalIcon} label=\"Filter\" />\n  <IconButton\n    variant=\"secondary\"\n    icon={PinIcon}\n    label=\"Pinned runs only\"\n    pressed={pinned}\n    onclick={() => (pinned = !pinned)}\n  />\n  <IconButton variant=\"primary\" icon={PlusSignIcon} label=\"New run\" onclick={onNew} />\n</div>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -78,7 +100,16 @@
         "title": "With your own SVG",
         "file": "example.tsx",
         "code": "<IconButton\n  label=\"Close\"\n  icon={\n    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth={1.9} strokeLinecap=\"round\">\n      <path d=\"M6 6l12 12M18 6L6 18\" />\n    </svg>\n  }\n/>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "With your own SVG",
+        "file": "example.svelte",
+        "code": "{#snippet close()}\n  <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\">\n    <path d=\"M6 6l12 12M18 6L6 18\" />\n  </svg>\n{/snippet}\n\n<IconButton label=\"Close\" icon={close} />"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -241,7 +272,185 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "icon"
+           }
+          ],
+          [
+           {
+            "code": "Snippet | HugeIcon",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The glyph – a snippet with an inline SVG or image, or a Hugeicons icon object, which is drawn inline at a 1.9 stroke. It takes the button's color"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Required. What it does – the accessible name (aria-label) and the tooltip"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "variant"
+           }
+          ],
+          [
+           {
+            "code": "\"ghost\" | \"secondary\" | \"primary\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"ghost\"",
+            "muted": true
+           }
+          ],
+          [
+           "ghost: just the icon, a soft wash on hover · secondary: white with a hairline shadow, for toolbars · primary: a dark chip"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "\"sm\" | \"md\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"md\"",
+            "muted": true
+           }
+          ],
+          [
+           "24 × 24 with a 14px icon, or 28 × 28 with a 15px icon"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "pressed"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Makes it a toggle: sets aria-pressed and keeps a gray fill while true. Leave it out for a plain button"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "label",
+            "muted": true
+           }
+          ],
+          [
+           "The tooltip; pass \"\" to leave it out, e.g. when a custom tooltip wraps the button"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:ref"
+           }
+          ],
+          [
+           {
+            "code": "HTMLButtonElement | null",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The underlying button element, for focus or measuring"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...button props"
+           }
+          ],
+          [
+           {
+            "code": "HTMLButtonAttributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "onclick, disabled, type, aria-expanded and the rest go to the real <button>"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

@@ -38,12 +38,26 @@
       {
        "p": [
         "Add Reaction Bar with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Reaction Bar with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -57,7 +71,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { ReactionBar } from \"@/components/ui/reaction-bar\";\n\nexport function PostActions({ post }) {\n  return (\n    <ReactionBar\n      reactions={{ like: { count: post.likes, active: post.liked }, comment: { count: post.comments } }}\n      onReact={(key, state) => api.react(post.id, key, state.active)}\n    />\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { ReactionBar } from \"$lib/components/ui/reaction-bar/index.js\";\n\n  let { post } = $props();\n</script>\n\n<ReactionBar\n  reactions={{ like: { count: post.likes, active: post.liked }, comment: { count: post.comments } }}\n  onReact={(key, state) => api.react(post.id, key, state.active)}\n/>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -157,7 +179,100 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "reactions"
+           }
+          ],
+          [
+           {
+            "code": "Partial<Record<ReactionKey, { count; active? }>>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Starting count and pressed state per action"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onReact"
+           }
+          ],
+          [
+           {
+            "code": "(key, state) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called after a toggle with the new count and state"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "actions"
+           }
+          ],
+          [
+           {
+            "code": "ReactionKey[]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "[\"like\", \"comment\", \"repost\", \"share\"]",
+            "muted": true
+           }
+          ],
+          [
+           "Which actions to show, in order"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the row"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },
