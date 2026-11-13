@@ -50,12 +50,26 @@
       {
        "p": [
         "Add Popover with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Popover with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -69,7 +83,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { useState } from \"react\";\nimport { Popover } from \"@/components/ui/popover\";\n\nexport function InviteButton({ onInvite }: { onInvite: (email: string) => void }) {\n  const [open, setOpen] = useState(false);\n  const [email, setEmail] = useState(\"\");\n\n  return (\n    // The Popover attaches to its parent – wrap the trigger and the Popover in one element\n    <span style={{ display: \"inline-flex\" }}>\n      <button type=\"button\" aria-haspopup=\"dialog\" aria-expanded={open} onClick={() => setOpen((o) => !o)}>\n        Invite members\n      </button>\n      <Popover open={open} onClose={() => setOpen(false)} align=\"end\" width={300} title=\"Invite to the workspace\" description=\"They get an email with a link to join.\">\n        <form\n          onSubmit={(e) => {\n            e.preventDefault();\n            onInvite(email);\n            setOpen(false);\n          }}\n        >\n          <input type=\"email\" value={email} onChange={(e) => setEmail(e.target.value)} placeholder=\"name@company.com\" aria-label=\"Email address\" />\n          <button type=\"submit\">Send invite</button>\n        </form>\n      </Popover>\n    </span>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nimport { Popover } from \"@/components/ui/popover\"\n\nconst emit = defineEmits<{ invite: [email: string] }>()\nconst open = ref(false)\nconst email = ref(\"\")\n\nfunction send() {\n  emit(\"invite\", email.value)\n  open.value = false\n}\n</script>\n\n<template>\n  <!-- The Popover attaches to its parent – wrap the trigger and the Popover in one element -->\n  <span style=\"display: inline-flex\">\n    <button type=\"button\" aria-haspopup=\"dialog\" :aria-expanded=\"open\" @click=\"open = !open\">\n      Invite members\n    </button>\n    <Popover\n      v-model:open=\"open\"\n      align=\"end\"\n      :width=\"300\"\n      title=\"Invite to the workspace\"\n      description=\"They get an email with a link to join.\"\n    >\n      <form @submit.prevent=\"send\">\n        <input v-model=\"email\" type=\"email\" placeholder=\"name@company.com\" aria-label=\"Email address\" />\n        <button type=\"submit\">Send invite</button>\n      </form>\n    </Popover>\n  </span>\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -355,7 +377,324 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "open"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shows it – the Popover is always controlled; bind it with v-model:open or pair it with @close"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@close"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Emitted on a press outside, Escape, or when the focus leaves trigger and popover – set open to false here (v-model:open does it for you)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "side"
+           }
+          ],
+          [
+           {
+            "code": "\"bottom\" | \"top\" | \"right\" | \"left\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"bottom\"",
+            "muted": true
+           }
+          ],
+          [
+           "Where it opens; flips to the other side when that has more room, and goes under or above when there is no room beside it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "align"
+           }
+          ],
+          [
+           {
+            "code": "\"start\" | \"center\" | \"end\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"start\"",
+            "muted": true
+           }
+          ],
+          [
+           "Which edges line up – left/right above or below, top/bottom beside it; switches when it would stick out"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "offset"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "6",
+            "muted": true
+           }
+          ],
+          [
+           "Gap to the trigger in px"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "anchor"
+           }
+          ],
+          [
+           {
+            "code": "HTMLElement | (() => HTMLElement | null)",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "What it attaches to – an element, or a function that returns one (e.g. () => button.value); by default its parent element. The trigger (focused again on close) is the anchor itself or its first control"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A heading at the top – also the popover's accessible name. Or the #title slot"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "description"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet line under the title, read out with it. Or the #description slot"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "#default"
+           }
+          ],
+          [
+           {
+            "code": "slot",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The content"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "width"
+           }
+          ],
+          [
+           {
+            "code": "number | string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The card's width; by default it fits its content (never wider than the window)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "focusOnOpen"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Moves the focus to the first control inside when it opens, or onto the card when there is none"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "unstyled"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Only the placing, flipping and closing – no card, padding or type of its own, so your className draws it (e.g. a menu or a card you already have)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "role"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"dialog\"",
+            "muted": true
+           }
+          ],
+          [
+           "A non-modal dialog by default"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...attrs"
+           }
+          ],
+          [
+           {
+            "code": "div attributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "class, style, aria-label, id … go to the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "el"
+           }
+          ],
+          [
+           {
+            "code": "exposed",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The card element, through a template ref"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },
