@@ -134,6 +134,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "text-field",
+      "type": "registry:ui",
+      "title": "Text Field",
+      "description": "One input for every form – label, hint and error in place, prefix and suffix, clear, show-password and copy buttons, a character count.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/text-field/TextField.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/text-field/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

@@ -44,12 +44,26 @@
       {
        "p": [
         "Add Text Field with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Text Field with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -63,7 +77,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { useState } from \"react\";\nimport { TextField } from \"@/components/ui/text-field\";\n\nexport function WorkspaceForm() {\n  const [slug, setSlug] = useState(\"\");\n  const valid = /^[a-z0-9-]*$/.test(slug);\n\n  return (\n    <form className=\"grid gap-4\">\n      <TextField label=\"Workspace name\" name=\"name\" maxLength={32} counter clearable required />\n      <TextField\n        label=\"Workspace URL\"\n        prefix=\"acme.app/\"\n        value={slug}\n        onChange={(e) => setSlug(e.target.value)}\n        hint=\"Lowercase letters, numbers and dashes.\"\n        error={valid ? undefined : \"Only lowercase letters, numbers and dashes.\"}\n      />\n      <TextField label=\"Password\" type=\"password\" name=\"password\" autoComplete=\"new-password\" />\n      <TextField label=\"API key\" value={apiKey} readOnly copyable />\n    </form>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { computed, ref } from \"vue\"\nimport { TextField } from \"@/components/ui/text-field\"\n\ndefineProps<{ apiKey: string }>()\nconst slug = ref(\"\")\nconst valid = computed(() => /^[a-z0-9-]*$/.test(slug.value))\n</script>\n\n<template>\n  <form class=\"grid gap-4\">\n    <TextField label=\"Workspace name\" name=\"name\" :maxlength=\"32\" counter clearable required />\n    <TextField\n      v-model=\"slug\"\n      label=\"Workspace URL\"\n      prefix=\"acme.app/\"\n      hint=\"Lowercase letters, numbers and dashes.\"\n      :error=\"valid ? undefined : 'Only lowercase letters, numbers and dashes.'\"\n    />\n    <TextField label=\"Password\" type=\"password\" name=\"password\" autocomplete=\"new-password\" />\n    <TextField label=\"API key\" :model-value=\"apiKey\" readonly copyable />\n  </form>\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -387,7 +409,362 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "v-model"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The text. Leave it unbound and set defaultValue for a field that keeps its own text and follows form.reset()"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown above the field; clicking it focuses the input. Or the #label slot"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hint"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet line under the field – the error takes its place while there is one"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error"
+           }
+          ],
+          [
+           {
+            "code": "string | boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Marks the field invalid (red edge, aria-invalid); a string shows where the hint was"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "prefix"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Text inside the field before the value – e.g. \"https://\". The #prefix slot takes a 16px icon"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "suffix"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Text after the value – e.g. \".acme.app\", \"USD\" or \"%\". Or the #suffix slot"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "\"sm\" | \"md\" | \"lg\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"md\"",
+            "muted": true
+           }
+          ],
+          [
+           "28 · 32 · 36px high; taller on touch screens"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "optional"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Adds \"Optional\" next to the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "clearable"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A small × (and Esc) that empties the field while it has a value; v-model and @input update as if the user had deleted the text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "copyable"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A copy button that turns into a green check – pair it with readonly for keys, links and IDs"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "counter"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Shows \"12/40\" under the field, red once a prefilled value is over the limit; needs maxlength"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "type"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"text\"",
+            "muted": true
+           }
+          ],
+          [
+           "Any input type – \"password\" adds a show/hide button, \"search\" drops the browser's own ×"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@clear"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called after the × emptied the field"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "input-class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the input itself, e.g. a monospace font"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the wrapper"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...attrs"
+           }
+          ],
+          [
+           {
+            "code": "input attributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "name, placeholder, required, disabled, readonly, maxlength, autocomplete, @input – everything else goes to the input"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "focus()"
+           }
+          ],
+          [
+           {
+            "code": "exposed",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Focuses the input through a template ref"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },
