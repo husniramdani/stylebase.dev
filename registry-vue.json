@@ -390,6 +390,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "email-draft",
+      "type": "registry:ui",
+      "title": "Email Draft",
+      "description": "Agent-written email for review – switch recipient and tone, edit inline, remove the attachment, send or discard with undo.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/email-draft/EmailDraft.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/email-draft/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
