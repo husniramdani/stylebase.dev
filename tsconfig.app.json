@@ -27,5 +27,7 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "registry", "registry.json"]
+  "include": ["src", "registry", "registry.json"],
+  // The Vue files are checked by vue-tsc with tsconfig.vue.json
+  "exclude": ["registry/stylebase-vue", "src/demos/vue"]
 }

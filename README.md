@@ -29,12 +29,14 @@ The tokens are defined in `registry.json` (the `style` item) and mirrored in `sr
 ```bash
 pnpm install
 pnpm dev               # site at http://localhost:5173: home page at /, docs under /docs
-pnpm registry:build    # writes public/r/*.json
+pnpm registry:build    # writes public/r/*.json (React) and public/r/vue/*.json (Vue)
 pnpm build             # registry:build + typecheck + vite build into dist/ (what deploys run)
 pnpm preview           # serve dist/
 ```
 
 Add a component: put its file in `registry/stylebase/ui/<name>.tsx` and add it to `registry.json`. Its docs page reads the copy from `src/docs/<name>.json` and the preview from `src/demos/<name>.tsx`; add a page in `src/pages/` and list it in `src/routes.ts` with a path under `/docs`, such as `/docs/components/<name>`. Old root paths such as `/components/<name>` redirect to `/docs` in `vercel.json` and in the app.
+
+Add a Vue version: put it in `registry/stylebase-vue/ui/<name>/` (`<Name>.vue` plus `index.ts`), list it in `registry-vue.json`, and add its demo as `src/demos/vue/<name>.vue`. Leave its `<style>` block empty and run `pnpm sync-css`: it copies the CSS from the React file, which stays the source of truth, and `pnpm lint` fails when a copy drifts. In `src/docs/<name>.json`, a block with `"framework": "react"` or `"vue"` shows only for that framework.
 
 ## Use in a project
 
@@ -47,6 +49,13 @@ pnpm dlx shadcn@latest registry add @stylebase=https://stylebase.dev/r/{name}.js
 
 # 3. Add components
 pnpm dlx shadcn@latest add @stylebase/button @stylebase/text-field @stylebase/fonts
+```
+
+In a Vue project, add `"@stylebase": "https://stylebase.dev/r/vue/{name}.json"` under `registries` in `components.json`, then:
+
+```bash
+pnpm dlx shadcn-vue@latest add @stylebase/style
+pnpm dlx shadcn-vue@latest add @stylebase/button @stylebase/badge
 ```
 
 ## Author

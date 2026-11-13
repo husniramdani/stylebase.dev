@@ -1,6 +1,6 @@
 import { CodeBlock, Page, Prose, Section } from "@/components/docs"
 import { FrameworkPicker } from "@/components/framework-picker"
-import { ports } from "@/frameworks"
+import { ports, useFramework } from "@/frameworks"
 
 const steps = [
   {
@@ -28,27 +28,68 @@ const steps = [
   },
 ]
 
+// Vue: shadcn-vue has no `registry add`, so step 2 is one line in components.json
+const vueSteps = [
+  {
+    title: "Add the registry",
+    description: (
+      <>
+        Add <code>@stylebase</code> under <code>registries</code> in your{" "}
+        <code>components.json</code>. Run <code>shadcn-vue init</code> first if
+        you don't have one. Keep <code>{"{name}"}</code> as written: the CLI
+        fills it in with each item's name.
+      </>
+    ),
+    command: `"registries": { "@stylebase": "https://stylebase.dev/r/vue/{name}.json" }`,
+  },
+  {
+    title: "Add the style",
+    description:
+      "Writes the Stylebase tokens into your CSS: Inter, Geist Mono, colors, radius and shadows.",
+    command: "pnpm dlx shadcn-vue@latest add @stylebase/style",
+  },
+  {
+    title: "Add components",
+    description:
+      "Install any item by name. Several names in one command work too.",
+    command:
+      "pnpm dlx shadcn-vue@latest add @stylebase/button @stylebase/badge",
+  },
+]
+
 export default function InstallationPage() {
+  const vue = useFramework() === "vue"
+  const shown = vue ? vueSteps : steps
+  const cli = vue ? "shadcn-vue" : "shadcn"
   return (
     <Page
       title="Installation"
-      description="Three commands take a React and Tailwind v4 project to its first Stylebase component."
+      description={`Three steps take a ${vue ? "Vue" : "React"} and Tailwind v4 project to its first Stylebase component.`}
     >
       <FrameworkPicker has={(id) => id === "react" || Boolean(ports[id])} />
       <Section title="Before you start">
         <Prose>
-          <p>
-            You need a React project with Tailwind CSS v4 and an <code>@/</code>{" "}
-            import alias, such as a Vite, Next.js, React Router or TanStack
-            Start app. If you don't have one yet, <code>shadcn init</code> can
-            create it for you.
-          </p>
+          {vue ? (
+            <p>
+              You need a Vue 3.5 project with Tailwind CSS v4 and an{" "}
+              <code>@/</code> import alias, such as a Vite or Nuxt app. If you
+              don't have one yet, <code>shadcn-vue init</code> can create it
+              for you.
+            </p>
+          ) : (
+            <p>
+              You need a React project with Tailwind CSS v4 and an{" "}
+              <code>@/</code> import alias, such as a Vite, Next.js, React
+              Router or TanStack Start app. If you don't have one yet,{" "}
+              <code>shadcn init</code> can create it for you.
+            </p>
+          )}
         </Prose>
       </Section>
 
       <Section title="Steps">
         <ol className="flex flex-col gap-5">
-          {steps.map((step, index) => (
+          {shown.map((step, index) => (
             <li key={step.title} className="flex gap-3">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-subtle text-xs font-medium tabular-nums">
                 {index + 1}
@@ -70,8 +111,9 @@ export default function InstallationPage() {
       <Section title="Use a component">
         <Prose>
           <p>
-            Components land in <code>components/ui/</code>. Import them like any
-            other file in your project:
+            Components land in <code>components/ui/</code>
+            {vue ? ", one folder each" : ""}. Import them like any other file
+            in your project:
           </p>
         </Prose>
         <CodeBlock>{`import { Button } from "@/components/ui/button"`}</CodeBlock>
@@ -85,7 +127,7 @@ export default function InstallationPage() {
             Pixel as <code>font-pixel</code>.
           </p>
         </Prose>
-        <CodeBlock>pnpm dlx shadcn@latest add @stylebase/fonts</CodeBlock>
+        <CodeBlock>{`pnpm dlx ${cli}@latest add @stylebase/fonts`}</CodeBlock>
       </Section>
 
       <Section title="Other package managers">
@@ -102,13 +144,13 @@ export default function InstallationPage() {
         <Prose>
           <ul>
             <li>
-              <strong>Unknown registry @stylebase.</strong> Step 2 didn't run in
-              this project. Check that <code>components.json</code> has a{" "}
+              <strong>Unknown registry @stylebase.</strong> The registry step
+              didn't run in this project. Check that <code>components.json</code> has a{" "}
               <code>registries</code> entry for <code>@stylebase</code>.
             </li>
             <li>
               <strong>Components look unstyled.</strong> The style didn't reach
-              your CSS. Run step 1 again, or check that your main CSS file is
+              your CSS. Run the {vue ? "style" : "first"} step again, or check that your main CSS file is
               the one named in <code>components.json</code>.
             </li>
             <li>

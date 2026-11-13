@@ -47,12 +47,26 @@
       {
        "p": [
         "Add Skeleton with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Skeleton with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -66,7 +80,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { Loading, Skeleton } from \"@/components/ui/skeleton\";\n\nexport function RunList({ runs }: { runs?: Run[] }) {\n  // Loading gets the list's own class, so its rows sit in the same layout\n  if (!runs)\n    return (\n      <Loading label=\"Loading runs\" className=\"run-list\">\n        {[212, 164, 176].map((w, i) => (\n          <div key={i} className=\"run-row\">\n            <Skeleton width={16} height={16} radius={4} />\n            {/* line: as tall as the 20px text line, the 10px bar centered in it */}\n            <span className=\"run-row__title\">\n              <Skeleton line width={w} height={10} />\n            </span>\n          </div>\n        ))}\n      </Loading>\n    );\n\n  return (\n    <div className=\"run-list\">\n      {runs.map((r) => (\n        <div key={r.id} className=\"run-row\">\n          <AgentMark id={r.agent} />\n          <span className=\"run-row__title\">{r.title}</span>\n        </div>\n      ))}\n    </div>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { Loading, Skeleton } from \"@/components/ui/skeleton\"\n\ndefineProps<{ runs?: Run[] }>()\n</script>\n\n<template>\n  <!-- Loading gets the list's own class, so its rows sit in the same layout -->\n  <Loading v-if=\"!runs\" label=\"Loading runs\" class=\"run-list\">\n    <div v-for=\"w in [212, 164, 176]\" :key=\"w\" class=\"run-row\">\n      <Skeleton :width=\"16\" :height=\"16\" :radius=\"4\" />\n      <!-- line: as tall as the 20px text line, the 10px bar centered in it -->\n      <span class=\"run-row__title\">\n        <Skeleton line :width=\"w\" :height=\"10\" />\n      </span>\n    </div>\n  </Loading>\n\n  <div v-else class=\"run-list\">\n    <div v-for=\"r in runs\" :key=\"r.id\" class=\"run-row\">\n      <AgentMark :id=\"r.agent\" />\n      <span class=\"run-row__title\">{{ r.title }}</span>\n    </div>\n  </div>\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -251,7 +273,191 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "Skeleton · width"
+           }
+          ],
+          [
+           {
+            "code": "number | string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"100%\"",
+            "muted": true
+           }
+          ],
+          [
+           "px or any CSS length; never wider than its parent"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Skeleton · height"
+           }
+          ],
+          [
+           {
+            "code": "number | string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "12",
+            "muted": true
+           }
+          ],
+          [
+           "The shape's own height"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Skeleton · radius"
+           }
+          ],
+          [
+           {
+            "code": "number | string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "6px (--sb-radius-sm)",
+            "muted": true
+           }
+          ],
+          [
+           "Corner radius – \"50%\" for an avatar"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Skeleton · line"
+           }
+          ],
+          [
+           {
+            "code": "boolean | number | string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Puts the shape in a box as tall as the text line it replaces (true = 1lh, or a length) and centers it there – the row keeps its height when the words land"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Skeleton · ...attrs"
+           }
+          ],
+          [
+           {
+            "code": "span attributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "class, style, data-* – with line they go to the line box"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Loading · label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Loading\"",
+            "muted": true
+           }
+          ],
+          [
+           "What loads, for screen readers – \"Loading runs\""
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Loading · class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The real layout's class, so the grid or list is the same one the data fills"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Loading · ...attrs"
+           }
+          ],
+          [
+           {
+            "code": "div attributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "style, data-* – everything goes to the wrapper"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
+      },
+      {
+       "p": [
+        "Import both from @/components/ui/skeleton: Skeleton.vue holds the styles for both and loads with the folder's index.ts."
+       ],
+       "framework": "vue"
       }
      ]
     },

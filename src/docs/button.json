@@ -41,12 +41,26 @@
       {
        "p": [
         "Add Button with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Button with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -60,7 +74,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { Button } from \"@/components/ui/button\";\n\nexport function Actions() {\n  return (\n    <>\n      <Button variant=\"ghost\">Cancel</Button>\n      <Button>Save changes</Button>\n    </>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { Button } from \"@/components/ui/button\"\n</script>\n\n<template>\n  <Button variant=\"ghost\">Cancel</Button>\n  <Button>Save changes</Button>\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -72,21 +94,48 @@
         "title": "Destructive",
         "file": "example.tsx",
         "code": "<Button variant=\"destructive\" icon={<TrashIcon />} onClick={remove}>\n  Delete\n</Button>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Destructive",
+        "file": "example.vue",
+        "code": "<Button variant=\"destructive\" @click=\"remove\">\n  <template #icon><TrashIcon /></template>\n  Delete\n</Button>"
+       },
+       "framework": "vue"
       },
       {
        "example": {
         "title": "Loading",
         "file": "example.tsx",
         "code": "<Button variant=\"secondary\" loading={isSaving} onClick={save}>\n  Request approval\n</Button>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Loading",
+        "file": "example.vue",
+        "code": "<Button variant=\"secondary\" :loading=\"isSaving\" @click=\"save\">\n  Request approval\n</Button>"
+       },
+       "framework": "vue"
       },
       {
        "example": {
         "title": "With icons",
         "file": "example.tsx",
         "code": "<Button iconRight={<ArrowUpIcon />}>Send</Button>\n<Button variant=\"ghost\" size=\"sm\" icon={<PlusIcon />} aria-label=\"Add\" />"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "With icons",
+        "file": "example.vue",
+        "code": "<Button>\n  Send\n  <template #icon-right><ArrowUpIcon /></template>\n</Button>\n<Button variant=\"ghost\" size=\"sm\" aria-label=\"Add\">\n  <template #icon><PlusIcon /></template>\n</Button>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -230,7 +279,204 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "variant"
+           }
+          ],
+          [
+           {
+            "code": "\"primary\" | \"secondary\" | \"ghost\" | \"destructive\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"primary\"",
+            "muted": true
+           }
+          ],
+          [
+           "A dark chip, white with a hairline shadow, text only, or a light red fill for deleting"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "\"sm\" | \"md\" | \"lg\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"md\"",
+            "muted": true
+           }
+          ],
+          [
+           "24, 28 or 32px high – 32, 34 or 36px on touch screens"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "loading"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Swaps the left icon for a spinner, shimmers the label, sets aria-busy and ignores clicks"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "type"
+           }
+          ],
+          [
+           {
+            "code": "\"button\" | \"submit\" | \"reset\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"button\"",
+            "muted": true
+           }
+          ],
+          [
+           "The native button type – \"button\" unless you set it, so it never submits a form by accident"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "#default"
+           }
+          ],
+          [
+           {
+            "code": "slot",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The label; plain text also gets the loading shimmer and the full text on hover when cut short"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "#icon"
+           }
+          ],
+          [
+           {
+            "code": "slot",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Icon before the label; without a label the button becomes square"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "#icon-right"
+           }
+          ],
+          [
+           {
+            "code": "slot",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Icon after the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@click"
+           }
+          ],
+          [
+           {
+            "code": "(event: MouseEvent) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Not emitted while loading"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...attrs"
+           }
+          ],
+          [
+           {
+            "code": "button attributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Everything a native button takes, including disabled, aria-label and class"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },

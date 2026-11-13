@@ -47,12 +47,26 @@
       {
        "p": [
         "Add Spinner with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Spinner with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -66,7 +80,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { Spinner } from \"@/components/ui/spinner\";\n\nexport function ConnectButton({ busy, onConnect }: { busy: boolean; onConnect: () => void }) {\n  return (\n    <button type=\"button\" aria-disabled={busy || undefined} onClick={() => !busy && onConnect()}>\n      {busy ? <Spinner /> : <PlugIcon />}\n      {busy ? \"Connecting\" : \"Connect GitHub\"}\n    </button>\n  );\n}\n\n// On its own, without words next to it: give it a label\n<Spinner size={12} label=\"Checking domain\" />"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { Spinner } from \"@/components/ui/spinner\"\n\ndefineProps<{ busy: boolean }>()\nconst emit = defineEmits<{ connect: [] }>()\n</script>\n\n<template>\n  <button type=\"button\" :aria-disabled=\"busy || undefined\" @click=\"!busy && emit('connect')\">\n    <Spinner v-if=\"busy\" />\n    <PlugIcon v-else />\n    {{ busy ? \"Connecting\" : \"Connect GitHub\" }}\n  </button>\n\n  <!-- On its own, without words next to it: give it a label -->\n  <Spinner :size=\"12\" label=\"Checking domain\" />\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -166,7 +188,100 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "14",
+            "muted": true
+           }
+          ],
+          [
+           "Width and height in px"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Announced as a status (role=\"status\" with aria-label). Leave it out when text next to it already says what happens – then it is hidden from screen readers"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra classes – color it with color, it draws in currentColor"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...attrs"
+           }
+          ],
+          [
+           {
+            "code": "svg attributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "style, data-* – everything goes to the <svg>"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },

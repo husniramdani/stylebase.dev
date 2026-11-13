@@ -53,12 +53,26 @@
       {
        "p": [
         "Add Badge with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Badge with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19, Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5. Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon; any other icon goes in the #icon slot."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -72,7 +86,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { Badge } from \"@/components/ui/badge\";\n\ntype Run = { id: string; title: string; status: \"running\" | \"waiting\" | \"done\" | \"failed\" | \"queued\" };\n\nconst STATUS = {\n  running: <Badge tone=\"info\" live>Running</Badge>,\n  waiting: <Badge tone=\"warning\" dot>Needs you</Badge>,\n  done: <Badge tone=\"success\">Done</Badge>,\n  failed: <Badge tone=\"danger\">Failed</Badge>,\n  queued: <Badge>Queued</Badge>,\n};\n\nexport function RunRow({ run }: { run: Run }) {\n  return (\n    <div style={{ display: \"flex\", alignItems: \"center\", gap: 12 }}>\n      <span style={{ flex: 1, minWidth: 0 }}>{run.title}</span>\n      {STATUS[run.status]}\n    </div>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { computed } from \"vue\"\nimport { Badge, type BadgeTone } from \"@/components/ui/badge\"\n\ntype Run = { id: string; title: string; status: \"running\" | \"waiting\" | \"done\" | \"failed\" | \"queued\" }\n\nconst STATUS: Record<Run[\"status\"], { label: string; tone?: BadgeTone; live?: boolean; dot?: boolean }> = {\n  running: { label: \"Running\", tone: \"info\", live: true },\n  waiting: { label: \"Needs you\", tone: \"warning\", dot: true },\n  done: { label: \"Done\", tone: \"success\" },\n  failed: { label: \"Failed\", tone: \"danger\" },\n  queued: { label: \"Queued\" },\n}\n\nconst props = defineProps<{ run: Run }>()\nconst status = computed(() => STATUS[props.run.status])\n</script>\n\n<template>\n  <div style=\"display: flex; align-items: center; gap: 12px\">\n    <span style=\"flex: 1; min-width: 0\">{{ run.title }}</span>\n    <Badge :tone=\"status.tone\" :live=\"status.live\" :dot=\"status.dot\">{{ status.label }}</Badge>\n  </div>\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -84,14 +106,32 @@
         "title": "Count",
         "file": "example.tsx",
         "code": "<span>Needs you <Badge tone=\"warning\" count={waiting} aria-label={`${waiting} waiting`} /></span>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Count",
+        "file": "example.vue",
+        "code": "<span>Needs you <Badge tone=\"warning\" :count=\"waiting\" :aria-label=\"`${waiting} waiting`\" /></span>"
+       },
+       "framework": "vue"
       },
       {
        "example": {
         "title": "With an icon",
         "file": "example.tsx",
         "code": "import { Clock01Icon } from \"@hugeicons/core-free-icons\";\n\n<Badge icon={Clock01Icon}>Scheduled</Badge>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "With an icon",
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { Clock01Icon } from \"@hugeicons/core-free-icons\"\n</script>\n\n<template>\n  <Badge :icon=\"Clock01Icon\">Scheduled</Badge>\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -292,7 +332,220 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "#default"
+           }
+          ],
+          [
+           {
+            "code": "slot",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The text – one or two words. Long text ends in … at the badge's max-width (100% of its container)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "tone"
+           }
+          ],
+          [
+           {
+            "code": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"purple\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"neutral\"",
+            "muted": true
+           }
+          ],
+          [
+           "neutral: gray · info: blue, running · success: green, done · warning: orange, needs you · danger: red, failed · purple: a kind, like Beta. A soft tint with text in the same color"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "\"sm\" | \"md\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"sm\"",
+            "muted": true
+           }
+          ],
+          [
+           "18px high with 11px text, or 20px with 12px"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "dot"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A small dot in the tone's color before the text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "live"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The dot pulses softly – for running, live and recording. Implies dot"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "icon"
+           }
+          ],
+          [
+           {
+            "code": "HugeIcon",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A Hugeicons icon object before the text, drawn inline. Takes the badge's color"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "#icon"
+           }
+          ],
+          [
+           {
+            "code": "slot",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Any other icon before the text, e.g. an inline SVG"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "count"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Makes it a round count: the number instead of the text, formatted for the reader's locale, never below 0. A badge with no text, count, dot or icon (e.g. :count=\"NaN\") renders nothing"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "max"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "99",
+            "muted": true
+           }
+          ],
+          [
+           "Above it a count reads max+, e.g. 99+"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...attrs"
+           }
+          ],
+          [
+           {
+            "code": "span attributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "class, title, aria-label, dir and the rest go to the <span>"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },

@@ -33,8 +33,14 @@ type Target = {
   wrap: (css: string) => string
 }
 
-// Each port adds its folders here
-const targets: Target[] = []
+const targets: Target[] = [
+  {
+    ui: "registry/stylebase-vue/ui",
+    demos: "src/demos/vue",
+    ext: ".vue",
+    wrap: (css) => css,
+  },
+]
 
 const pairs: [string, string, Target][] = []
 for (const target of targets) {
