@@ -21,6 +21,8 @@ const shared = ["style", "fonts"].map((name) => {
         ...rest,
         description:
           "The Stylebase design system for Vue: neutral ink, hairline borders, soft status colors and 7px controls, set in Inter, with Geist Mono for code.",
+        // shadcn-vue adds @import "tw-animate-css" with a style but installs it only in init
+        devDependencies: ["tw-animate-css"],
       }
     : rest
 })
