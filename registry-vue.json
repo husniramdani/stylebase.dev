@@ -334,6 +334,158 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "icon-button",
+      "type": "registry:ui",
+      "title": "Icon Button",
+      "description": "A square button that is only an icon – ghost, outlined or solid, two sizes, a pressed state for toggles and its label as the tooltip.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/icon-button/IconButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/icon-button/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "reaction-bar",
+      "type": "registry:ui",
+      "title": "Reaction Bar",
+      "description": "Like, comment, repost and share in one pill – icons pop and fill, counts roll in digit by digit.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/reaction-bar/ReactionBar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/reaction-bar/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A modal window on a dimmed backdrop – title and quiet line, content that scrolls under a fixed header and footer, Escape and backdrop close, the focus kept inside and handed back, a sheet on phones, and an AlertDialog to confirm with a red button.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/dialog/Dialog.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/dialog/AlertDialog.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/dialog/DialogLayer.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/dialog/open-state.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/dialog/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "A small floating card attached to its trigger – a title and quiet line, any content, flips to stay on screen, closes on a press outside or Escape and hands the focus back.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/popover/Popover.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/popover/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "A small dark label for one control – shows on hover after a short wait and at once under keyboard focus, neighbours follow instantly, an optional shortcut inside, flips to stay on screen.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/tooltip/Tooltip.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/tooltip/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown Menu",
+      "description": "Actions and choices behind any trigger – icons, shortcuts, checks, red items and submenus, a gliding highlight, type-ahead and the full menu keyboard.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/dropdown-menu/DropdownMenu.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/dropdown-menu/MenuLevel.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/dropdown-menu/menu.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/dropdown-menu/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "filter-menu",
+      "type": "registry:ui",
+      "title": "Filter Menu",
+      "description": "Grouped filters with removable chips, collapsible checkbox groups, Clear all and full keyboard control.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/filter-menu/FilterMenu.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/filter-menu/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "profile-menu",
+      "type": "registry:ui",
+      "title": "Profile Menu",
+      "description": "Account card with the signed-in user, menu actions and profile setup progress.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/profile-menu/ProfileMenu.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/profile-menu/icons.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/profile-menu/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

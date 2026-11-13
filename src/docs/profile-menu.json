@@ -41,12 +41,26 @@
       {
        "p": [
         "Add Profile Menu with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Profile Menu with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -60,7 +74,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { ProfileMenu, SettingsIcon, LogoutIcon } from \"@/components/ui/profile-menu\";\n\nexport function Account() {\n  return (\n    <ProfileMenu\n      name=\"Lena Hartmann\"\n      email=\"lena.hartmann@fastmail.com\"\n      items={[\n        { id: \"settings\", label: \"Settings\", icon: <SettingsIcon />, onSelect: openSettings },\n        { id: \"logout\", label: \"Logout\", icon: <LogoutIcon />, onSelect: signOut },\n      ]}\n      setup={{ done: 3, total: 5, next: \"Add a profile photo\", onContinue: openProfile }}\n    />\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { ProfileMenu, SettingsIcon, LogoutIcon } from \"@/components/ui/profile-menu\"\n</script>\n\n<template>\n  <ProfileMenu\n    name=\"Lena Hartmann\"\n    email=\"lena.hartmann@fastmail.com\"\n    :items=\"[\n      { id: 'settings', label: 'Settings', icon: SettingsIcon, onSelect: openSettings },\n      { id: 'logout', label: 'Logout', icon: LogoutIcon, onSelect: signOut },\n    ]\"\n    :setup=\"{ done: 3, total: 5, next: 'Add a profile photo', onContinue: openProfile }\"\n  />\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -195,7 +217,135 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "name"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Name of the signed-in user"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "email"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Email under the name, cut off with an ellipsis when long"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "#avatar"
+           }
+          ],
+          [
+           {
+            "code": "slot",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Replaces the default avatar, e.g. an <img>; an image that fails to load falls back to the default"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "items"
+           }
+          ],
+          [
+           {
+            "code": "ProfileMenuItem[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Actions with label, icon (a component, e.g. SettingsIcon from the same folder), optional badge and onSelect"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "setup"
+           }
+          ],
+          [
+           {
+            "code": "ProfileSetup",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Profile setup progress: done, total, the next step and onContinue – leave empty to hide"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the card"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },

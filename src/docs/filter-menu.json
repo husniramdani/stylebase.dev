@@ -41,12 +41,26 @@
       {
        "p": [
         "Add Filter Menu with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Filter Menu with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -60,7 +74,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { FilterMenu } from \"@/components/ui/filter-menu\";\n\nconst groups = [\n  { id: \"stage\", label: \"Stage\", options: [{ id: \"new\", label: \"New lead\" }, { id: \"won\", label: \"Won\" }] },\n  { id: \"size\", label: \"Deal size\", chipPrefix: \"Deal: \", options: [{ id: \"s\", label: \"Under $5k\" }, { id: \"l\", label: \"Over $50k\" }] },\n];\n\nexport function DealFilters() {\n  const [filters, setFilters] = useState({});\n  return <FilterMenu groups={groups} value={filters} onChange={setFilters} />;\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nimport { FilterMenu, type FilterGroup, type FilterValue } from \"@/components/ui/filter-menu\"\n\nconst groups: FilterGroup[] = [\n  { id: \"stage\", label: \"Stage\", options: [{ id: \"new\", label: \"New lead\" }, { id: \"won\", label: \"Won\" }] },\n  { id: \"size\", label: \"Deal size\", chipPrefix: \"Deal: \", options: [{ id: \"s\", label: \"Under $5k\" }, { id: \"l\", label: \"Over $50k\" }] },\n]\n\nconst filters = ref<FilterValue>({})\n</script>\n\n<template>\n  <FilterMenu v-model=\"filters\" :groups=\"groups\" />\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -245,7 +267,185 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "groups"
+           }
+          ],
+          [
+           {
+            "code": "FilterGroup[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Required. Each { id, label, options: { id, label }[], chipPrefix? }"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "v-model"
+           }
+          ],
+          [
+           {
+            "code": "Record<string, string[]>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Picked option ids per group. Leave it unbound and set defaultValue for a menu that keeps its own filters"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultValue"
+           }
+          ],
+          [
+           {
+            "code": "Record<string, string[]>",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "{}",
+            "muted": true
+           }
+          ],
+          [
+           "Starting filters when uncontrolled"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@update:model-value"
+           }
+          ],
+          [
+           {
+            "code": "(value) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Emitted with the new filters after every change – also when unbound"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultOpen"
+           }
+          ],
+          [
+           {
+            "code": "string[]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "the first group",
+            "muted": true
+           }
+          ],
+          [
+           "Groups that start open"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Filters\"",
+            "muted": true
+           }
+          ],
+          [
+           "Heading on top"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hints"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Shows the keyboard hints as the last row of the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },

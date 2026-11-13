@@ -50,12 +50,26 @@
       {
        "p": [
         "Add Dropdown Menu with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Dropdown Menu with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19, Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5. Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon; an icon component (e.g. from @lucide/vue) works too."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -69,7 +83,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { Copy01Icon, Delete02Icon, Folder01Icon, MoreHorizontalIcon, RepeatIcon } from \"@hugeicons/core-free-icons\";\nimport { HugeiconsIcon } from \"@hugeicons/react\";\nimport { DropdownMenu } from \"@/components/ui/dropdown-menu\";\n\nexport function RunActions({ run }: { run: { id: string; name: string } }) {\n  return (\n    <DropdownMenu\n      align=\"end\"\n      items={[\n        { label: \"Rerun\", icon: RepeatIcon, shortcut: \"⌘R\", onSelect: () => rerun(run.id) },\n        { label: \"Duplicate\", icon: Copy01Icon, onSelect: () => duplicate(run.id) },\n        {\n          label: \"Move to\",\n          icon: Folder01Icon,\n          divider: true,\n          submenu: folders.map((f) => ({ label: f.name, icon: f.icon, checked: f.id === run.folder, onSelect: () => move(run.id, f.id) })),\n        },\n        { label: \"Delete run\", icon: Delete02Icon, danger: true, divider: true, onSelect: () => remove(run.id) },\n      ]}\n      trigger={({ triggerProps }) => (\n        <button type=\"button\" aria-label={`Actions for ${run.name}`} {...triggerProps}>\n          <HugeiconsIcon icon={MoreHorizontalIcon} size={16} />\n        </button>\n      )}\n    />\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { Copy01Icon, Delete02Icon, Folder01Icon, RepeatIcon } from \"@hugeicons/core-free-icons\"\nimport { Ellipsis } from \"@lucide/vue\"\nimport { DropdownMenu, type DropdownMenuItem } from \"@/components/ui/dropdown-menu\"\n\nconst props = defineProps<{ run: { id: string; name: string; folder: string } }>()\n\nconst items = (): DropdownMenuItem[] => [\n  { label: \"Rerun\", icon: RepeatIcon, shortcut: \"⌘R\", onSelect: () => rerun(props.run.id) },\n  { label: \"Duplicate\", icon: Copy01Icon, onSelect: () => duplicate(props.run.id) },\n  {\n    label: \"Move to\",\n    icon: Folder01Icon,\n    divider: true,\n    submenu: folders.map((f) => ({\n      label: f.name,\n      icon: f.icon,\n      checked: f.id === props.run.folder,\n      onSelect: () => move(props.run.id, f.id),\n    })),\n  },\n  { label: \"Delete run\", icon: Delete02Icon, danger: true, divider: true, onSelect: () => remove(props.run.id) },\n]\n</script>\n\n<template>\n  <DropdownMenu align=\"end\" :items=\"items()\">\n    <template #trigger=\"{ triggerProps }\">\n      <button type=\"button\" :aria-label=\"`Actions for ${run.name}`\" v-bind=\"triggerProps\">\n        <Ellipsis :size=\"16\" />\n      </button>\n    </template>\n  </DropdownMenu>\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -520,7 +542,451 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "#trigger"
+           }
+          ],
+          [
+           {
+            "code": "slot { open, toggle, triggerProps }",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Draws the trigger. Bind triggerProps on it with v-bind (id, aria-haspopup, aria-expanded, aria-controls, onClick) – or call toggle yourself"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "items"
+           }
+          ],
+          [
+           {
+            "code": "DropdownMenuItem[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "{ label, description?, icon?, logo?, checked?, type?, danger?, shortcut?, divider?, disabled?, keepOpen?, submenu?, onSelect? }"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.icon"
+           }
+          ],
+          [
+           {
+            "code": "HugeIcon | Component",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A 16px glyph before the label – a Hugeicons icon object passed as it is, or an icon component such as one from @lucide/vue"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.logo"
+           }
+          ],
+          [
+           {
+            "code": "Component",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A brand mark in its own colors in place of the icon (Gmail, Slack, a flag)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.checked"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Makes the item a choice with a check on the right; leave it out for a plain action"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.type"
+           }
+          ],
+          [
+           {
+            "code": "\"radio\" | \"checkbox\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"radio\"",
+            "muted": true
+           }
+          ],
+          [
+           "radio: one of a set (menuitemradio) · checkbox: on or off on its own (menuitemcheckbox)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.danger"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Red label and icon, a red-tinted highlight – for Delete and the like"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.shortcut"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown on the right, e.g. \"⌘R\" – only shown, wire the keys up yourself"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.divider"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A hairline above the item, to start a group"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.disabled"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown faint; can't be picked and the arrow keys skip it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.keepOpen"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The menu stays open after the pick – for checkboxes you tick several of"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "item.submenu"
+           }
+          ],
+          [
+           {
+            "code": "DropdownMenuItem[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Opens beside the item on hover, →, Enter or Space; ← or Esc steps back"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "align"
+           }
+          ],
+          [
+           {
+            "code": "\"start\" | \"end\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"start\"",
+            "muted": true
+           }
+          ],
+          [
+           "Which edges of menu and trigger line up; switches when the menu would stick out"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "side"
+           }
+          ],
+          [
+           {
+            "code": "\"bottom\" | \"top\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"bottom\"",
+            "muted": true
+           }
+          ],
+          [
+           "Where it opens; flips when the other side has more room"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A small gray heading above the items – also the menu's accessible name"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "#header"
+           }
+          ],
+          [
+           {
+            "code": "slot",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Anything above the items, e.g. the signed-in user"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "v-model:open / default-open"
+           }
+          ],
+          [
+           {
+            "code": "boolean / boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Controlled or uncontrolled open state; @update:open is emitted either way"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "width"
+           }
+          ],
+          [
+           {
+            "code": "number | string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The menu's width; by default it fits the items, at least 168px"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "menu-class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Classes on the menu panel itself – class goes on the wrapper around the trigger and the menu. The panel carries the trigger's width as a CSS variable, e.g. min-width: var(--ui-dmc-trigger-w) for a menu at least as wide as its trigger"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "empty"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Nothing here yet\"",
+            "muted": true
+           }
+          ],
+          [
+           "Shown when items is empty. Or the #empty slot"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "On the inline wrapper around the trigger"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "aria-label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Names the menu when there is no title (otherwise the trigger names it)"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },

@@ -50,12 +50,26 @@
       {
        "p": [
         "Add Tooltip with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Tooltip with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -69,7 +83,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { Search01Icon } from \"@hugeicons/core-free-icons\";\nimport { Tooltip } from \"@/components/ui/tooltip\";\nimport { IconButton } from \"@/components/ui/icon-button\";\n\nexport function SearchTool({ onSearch }: { onSearch: () => void }) {\n  return (\n    // One child element: the Tooltip clones it and adds its handlers, ref and aria-describedby\n    <Tooltip content=\"Search runs\" shortcut=\"⌘K\" side=\"bottom\">\n      {/* title=\"\" leaves out the Icon Button's own browser tooltip */}\n      <IconButton variant=\"secondary\" icon={Search01Icon} label=\"Search runs\" title=\"\" onClick={onSearch} />\n    </Tooltip>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { Search01Icon } from \"@hugeicons/core-free-icons\"\nimport { Tooltip } from \"@/components/ui/tooltip\"\nimport { IconButton } from \"@/components/ui/icon-button\"\n\nconst emit = defineEmits<{ search: [] }>()\n</script>\n\n<template>\n  <!-- One element in the slot: the Tooltip adds its handlers and aria-describedby to it -->\n  <Tooltip content=\"Search runs\" shortcut=\"⌘K\" side=\"bottom\">\n    <!-- title=\"\" leaves out the Icon Button's own browser tooltip -->\n    <IconButton variant=\"secondary\" :icon=\"Search01Icon\" label=\"Search runs\" title=\"\" @click=\"emit('search')\" />\n  </Tooltip>\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -81,14 +103,32 @@
         "title": "A label that is cut off",
         "file": "example.tsx",
         "code": "<Tooltip content={run.title} side=\"bottom\" align=\"start\">\n  <button type=\"button\" className=\"run-title\">{run.title}</button>\n</Tooltip>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "A label that is cut off",
+        "file": "example.vue",
+        "code": "<Tooltip :content=\"run.title\" side=\"bottom\" align=\"start\">\n  <button type=\"button\" class=\"run-title\">{{ run.title }}</button>\n</Tooltip>"
+       },
+       "framework": "vue"
       },
       {
        "example": {
         "title": "A disabled control – wrap it, disabled elements get no pointer events",
         "file": "example.tsx",
         "code": "<Tooltip content=\"Runs can't restart while the agent is still writing\">\n  <span tabIndex={0} style={{ display: \"inline-flex\" }}>\n    <IconButton icon={RefreshIcon} label=\"Regenerate\" title=\"\" disabled />\n  </span>\n</Tooltip>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "A disabled control – wrap it, disabled elements get no pointer events",
+        "file": "example.vue",
+        "code": "<Tooltip content=\"Runs can't restart while the agent is still writing\">\n  <span tabindex=\"0\" style=\"display: inline-flex\">\n    <IconButton :icon=\"RefreshIcon\" label=\"Regenerate\" title=\"\" disabled />\n  </span>\n</Tooltip>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -333,7 +373,245 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "content"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The label – a few words, wraps at 240px. Text only: never a link or button inside. Empty renders the trigger alone. Or the #content slot"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "shortcut"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A keyboard shortcut after the label in a quieter tone, e.g. \"⌘K\" or \"⇧⌘S\""
+          ]
+         ],
+         [
+          [
+           {
+            "code": "#default"
+           }
+          ],
+          [
+           {
+            "code": "slot",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Exactly one element that takes focus – a button, a link, an Icon Button. Its own listeners and ref keep working; they run first, and preventDefault in one stops the tooltip's"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "side"
+           }
+          ],
+          [
+           {
+            "code": "\"top\" | \"bottom\" | \"left\" | \"right\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"top\"",
+            "muted": true
+           }
+          ],
+          [
+           "Where it shows; flips to the other side when that has more room, and goes above or under when there is no room beside it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "align"
+           }
+          ],
+          [
+           {
+            "code": "\"start\" | \"center\" | \"end\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"center\"",
+            "muted": true
+           }
+          ],
+          [
+           "Which edges line up; above and under, start is the left (the right in RTL). Pushed inside the window when it would stick out"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "offset"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "6",
+            "muted": true
+           }
+          ],
+          [
+           "Gap to the trigger in px"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "delay"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "500",
+            "muted": true
+           }
+          ],
+          [
+           "How long the pointer rests on the trigger before it shows, in ms. Keyboard focus, and a neighbour within 300ms of the last one, show it at once"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "disabled"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Never shows it – e.g. when the label is not cut off"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "v-model:open"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Controls it from outside; leave it unbound and it opens on its own"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@update:open"
+           }
+          ],
+          [
+           {
+            "code": "(open: boolean) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Emitted whenever it wants to open or close"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A class for the label"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },
