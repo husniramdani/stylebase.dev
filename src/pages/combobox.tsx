@@ -239,7 +239,7 @@ export default function ComboboxPage() {
     <article>
       <ComponentHeader item="combobox" />
 
-      <Preview code={previewCode}>
+      <Preview item="combobox" code={previewCode}>
         <PreviewGroup label="Single">
           <SingleCombobox showClear />
           <SingleCombobox defaultValue="Astro" />

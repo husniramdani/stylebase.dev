@@ -55,9 +55,14 @@ for (const target of targets) {
       if (file.endsWith(target.ext) && STYLE.test(readFileSync(`${dir}/${file}`, "utf8")))
         pairs.push([`registry/stylebase/ui/${entry.name}.tsx`, `${dir}/${file}`, target])
   }
-  for (const file of readdirSync(target.demos))
-    if (file.endsWith(target.ext))
-      pairs.push([`src/demos/${file.slice(0, -target.ext.length)}.tsx`, `${target.demos}/${file}`, target])
+  for (const file of readdirSync(target.demos)) {
+    if (!file.endsWith(target.ext)) continue
+    const react = `src/demos/${file.slice(0, -target.ext.length)}.tsx`
+    const port = `${target.demos}/${file}`
+    // A demo styled with Tailwind classes only, like its React twin, has no css to copy
+    if (!/const css = /.test(readFileSync(react, "utf8")) && !STYLE.test(readFileSync(port, "utf8"))) continue
+    pairs.push([react, port, target])
+  }
 }
 
 const drifted: string[] = []

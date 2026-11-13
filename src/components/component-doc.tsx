@@ -8,11 +8,28 @@ import {
 } from "lucide-react"
 
 import registry from "../../registry.json"
+import { ForeignDemo } from "@/components/component-page"
 import { Link } from "@/components/docs"
+import { FrameworkPicker } from "@/components/framework-picker"
+import { ports, shownFor, useFramework, type Framework } from "@/frameworks"
 import { cn } from "@/lib/utils"
 import { routes } from "@/routes"
 
 // Building blocks for component pages: header, live preview, install, code, API tables.
+
+/** The framework this item's page shows: the reader's choice when the item has it, else React */
+export function useItemFramework(item: string): Framework {
+  return shownFor(useFramework(), item)
+}
+
+/** The example file name for a framework: example.tsx, example.vue, example.svelte */
+export const exampleFile = (framework: Framework) =>
+  `example.${framework === "react" ? "tsx" : framework}`
+
+const addCommand = (framework: Framework, item: string, run: string) =>
+  framework === "react"
+    ? `${run} shadcn@latest add @stylebase/${item}`
+    : ports[framework]!.addCommand(item, run)
 
 const muted = "text-ink/[0.62] dark:text-ink/[0.57]"
 const frame =
@@ -183,7 +200,7 @@ export function CodeFile({
 // Title, lead and one-line install command.
 export function ComponentHeader({ item }: { item: string }) {
   const meta = registry.items.find((entry) => entry.name === item)
-  const command = `pnpm dlx shadcn@latest add @stylebase/${item}`
+  const command = addCommand(useItemFramework(item), item, "pnpm dlx")
   return (
     <header>
       <h1 className="text-[32px] leading-[44px] font-semibold tracking-[-0.8px]">
@@ -201,18 +218,25 @@ export function ComponentHeader({ item }: { item: string }) {
           <CopyButton text={command} />
         </div>
       </div>
+      <FrameworkPicker has={(id) => shownFor(id, item) === id} />
     </header>
   )
 }
 
 // The live preview: Preview/Code tabs, a copy button, and the stage.
 export function Preview({
+  item,
   code,
   children,
 }: {
+  item: string
+  /** The code of the preview, in the framework the page shows */
   code: string
+  /** The React preview; another framework mounts its own demo of the item */
   children: React.ReactNode
 }) {
+  const framework = useItemFramework(item)
+  const mount = ports[framework]?.demos[item]
   const [tab, setTab] = React.useState<"preview" | "code">("preview")
   const [copied, copy] = useCopy(code)
 
@@ -257,12 +281,15 @@ export function Preview({
             "grid min-h-[520px] place-items-center rounded-[18px] bg-[#fafafa] p-[45px] shadow-[inset_0_0_0_1px_rgba(10,10,10,0.1)] dark:bg-[#161617] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
           )}
         >
-          <div className="flex flex-col items-center gap-[22px]">
-            {children}
+          <div
+            key={framework}
+            className="flex flex-col items-center gap-[22px]"
+          >
+            {mount ? <ForeignDemo mount={mount} /> : children}
           </div>
         </div>
       ) : (
-        <CodeFile code={code} />
+        <CodeFile code={code} file={exampleFile(framework)} />
       )}
     </section>
   )
@@ -341,17 +368,27 @@ const managers = {
 export function Install({
   item,
   source,
-  dependencies,
+  dependencies: reactDependencies,
 }: {
   item: string
+  /** The React source; another framework shows its own files */
   source: string
+  /** The React dependencies; another framework lists its own */
   dependencies: string[]
 }) {
+  const framework = useItemFramework(item)
+  const port = ports[framework]
+  const files = port
+    ? port.sources[item]
+    : [{ file: `components/ui/${item}.tsx`, code: source }]
+  const dependencies = port
+    ? (port.dependencies?.[item] ?? [])
+    : reactDependencies
   const [tab, setTab] = React.useState<"cli" | "manual">("cli")
   const [pm, setPm] = React.useState<keyof typeof managers>("pnpm")
   const command =
     tab === "cli"
-      ? `${managers[pm]} shadcn@latest add @stylebase/${item}`
+      ? addCommand(framework, item, managers[pm])
       : `${pm === "npm" ? "npm install" : `${pm} add`} ${dependencies.join(" ")}`
 
   return (
@@ -405,8 +442,14 @@ export function Install({
         </pre>
       </div>
       {tab === "manual" && (
-        <div className="pt-3.5">
-          <CodeFile code={source} file={`components/ui/${item}.tsx`} />
+        <div className="flex flex-col gap-3.5 pt-3.5">
+          {files.map((f) => (
+            <CodeFile
+              key={f.file}
+              code={f.code}
+              file={port ? `${port.dir(item)}${f.file}` : f.file}
+            />
+          ))}
         </div>
       )}
     </>

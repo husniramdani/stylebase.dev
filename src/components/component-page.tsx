@@ -574,7 +574,7 @@ function PreviewTools({
 }
 
 /** A demo written in another framework, mounted into the React page */
-function ForeignDemo({ mount }: { mount: Mount }) {
+export function ForeignDemo({ mount }: { mount: Mount }) {
   const ref = React.useRef<HTMLDivElement>(null)
   React.useEffect(() => mount(ref.current!), [mount])
   return <div ref={ref} className="stage__foreign" />

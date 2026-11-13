@@ -1,6 +1,7 @@
 import { mount, unmount, type Component } from "svelte"
 
 import type { Mount, Port, SourceFile } from "@/frameworks"
+import manifest from "../../registry-svelte.json"
 
 // The Svelte port: components in registry/stylebase-svelte/ui/<name>/, demos in src/demos/svelte/<name>.svelte,
 // installed with shadcn-svelte from /r/svelte/<name>.json
@@ -35,9 +36,17 @@ for (const [path, component] of Object.entries(demoFiles)) {
   }
 }
 
+const dependencies = Object.fromEntries(
+  manifest.items.map((item) => [
+    item.name,
+    (item as { dependencies?: string[] }).dependencies ?? [],
+  ])
+)
+
 export const svelte: Port = {
   sources,
   demos,
+  dependencies,
   // shadcn-svelte has no registry namespaces, so the command names the item's URL
   addCommand: (name, run) =>
     `${run} shadcn-svelte@latest add https://stylebase.dev/r/svelte/${name}.json`,
