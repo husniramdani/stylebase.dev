@@ -42,12 +42,26 @@
       {
        "p": [
         "Add Number Ticker with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Number Ticker with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -61,7 +75,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { NumberTicker } from \"@/components/ui/number-ticker\";\n\nexport function RevenueKpi({ revenue }: { revenue: number }) {\n  return (\n    <p className=\"text-4xl font-semibold\">\n      <NumberTicker value={revenue} format={{ style: \"currency\", currency: \"USD\", maximumFractionDigits: 0 }} />\n    </p>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { NumberTicker } from \"@/components/ui/number-ticker\"\n\ndefineProps<{ revenue: number }>()\n</script>\n\n<template>\n  <p class=\"text-4xl font-semibold\">\n    <NumberTicker :value=\"revenue\" :format=\"{ style: 'currency', currency: 'USD', maximumFractionDigits: 0 }\" />\n  </p>\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -205,7 +227,144 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "value"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The number to show – change it and the digits roll to the new value"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "format"
+           }
+          ],
+          [
+           {
+            "code": "Intl.NumberFormatOptions",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Formatting, e.g. currency, percent, compact notation or fraction digits"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "locale"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "browser locale",
+            "muted": true
+           }
+          ],
+          [
+           "Locale passed to Intl.NumberFormat, e.g. \"en-US\" or \"de-DE\""
+          ]
+         ],
+         [
+          [
+           {
+            "code": "duration"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "900",
+            "muted": true
+           }
+          ],
+          [
+           "Length of a roll in milliseconds"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "delay"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "0",
+            "muted": true
+           }
+          ],
+          [
+           "Wait before the first count-in, in milliseconds"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the wrapper – font size, weight and color are inherited"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },

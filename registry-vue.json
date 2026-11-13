@@ -454,6 +454,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "number-ticker",
+      "type": "registry:ui",
+      "title": "Number Ticker",
+      "description": "Odometer-style numbers – every digit rolls to its new value and counts in from zero when it scrolls into view.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/number-ticker/NumberTicker.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/number-ticker/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
