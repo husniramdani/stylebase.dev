@@ -102,6 +102,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "Segmented Control",
+      "description": "Switch between two to six options – a raised pill or underline that glides, stretches a little and can be dragged across, with icons, counts and badges.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/segmented-control/SegmentedControl.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/segmented-control/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
