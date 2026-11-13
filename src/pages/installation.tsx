@@ -1,4 +1,6 @@
 import { CodeBlock, Page, Prose, Section } from "@/components/docs"
+import { FrameworkPicker } from "@/components/framework-picker"
+import { ports } from "@/frameworks"
 
 const steps = [
   {
@@ -32,6 +34,7 @@ export default function InstallationPage() {
       title="Installation"
       description="Three commands take a React and Tailwind v4 project to its first Stylebase component."
     >
+      <FrameworkPicker has={(id) => id === "react" || Boolean(ports[id])} />
       <Section title="Before you start">
         <Prose>
           <p>

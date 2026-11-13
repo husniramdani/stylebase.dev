@@ -401,6 +401,8 @@ body {
 .stage--block { height: auto; min-height: 520px; padding: 0; }
 @media (width <= 860px) { .stage--block { padding-top: 28px; } }
 .stage__look { display: grid; place-items: inherit; width: 100%; min-width: 0; height: 100%; animation: look-in 0.32s ease backwards; }
+/* A Vue or Svelte demo's mount point: its demo lays out as if it were the look's own child */
+.stage__foreign { display: contents; }
 @keyframes look-in { from { opacity: 0; filter: blur(2px); } }
 /* Reduced motion stops every animation and transition, the same as the reference site */
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 0.01ms !important; animation: none !important; } }
@@ -555,6 +557,10 @@ body {
 .doc-install__head { display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 3px; }
 .doc-pm { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--doc-muted-bg); }
 .doc-pm button { height: 24px; padding: 0 10px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 12.5px; color: var(--doc-muted); cursor: pointer; }
+.doc-pm button:disabled { opacity: 0.45; cursor: default; }
+/* The React · Vue · Svelte pills under a page's header */
+.doc-framework { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-top: 12px; }
+.doc-framework__note { margin: 0; font-size: 12.5px; color: var(--doc-muted); }
 .doc-install__cmd { margin: 0; padding: 14px 16px; overflow-x: auto; border-radius: 9px; background: var(--doc-row-stripe); font-size: 12.5px; }
 
 /* Tables */

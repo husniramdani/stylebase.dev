@@ -14,7 +14,17 @@ import {
   ViewIcon,
 } from "@/components/doc-icons"
 import { Link, useThemeClass } from "@/components/docs"
+import { FrameworkPicker } from "@/components/framework-picker"
 import { useTheme } from "@/components/theme-provider"
+import {
+  labelOf,
+  ports,
+  shownFor,
+  useFramework,
+  type Framework,
+  type Mount,
+  type SourceFile,
+} from "@/frameworks"
 import { cn } from "@/lib/utils"
 import { routes } from "@/routes"
 import registry from "../../registry.json"
@@ -28,7 +38,8 @@ type Run =
   | { kbd: string; square?: boolean }
   | { muted: string }
 
-type Block =
+// A block with `framework` shows only for that framework; without it, for all of them
+type Block = (
   | { list: Run[][] }
   | { p: Run[] }
   | { h3: string; code: boolean }
@@ -38,6 +49,7 @@ type Block =
   | { keys: Run[][][] }
   | { related: string[] }
   | { install: true }
+) & { framework?: Framework }
 
 type LookDoc = { lead: string; sections: { h2: string; blocks: Block[] }[] }
 
@@ -69,6 +81,26 @@ const routeFor = (name: string) =>
 
 const addCommand = (name: string, run = "pnpm dlx") =>
   `${run} shadcn@latest add @stylebase/${name}`
+
+const commandFor = (framework: Framework, name: string, run = "pnpm dlx") =>
+  framework === "react"
+    ? addCommand(name, run)
+    : ports[framework]!.addCommand(name, run)
+
+const filesFor = (
+  framework: Framework,
+  name: string,
+  sources: Sources
+): SourceFile[] =>
+  framework === "react"
+    ? [{ file: `${name}.tsx`, code: sources.clean }]
+    : ports[framework]!.sources[name]
+
+/** All files as one text, for the Copy button and AI prompts */
+const joined = (files: SourceFile[]) =>
+  files.length === 1
+    ? files[0].code
+    : files.map((f) => `--- ${f.file} ---\n${f.code}`).join("\n\n")
 
 function useCopy(text: string) {
   return () => navigator.clipboard.writeText(text)
@@ -137,12 +169,20 @@ const managers = {
   bun: "bunx --bun",
 } as const
 
-function Install({ name, source }: { name: string; source: string }) {
+function Install({
+  name,
+  framework,
+  files,
+}: {
+  name: string
+  framework: Framework
+  files: SourceFile[]
+}) {
   const [tab, setTab] = React.useState<"cli" | "manual">("cli")
   const [pm, setPm] = React.useState<keyof typeof managers>("pnpm")
-  const command = addCommand(name, managers[pm])
+  const command = commandFor(framework, name, managers[pm])
   const copy = useCopy(command)
-  const file = `${name}.tsx`
+  const port = ports[framework]
 
   return (
     <>
@@ -187,10 +227,14 @@ function Install({ name, source }: { name: string; source: string }) {
       ) : (
         <div className="doc-manual">
           <p className="doc__p">
-            1. Copy the component into{" "}
-            <code className="doc-token">components/ui/{file}</code>
+            1. Copy the {port ? "files" : "component"} into{" "}
+            <code className="doc-token">
+              {port ? port.dir(name) : `components/ui/${files[0].file}`}
+            </code>
           </p>
-          <CodeBlock code={source} file={file} maxHeight={360} />
+          {files.map((f) => (
+            <CodeBlock key={f.file} code={f.code} file={f.file} maxHeight={360} />
+          ))}
         </div>
       )}
     </>
@@ -243,7 +287,7 @@ export function ItemCard({
   const lead =
     docFor(name)?.looks.clean.lead ??
     registry.items.find((item) => item.name === name)?.description
-  const copy = useCopy(addCommand(name))
+  const copy = useCopy(commandFor(shownFor(useFramework(), name), name))
   if (!route) return null
   return (
     <article className="doc-card">
@@ -277,18 +321,21 @@ export function ItemCard({
 function Section({
   title,
   name,
-  sources,
+  framework,
+  files,
   blocks,
 }: {
   title: string
   name: string
-  sources: Sources
+  framework: Framework
+  files: SourceFile[]
   blocks: Block[]
 }) {
   return (
     <section className="doc__section">
       <h2 className="doc__h2">{title}</h2>
       {blocks.map((block, i) => {
+        if (block.framework && block.framework !== framework) return null
         if ("list" in block)
           return (
             <ul key={i} className="doc__list">
@@ -328,7 +375,9 @@ function Section({
           )
         if ("keys" in block) return <Table key={i} rows={block.keys} />
         if ("install" in block)
-          return <Install key={i} name={name} source={sources.clean} />
+          return (
+            <Install key={i} name={name} framework={framework} files={files} />
+          )
         return (
           <div key={i} className="doc-cards">
             {block.related.map((r) => (
@@ -524,6 +573,13 @@ function PreviewTools({
   )
 }
 
+/** A demo written in another framework, mounted into the React page */
+function ForeignDemo({ mount }: { mount: Mount }) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  React.useEffect(() => mount(ref.current!), [mount])
+  return <div ref={ref} className="stage__foreign" />
+}
+
 export function ComponentPage({
   name,
   sources,
@@ -537,7 +593,10 @@ export function ComponentPage({
   const Demo = demoFor(name)?.clean
   const [tab, setTab] = React.useState<"preview" | "code">("preview")
   const [run, setRun] = React.useState(0)
-  const command = addCommand(name)
+  const framework = shownFor(useFramework(), name)
+  const files = filesFor(framework, name, sources)
+  const mount = ports[framework]?.demos[name]
+  const command = commandFor(framework, name)
   const copyCommand = useCopy(command)
 
   return (
@@ -571,6 +630,7 @@ export function ComponentPage({
               </button>
             </div>
           </div>
+          <FrameworkPicker has={(id) => shownFor(id, name) === id} />
         </div>
       </header>
 
@@ -599,9 +659,13 @@ export function ComponentPage({
             ))}
           </div>
           <PreviewTools
-            title={doc.title}
+            title={
+              framework === "react"
+                ? doc.title
+                : `${doc.title} (${labelOf(framework)})`
+            }
             command={command}
-            source={sources.clean}
+            source={joined(files)}
             preview={tab === "preview"}
             reset={() => setRun(run + 1)}
           />
@@ -610,12 +674,12 @@ export function ComponentPage({
           <div
             className={cn("stage", doc.section === "Blocks" && "stage--block")}
           >
-            <div className="stage__look" key={run}>
-              {Demo && <Demo />}
+            <div className="stage__look" key={`${framework}-${run}`}>
+              {mount ? <ForeignDemo mount={mount} /> : Demo && <Demo />}
             </div>
           </div>
         ) : (
-          <CodeBlock code={sources.clean} file={`${name}.tsx`} />
+          files.map((f) => <CodeBlock key={f.file} code={f.code} file={f.file} />)
         )}
       </section>
 
@@ -624,7 +688,8 @@ export function ComponentPage({
           key={section.h2}
           title={section.h2}
           name={name}
-          sources={sources}
+          framework={framework}
+          files={files}
           blocks={section.blocks}
         />
       ))}
