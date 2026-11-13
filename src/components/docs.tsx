@@ -3,6 +3,7 @@ import { CheckIcon, CopyIcon, MoonIcon, SunIcon } from "lucide-react"
 
 import registry from "../../registry.json"
 import { useTheme } from "@/components/theme-provider"
+import { ports, useFramework } from "@/frameworks"
 import { navigate } from "@/lib/router"
 import { cn } from "@/lib/utils"
 
@@ -82,6 +83,12 @@ export function Page({
   children: React.ReactNode
 }) {
   const meta = registry.items.find((entry) => entry.name === item)
+  // A port that ships this item as it is (the agent skill) installs it with its own CLI
+  const port = ports[useFramework()]
+  const command =
+    item && port?.shared?.includes(item)
+      ? port.addCommand(item, "pnpm dlx")
+      : `pnpm dlx shadcn@latest add @stylebase/${item}`
 
   return (
     <article className="flex flex-col gap-10">
@@ -96,7 +103,7 @@ export function Page({
         )}
         {item && (
           <div className="mt-2">
-            <CodeBlock>{`pnpm dlx shadcn@latest add @stylebase/${item}`}</CodeBlock>
+            <CodeBlock>{command}</CodeBlock>
           </div>
         )}
       </header>

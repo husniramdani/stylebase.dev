@@ -47,6 +47,8 @@ export const svelte: Port = {
   sources,
   demos,
   dependencies,
+  // The items scripts/registry-svelte.ts copies from registry.json
+  shared: ["style", "fonts", "skill"],
   // shadcn-svelte has no registry namespaces, so the command names the item's URL
   addCommand: (name, run) =>
     `${run} shadcn-svelte@latest add https://stylebase.dev/r/svelte/${name}.json`,

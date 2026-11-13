@@ -1,4 +1,6 @@
 import { CodeBlock, Page, Prose, Section } from "@/components/docs"
+import { FrameworkPicker } from "@/components/framework-picker"
+import { ports } from "@/frameworks"
 
 export default function AgentSkillsPage() {
   return (
@@ -7,11 +9,17 @@ export default function AgentSkillsPage() {
       title="Agent skills"
       description="A SKILL.md file that teaches coding agents how to build with Stylebase. Agents that support skills load it when the task needs it."
     >
+      <FrameworkPicker
+        has={(id) =>
+          id === "react" || Boolean(ports[id]?.shared?.includes("skill"))
+        }
+      />
       <Section title="What it contains">
         <Prose>
           <ul>
             <li>
-              How to install items from the <code>@stylebase</code> registry.
+              How to install items from the <code>@stylebase</code> registry,
+              with the CLI for each framework.
             </li>
             <li>
               The list of components, so the agent reuses them instead of
