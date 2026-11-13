@@ -466,6 +466,26 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "profile-menu",
+      "type": "registry:ui",
+      "title": "Profile Menu",
+      "description": "Account card with the signed-in user, menu actions and profile setup progress.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/profile-menu/ProfileMenu.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/profile-menu/icons.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/profile-menu/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
