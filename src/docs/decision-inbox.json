@@ -41,12 +41,26 @@
       {
        "p": [
         "Add Decision Inbox with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Decision Inbox with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -60,7 +74,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { DecisionInbox } from \"@/components/ui/decision-inbox\";\n\nconst decisions = [\n  {\n    id: \"renewal\",\n    title: \"Renew Figma for the design team?\",\n    detail: \"12 seats · $1,800 per year · renews in 5 days\",\n    primary: \"Renew\",\n    secondary: \"Change seats\",\n  },\n];\n\nexport function Inbox() {\n  return <DecisionInbox decisions={decisions} onDecide={(d, answer) => save(d.id, answer)} />;\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { DecisionInbox, type Decision, type DecisionAnswer } from \"@/components/ui/decision-inbox\"\n\nconst decisions: Decision[] = [\n  {\n    id: \"renewal\",\n    title: \"Renew Figma for the design team?\",\n    detail: \"12 seats · $1,800 per year · renews in 5 days\",\n    primary: \"Renew\",\n    secondary: \"Change seats\",\n  },\n]\n\nfunction onDecide(d: Decision, answer: DecisionAnswer) {\n  save(d.id, answer)\n}\n</script>\n\n<template>\n  <DecisionInbox :decisions=\"decisions\" @decide=\"onDecide\" />\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -138,7 +160,78 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "decisions"
+           }
+          ],
+          [
+           {
+            "code": "Decision[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, title, detail, primary and secondary answer, and collapsed to start folded"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@decide"
+           }
+          ],
+          [
+           {
+            "code": "(decision, answer: \"primary\" | \"secondary\") => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Emitted when someone picks an answer"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the card"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },
