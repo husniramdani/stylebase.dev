@@ -53,6 +53,12 @@
       },
       {
        "p": [
+        "Add Model Wheel with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -62,6 +68,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -84,6 +96,13 @@
         "code": "<script setup lang=\"ts\">\nimport { ModelWheel } from \"@/components/ui/model-wheel\"\n</script>\n\n<template>\n  <article style=\"max-width: 360px\">\n    <ModelWheel />\n    <h3>Every model, one workspace</h3>\n  </article>\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { ModelWheel } from \"$lib/components/ui/model-wheel/index.js\";\n</script>\n\n<article style=\"max-width: 360px\">\n  <ModelWheel />\n  <h3>Every model, one workspace</h3>\n</article>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -105,6 +124,14 @@
         "code": "<script setup lang=\"ts\">\nimport { ModelWheel, defaultModels } from \"@/components/ui/model-wheel\"\n\nconst models = defaultModels.filter((m) => m.name !== \"Llama\")\n</script>\n\n<template>\n  <ModelWheel :hold=\"2400\" :models=\"models\" />\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "example": {
+        "title": "Slower, with your own models",
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { ModelWheel, defaultModels } from \"$lib/components/ui/model-wheel/index.js\";\n</script>\n\n<ModelWheel\n  hold={2400}\n  models={defaultModels.filter((m) => m.name !== \"Llama\")}\n/>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -310,6 +337,104 @@
         ]
        },
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "models"
+           }
+          ],
+          [
+           {
+            "code": "{ name, viewBox, color, d }[]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "8 popular models",
+            "muted": true
+           }
+          ],
+          [
+           "Models on the wheel, each with its brand mark as one SVG path; use at least 7 to keep the drum full"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hold"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "1500",
+            "muted": true
+           }
+          ],
+          [
+           "Milliseconds a model stays in the middle"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"AI models on a turning wheel…\"",
+            "muted": true
+           }
+          ],
+          [
+           "Accessible description of the illustration"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

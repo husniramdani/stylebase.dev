@@ -55,6 +55,12 @@
       },
       {
        "p": [
+        "Add Segmented Control with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -64,6 +70,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -86,6 +98,13 @@
         "code": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nimport { SegmentedControl } from \"@/components/ui/segmented-control\"\n\ndefineProps<{ unread: number }>()\nconst section = ref(\"overview\")\n</script>\n\n<template>\n  <SegmentedControl\n    v-model=\"section\"\n    aria-label=\"Dashboard section\"\n    kind=\"tabs\"\n    :options=\"[\n      { value: 'overview', label: 'Overview', controls: 'panel-overview' },\n      { value: 'analytics', label: 'Analytics', controls: 'panel-analytics' },\n      { value: 'reports', label: 'Reports', controls: 'panel-reports' },\n      { value: 'notifications', label: 'Notifications', count: unread, controls: 'panel-notifications' },\n    ]\"\n  />\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { SegmentedControl } from \"$lib/components/ui/segmented-control/index.js\";\n\n  let { unread }: { unread: number } = $props();\n  let section = $state(\"overview\");\n</script>\n\n<SegmentedControl\n  aria-label=\"Dashboard section\"\n  kind=\"tabs\"\n  bind:value={section}\n  options={[\n    { value: \"overview\", label: \"Overview\", controls: \"panel-overview\" },\n    { value: \"analytics\", label: \"Analytics\", controls: \"panel-analytics\" },\n    { value: \"reports\", label: \"Reports\", controls: \"panel-reports\" },\n    { value: \"notifications\", label: \"Notifications\", count: unread, controls: \"panel-notifications\" },\n  ]}\n/>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -110,6 +129,14 @@
       },
       {
        "example": {
+        "title": "Compact view switch with icons",
+        "file": "example.svelte",
+        "code": "{#snippet list()}<ListIcon />{/snippet}\n{#snippet board()}<BoardIcon />{/snippet}\n{#snippet calendar()}<CalendarIcon />{/snippet}\n\n<SegmentedControl\n  size=\"sm\"\n  variant=\"tray\"\n  aria-label=\"Layout\"\n  defaultValue=\"board\"\n  options={[\n    { value: \"list\", label: \"List\", icon: list },\n    { value: \"board\", label: \"Board\", icon: board },\n    { value: \"calendar\", label: \"Calendar\", icon: calendar },\n  ]}\n/>"
+       },
+       "framework": "svelte"
+      },
+      {
+       "example": {
         "title": "Underline with a badge",
         "file": "example.tsx",
         "code": "<SegmentedControl\n  variant=\"underline\"\n  aria-label=\"Billing period\"\n  value={period}\n  onChange={setPeriod}\n  options={[\n    { value: \"monthly\", label: \"Monthly\" },\n    { value: \"yearly\", label: \"Yearly\", badge: \"Save 20%\" },\n  ]}\n/>"
@@ -123,6 +150,14 @@
         "code": "<SegmentedControl\n  v-model=\"period\"\n  variant=\"underline\"\n  aria-label=\"Billing period\"\n  :options=\"[\n    { value: 'monthly', label: 'Monthly' },\n    { value: 'yearly', label: 'Yearly', badge: 'Save 20%' },\n  ]\"\n/>"
        },
        "framework": "vue"
+      },
+      {
+       "example": {
+        "title": "Underline with a badge",
+        "file": "example.svelte",
+        "code": "<SegmentedControl\n  variant=\"underline\"\n  aria-label=\"Billing period\"\n  bind:value={period}\n  options={[\n    { value: \"monthly\", label: \"Monthly\" },\n    { value: \"yearly\", label: \"Yearly\", badge: \"Save 20%\" },\n  ]}\n/>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -612,6 +647,246 @@
         ]
        },
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "options"
+           }
+          ],
+          [
+           {
+            "code": "SegmentOption[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "{ value, label?, icon?, count?, badge?, disabled?, ariaLabel?, controls? } – two to six work best; icon is a snippet; give icon-only options an ariaLabel"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:value"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The picked value; bind it to keep your variable in step"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultValue"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "first enabled option",
+            "muted": true
+           }
+          ],
+          [
+           "Starting value when uncontrolled"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onValueChange"
+           }
+          ],
+          [
+           {
+            "code": "(value: string) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called with the new value – on click, while dragging the indicator and on arrow keys"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "\"sm\" | \"md\" | \"lg\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"md\"",
+            "muted": true
+           }
+          ],
+          [
+           "24, 28 or 32px tall (40px+ on touch screens); md is 13px text with 4px 10px padding"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "variant"
+           }
+          ],
+          [
+           {
+            "code": "\"buttons\" | \"tray\" | \"underline\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"buttons\"",
+            "muted": true
+           }
+          ],
+          [
+           "Separate chips with a hairline whose light-gray fill slides to the active one, a compact light-gray track with a white raised pill, or text tabs on a hairline with a sliding line"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "fullWidth"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Fills its container with equal segments, each as wide as the widest one needs"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "kind"
+           }
+          ],
+          [
+           {
+            "code": "\"radio\" | \"tabs\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"radio\"",
+            "muted": true
+           }
+          ],
+          [
+           "A radiogroup, or a tablist that switches panels (pair with controls on each option)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "disabled"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Disables the whole control"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "aria-label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Names the group – or use aria-labelledby"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

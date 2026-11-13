@@ -4,6 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import pluginVue from 'eslint-plugin-vue'
+import svelte from 'eslint-plugin-svelte'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
@@ -56,6 +57,14 @@ export default defineConfig([
       // Names match the React components (Button, Badge)
       'vue/multi-word-component-names': 'off',
       'vue/no-reserved-component-names': 'off',
+    },
+  },
+  ...svelte.configs.recommended,
+  {
+    files: ['**/*.svelte'],
+    languageOptions: {
+      globals: globals.browser,
+      parserOptions: { parser: tseslint.parser, extraFileExtensions: ['.svelte'] },
     },
   },
 ])

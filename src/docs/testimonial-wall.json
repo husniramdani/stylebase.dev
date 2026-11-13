@@ -56,6 +56,12 @@
       },
       {
        "p": [
+        "Add Testimonial Wall with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -65,6 +71,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -87,6 +99,13 @@
         "code": "<script setup lang=\"ts\">\nimport { TestimonialWall, type Testimonial } from \"@/components/ui/testimonial-wall\"\n\nconst items: Testimonial[] = [\n  {\n    quote: \"We pointed the --sui-* tokens at our brand colors and every component followed.\",\n    name: \"Lena Hartmann\",\n    role: \"Design Lead\",\n    company: \"Fieldnote\",\n    avatar: \"/avatars/lena.jpg\",\n    rating: 5,\n  },\n  {\n    quote: \"Our coding agent now reaches for the tokens instead of inventing hex codes.\",\n    name: \"Jonas Weber\",\n    role: \"Staff Engineer\",\n    company: \"Ledgerline\",\n    verified: true,\n  },\n  // … at least two quotes per column, ideally four or more\n]\n</script>\n\n<template>\n  <section class=\"py-24\">\n    <p class=\"text-center text-[10px] font-medium uppercase leading-4 tracking-[0.5px] text-black/45\">Testimonials</p>\n    <h2 class=\"mb-10 text-center text-2xl font-medium leading-8 tracking-[-0.24px] text-black\">Loved by product teams</h2>\n    <TestimonialWall :items=\"items\" :speed=\"26\" class=\"[--ui-twc-height:640px]\" />\n  </section>\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { TestimonialWall, type Testimonial } from \"$lib/components/ui/testimonial-wall/index.js\";\n\n  const items: Testimonial[] = [\n    {\n      quote: \"We pointed the --sui-* tokens at our brand colors and every component followed.\",\n      name: \"Lena Hartmann\",\n      role: \"Design Lead\",\n      company: \"Fieldnote\",\n      avatar: \"/avatars/lena.jpg\",\n      rating: 5,\n    },\n    {\n      quote: \"Our coding agent now reaches for the tokens instead of inventing hex codes.\",\n      name: \"Jonas Weber\",\n      role: \"Staff Engineer\",\n      company: \"Ledgerline\",\n      verified: true,\n    },\n    // … at least two quotes per column, ideally four or more\n  ];\n</script>\n\n<section class=\"py-24\">\n  <p class=\"text-center text-[10px] font-medium uppercase leading-4 tracking-[0.5px] text-black/45\">Testimonials</p>\n  <h2 class=\"mb-10 text-center text-2xl font-medium leading-8 tracking-[-0.24px] text-black\">Loved by product teams</h2>\n  <TestimonialWall {items} speed={26} class=\"[--ui-twc-height:640px]\" />\n</section>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -380,6 +399,145 @@
         "TestimonialCard.vue, next to the component, draws one quote; install both."
        ],
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "items"
+           }
+          ],
+          [
+           {
+            "code": "{ quote, name, role?, company?, avatar?, rating?, verified? }[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The quotes. avatar is a photo URL – without one, or when it fails to load, the initials sit on a small, soft gray circle (32px). rating (1–5) adds a quiet gray star row, verified a gray check beside the name. Quotes keep their line breaks and stop at ten lines; role and company wrap once, then end in an ellipsis. Fewer quotes than columns use fewer columns; none shows a short empty note"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "columns"
+           }
+          ],
+          [
+           {
+            "code": "1 | 2 | 3",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "3",
+            "muted": true
+           }
+          ],
+          [
+           "Most columns on a wide container; the wall itself drops to 2 below 740px and 1 below 480px of its own width"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "speed"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "28",
+            "muted": true
+           }
+          ],
+          [
+           "Pixels per second of the first column; the others run about 15 % slower and faster, in alternating directions"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "pauseOnHover"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Ease the hovered column to a stop and wind it back up on leave. Keyboard focus always stops its column"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"What customers say\"",
+            "muted": true
+           }
+          ],
+          [
+           "Accessible name of the wall"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the wrapper. Set the height with --ui-twc-height (600px by default) and the edge fade with --ui-twc-fade (120px)"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -501,7 +659,30 @@
         [
          "Avatars load lazily; the loop pauses while the wall is off screen"
         ]
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "list": [
+        [
+         "Transforms only – no layout work per frame, and no Vue re-renders while it runs"
+        ],
+        [
+         "Avatars load lazily; the loop pauses while the wall is off screen"
+        ]
+       ],
+       "framework": "vue"
+      },
+      {
+       "list": [
+        [
+         "Transforms only – no layout work per frame, and no Svelte updates while it runs"
+        ],
+        [
+         "Avatars load lazily; the loop pauses while the wall is off screen"
+        ]
+       ],
+       "framework": "svelte"
       }
      ]
     },

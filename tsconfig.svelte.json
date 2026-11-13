@@ -1,0 +1,10 @@
+{
+  // svelte-check reads this: the Svelte components and the docs demos that mount them
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.svelte.tsbuildinfo",
+    "types": ["vite/client", "svelte"]
+  },
+  "include": ["registry/stylebase-svelte", "src/demos/svelte"],
+  "exclude": []
+}

@@ -52,6 +52,12 @@
       },
       {
        "p": [
+        "Add Tag Input with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -61,6 +67,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -83,6 +95,13 @@
         "code": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nimport { TagInput } from \"@/components/ui/tag-input\"\n\nconst EMAIL = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/\nconst emails = ref<string[]>([])\n</script>\n\n<template>\n  <TagInput\n    v-model=\"emails\"\n    label=\"Invite people\"\n    placeholder=\"name@company.com\"\n    avatar\n    split-on-space\n    :max=\"10\"\n    :normalize=\"(t) => t.trim().toLowerCase()\"\n    :validate=\"(t) => (EMAIL.test(t) ? true : `“${t}” doesn't look like an email address.`)\"\n    name=\"emails\"\n  />\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { TagInput } from \"$lib/components/ui/tag-input/index.js\";\n\n  const EMAIL = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/;\n\n  let emails = $state<string[]>([]);\n</script>\n\n<TagInput\n  label=\"Invite people\"\n  bind:value={emails}\n  placeholder=\"name@company.com\"\n  avatar\n  splitOnSpace\n  max={10}\n  normalize={(t) => t.trim().toLowerCase()}\n  validate={(t) => (EMAIL.test(t) ? true : `“${t}” doesn't look like an email address.`)}\n  name=\"emails\"\n/>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -787,6 +806,347 @@
         ]
        },
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "bind:value"
+           }
+          ],
+          [
+           {
+            "code": "string[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The chips; bind it to keep your variable in step"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultValue"
+           }
+          ],
+          [
+           {
+            "code": "string[]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "[]",
+            "muted": true
+           }
+          ],
+          [
+           "Starting chips when uncontrolled"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onValueChange"
+           }
+          ],
+          [
+           {
+            "code": "(tags: string[]) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called with the new chips when one is added or removed"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "validate"
+           }
+          ],
+          [
+           {
+            "code": "(tag: string) => true | string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Checks a value before it becomes a chip; a message keeps it in the field and shows under it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "normalize"
+           }
+          ],
+          [
+           {
+            "code": "(tag: string) => string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "trim",
+            "muted": true
+           }
+          ],
+          [
+           "Cleans a value first, e.g. lowercases an email"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "splitOnSpace"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Also split on spaces – right for emails and single words, wrong for labels with spaces"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "max"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "At most this many chips; shows \"3/10\" under the field"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "avatar"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A small circle with the first letter on every chip, for people"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown above the field and tied to its input"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hint"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet line under the field – a message takes its place while there is one"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Marks the field invalid from outside and shows the message"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "optional"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Adds \"Optional\" next to the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "placeholder"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Add…\"",
+            "muted": true
+           }
+          ],
+          [
+           "Shown while there are no chips; \"Add more…\" after the first"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "name"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Sends the chips with a form, one hidden input per chip"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "disabled"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Dims the field and ignores input"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:ref"
+           }
+          ],
+          [
+           {
+            "code": "HTMLInputElement | null",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The text input, for focus"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

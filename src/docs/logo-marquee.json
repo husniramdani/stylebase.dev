@@ -53,6 +53,12 @@
       },
       {
        "p": [
+        "Add Logo Marquee with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -62,6 +68,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -84,6 +96,13 @@
         "code": "<script setup lang=\"ts\">\nimport { LogoMarquee, type MarqueeLogo } from \"@/components/ui/logo-marquee\"\n// Each mark is a component, e.g. a small .vue file with an <svg fill=\"currentColor\">\nimport { FigmaMark, GitHubMark, LinearMark, NotionMark, StripeMark, VercelMark } from \"./marks\"\n\nconst logos: MarqueeLogo[] = [\n  { name: \"Vercel\", svg: VercelMark, scale: 0.86 },\n  { name: \"Linear\", svg: LinearMark, color: \"#5E6AD2\" },\n  { name: \"Stripe\", svg: StripeMark, color: \"#635BFF\", href: \"/customers/stripe\" },\n  { name: \"Figma\", svg: FigmaMark, color: \"#F24E1E\" },\n  { name: \"Notion\", svg: NotionMark },\n  { name: \"GitHub\", svg: GitHubMark },\n]\n</script>\n\n<template>\n  <section class=\"py-16\">\n    <p class=\"mb-6 text-center text-[10px] font-medium uppercase leading-4 tracking-[0.5px] text-black/45\">Trusted by teams at</p>\n    <LogoMarquee :logos=\"logos\" :rows=\"2\" :speed=\"36\" labels=\"beside\" />\n  </section>\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { LogoMarquee, type MarqueeLogo } from \"$lib/components/ui/logo-marquee/index.js\";\n  import { VercelMark, LinearMark, StripeMark, FigmaMark, NotionMark, GitHubMark } from \"./marks\";\n\n  const logos: MarqueeLogo[] = [\n    { name: \"Vercel\", svg: vercel, scale: 0.86 },\n    { name: \"Linear\", svg: linear, color: \"#5E6AD2\" },\n    { name: \"Stripe\", svg: stripe, color: \"#635BFF\", href: \"/customers/stripe\" },\n    { name: \"Figma\", svg: figma, color: \"#F24E1E\" },\n    { name: \"Notion\", svg: notion },\n    { name: \"GitHub\", svg: github },\n  ];\n</script>\n\n{#snippet vercel()}<VercelMark />{/snippet}\n{#snippet linear()}<LinearMark />{/snippet}\n{#snippet stripe()}<StripeMark />{/snippet}\n{#snippet figma()}<FigmaMark />{/snippet}\n{#snippet notion()}<NotionMark />{/snippet}\n{#snippet github()}<GitHubMark />{/snippet}\n\n<section class=\"py-16\">\n  <p class=\"mb-6 text-center text-[10px] font-medium uppercase leading-4 tracking-[0.5px] text-black/45\">Trusted by teams at</p>\n  <LogoMarquee {logos} rows={2} speed={36} labels=\"beside\" />\n</section>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -553,6 +572,233 @@
         "MarqueeItem.vue, next to the component, draws one logo; install both."
        ],
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "logos"
+           }
+          ],
+          [
+           {
+            "code": "{ name, svg?, src?, color?, scale?, href? }[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The logos. svg is a snippet – use fill=\"currentColor\" so it follows the muted colour; src takes an image instead. color is the brand colour it lifts to on hover, scale corrects optical size, href makes it a link"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "speed"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "40",
+            "muted": true
+           }
+          ],
+          [
+           "Pixels per second – the same pace on any width"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "direction"
+           }
+          ],
+          [
+           {
+            "code": "\"left\" | \"right\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"left\"",
+            "muted": true
+           }
+          ],
+          [
+           "Which way the first row runs"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "rows"
+           }
+          ],
+          [
+           {
+            "code": "1 | 2",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "1",
+            "muted": true
+           }
+          ],
+          [
+           "Two rows split the logos alternately and run in opposite directions"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "gap"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "56",
+            "muted": true
+           }
+          ],
+          [
+           "Space between logos in px; about 60 % of it on narrow containers"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "pauseOnHover"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Ease to a stop while hovered or focused with the keyboard, and speed back up on leave"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "grayscale"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Quiet gray, colourless logos; the hovered one lifts to its brand colour. Off shows full colour and dims the others on hover"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "labels"
+           }
+          ],
+          [
+           {
+            "code": "\"none\" | \"below\" | \"beside\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"none\"",
+            "muted": true
+           }
+          ],
+          [
+           "Show the brand name as a small caption under the mark, or beside it like a wordmark"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Logos of companies using the product\"",
+            "muted": true
+           }
+          ],
+          [
+           "Accessible name of the strip"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the wrapper"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -646,7 +892,24 @@
         [
          "Transforms only – no layout work per frame, and no React re-renders while it runs"
         ]
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "list": [
+        [
+         "Transforms only – no layout work per frame, and no Vue re-renders while it runs"
+        ]
+       ],
+       "framework": "vue"
+      },
+      {
+       "list": [
+        [
+         "Transforms only – no layout work per frame, and no Svelte updates while it runs"
+        ]
+       ],
+       "framework": "svelte"
       }
      ]
     },

@@ -1,0 +1,7 @@
+<script lang="ts">
+  // LogoutIcon – a 24px line icon for ProfileMenu items, drawn in currentColor.
+</script>
+
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+  ><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"
+/></svg>

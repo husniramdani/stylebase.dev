@@ -61,6 +61,12 @@
       },
       {
        "p": [
+        "Add Popover with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -70,6 +76,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -92,6 +104,13 @@
         "code": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nimport { Popover } from \"@/components/ui/popover\"\n\nconst emit = defineEmits<{ invite: [email: string] }>()\nconst open = ref(false)\nconst email = ref(\"\")\n\nfunction send() {\n  emit(\"invite\", email.value)\n  open.value = false\n}\n</script>\n\n<template>\n  <!-- The Popover attaches to its parent – wrap the trigger and the Popover in one element -->\n  <span style=\"display: inline-flex\">\n    <button type=\"button\" aria-haspopup=\"dialog\" :aria-expanded=\"open\" @click=\"open = !open\">\n      Invite members\n    </button>\n    <Popover\n      v-model:open=\"open\"\n      align=\"end\"\n      :width=\"300\"\n      title=\"Invite to the workspace\"\n      description=\"They get an email with a link to join.\"\n    >\n      <form @submit.prevent=\"send\">\n        <input v-model=\"email\" type=\"email\" placeholder=\"name@company.com\" aria-label=\"Email address\" />\n        <button type=\"submit\">Send invite</button>\n      </form>\n    </Popover>\n  </span>\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { Popover } from \"$lib/components/ui/popover/index.js\";\n\n  let { onInvite }: { onInvite: (email: string) => void } = $props();\n  let open = $state(false);\n  let email = $state(\"\");\n</script>\n\n<!-- The Popover attaches to its parent – wrap the trigger and the Popover in one element -->\n<span style=\"display: inline-flex\">\n  <button type=\"button\" aria-haspopup=\"dialog\" aria-expanded={open} onclick={() => (open = !open)}>\n    Invite members\n  </button>\n  <Popover bind:open align=\"end\" width={300} title=\"Invite to the workspace\" description=\"They get an email with a link to join.\">\n    <form\n      onsubmit={(e) => {\n        e.preventDefault();\n        onInvite(email);\n        open = false;\n      }}\n    >\n      <input type=\"email\" bind:value={email} placeholder=\"name@company.com\" aria-label=\"Email address\" />\n      <button type=\"submit\">Send invite</button>\n    </form>\n  </Popover>\n</span>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -695,6 +714,306 @@
         ]
        },
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "bind:open"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shows it – bind it, or pass it and set it to false in onClose"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onClose"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called on a press outside, Escape, or when the focus leaves trigger and popover – a bound open turns false with it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "side"
+           }
+          ],
+          [
+           {
+            "code": "\"bottom\" | \"top\" | \"right\" | \"left\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"bottom\"",
+            "muted": true
+           }
+          ],
+          [
+           "Where it opens; flips to the other side when that has more room, and goes under or above when there is no room beside it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "align"
+           }
+          ],
+          [
+           {
+            "code": "\"start\" | \"center\" | \"end\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"start\"",
+            "muted": true
+           }
+          ],
+          [
+           "Which edges line up – left/right above or below, top/bottom beside it; switches when it would stick out"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "offset"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "6",
+            "muted": true
+           }
+          ],
+          [
+           "Gap to the trigger in px"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "anchor"
+           }
+          ],
+          [
+           {
+            "code": "HTMLElement | null",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "What it attaches to, e.g. from bind:this; by default its parent element. The trigger (focused again on close) is the anchor itself or its first control"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A heading at the top – also the popover's accessible name"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "description"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet line under the title, read out with it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "width"
+           }
+          ],
+          [
+           {
+            "code": "number | string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The card's width; by default it fits its content (never wider than the window)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "focusOnOpen"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Moves the focus to the first control inside when it opens, or onto the card when there is none"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "unstyled"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Only the placing, flipping and closing – no card, padding or type of its own, so your class draws it (e.g. a menu or a card you already have)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "role"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"dialog\"",
+            "muted": true
+           }
+          ],
+          [
+           "A non-modal dialog by default"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:ref"
+           }
+          ],
+          [
+           {
+            "code": "HTMLDivElement | null",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The card element, while it is open"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...div props"
+           }
+          ],
+          [
+           {
+            "code": "HTMLAttributes<HTMLDivElement>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "class, style, aria-label, id … go to the card"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

@@ -52,6 +52,12 @@
       },
       {
        "p": [
+        "Add Notification Stack with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -61,6 +67,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -83,6 +95,13 @@
         "code": "<script setup lang=\"ts\">\nimport { NotificationStack, type Notice } from \"@/components/ui/notification-stack\"\n\nconst emit = defineEmits<{ read: [id: string] }>()\n\nconst notices: Notice[] = [\n  {\n    id: \"maintenance\",\n    badge: \"Notice\",\n    title: \"Scheduled maintenance\",\n    text: \"We'll be offline on Sunday from 02:00 to 03:00 UTC.\",\n    action: { label: \"View status\", href: \"/status\", external: true },\n    pattern: \"grid\",\n  },\n]\n</script>\n\n<template>\n  <NotificationStack :notices=\"notices\" @dismiss=\"(n) => emit('read', n.id)\" />\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { NotificationStack, type Notice } from \"$lib/components/ui/notification-stack/index.js\";\n\n  const notices: Notice[] = [\n    {\n      id: \"maintenance\",\n      badge: \"Notice\",\n      title: \"Scheduled maintenance\",\n      text: \"We'll be offline on Sunday from 02:00 to 03:00 UTC.\",\n      action: { label: \"View status\", href: \"/status\", external: true },\n      pattern: \"grid\",\n    },\n  ];\n</script>\n\n<NotificationStack {notices} onDismiss={(n) => markRead(n.id)} />"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -232,6 +251,76 @@
         ]
        },
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "notices"
+           }
+          ],
+          [
+           {
+            "code": "Notice[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, badge, title, text, action ({ label, href, onClick, external }) and pattern"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onDismiss"
+           }
+          ],
+          [
+           {
+            "code": "(notice: Notice) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when a notice is dismissed with its close button"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the stack"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

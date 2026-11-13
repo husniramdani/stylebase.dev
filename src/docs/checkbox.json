@@ -52,6 +52,12 @@
       },
       {
        "p": [
+        "Add Checkbox with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -61,6 +67,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -83,6 +95,13 @@
         "code": "<script setup lang=\"ts\">\nimport { computed, ref } from \"vue\"\nimport { Checkbox } from \"@/components/ui/checkbox\"\n\nconst all = [\"mentions\", \"approvals\", \"summary\"]\nconst picked = ref<string[]>([])\nconst allPicked = computed(() => picked.value.length === all.length)\n\nfunction pick(id: string, on: boolean) {\n  picked.value = on ? [...picked.value, id] : picked.value.filter((x) => x !== id)\n}\n</script>\n\n<template>\n  <fieldset>\n    <legend>Email me about</legend>\n    <Checkbox\n      label=\"Everything\"\n      :model-value=\"allPicked\"\n      :indeterminate=\"picked.length > 0 && !allPicked\"\n      @update:model-value=\"picked = allPicked ? [] : all\"\n    />\n    <Checkbox\n      v-for=\"id in all\"\n      :key=\"id\"\n      :label=\"id\"\n      :model-value=\"picked.includes(id)\"\n      @update:model-value=\"(on) => pick(id, on)\"\n    />\n  </fieldset>\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { Checkbox } from \"$lib/components/ui/checkbox/index.js\";\n\n  const all = [\"mentions\", \"approvals\", \"summary\"];\n  let picked = $state<string[]>([]);\n</script>\n\n<fieldset>\n  <legend>Email me about</legend>\n  <Checkbox\n    label=\"Everything\"\n    checked={picked.length === all.length}\n    indeterminate={picked.length > 0 && picked.length < all.length}\n    onCheckedChange={() => (picked = picked.length === all.length ? [] : all)}\n  />\n  {#each all as id (id)}\n    <Checkbox\n      label={id}\n      checked={picked.includes(id)}\n      onCheckedChange={(checked) => (picked = checked ? [...picked, id] : picked.filter((x) => x !== id))}\n    />\n  {/each}\n</fieldset>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -377,6 +396,218 @@
         ]
        },
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown next to the box; clicking it toggles"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "description"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet second line under the label, linked with aria-describedby"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "indeterminate"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Some of them – a dash instead of the check; set it on a Select all whose list is partly picked"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Marks it invalid (red edge, aria-invalid) and shows the message under it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "variant"
+           }
+          ],
+          [
+           {
+            "code": "\"plain\" | \"card\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"plain\"",
+            "muted": true
+           }
+          ],
+          [
+           "card: a bordered row that is clickable as a whole; checked, its edge turns dark"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:checked"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Checked or not; bind it to keep your variable in step"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultChecked"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The starting state when checked isn't set"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onCheckedChange"
+           }
+          ],
+          [
+           {
+            "code": "(checked: boolean) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called with the new state when the user toggles it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:ref"
+           }
+          ],
+          [
+           {
+            "code": "HTMLInputElement | null",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The underlying input element, for focus or measuring"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...input props"
+           }
+          ],
+          [
+           {
+            "code": "HTMLInputAttributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "name, value, required, disabled, onchange – everything else goes to the real checkbox"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

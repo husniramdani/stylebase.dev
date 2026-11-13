@@ -53,6 +53,12 @@
       },
       {
        "p": [
+        "Add Layer Stack with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -62,6 +68,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -84,6 +96,13 @@
         "code": "<script setup lang=\"ts\">\nimport { LayerStack } from \"@/components/ui/layer-stack\"\n</script>\n\n<template>\n  <section style=\"max-width: 640px\">\n    <LayerStack\n      :items=\"[\n        { title: 'Triggered by events', hint: 'Webhooks', icon: 'bolt' },\n        { title: 'Grounded in your data', hint: 'Context', icon: 'database' },\n        { title: 'Connected to your apps', hint: 'APIs', icon: 'plug' },\n        { title: 'Works with any model', hint: 'Routing', icon: 'spark' },\n        { title: 'Traced at every step', hint: 'Logs', icon: 'pulse' },\n      ]\"\n    />\n  </section>\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { LayerStack } from \"$lib/components/ui/layer-stack/index.js\";\n</script>\n\n<section style=\"max-width: 640px\">\n  <LayerStack\n    items={[\n      { title: \"Triggered by events\", hint: \"Webhooks\", icon: \"bolt\" },\n      { title: \"Grounded in your data\", hint: \"Context\", icon: \"database\" },\n      { title: \"Connected to your apps\", hint: \"APIs\", icon: \"plug\" },\n      { title: \"Works with any model\", hint: \"Routing\", icon: \"spark\" },\n      { title: \"Traced at every step\", hint: \"Logs\", icon: \"pulse\" },\n    ]}\n  />\n</section>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -327,6 +346,123 @@
         ]
        },
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "items"
+           }
+          ],
+          [
+           {
+            "code": "LayerStackItem[]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "five sample layers",
+            "muted": true
+           }
+          ],
+          [
+           "Up to five entries, top layer first – { title, hint?, icon? } with icon one of bolt, database, plug, spark, pulse"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultIndex"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "0",
+            "muted": true
+           }
+          ],
+          [
+           "Entry to start on"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "interval"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "2600",
+            "muted": true
+           }
+          ],
+          [
+           "Time per entry while it plays on its own, in ms"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onChange"
+           }
+          ],
+          [
+           {
+            "code": "(index: number) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when the user picks an entry"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root, e.g. for width or margins"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

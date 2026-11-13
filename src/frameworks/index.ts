@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react"
 
 import { vue } from "@/frameworks/vue"
+import { svelte } from "@/frameworks/svelte"
 
 // The frameworks the docs show. React is the original: its sources and demos come from each page as before.
 // Every other framework is a port: its own files, demos and install command, for the items it has.
@@ -34,7 +35,7 @@ export type Port = {
   shared?: string[]
 }
 
-export const ports: Partial<Record<Framework, Port>> = { vue }
+export const ports: Partial<Record<Framework, Port>> = { vue, svelte }
 
 /** The framework an item shows in: the chosen one when the item has it, else React */
 export const shownFor = (framework: Framework, name: string): Framework =>

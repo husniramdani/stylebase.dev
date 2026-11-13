@@ -53,6 +53,12 @@
       },
       {
        "p": [
+        "Add Side Folder with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -62,6 +68,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -84,6 +96,13 @@
         "code": "<script setup lang=\"ts\">\nimport { SideFolder } from \"@/components/ui/side-folder\"\n</script>\n\n<template>\n  <article style=\"max-width: 360px\">\n    <SideFolder />\n    <h3>Card title</h3>\n    <p>Short description of the feature.</p>\n  </article>\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { SideFolder } from \"$lib/components/ui/side-folder/index.js\";\n</script>\n\n<article style=\"max-width: 360px\">\n  <SideFolder />\n  <h3>Card title</h3>\n  <p>Short description of the feature.</p>\n</article>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -201,6 +220,60 @@
         ]
        },
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Blue folder on its side…\"",
+            "muted": true
+           }
+          ],
+          [
+           "Accessible description of the illustration"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root, e.g. for width or margins"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

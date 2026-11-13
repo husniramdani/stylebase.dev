@@ -52,6 +52,12 @@
       },
       {
        "p": [
+        "Add Change Summary with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -61,6 +67,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -83,6 +95,13 @@
         "code": "<script setup lang=\"ts\">\nimport { ChangeSummary, type MetricChange } from \"@/components/ui/change-summary\"\n\nconst changes: MetricChange[] = [\n  { label: \"Active users\", change: \"Up 6.1% to 18.2K\", tone: \"good\" },\n  { label: \"Churn\", change: \"Down to 2.1% from 2.6%\", tone: \"good\", direction: \"down\" },\n  { label: \"Support tickets\", change: \"Up 14% to 312\", tone: \"bad\", direction: \"up\" },\n]\n</script>\n\n<template>\n  <ChangeSummary period=\"This week\" :changes=\"changes\" />\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { ChangeSummary, type MetricChange } from \"$lib/components/ui/change-summary/index.js\";\n\n  const changes: MetricChange[] = [\n    { label: \"Active users\", change: \"Up 6.1% to 18.2K\", tone: \"good\" },\n    { label: \"Churn\", change: \"Down to 2.1% from 2.6%\", tone: \"good\", direction: \"down\" },\n    { label: \"Support tickets\", change: \"Up 14% to 312\", tone: \"bad\", direction: \"up\" },\n  ];\n</script>\n\n<ChangeSummary period=\"This week\" {changes} />"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -333,6 +352,117 @@
         ]
        },
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "changes"
+           }
+          ],
+          [
+           {
+            "code": "MetricChange[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "label, change text, tone (good, bad, neutral) and the arrow direction"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"What's changed\"",
+            "muted": true
+           }
+          ],
+          [
+           "Heading in the first row of the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "period"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Small text on the right of the heading"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "icon"
+           }
+          ],
+          [
+           {
+            "code": "Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Replaces the icon in front of the heading, as a snippet"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the card"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

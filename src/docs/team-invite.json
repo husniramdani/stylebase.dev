@@ -53,6 +53,12 @@
       },
       {
        "p": [
+        "Add Team Invite with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -62,6 +68,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -84,6 +96,13 @@
         "code": "<script setup lang=\"ts\">\nimport { TeamInvite } from \"@/components/ui/team-invite\"\n</script>\n\n<template>\n  <article style=\"max-width: 420px\">\n    <TeamInvite\n      :avatars=\"[\n        { src: '/team/maya.png', name: 'Maya' },\n        { src: '/team/finn.png', name: 'Finn' },\n        { src: '/team/lea.png', name: 'Lea' },\n      ]\"\n    />\n    <h3>Invite your team</h3>\n    <p>Bring everyone into the same workspace in seconds.</p>\n  </article>\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { TeamInvite } from \"$lib/components/ui/team-invite/index.js\";\n</script>\n\n<article style=\"max-width: 420px\">\n  <TeamInvite\n    avatars={[\n      { src: \"/team/maya.png\", name: \"Maya\" },\n      { src: \"/team/finn.png\", name: \"Finn\" },\n      { src: \"/team/lea.png\", name: \"Lea\" },\n    ]}\n  />\n  <h3>Invite your team</h3>\n  <p>Bring everyone into the same workspace in seconds.</p>\n</article>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -233,6 +252,76 @@
         ]
        },
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "avatars"
+           }
+          ],
+          [
+           {
+            "code": "[TeamInviteAvatar, TeamInviteAvatar, TeamInviteAvatar]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Required. The two connected teammates, then the one being invited – each { src, name? } with a square portrait"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Accessible description – by default built from the names"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root, e.g. for width or margins"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

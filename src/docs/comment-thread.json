@@ -49,6 +49,12 @@
       },
       {
        "p": [
+        "Add Comment Thread with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -58,6 +64,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -80,6 +92,13 @@
         "code": "<script setup lang=\"ts\">\nimport {\n  AssistantMark,\n  CommentThread,\n  type ThreadAuthor,\n  type ThreadMessage,\n} from \"@/components/ui/comment-thread\"\n\ndefineProps<{ messages: ThreadMessage[]; me: ThreadAuthor }>()\n\nconst atlas: ThreadAuthor = { name: \"Atlas\", avatar: AssistantMark, assistant: true }\n\nasync function reply(text: string) {\n  return text.includes(\"@Atlas\") ? await api.ask(text) : undefined\n}\n</script>\n\n<template>\n  <CommentThread\n    :messages=\"messages\"\n    :current-user=\"me\"\n    :assistant=\"atlas\"\n    :on-reply=\"reply\"\n  />\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import {\n    AssistantMark,\n    CommentThread,\n    type ThreadAuthor,\n    type ThreadMessage,\n  } from \"$lib/components/ui/comment-thread/index.js\";\n\n  let { messages, me }: { messages: ThreadMessage[]; me: ThreadAuthor } = $props();\n\n  const atlas: ThreadAuthor = { name: \"Atlas\", avatar: atlasMark, assistant: true };\n</script>\n\n{#snippet atlasMark()}\n  <AssistantMark />\n{/snippet}\n\n<CommentThread\n  {messages}\n  currentUser={me}\n  assistant={atlas}\n  onReply={async (text) => (text.includes(\"@Atlas\") ? await api.ask(text) : undefined)}\n/>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -368,6 +387,136 @@
         ]
        },
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "messages"
+           }
+          ],
+          [
+           {
+            "code": "ThreadMessage[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, author, createdAt, text – assistant replies can add a status line with folding details"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "currentUser"
+           }
+          ],
+          [
+           {
+            "code": "ThreadAuthor",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Author of new replies"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "assistant"
+           }
+          ],
+          [
+           {
+            "code": "ThreadAuthor",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown with a thinking state while an answer is on its way – its avatar can be a snippet, like AssistantMark"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onReply"
+           }
+          ],
+          [
+           {
+            "code": "(text) => ThreadMessage | Promise<ThreadMessage | void> | void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Return a message (or a promise) for the assistant to answer, nothing to just post"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onClose"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shows a close button"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Comment\"",
+            "muted": true
+           }
+          ],
+          [
+           "Heading at the top of the card"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

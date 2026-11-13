@@ -424,6 +424,13 @@ body {
 }
 .doc-command code { overflow: hidden; font-size: 12.5px; white-space: nowrap; text-overflow: ellipsis; }
 .doc-command__prompt { color: var(--doc-subtle); }
+/* A long command (e.g. a shadcn-svelte URL) wraps on phones, as on the home page: the box grows with it and the
+   next line starts after the "$ " */
+@media (width <= 640px) {
+  .doc-command { height: auto; min-height: 34px; align-items: flex-start; padding-block: 7px; }
+  .doc-command code { padding-left: 2ch; text-indent: -2ch; white-space: normal; overflow-wrap: anywhere; line-height: 20px; }
+  .doc-command .doc-icon-btn { margin-block: -3px; }
+}
 .doc-icon-btn {
   display: inline-grid; flex: none; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 999px;
   background: none; color: var(--doc-muted); cursor: pointer;

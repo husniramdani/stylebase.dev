@@ -64,6 +64,12 @@
       },
       {
        "p": [
+        "Add Badge with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19, Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
        ],
        "framework": "react"
@@ -73,6 +79,12 @@
         "Requires Vue 3.5. Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon; any other icon goes in the #icon slot."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5, Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -95,6 +107,13 @@
         "code": "<script setup lang=\"ts\">\nimport { computed } from \"vue\"\nimport { Badge, type BadgeTone } from \"@/components/ui/badge\"\n\ntype Run = { id: string; title: string; status: \"running\" | \"waiting\" | \"done\" | \"failed\" | \"queued\" }\n\nconst STATUS: Record<Run[\"status\"], { label: string; tone?: BadgeTone; live?: boolean; dot?: boolean }> = {\n  running: { label: \"Running\", tone: \"info\", live: true },\n  waiting: { label: \"Needs you\", tone: \"warning\", dot: true },\n  done: { label: \"Done\", tone: \"success\" },\n  failed: { label: \"Failed\", tone: \"danger\" },\n  queued: { label: \"Queued\" },\n}\n\nconst props = defineProps<{ run: Run }>()\nconst status = computed(() => STATUS[props.run.status])\n</script>\n\n<template>\n  <div style=\"display: flex; align-items: center; gap: 12px\">\n    <span style=\"flex: 1; min-width: 0\">{{ run.title }}</span>\n    <Badge :tone=\"status.tone\" :live=\"status.live\" :dot=\"status.dot\">{{ status.label }}</Badge>\n  </div>\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { Badge, type BadgeProps } from \"$lib/components/ui/badge/index.js\";\n\n  type Run = { id: string; title: string; status: \"running\" | \"waiting\" | \"done\" | \"failed\" | \"queued\" };\n\n  const STATUS: Record<Run[\"status\"], { label: string; props: BadgeProps }> = {\n    running: { label: \"Running\", props: { tone: \"info\", live: true } },\n    waiting: { label: \"Needs you\", props: { tone: \"warning\", dot: true } },\n    done: { label: \"Done\", props: { tone: \"success\" } },\n    failed: { label: \"Failed\", props: { tone: \"danger\" } },\n    queued: { label: \"Queued\", props: {} },\n  };\n\n  let { run }: { run: Run } = $props();\n  const status = $derived(STATUS[run.status]);\n</script>\n\n<div style=\"display: flex; align-items: center; gap: 12px\">\n  <span style=\"flex: 1; min-width: 0\">{run.title}</span>\n  <Badge {...status.props}>{status.label}</Badge>\n</div>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -119,6 +138,14 @@
       },
       {
        "example": {
+        "title": "Count",
+        "file": "example.svelte",
+        "code": "<span>Needs you <Badge tone=\"warning\" count={waiting} aria-label={`${waiting} waiting`} /></span>"
+       },
+       "framework": "svelte"
+      },
+      {
+       "example": {
         "title": "With an icon",
         "file": "example.tsx",
         "code": "import { Clock01Icon } from \"@hugeicons/core-free-icons\";\n\n<Badge icon={Clock01Icon}>Scheduled</Badge>"
@@ -132,6 +159,14 @@
         "code": "<script setup lang=\"ts\">\nimport { Clock01Icon } from \"@hugeicons/core-free-icons\"\n</script>\n\n<template>\n  <Badge :icon=\"Clock01Icon\">Scheduled</Badge>\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "example": {
+        "title": "With an icon",
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { Clock01Icon } from \"@hugeicons/core-free-icons\";\n</script>\n\n<Badge icon={Clock01Icon}>Scheduled</Badge>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -546,6 +581,221 @@
         ]
        },
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "children"
+           }
+          ],
+          [
+           {
+            "code": "Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The text – one or two words. Long text ends in … at the badge's max-width (100% of its container)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "tone"
+           }
+          ],
+          [
+           {
+            "code": "\"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\" | \"purple\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"neutral\"",
+            "muted": true
+           }
+          ],
+          [
+           "neutral: gray · info: blue, running · success: green, done · warning: orange, needs you · danger: red, failed · purple: a kind, like Beta. A soft tint with text in the same color"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "\"sm\" | \"md\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"sm\"",
+            "muted": true
+           }
+          ],
+          [
+           "18px high with 11px text, or 20px with 12px"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "dot"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A small dot in the tone's color before the text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "live"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The dot pulses softly – for running, live and recording. Implies dot"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "icon"
+           }
+          ],
+          [
+           {
+            "code": "Snippet | HugeIcon",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "An icon before the text – a snippet with an inline SVG, or a Hugeicons icon object drawn inline. Takes the badge's color"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "count"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Makes it a round count: the number instead of children, formatted for the reader's locale, never below 0. A badge with no text, count, dot or icon (e.g. count={NaN}) renders nothing"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "max"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "99",
+            "muted": true
+           }
+          ],
+          [
+           "Above it a count reads max+, e.g. 99+"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:ref"
+           }
+          ],
+          [
+           {
+            "code": "HTMLSpanElement | null",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The underlying span element"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...span props"
+           }
+          ],
+          [
+           {
+            "code": "HTMLAttributes<HTMLSpanElement>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "class, title, aria-label, dir and the rest go to the <span>"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

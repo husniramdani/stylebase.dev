@@ -40,6 +40,7 @@ type Target = {
   wrap: (css: string) => string
 }
 
+// Each port adds its folders here
 const targets: Target[] = [
   {
     ui: "registry/stylebase-vue/ui",
@@ -47,6 +48,8 @@ const targets: Target[] = [
     ext: ".vue",
     wrap: (css) => css,
   },
+  // Svelte scopes component styles; :global keeps the class names, so theming overrides work as in React
+  { ui: "registry/stylebase-svelte/ui", demos: "src/demos/svelte", ext: ".svelte", wrap: (css) => `:global {${css}}` },
 ]
 
 const pairs: [string, string, Target][] = []

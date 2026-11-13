@@ -52,6 +52,12 @@
       },
       {
        "p": [
+        "Add Decision Inbox with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -61,6 +67,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -83,6 +95,13 @@
         "code": "<script setup lang=\"ts\">\nimport { DecisionInbox, type Decision, type DecisionAnswer } from \"@/components/ui/decision-inbox\"\n\nconst decisions: Decision[] = [\n  {\n    id: \"renewal\",\n    title: \"Renew Figma for the design team?\",\n    detail: \"12 seats · $1,800 per year · renews in 5 days\",\n    primary: \"Renew\",\n    secondary: \"Change seats\",\n  },\n]\n\nfunction onDecide(d: Decision, answer: DecisionAnswer) {\n  save(d.id, answer)\n}\n</script>\n\n<template>\n  <DecisionInbox :decisions=\"decisions\" @decide=\"onDecide\" />\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { DecisionInbox, type Decision } from \"$lib/components/ui/decision-inbox/index.js\";\n\n  const decisions: Decision[] = [\n    {\n      id: \"renewal\",\n      title: \"Renew Figma for the design team?\",\n      detail: \"12 seats · $1,800 per year · renews in 5 days\",\n      primary: \"Renew\",\n      secondary: \"Change seats\",\n    },\n  ];\n</script>\n\n<DecisionInbox {decisions} onDecide={(d, answer) => save(d.id, answer)} />"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -232,6 +251,76 @@
         ]
        },
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "decisions"
+           }
+          ],
+          [
+           {
+            "code": "Decision[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, title, detail, primary and secondary answer, and collapsed to start folded"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onDecide"
+           }
+          ],
+          [
+           {
+            "code": "(decision, answer: \"primary\" | \"secondary\") => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when someone picks an answer"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the card"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

@@ -58,6 +58,12 @@
       },
       {
        "p": [
+        "Add Thinking Loader with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -67,6 +73,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -89,6 +101,13 @@
         "code": "<script setup lang=\"ts\">\nimport { ThinkingLoader } from \"@/components/ui/thinking-loader\"\n\ndefineProps<{ streaming: boolean }>()\n</script>\n\n<template>\n  <ThinkingLoader\n    :phases=\"['Thinking', 'Searching the web', 'Reading sources', 'Writing response']\"\n    :interval=\"2200\"\n    :done=\"streaming\"\n  />\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { ThinkingLoader } from \"$lib/components/ui/thinking-loader/index.js\";\n\n  let { streaming }: { streaming: boolean } = $props();\n</script>\n\n<ThinkingLoader\n  phases={[\"Thinking\", \"Searching the web\", \"Reading sources\", \"Writing response\"]}\n  interval={2200}\n  done={streaming}\n/>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -113,6 +132,14 @@
       },
       {
        "example": {
+        "title": "Phases from your stream events",
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  const PHASES = [\"Thinking\", \"Searching the web\", \"Reading sources\", \"Writing response\"];\n</script>\n\n<!-- e.g. 0 on send, 1 on the first tool call, 2 when results arrive, 3 on the first token -->\n<ThinkingLoader phases={PHASES} phase={stage} done={finished} />"
+       },
+       "framework": "svelte"
+      },
+      {
+       "example": {
         "title": "Plain, small, inside a message",
         "file": "example.tsx",
         "code": "<ThinkingLoader variant=\"plain\" size=\"sm\" phases={[\"Thinking\"]} doneLabel=\"Done\" done={done} />"
@@ -126,6 +153,14 @@
         "code": "<ThinkingLoader variant=\"plain\" size=\"sm\" :phases=\"['Thinking']\" done-label=\"Done\" :done=\"done\" />"
        },
        "framework": "vue"
+      },
+      {
+       "example": {
+        "title": "Plain, small, inside a message",
+        "file": "example.svelte",
+        "code": "<ThinkingLoader variant=\"plain\" size=\"sm\" phases={[\"Thinking\"]} doneLabel=\"Done\" {done} />"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -545,6 +580,211 @@
         ]
        },
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "phases"
+           }
+          ],
+          [
+           {
+            "code": "string[]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "[\"Thinking\", \"Searching the web\", \"Reading sources\", \"Writing response\"]",
+            "muted": true
+           }
+          ],
+          [
+           "Labels to walk through, one after another"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "interval"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "2200",
+            "muted": true
+           }
+          ],
+          [
+           "Time per phase in ms when the phase isn't controlled"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "phase"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Controlled index into phases – the timer stops and the loader shows this phase"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "loop"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Start over after the last phase instead of holding it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "done"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Turns the spinner into a check and the label into doneLabel; setting it back to false starts over"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "doneLabel"
+           }
+          ],
+          [
+           {
+            "code": "string | ((seconds: number) => string)",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "(s) => `Thought for ${s}s`",
+            "muted": true
+           }
+          ],
+          [
+           "Label once done – a function gets the seconds since the loader started"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "\"sm\" | \"md\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"md\"",
+            "muted": true
+           }
+          ],
+          [
+           "26 or 32px tall – 12 or 13px label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "variant"
+           }
+          ],
+          [
+           {
+            "code": "\"pill\" | \"plain\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"pill\"",
+            "muted": true
+           }
+          ],
+          [
+           "A white chip with hairline shadows, or just the spinner and the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

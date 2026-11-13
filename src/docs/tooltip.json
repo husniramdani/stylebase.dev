@@ -61,6 +61,12 @@
       },
       {
        "p": [
+        "Add Tooltip with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -70,6 +76,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -92,6 +104,13 @@
         "code": "<script setup lang=\"ts\">\nimport { Search01Icon } from \"@hugeicons/core-free-icons\"\nimport { Tooltip } from \"@/components/ui/tooltip\"\nimport { IconButton } from \"@/components/ui/icon-button\"\n\nconst emit = defineEmits<{ search: [] }>()\n</script>\n\n<template>\n  <!-- One element in the slot: the Tooltip adds its handlers and aria-describedby to it -->\n  <Tooltip content=\"Search runs\" shortcut=\"⌘K\" side=\"bottom\">\n    <!-- title=\"\" leaves out the Icon Button's own browser tooltip -->\n    <IconButton variant=\"secondary\" :icon=\"Search01Icon\" label=\"Search runs\" title=\"\" @click=\"emit('search')\" />\n  </Tooltip>\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { Search01Icon } from \"@hugeicons/core-free-icons\";\n  import { Tooltip } from \"$lib/components/ui/tooltip/index.js\";\n  import { IconButton } from \"$lib/components/ui/icon-button/index.js\";\n\n  let { onSearch }: { onSearch: () => void } = $props();\n</script>\n\n<!-- One child element: spread props on it – the Tooltip adds its handlers and aria-describedby -->\n<Tooltip content=\"Search runs\" shortcut=\"⌘K\" side=\"bottom\">\n  {#snippet children({ props })}\n    <!-- title=\"\" leaves out the Icon Button's own browser tooltip -->\n    <IconButton {...props} variant=\"secondary\" icon={Search01Icon} label=\"Search runs\" title=\"\" onclick={onSearch} />\n  {/snippet}\n</Tooltip>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -116,6 +135,14 @@
       },
       {
        "example": {
+        "title": "A label that is cut off",
+        "file": "example.svelte",
+        "code": "<Tooltip content={run.title} side=\"bottom\" align=\"start\">\n  {#snippet children({ props })}\n    <button type=\"button\" class=\"run-title\" {...props}>{run.title}</button>\n  {/snippet}\n</Tooltip>"
+       },
+       "framework": "svelte"
+      },
+      {
+       "example": {
         "title": "A disabled control – wrap it, disabled elements get no pointer events",
         "file": "example.tsx",
         "code": "<Tooltip content=\"Runs can't restart while the agent is still writing\">\n  <span tabIndex={0} style={{ display: \"inline-flex\" }}>\n    <IconButton icon={RefreshIcon} label=\"Regenerate\" title=\"\" disabled />\n  </span>\n</Tooltip>"
@@ -129,6 +156,14 @@
         "code": "<Tooltip content=\"Runs can't restart while the agent is still writing\">\n  <span tabindex=\"0\" style=\"display: inline-flex\">\n    <IconButton :icon=\"RefreshIcon\" label=\"Regenerate\" title=\"\" disabled />\n  </span>\n</Tooltip>"
        },
        "framework": "vue"
+      },
+      {
+       "example": {
+        "title": "A disabled control – wrap it, disabled elements get no pointer events",
+        "file": "example.svelte",
+        "code": "<Tooltip content=\"Runs can't restart while the agent is still writing\">\n  {#snippet children({ props })}\n    <span tabindex=\"0\" style=\"display: inline-flex\" {...props}>\n      <IconButton icon={RefreshIcon} label=\"Regenerate\" title=\"\" disabled />\n    </span>\n  {/snippet}\n</Tooltip>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -612,6 +647,243 @@
         ]
        },
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "content"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The label – a few words, wraps at 240px. Text only: never a link or button inside. Empty or null renders the child alone"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "shortcut"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A keyboard shortcut after the label in a quieter tone, e.g. \"⌘K\" or \"⇧⌘S\""
+          ]
+         ],
+         [
+          [
+           {
+            "code": "children"
+           }
+          ],
+          [
+           {
+            "code": "Snippet<[{ props }]>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Exactly one element that takes focus – a button, a link, an Icon Button – with props spread on it. Its own handlers keep working; they run first, and preventDefault in one stops the tooltip's"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "side"
+           }
+          ],
+          [
+           {
+            "code": "\"top\" | \"bottom\" | \"left\" | \"right\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"top\"",
+            "muted": true
+           }
+          ],
+          [
+           "Where it shows; flips to the other side when that has more room, and goes above or under when there is no room beside it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "align"
+           }
+          ],
+          [
+           {
+            "code": "\"start\" | \"center\" | \"end\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"center\"",
+            "muted": true
+           }
+          ],
+          [
+           "Which edges line up; above and under, start is the left (the right in RTL). Pushed inside the window when it would stick out"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "offset"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "6",
+            "muted": true
+           }
+          ],
+          [
+           "Gap to the trigger in px"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "delay"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "500",
+            "muted": true
+           }
+          ],
+          [
+           "How long the pointer rests on the trigger before it shows, in ms. Keyboard focus, and a neighbour within 300ms of the last one, show it at once"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "disabled"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Never shows it – e.g. when the label is not cut off"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:open"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Controls it from outside – bind it, or pass it with onOpenChange; leave it out and it opens on its own"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onOpenChange"
+           }
+          ],
+          [
+           {
+            "code": "(open: boolean) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called whenever it wants to open or close"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A class for the label"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

@@ -52,6 +52,12 @@
       },
       {
        "p": [
+        "Add Button with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -61,6 +67,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -83,6 +95,13 @@
         "code": "<script setup lang=\"ts\">\nimport { Button } from \"@/components/ui/button\"\n</script>\n\n<template>\n  <Button variant=\"ghost\">Cancel</Button>\n  <Button>Save changes</Button>\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { Button } from \"$lib/components/ui/button/index.js\";\n</script>\n\n<Button variant=\"ghost\">Cancel</Button>\n<Button>Save changes</Button>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -107,6 +126,14 @@
       },
       {
        "example": {
+        "title": "Destructive",
+        "file": "example.svelte",
+        "code": "{#snippet trash()}<TrashIcon />{/snippet}\n\n<Button variant=\"destructive\" icon={trash} onclick={remove}>\n  Delete\n</Button>"
+       },
+       "framework": "svelte"
+      },
+      {
+       "example": {
         "title": "Loading",
         "file": "example.tsx",
         "code": "<Button variant=\"secondary\" loading={isSaving} onClick={save}>\n  Request approval\n</Button>"
@@ -123,6 +150,14 @@
       },
       {
        "example": {
+        "title": "Loading",
+        "file": "example.svelte",
+        "code": "<Button variant=\"secondary\" loading={isSaving} onclick={save}>\n  Request approval\n</Button>"
+       },
+       "framework": "svelte"
+      },
+      {
+       "example": {
         "title": "With icons",
         "file": "example.tsx",
         "code": "<Button iconRight={<ArrowUpIcon />}>Send</Button>\n<Button variant=\"ghost\" size=\"sm\" icon={<PlusIcon />} aria-label=\"Add\" />"
@@ -136,6 +171,14 @@
         "code": "<Button>\n  Send\n  <template #icon-right><ArrowUpIcon /></template>\n</Button>\n<Button variant=\"ghost\" size=\"sm\" aria-label=\"Add\">\n  <template #icon><PlusIcon /></template>\n</Button>"
        },
        "framework": "vue"
+      },
+      {
+       "example": {
+        "title": "With icons",
+        "file": "example.svelte",
+        "code": "{#snippet arrowUp()}<ArrowUpIcon />{/snippet}\n{#snippet plus()}<PlusIcon />{/snippet}\n\n<Button iconRight={arrowUp}>Send</Button>\n<Button variant=\"ghost\" size=\"sm\" icon={plus} aria-label=\"Add\" />"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -477,6 +520,164 @@
         ]
        },
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "variant"
+           }
+          ],
+          [
+           {
+            "code": "\"primary\" | \"secondary\" | \"ghost\" | \"destructive\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"primary\"",
+            "muted": true
+           }
+          ],
+          [
+           "A dark chip, white with a hairline shadow, text only, or a light red fill for deleting"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "\"sm\" | \"md\" | \"lg\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"md\"",
+            "muted": true
+           }
+          ],
+          [
+           "24, 28 or 32px high – 32, 34 or 36px on touch screens"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "loading"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Swaps the left icon for a spinner, shimmers the label, sets aria-busy and ignores clicks"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "icon"
+           }
+          ],
+          [
+           {
+            "code": "Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Icon before the label, as a snippet; without children the button becomes square"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "iconRight"
+           }
+          ],
+          [
+           {
+            "code": "Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Icon after the label, as a snippet"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:ref"
+           }
+          ],
+          [
+           {
+            "code": "HTMLButtonElement | null",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The underlying button element, for focus or measuring"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...props"
+           }
+          ],
+          [
+           {
+            "code": "button attributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Everything a native button takes, including type, disabled and onclick"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

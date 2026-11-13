@@ -52,6 +52,12 @@
       },
       {
        "p": [
+        "Add Switch with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
         "Requires React 19."
        ],
        "framework": "react"
@@ -61,6 +67,12 @@
         "Requires Vue 3.5."
        ],
        "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -83,6 +95,13 @@
         "code": "<script setup lang=\"ts\">\nimport { ref, watch } from \"vue\"\nimport { Switch } from \"@/components/ui/switch\"\n\nconst emit = defineEmits<{ save: [on: boolean] }>()\nconst on = ref(true)\nwatch(on, (value) => emit(\"save\", value))\n</script>\n\n<template>\n  <Switch\n    v-model=\"on\"\n    placement=\"end\"\n    label=\"Daily digest\"\n    description=\"Approvals waiting, runs that finished or failed\"\n  />\n</template>"
        },
        "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { Switch } from \"$lib/components/ui/switch/index.js\";\n\n  let { onSave }: { onSave: (on: boolean) => void } = $props();\n  let on = $state(true);\n</script>\n\n<Switch\n  placement=\"end\"\n  label=\"Daily digest\"\n  description=\"Approvals waiting, runs that finished or failed\"\n  bind:checked={on}\n  onCheckedChange={onSave}\n/>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -339,6 +358,199 @@
         ]
        },
        "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown next to the switch; clicking it toggles"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "description"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet second line under the label, linked with aria-describedby"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "placement"
+           }
+          ],
+          [
+           {
+            "code": "\"start\" | \"end\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"start\"",
+            "muted": true
+           }
+          ],
+          [
+           "start: the switch before the text · end: the text first and the switch on the far right of the row"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "\"sm\" | \"md\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"md\"",
+            "muted": true
+           }
+          ],
+          [
+           "26 × 16 or 32 × 20; bigger on touch screens"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:checked"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "On or off; bind it to keep your variable in step"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultChecked"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The starting state when checked isn't set"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onCheckedChange"
+           }
+          ],
+          [
+           {
+            "code": "(checked: boolean) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called with the new state when the user flips it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:ref"
+           }
+          ],
+          [
+           {
+            "code": "HTMLInputElement | null",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The underlying input element, for focus or measuring"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...input props"
+           }
+          ],
+          [
+           {
+            "code": "HTMLInputAttributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "name, disabled, aria-label, onchange – everything else goes to the real input"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },
