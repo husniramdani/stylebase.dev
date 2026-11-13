@@ -430,6 +430,26 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "integration-beam",
+      "type": "registry:ui",
+      "title": "Integration Beam",
+      "description": "Your product between the tools it connects – light pulses flow along curved beams, hover to focus a tool, click to pause it.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/integration-beam/IntegrationBeam.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/integration-beam/BeamLogo.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/integration-beam/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

@@ -42,12 +42,26 @@
       {
        "p": [
         "Add Integration Beam with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Integration Beam with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -61,7 +75,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { IntegrationBeam } from \"@/components/ui/integration-beam\";\n\nexport function IntegrationsSection() {\n  return (\n    <section style={{ maxWidth: 640, margin: \"0 auto\" }}>\n      <IntegrationBeam />\n    </section>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { IntegrationBeam } from \"@/components/ui/integration-beam\"\n</script>\n\n<template>\n  <section style=\"max-width: 640px; margin: 0 auto\">\n    <IntegrationBeam />\n  </section>\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -73,7 +95,16 @@
         "title": "Your own product and tools",
         "file": "example.tsx",
         "code": "<IntegrationBeam\n  center={{ name: \"Relay\", logo: <RelayMark /> }}\n  left={[\n    { name: \"Stripe\", logo: <StripeIcon /> },\n    { name: \"Shopify\", logo: <ShopifyIcon /> },\n    { name: \"Intercom\", logo: <IntercomIcon /> },\n  ]}\n  right={[\n    { name: \"Snowflake\", logo: <SnowflakeIcon /> },\n    { name: \"Slack\", logo: <SlackIcon /> },\n    { name: \"Notion\", logo: <NotionIcon /> },\n  ]}\n/>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Your own product and tools",
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { IntegrationBeam } from \"@/components/ui/integration-beam\"\n// Any component works as a logo: an inline-SVG .vue file, an icon from @lucide/vue, …\nimport RelayMark from \"./RelayMark.vue\"\nimport { IntercomIcon, NotionIcon, ShopifyIcon, SlackIcon, SnowflakeIcon, StripeIcon } from \"./icons\"\n</script>\n\n<template>\n  <IntegrationBeam\n    :center=\"{ name: 'Relay', logo: RelayMark }\"\n    :left=\"[\n      { name: 'Stripe', logo: StripeIcon },\n      { name: 'Shopify', logo: ShopifyIcon },\n      { name: 'Intercom', logo: IntercomIcon },\n    ]\"\n    :right=\"[\n      { name: 'Snowflake', logo: SnowflakeIcon },\n      { name: 'Slack', logo: SlackIcon },\n      { name: 'Notion', logo: NotionIcon },\n    ]\"\n  />\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -201,7 +232,134 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "left"
+           }
+          ],
+          [
+           {
+            "code": "{ name: string; logo: Component }[]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Slack, Notion, Gmail",
+            "muted": true
+           }
+          ],
+          [
+           "Tools that send data in – on the left, or above the hub on narrow widths. The logo component is drawn into a 28 × 28 box"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "right"
+           }
+          ],
+          [
+           {
+            "code": "{ name: string; logo: Component }[]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "HubSpot, Linear, Google Drive",
+            "muted": true
+           }
+          ],
+          [
+           "Tools that receive data – on the right, or below the hub on narrow widths"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "center"
+           }
+          ],
+          [
+           {
+            "code": "{ name: string; logo?: Component }",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "{ name: \"Acme\" }",
+            "muted": true
+           }
+          ],
+          [
+           "Your product. The logo is drawn white into a 36 × 36 box on the dark tile (currentColor); a neutral flower mark when left out"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Acme connected to Slack, Notion, …\"",
+            "muted": true
+           }
+          ],
+          [
+           "Accessible name of the scene"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root, e.g. for width or margins"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
+      },
+      {
+       "p": [
+        "The default tools' marks are in BeamLogo.vue, next to the component; you can delete it once you pass your own left and right."
+       ],
+       "framework": "vue"
       }
      ]
     },
