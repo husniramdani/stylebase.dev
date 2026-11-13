@@ -204,9 +204,7 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "Label, description and error around any control; wires up ids and validation.",
-      "dependencies": [
-        "cn"
-      ],
+      "dependencies": ["cn"],
       "files": [
         {
           "path": "registry/stylebase-vue/ui/field/Field.vue",
@@ -239,10 +237,7 @@
       "type": "registry:ui",
       "title": "Input",
       "description": "Text field: card surface with a hairline edge that firms up on hover and focus. 28/32/36px.",
-      "dependencies": [
-        "cn",
-        "class-variance-authority"
-      ],
+      "dependencies": ["cn", "class-variance-authority"],
       "files": [
         {
           "path": "registry/stylebase-vue/ui/input/Input.vue",
@@ -259,11 +254,7 @@
       "type": "registry:ui",
       "title": "Combobox",
       "description": "Searchable select, single or multiple with chips.",
-      "dependencies": [
-        "reka-ui",
-        "cn",
-        "@lucide/vue"
-      ],
+      "dependencies": ["reka-ui", "cn", "@lucide/vue"],
       "files": [
         {
           "path": "registry/stylebase-vue/ui/combobox/Combobox.vue",
@@ -483,6 +474,178 @@
         },
         {
           "path": "registry/stylebase-vue/ui/profile-menu/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty State",
+      "description": "What a list, table or panel shows while it has nothing yet – an icon on a soft tile, a title, one line and a button for the first step, framed or bare.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/empty-state/EmptyState.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/empty-state/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "notification-stack",
+      "type": "registry:ui",
+      "title": "Notification Stack",
+      "description": "Notice cards stacked behind each other – dismiss the front one to reveal the next.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/notification-stack/NotificationStack.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/notification-stack/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "progress-tracker",
+      "type": "registry:ui",
+      "title": "Progress Tracker",
+      "description": "Onboarding checklist with an animated progress bar, ticks that draw themselves and auto play.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/progress-tracker/ProgressTracker.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/progress-tracker/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tips-panel",
+      "type": "registry:ui",
+      "title": "Tips Panel",
+      "description": "Grid of short tips with one action each – taken tips turn into a done state.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/tips-panel/TipsPanel.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/tips-panel/Kbd.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/tips-panel/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "title": "Avatar",
+      "description": "A person's picture or initials on a soft color of their own – rounded squares for workspaces, an agent's pixel mark that twinkles while it works, a status dot and a group that overlaps and ends in +N.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/avatar/Avatar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/avatar/AvatarGroup.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/avatar/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "change-summary",
+      "type": "registry:ui",
+      "title": "Change Summary",
+      "description": "What moved since last time – one metric per row with a colored trend.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/change-summary/ChangeSummary.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/change-summary/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "grid-background",
+      "type": "registry:ui",
+      "title": "Grid Background",
+      "description": "A fine line grid that drifts slowly behind your content and fades out towards the edges.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/grid-background/GridBackground.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/grid-background/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "number-ticker",
+      "type": "registry:ui",
+      "title": "Number Ticker",
+      "description": "Odometer-style numbers – every digit rolls to its new value and counts in from zero when it scrolls into view.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/number-ticker/NumberTicker.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/number-ticker/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "shimmer-loader",
+      "type": "registry:ui",
+      "title": "Shimmer Loader",
+      "description": "Skeleton blocks that share one soft light sweep, plus shimmering text for “Thinking…” states.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/shimmer-loader/ShimmerText.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/shimmer-loader/Skeleton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/shimmer-loader/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "text-reveal",
+      "type": "registry:ui",
+      "title": "Text Reveal",
+      "description": "Text that arrives word by word or letter by letter – each piece rises out of a soft blur as it scrolls into view.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/text-reveal/TextReveal.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/text-reveal/index.ts",
           "type": "registry:ui"
         }
       ]

@@ -47,12 +47,26 @@
       {
        "p": [
         "Add Empty State with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Empty State with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19, Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5. Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon; any other glyph goes in the #icon slot."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -66,7 +80,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { Calendar03Icon, PlusSignIcon } from \"@hugeicons/core-free-icons\";\nimport { HugeiconsIcon } from \"@hugeicons/react\";\nimport { Button } from \"@/components/ui/button\";\nimport { EmptyState } from \"@/components/ui/empty-state\";\n\nexport function Schedules({ schedules, onNew }: { schedules: { id: string }[]; onNew: () => void }) {\n  if (!schedules.length) {\n    return (\n      <EmptyState\n        icon={Calendar03Icon}\n        title=\"No schedules yet\"\n        text=\"Runs you ask an agent to repeat show up here, with their next time.\"\n        action={\n          <Button variant=\"secondary\" size=\"sm\" icon={<HugeiconsIcon icon={PlusSignIcon} size={15} />} onClick={onNew}>\n            New schedule\n          </Button>\n        }\n      />\n    );\n  }\n  return null; // …the list\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { Calendar03Icon } from \"@hugeicons/core-free-icons\"\nimport { PlusIcon } from \"@lucide/vue\"\nimport { Button } from \"@/components/ui/button\"\nimport { EmptyState } from \"@/components/ui/empty-state\"\n\ndefineProps<{ schedules: { id: string }[] }>()\nconst emit = defineEmits<{ new: [] }>()\n</script>\n\n<template>\n  <EmptyState\n    v-if=\"!schedules.length\"\n    :icon=\"Calendar03Icon\"\n    title=\"No schedules yet\"\n    text=\"Runs you ask an agent to repeat show up here, with their next time.\"\n  >\n    <template #action>\n      <Button variant=\"secondary\" size=\"sm\" @click=\"emit('new')\">\n        <template #icon><PlusIcon :size=\"15\" /></template>\n        New schedule\n      </Button>\n    </template>\n  </EmptyState>\n  <!-- …the list -->\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -78,7 +100,16 @@
         "title": "Bare, filling a panel",
         "file": "example.tsx",
         "code": "<div style={{ height: 240 }}>\n  <EmptyState bare tall title=\"Nothing open\" text=\"Pick a run to see its steps, tokens and cost.\" />\n</div>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Bare, filling a panel",
+        "file": "example.vue",
+        "code": "<div style=\"height: 240px\">\n  <EmptyState bare tall title=\"Nothing open\" text=\"Pick a run to see its steps, tokens and cost.\" />\n</div>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -241,7 +272,182 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "What's empty, e.g. \"No schedules yet\" – or the #title slot"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "text"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "One line on what will show up here, or how to get there – balanced over two lines when it wraps. Or the #text slot"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "#action"
+           }
+          ],
+          [
+           {
+            "code": "slot",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first step, usually a small secondary Button; several sit in a row and wrap"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "icon"
+           }
+          ],
+          [
+           {
+            "code": "HugeIcon | null",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "a file",
+            "muted": true
+           }
+          ],
+          [
+           "A Hugeicons icon object on the soft tile, drawn 18px at a 1.9 stroke; null leaves the tile out"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "#icon"
+           }
+          ],
+          [
+           {
+            "code": "slot",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Any other glyph on the tile, e.g. an inline SVG – it takes the place of icon"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bare"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Without the frame – for a panel or page where it is the only content"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "tall"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Fills its parent's height and centres itself in it – for a list or table area that keeps its size"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...attrs"
+           }
+          ],
+          [
+           {
+            "code": "div attributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "class, style, id, role and the rest go to the outer <div>"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },
