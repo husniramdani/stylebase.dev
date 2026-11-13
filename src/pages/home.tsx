@@ -1,8 +1,9 @@
 import * as React from "react"
-import { ArrowRightIcon, CheckIcon, CopyIcon, PlayIcon } from "lucide-react"
+import { ArrowRightIcon, CheckIcon, CopyIcon, MenuIcon, MoonIcon, PlayIcon, SunIcon, XIcon } from "lucide-react"
 
 import { demoFor } from "@/components/component-page"
 import { Link, Logo, ThemeSwitch } from "@/components/docs"
+import { useTheme } from "@/components/theme-provider"
 import { navigate } from "@/lib/router"
 import { cn } from "@/lib/utils"
 import { routes } from "@/routes"
@@ -11,9 +12,11 @@ import { Badge } from "../../registry/stylebase/ui/badge"
 import { Button } from "../../registry/stylebase/ui/button"
 import { Checkbox } from "../../registry/stylebase/ui/checkbox"
 import { ChangeSummary } from "../../registry/stylebase/ui/change-summary"
+import { DropdownMenu } from "../../registry/stylebase/ui/dropdown-menu"
 import { DecisionInbox } from "../../registry/stylebase/ui/decision-inbox"
 import { GlowCloud } from "../../registry/stylebase/ui/glow-cloud"
 import { GridBackground } from "../../registry/stylebase/ui/grid-background"
+import { IconButton } from "../../registry/stylebase/ui/icon-button"
 import { MessageActions } from "../../registry/stylebase/ui/message-actions"
 import { NumberTicker } from "../../registry/stylebase/ui/number-ticker"
 import { SegmentedControl } from "../../registry/stylebase/ui/segmented-control"
@@ -67,6 +70,18 @@ function Handles() {
   )
 }
 
+// Says one thing to a mouse and another to a finger; CSS shows one by (hover: none).
+function Say({ hover, touch }: { hover: string; touch: string }) {
+  return (
+    <>
+      <span className="home-on-hover">{hover}</span>
+      <span className="home-on-touch">{touch}</span>
+    </>
+  )
+}
+
+const isTouch = () => window.matchMedia("(hover: none)").matches
+
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = React.useState(false)
   return (
@@ -91,20 +106,50 @@ function CopyButton({ text }: { text: string }) {
 
 /* ---------- Header ---------- */
 
+const nav = [
+  ["/docs", "Docs", "Install, theming and every item"],
+  ["/docs/components", "Components", `${count("Components")} interface parts`],
+  ["/docs/illustrations", "Illustrations", `${count("Illustrations")} animated scenes`],
+  ["/docs/using-with-ai", "For agents", "MCP server and agent rules"],
+] as const
+
+// Below md the links and theme switch move into Stylebase's own Dropdown Menu.
+function PhoneMenu() {
+  const { theme, setTheme } = useTheme()
+  return (
+    <DropdownMenu
+      align="end"
+      width={248}
+      aria-label="Site menu"
+      items={[
+        ...nav.map(([href, label, description]) => ({
+          label,
+          description,
+          onSelect: () => navigate(href),
+        })),
+        { label: "Dark", icon: <MoonIcon />, checked: theme === "dark", divider: true, onSelect: () => setTheme("dark") },
+        { label: "Light", icon: <SunIcon />, checked: theme === "light", onSelect: () => setTheme("light") },
+      ]}
+      trigger={({ open, triggerProps }) => (
+        <IconButton {...triggerProps} variant="secondary" label="Menu" icon={open ? <XIcon /> : <MenuIcon />} />
+      )}
+    />
+  )
+}
+
 function Header() {
-  const nav = [
-    ["/docs", "Docs"],
-    ["/docs/components", "Components"],
-    ["/docs/illustrations", "Illustrations"],
-    ["/docs/using-with-ai", "For agents"],
-  ] as const
   return (
     <>
       <Link href="/docs/components" className="home-announce">
         <span className="home-announce__tag">New</span>
         <span className="home-announce__text">
-          {count("Components")} components, {count("Illustrations")}{" "}
-          illustrations and {count("Motion")} motion effects, all open source ↗
+          <span className="hidden sm:inline">
+            {count("Components")} components, {count("Illustrations")} illustrations and{" "}
+            {count("Motion")} motion effects, all open source ↗
+          </span>
+          <span className="sm:hidden">
+            {count("Components")} components · {count("Illustrations")} illustrations · open source ↗
+          </span>
         </span>
       </Link>
       <header className="home-header">
@@ -117,13 +162,15 @@ function Header() {
               </Link>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-3">
-            <ThemeSwitch />
-            <span className="home-selected">
-              <Button size="sm" onClick={() => navigate("/docs/installation")}>
-                Get started
-              </Button>
-              <Handles />
+          <div className="ml-auto flex items-center gap-2 md:gap-3">
+            <span className="hidden md:contents">
+              <ThemeSwitch />
+            </span>
+            <Button size="sm" onClick={() => navigate("/docs/installation")}>
+              Get started
+            </Button>
+            <span className="contents md:hidden">
+              <PhoneMenu />
             </span>
           </div>
         </div>
@@ -195,7 +242,7 @@ function Hero() {
             onChange={(value) => setManager(value as Manager)}
             options={Object.keys(managers).map((value) => ({ value, label: value }))}
           />
-          <div className="doc-command w-full">
+          <div className="doc-command home-command w-full">
             <code className="min-w-0 flex-1 text-left">
               <span className="doc-command__prompt">$ </span>
               {command}
@@ -244,8 +291,10 @@ function Part({ name, className, children }: { name: string; className?: string;
     <div
       className={cn("home-part", className)}
       data-active={active === name || undefined}
-      onPointerEnter={() => setActive(name)}
-      onPointerLeave={() => setActive(null)}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setActive(name)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
+      // A finger has no hover: a tap frames the part and the frame stays.
+      onPointerDown={(e) => e.pointerType !== "mouse" && setActive(name)}
     >
       {children}
       <span className="home-part__frame" aria-hidden>
@@ -351,7 +400,7 @@ function FormScene() {
           description={digest ? "Every Monday at 9:00" : "Off"}
         />
       </Part>
-      <Part name="Button" className="flex justify-end gap-2 sm:col-span-2">
+      <Part name="Button" className="flex gap-2 justify-self-end sm:col-span-2">
         <Button variant="ghost">Skip</Button>
         <Button iconRight={<ArrowRightIcon />}>Continue</Button>
       </Part>
@@ -474,8 +523,9 @@ function Product() {
             made of real parts
           </h2>
           <p className="home-sub">
-            Every window below is built only from Stylebase components. Point at a part to inspect
-            it in place, then copy the command that installs it.
+            Every window below is built only from Stylebase components.{" "}
+            <Say hover="Point at" touch="Tap" /> a part to inspect it in place, then copy the
+            command that installs it.
           </p>
         </header>
 
@@ -491,8 +541,14 @@ function Product() {
                     href={`/docs/components/${slug(name)}`}
                     className="home-chip"
                     data-active={active === name || undefined}
-                    onPointerEnter={() => setActive(name)}
-                    onPointerLeave={() => setActive(null)}
+                    onPointerEnter={(e) => e.pointerType === "mouse" && setActive(name)}
+                    onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
+                    // On touch the first tap inspects the part, the second opens its docs.
+                    onClick={(e) => {
+                      if (active === name || !isTouch()) return
+                      e.preventDefault()
+                      setActive(name)
+                    }}
                     onFocus={() => setActive(name)}
                     onBlur={() => setActive(null)}
                   >
@@ -560,7 +616,7 @@ function Tile({
 }: {
   name: string
   href: string
-  caption: string
+  caption: React.ReactNode
   // Marks logos and quotes as placeholder content, not real customers.
   sample?: boolean
   className?: string
@@ -607,14 +663,15 @@ function Illustrations() {
           </>
         }
       >
-        {count("Illustrations")} animated scenes in plain SVG and CSS. Hover them, click them, follow
-        them with the pointer. They read your tokens, so they sit right in light and dark.
+        {count("Illustrations")} animated scenes in plain SVG and CSS.{" "}
+        <Say hover="Hover them, click them, follow them with the pointer." touch="Tap them and watch them answer." />{" "}
+        They read your tokens, so they sit right in light and dark.
       </SectionHead>
       <div ref={grid} className="home-reveal home-bento">
-        <Tile name="Integration Beam" href="/docs/illustrations/integration-beam" caption="Hover a tool to focus it, click to pause" className="home-bento__wide">
+        <Tile name="Integration Beam" href="/docs/illustrations/integration-beam" caption={<Say hover="Hover a tool to focus it, click to pause" touch="Tap a tool to pause its beam" />} className="home-bento__wide">
           <Demo name="integration-beam" />
         </Tile>
-        <Tile name="Glow Cloud" href="/docs/illustrations/glow-cloud" caption="Follows your pointer, winks on click">
+        <Tile name="Glow Cloud" href="/docs/illustrations/glow-cloud" caption={<Say hover="Follows your pointer, winks on click" touch="Bounces and winks when you tap it" />}>
           <GlowCloud background={false} className="w-full max-w-[260px]" />
         </Tile>
         <Tile name="Model Wheel" href="/docs/illustrations/model-wheel" caption="Model names on a turning drum">
@@ -828,7 +885,7 @@ function Agents() {
             onChange={(value) => setClient(value as Client)}
             options={clients.map((value) => ({ value, label: value }))}
           />
-          <div className="doc-command w-full">
+          <div className="doc-command home-command w-full">
             <code className="min-w-0 flex-1 text-left">
               <span className="doc-command__prompt">$ </span>
               {command}
@@ -863,11 +920,12 @@ function Blocks() {
   return (
     <section className="home-section">
       <SectionHead title="Landing sections, ready to drop in">
-        Blocks are whole sections built from the same parts. Hover to slow them down, drag to scrub.
+        Blocks are whole sections built from the same parts.{" "}
+        <Say hover="Hover to slow them down, drag to scrub." touch="Swipe to scrub, let go to fling." />{" "}
         Swap in your own logos and quotes.
       </SectionHead>
       <div ref={stage} className="home-reveal flex flex-col gap-6">
-        <Tile name="Logo Marquee" href="/docs/blocks/logo-marquee" caption="Eases to a stop on hover" sample>
+        <Tile name="Logo Marquee" href="/docs/blocks/logo-marquee" caption={<Say hover="Eases to a stop on hover" touch="Swipe it sideways" />} sample>
           <div className="w-full">
             <Demo name="logo-marquee" />
           </div>
@@ -896,12 +954,9 @@ function Closing() {
       </h2>
       <p className="home-sub">Free and open source. Add the style, then any item by name.</p>
       <div className="flex flex-wrap justify-center gap-3">
-        <span className="home-selected">
-          <Button size="lg" iconRight={<ArrowRightIcon />} onClick={() => navigate("/docs/installation")}>
-            Get started
-          </Button>
-          <Handles />
-        </span>
+        <Button size="lg" iconRight={<ArrowRightIcon />} onClick={() => navigate("/docs/installation")}>
+          Get started
+        </Button>
         <Button size="lg" variant="secondary" onClick={() => navigate("/docs/components")}>
           Browse components
         </Button>

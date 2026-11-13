@@ -188,6 +188,7 @@ export function TokenList({
 }
 
 // One token: a 40px preview, its name over the token, and an optional value on the right.
+// On phones a long value wraps, since a touch screen can't show the title tooltip.
 export function TokenRow({
   preview,
   name,
@@ -212,7 +213,7 @@ export function TokenRow({
         <span
           title={value}
           className={cn(
-            "max-w-28 truncate text-right text-xs leading-[inherit] sm:max-w-60",
+            "max-w-28 text-right text-xs leading-[inherit] sm:max-w-60 sm:truncate",
             subtle
           )}
         >

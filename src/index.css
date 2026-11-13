@@ -675,7 +675,7 @@ body {
 .home-chip:hover, .home-chip[data-active] { background: color-mix(in srgb, var(--home-blue) 14%, transparent); color: var(--doc-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--home-blue) 55%, transparent); }
 .home-more { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; font-weight: 500; }
 .home-more:hover { text-decoration: underline; text-underline-offset: 3px; }
-.home-stack { position: relative; padding: 34px 0 72px; }
+.home-stack { position: relative; padding-top: 34px; }
 .home-stack::before { content: ""; position: absolute; top: 34px; left: -64px; right: -48px; border-top: 1px dashed var(--doc-border); z-index: 0; }
 .home-stack::after { content: ""; position: absolute; top: -24px; bottom: 0; left: 0; border-left: 1px dashed var(--doc-border); z-index: 0; }
 .home-caption { position: absolute; top: 0; left: 14px; z-index: 1; height: 34px; padding: 8px 10px 0; border: 1px dashed var(--doc-border); border-bottom: 0; background: var(--doc-panel); color: var(--doc-muted); font: 11.5px/16px var(--sui-font-mono); letter-spacing: .06em; }
@@ -683,10 +683,10 @@ body {
 .home-window__bar { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 10px 0 14px; border-bottom: 1px solid var(--doc-border-soft); }
 .home-window__bar > :last-child { margin-left: auto; }
 .home-dots { display: inline-flex; gap: 6px; } .home-dots i { width: 9px; height: 9px; border-radius: 99px; background: var(--doc-border); }
-.home-window__body { display: grid; min-height: 460px; padding: 32px 36px 40px; }
+.home-window__body { display: grid; align-content: start; min-height: 360px; padding: 28px 36px 72px; }
 .home-window__body > * { justify-self: center; max-width: 600px; }
 .home-swap { animation: home-in .3s ease-out both; }
-.home-term { position: absolute; right: -32px; bottom: 0; z-index: 2; width: min(380px, 70%); overflow: hidden; border-radius: 12px; background: var(--doc-bg); box-shadow: 0 0 0 1px var(--doc-border), 0 18px 40px -18px #00000080; }
+.home-term { position: relative; z-index: 2; width: min(380px, 70%); margin: -48px -32px 0 auto; overflow: hidden; border-radius: 12px; background: var(--doc-bg); box-shadow: 0 0 0 1px var(--doc-border), 0 18px 40px -18px #00000080; }
 .home-term__bar { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 12px; border-bottom: 1px solid var(--doc-border-soft); color: var(--doc-subtle); font: 11px var(--sui-font-mono); }
 .home-term__body { min-height: 112px; margin: 0; padding: 10px 12px 12px; font: 11.5px/18px var(--sui-font-mono); white-space: pre-wrap; overflow-wrap: break-word; }
 .home-caret { display: inline-block; width: 6px; height: 13px; margin-left: 1px; vertical-align: -2px; background: var(--doc-text); animation: home-blink 1s steps(1) infinite; }
@@ -694,6 +694,8 @@ body {
 
 /* Inspect: a part gets a blue frame, handles and its name, like a selected layer */
 .home-part { position: relative; }
+/* In the grid scenes a part keeps its own height, so the inspect frame hugs it instead of the row */
+.grid > .home-part { align-self: start; }
 .home-part__frame { position: absolute; inset: -6px; z-index: 5; border: 1px solid var(--home-blue); border-radius: 3px; pointer-events: none; opacity: 0; transition: opacity .12s; }
 .home-part[data-active] > .home-part__frame { opacity: 1; }
 .home-part__tag { position: absolute; bottom: calc(100% + 4px); left: -1px; padding: 1px 6px; border-radius: 3px; background: var(--home-blue); color: #fff; font: 500 10.5px/16px var(--sui-font-mono); white-space: nowrap; }
@@ -743,17 +745,48 @@ body {
 @media (width <= 1000px) {
   .home-product__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .home-product__copy { position: static; padding-top: 0; }
-  .home-term { position: relative; right: auto; width: 100%; margin-top: 16px; }
-  .home-stack { padding-bottom: 0; }
+  .home-term { width: 100%; margin: 16px 0 0; }
+  .home-window__body { padding-bottom: 32px; }
 }
+.home-on-touch { display: none; }
+@media (hover: none) { .home-on-hover { display: none; } .home-on-touch { display: inline; } }
 @media (width <= 640px) {
+  .home-h1 { font-size: clamp(38px, 11vw, 46px); }
+  .home-lede { font-size: 16px; line-height: 1.95; }
+  .home-pill { height: 30px; padding-right: 10px; gap: 6px; }
+  .home-pill__glyph { width: 22px; height: 22px; }
+  .home-command { align-items: flex-start; }
+  .home-command code { white-space: normal; overflow-wrap: anywhere; line-height: 20px; }
+  .home-strip ul { gap: 4px 14px; font-size: 12px; }
+  .home-strip li + li::before { margin-right: 14px; }
+  .home-h2 { font-size: clamp(30px, 8.6vw, 38px); }
+  .home-sub { font-size: 16px; line-height: 25px; }
+  /* Product: the window comes right after its title, the parts and the install command follow it */
+  .home-product__grid { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .home-product__copy > .home-eyebrow, .home-product__copy > .home-more { align-self: flex-start; }
+  .home-product__copy, .home-stack { display: contents; }
+  .home-stack::before, .home-stack::after, .home-caption { display: none; }
+  .home-product__copy > .home-h3 { order: 1; font-size: 22px; line-height: 28px; }
+  .home-product__copy > p { order: 2; margin: 6px 0 18px; }
+  .home-window { order: 3; }
+  .home-product__copy > .home-eyebrow { order: 4; margin: 22px 0 10px; }
+  .home-product__copy > ul { order: 5; }
+  .home-term { order: 6; margin-top: 16px; }
+  .home-product__copy > .home-more { order: 7; margin-top: 18px; }
+  .home-chip { height: 32px; padding-inline: 12px; }
+  /* Illustrations and motion: one row you swipe, the next card peeking in */
+  .home-bento, .home-motion { display: flex; gap: 12px; margin-inline: -16px; padding: 2px 16px 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .home-bento::-webkit-scrollbar, .home-motion::-webkit-scrollbar { display: none; }
+  .home-bento > *, .home-motion > * { flex: 0 0 86%; scroll-snap-align: start; }
+  .home-tile__foot { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .home-tile__stage:has(> .home-tile__sample) { padding-top: 48px; }
   .home-frame, .home-header__bar { border-inline: 0; }
   .home-header__bar { gap: 12px; padding-inline: 16px; }
-  .home-hero__inner { padding: 72px 16px 64px; gap: 22px; }
-  .home-section { padding: 80px 16px; }
+  .home-hero__inner { padding: 56px 16px 48px; gap: 20px; }
+  .home-section { padding: 64px 16px; }
   .home-section::before, .home-section::after { display: none; }
-  .home-section__head { margin-bottom: 48px; }
-  .home-window__body { padding: 22px 16px 28px; min-height: 420px; }
+  .home-section__head { gap: 14px; margin-bottom: 36px; }
+  .home-window__body { padding: 22px 16px 22px; min-height: 0; }
   .home-window__bar { gap: 8px; } .home-window__bar .font-medium, .home-window__bar .home-dots { display: none; }
   .home-stack::before { left: -16px; right: -16px; }
   .home-announce { font-size: 11px; }
