@@ -16,6 +16,8 @@ const css = `
 .doc-card__preview .filter-menu-demo .ui-fm { zoom: 0.6; }
 .doc-card__preview .filter-menu-demo .ui-fmc { zoom: 0.7; }
 .stage .filter-menu-demo .ui-fmc { zoom: 1.1; width: 400px; max-width: 100%; }
+/* Opening more groups makes the card taller than the stage, so the stage grows with it (phones already do) */
+@media (width > 640px) { .stage:has(.filter-menu-demo) { height: auto; min-height: 520px; } }
 `
 
 const groups: FilterGroup[] = [

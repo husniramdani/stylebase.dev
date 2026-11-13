@@ -9,6 +9,8 @@ const css = `
 .doc-card__preview .email-draft-demo { position: absolute; inset: 0px; }
 .doc-card__preview .email-draft-demo .ui-edc { zoom: 0.54; }
 @media (width >= 700px) { .stage .email-draft-demo .ui-edc { zoom: 1.0834; } }
+/* The edit field grows with its text, so the stage grows with the card (phones already do) */
+@media (width > 640px) { .stage:has(.email-draft-demo) { height: auto; min-height: 520px; } }
 `
 
 const EmailDraftDemo: ComponentType = () => (

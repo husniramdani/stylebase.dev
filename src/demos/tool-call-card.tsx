@@ -7,7 +7,7 @@ import {
 
 // The preview: a chat turn where an agent searches the web, fails to fetch a
 // page and retries, then looks up deals. The group folds once all calls are
-// done and the run replays, until someone opens or closes the group.
+// done and the run replays, until someone opens or closes the group or a call.
 
 const css = `
 .tc-demo { grid-template-columns: minmax(0px, 460px); place-content: start center; align-self: stretch; width: 100%; padding-top: 56px; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: grid; }
@@ -21,6 +21,12 @@ const css = `
 @media (width <= 760px) {
   .stage:has(.tc-demo) { height: 680px; padding-left: 16px; padding-right: 16px; }
   .tc-demo { padding-top: 70px; }
+}
+/* A call opened by hand can run past the stage, so the stage grows with it. The replay only opens the
+   failed call, which fits, so the stage keeps its height while the run plays on its own. */
+.stage:has(.tc-demo .ui-tclc[data-open]:not([data-status="error"])) { height: auto; min-height: 580px; }
+@media (width <= 760px) {
+  .stage:has(.tc-demo .ui-tclc[data-open]:not([data-status="error"])) { min-height: 680px; }
 }
 .doc-card__preview .tc-demo:has(.ui-tclc-group) { padding-top: 48px; }
 .doc-card__preview .tc-demo__chat:has(.ui-tclc-group) { zoom: 0.7; }
@@ -87,6 +93,10 @@ const ToolCallCardDemo: ComponentType = () => {
   const [step, setStep] = useState(0)
   const [open, setOpen] = useState(true)
   const touched = useRef(false)
+  // Opening or closing anything by hand stops the replay, so it stays as the visitor left it
+  const touch = () => {
+    touched.current = true
+  }
 
   useEffect(() => {
     const timers = STEPS.slice(1).map((at, i) =>
@@ -122,12 +132,13 @@ const ToolCallCardDemo: ComponentType = () => {
           key={run}
           open={open}
           onOpenChange={(next) => {
-            touched.current = true
+            touch()
             setOpen(next)
           }}
         >
           <ToolCallCard
             name="search_web"
+            onOpenChange={touch}
             icon={<SearchIcon />}
             status={step >= 1 ? "success" : "running"}
             summary={
@@ -144,6 +155,7 @@ const ToolCallCardDemo: ComponentType = () => {
           {step >= 1 && (
             <ToolCallCard
               name="fetch_page"
+              onOpenChange={touch}
               icon={<PageIcon />}
               status={fetchStatus}
               summary={
@@ -167,6 +179,7 @@ const ToolCallCardDemo: ComponentType = () => {
           {step >= 4 && (
             <ToolCallCard
               name="crm.list_deals"
+              onOpenChange={touch}
               icon={<DatabaseIcon />}
               status={step >= 5 ? "success" : "running"}
               summary={
