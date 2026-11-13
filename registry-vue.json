@@ -450,6 +450,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "filter-menu",
+      "type": "registry:ui",
+      "title": "Filter Menu",
+      "description": "Grouped filters with removable chips, collapsible checkbox groups, Clear all and full keyboard control.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/filter-menu/FilterMenu.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/filter-menu/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
