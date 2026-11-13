@@ -334,6 +334,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "side-folder",
+      "type": "registry:ui",
+      "title": "Side Folder",
+      "description": "Glassy blue folder on its side, documents sliding out to the right as the pocket swings open on hover.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/side-folder/SideFolder.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/side-folder/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
