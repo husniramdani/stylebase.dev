@@ -182,6 +182,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "otp-input",
+      "type": "registry:ui",
+      "title": "OTP Input",
+      "description": "The verification code field done right – a gliding focus ring, paste and SMS autofill, a calm shake on errors and a morph into Verified.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/otp-input/OtpInput.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/otp-input/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

@@ -41,12 +41,26 @@
       {
        "p": [
         "Add OTP Input with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add OTP Input with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -60,7 +74,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { useState } from \"react\";\nimport { OtpInput, type OtpStatus } from \"@/components/ui/otp-input\";\n\nexport function VerifyEmail() {\n  const [code, setCode] = useState(\"\");\n  const [status, setStatus] = useState<OtpStatus>(\"idle\");\n  const [triesLeft, setTriesLeft] = useState(3);\n\n  async function verify(value: string) {\n    setStatus(\"verifying\");\n    const res = await fetch(\"/api/verify\", { method: \"POST\", body: JSON.stringify({ code: value }) });\n    if (res.ok) {\n      setStatus(\"success\");\n      router.push(\"/dashboard\");\n    } else {\n      setTriesLeft((n) => n - 1);\n      setStatus(\"error\");\n    }\n  }\n\n  return (\n    <OtpInput\n      value={code}\n      onChange={(next) => {\n        setCode(next);\n        if (status === \"error\" && next) setStatus(\"idle\");\n      }}\n      onComplete={verify}\n      status={status}\n      errorMessage={`That code didn't work. ${triesLeft} tries left.`}\n      separator\n      autoFocus\n      onResend={() => fetch(\"/api/send-code\", { method: \"POST\" })}\n      resendIn={30}\n    />\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nimport { useRouter } from \"vue-router\"\nimport { OtpInput, type OtpStatus } from \"@/components/ui/otp-input\"\n\nconst router = useRouter()\nconst code = ref(\"\")\nconst status = ref<OtpStatus>(\"idle\")\nconst triesLeft = ref(3)\n\nasync function verify(value: string) {\n  status.value = \"verifying\"\n  const res = await fetch(\"/api/verify\", { method: \"POST\", body: JSON.stringify({ code: value }) })\n  if (res.ok) {\n    status.value = \"success\"\n    router.push(\"/dashboard\")\n  } else {\n    triesLeft.value--\n    status.value = \"error\"\n  }\n}\n\nfunction onCode(next: string) {\n  code.value = next\n  if (status.value === \"error\" && next) status.value = \"idle\"\n}\n\nfunction resend() {\n  fetch(\"/api/send-code\", { method: \"POST\" })\n}\n</script>\n\n<template>\n  <OtpInput\n    :model-value=\"code\"\n    :status=\"status\"\n    :error-message=\"`That code didn't work. ${triesLeft} tries left.`\"\n    separator\n    autofocus\n    :resend-in=\"30\"\n    @update:model-value=\"onCode\"\n    @complete=\"verify\"\n    @resend=\"resend\"\n  />\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -462,7 +484,402 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "length"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "6",
+            "muted": true
+           }
+          ],
+          [
+           "Number of boxes"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "separator"
+           }
+          ],
+          [
+           {
+            "code": "boolean | number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A small dash between the boxes – true puts it in the middle, a number after that many boxes"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "numeric"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Digits only with the numeric keyboard on phones; :numeric=\"false\" allows letters too, shown in capitals"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "v-model"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The code. Leave it unbound and set defaultValue for a field that keeps its own code"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultValue"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"\"",
+            "muted": true
+           }
+          ],
+          [
+           "Starting code when unbound"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@update:model-value"
+           }
+          ],
+          [
+           {
+            "code": "(code: string) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Every change: typing, Backspace, paste, autofill and the clearing after an error"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@complete"
+           }
+          ],
+          [
+           {
+            "code": "(code: string) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Once the last box is filled by the user – the place to start verifying"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "status"
+           }
+          ],
+          [
+           {
+            "code": "\"idle\" | \"verifying\" | \"error\" | \"success\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"idle\"",
+            "muted": true
+           }
+          ],
+          [
+           "Verifying shimmers and locks the field, error shakes and shows the message, success morphs into the \"Verified\" chip"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error-message"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"That code didn't work. Try again.\"",
+            "muted": true
+           }
+          ],
+          [
+           "Shown below the boxes after an error, until the user types again"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "clear-on-error"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Clears the boxes shortly after the shake, ready for the next try"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "success-label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Verified\"",
+            "muted": true
+           }
+          ],
+          [
+           "Text in the chip on success"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@resend"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Listening shows \"Didn't get a code?\" below the boxes with a countdown that becomes a tab-style Resend button; clicking restarts the countdown"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "resend-in"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "30",
+            "muted": true
+           }
+          ],
+          [
+           "Seconds until the code can be resent"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "align"
+           }
+          ],
+          [
+           {
+            "code": "\"start\" | \"center\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"start\"",
+            "muted": true
+           }
+          ],
+          [
+           "Where the boxes and the lines below them sit"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "disabled"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Dims the field and ignores input"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "autofocus"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Focuses the field on mount (without scrolling)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Verification code\"",
+            "muted": true
+           }
+          ],
+          [
+           "Accessible name; the number of digits is added"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },
