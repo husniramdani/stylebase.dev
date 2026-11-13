@@ -470,6 +470,26 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "shimmer-loader",
+      "type": "registry:ui",
+      "title": "Shimmer Loader",
+      "description": "Skeleton blocks that share one soft light sweep, plus shimmering text for “Thinking…” states.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/shimmer-loader/ShimmerText.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/shimmer-loader/Skeleton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/shimmer-loader/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
