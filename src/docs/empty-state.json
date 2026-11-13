@@ -47,12 +47,26 @@
       {
        "p": [
         "Add Empty State with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Empty State with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19, Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5, Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -66,7 +80,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { Calendar03Icon, PlusSignIcon } from \"@hugeicons/core-free-icons\";\nimport { HugeiconsIcon } from \"@hugeicons/react\";\nimport { Button } from \"@/components/ui/button\";\nimport { EmptyState } from \"@/components/ui/empty-state\";\n\nexport function Schedules({ schedules, onNew }: { schedules: { id: string }[]; onNew: () => void }) {\n  if (!schedules.length) {\n    return (\n      <EmptyState\n        icon={Calendar03Icon}\n        title=\"No schedules yet\"\n        text=\"Runs you ask an agent to repeat show up here, with their next time.\"\n        action={\n          <Button variant=\"secondary\" size=\"sm\" icon={<HugeiconsIcon icon={PlusSignIcon} size={15} />} onClick={onNew}>\n            New schedule\n          </Button>\n        }\n      />\n    );\n  }\n  return null; // …the list\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { Calendar03Icon, PlusSignIcon } from \"@hugeicons/core-free-icons\";\n  import { HugeiconsIcon } from \"@hugeicons/svelte\";\n  import { Button } from \"$lib/components/ui/button/index.js\";\n  import { EmptyState } from \"$lib/components/ui/empty-state/index.js\";\n\n  let { schedules, onNew }: { schedules: { id: string }[]; onNew: () => void } = $props();\n</script>\n\n{#snippet plus()}<HugeiconsIcon icon={PlusSignIcon} size={15} />{/snippet}\n\n{#if !schedules.length}\n  <EmptyState\n    icon={Calendar03Icon}\n    title=\"No schedules yet\"\n    text=\"Runs you ask an agent to repeat show up here, with their next time.\"\n  >\n    {#snippet action()}\n      <Button variant=\"secondary\" size=\"sm\" icon={plus} onclick={onNew}>New schedule</Button>\n    {/snippet}\n  </EmptyState>\n{:else}\n  <!-- …the list -->\n{/if}"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -78,7 +100,16 @@
         "title": "Bare, filling a panel",
         "file": "example.tsx",
         "code": "<div style={{ height: 240 }}>\n  <EmptyState bare tall title=\"Nothing open\" text=\"Pick a run to see its steps, tokens and cost.\" />\n</div>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Bare, filling a panel",
+        "file": "example.svelte",
+        "code": "<div style=\"height: 240px\">\n  <EmptyState bare tall title=\"Nothing open\" text=\"Pick a run to see its steps, tokens and cost.\" />\n</div>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -241,7 +272,185 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Required. What's empty, e.g. \"No schedules yet\""
+          ]
+         ],
+         [
+          [
+           {
+            "code": "text"
+           }
+          ],
+          [
+           {
+            "code": "string | Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "One line on what will show up here, or how to get there – balanced over two lines when it wraps"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "action"
+           }
+          ],
+          [
+           {
+            "code": "Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first step as a snippet, usually a small secondary Button; several sit in a row and wrap"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "icon"
+           }
+          ],
+          [
+           {
+            "code": "Snippet | HugeIcon | null",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "a file",
+            "muted": true
+           }
+          ],
+          [
+           "The glyph on the soft tile – a snippet with an inline SVG or a Hugeicons icon object, drawn 18px at a 1.9 stroke; null leaves the tile out"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bare"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Without the frame – for a panel or page where it is the only content"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "tall"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Fills its parent's height and centres itself in it – for a list or table area that keeps its size"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:ref"
+           }
+          ],
+          [
+           {
+            "code": "HTMLDivElement | null",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The outer <div>, for focus or measuring"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...div props"
+           }
+          ],
+          [
+           {
+            "code": "HTMLAttributes<HTMLDivElement>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "class, style, id, role and the rest go to the outer <div>"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

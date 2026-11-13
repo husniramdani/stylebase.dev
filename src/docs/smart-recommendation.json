@@ -38,12 +38,26 @@
       {
        "p": [
         "Add Smart Recommendation with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Smart Recommendation with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -57,7 +71,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { SmartRecommendation } from \"@/components/ui/smart-recommendation\";\n\nconst options = [\n  { id: \"incremental\", label: \"Incremental sync\", reason: \"Only 4% of rows changed.\", signal: 3 },\n  { id: \"full\", label: \"Full refresh\", reason: \"Rebuilds every table.\", signal: 1 },\n];\n\nexport function Sync() {\n  return <SmartRecommendation options={options} onAccept={(o) => api.setMode(o.id)} />;\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { SmartRecommendation, type Recommendation } from \"$lib/components/ui/smart-recommendation/index.js\";\n\n  const options: Recommendation[] = [\n    { id: \"incremental\", label: \"Incremental sync\", reason: \"Only 4% of rows changed.\", signal: 3 },\n    { id: \"full\", label: \"Full refresh\", reason: \"Rebuilds every table.\", signal: 1 },\n  ];\n</script>\n\n<SmartRecommendation {options} onAccept={(o) => api.setMode(o.id)} />"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -179,7 +201,122 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "options"
+           }
+          ],
+          [
+           {
+            "code": "Recommendation[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first is recommended, the rest are alternatives – id, label, reason (a string or a snippet) and signal (0–3)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onAccept"
+           }
+          ],
+          [
+           {
+            "code": "(option) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when an option is accepted"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onUndo"
+           }
+          ],
+          [
+           {
+            "code": "(option) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when an accept is undone"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultOpen"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Starts with the reason visible"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Smart recommendation\"",
+            "muted": true
+           }
+          ],
+          [
+           "Heading of the card"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

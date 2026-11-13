@@ -41,12 +41,26 @@
       {
        "p": [
         "Add Email Draft with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Email Draft with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -60,7 +74,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { EmailDraft } from \"@/components/ui/email-draft\";\n\nexport function RenewalReview() {\n  return (\n    <EmailDraft\n      reference=\"SUB-1182\"\n      account=\"Northwind Logistics\"\n      amount=\"$8,900\"\n      status=\"Renews in 5 days\"\n      agent=\"Renewal agent\"\n      contacts={[{ name: \"Jonas Weber\", email: \"jonas@northwind.io\" }]}\n      attachment=\"Renewal-quote.pdf\"\n      link={{ label: \"Review quote\", href: \"/quotes/1182\" }}\n      onSend={(email) => api.send(email)}\n    />\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { EmailDraft } from \"$lib/components/ui/email-draft/index.js\";\n</script>\n\n<EmailDraft\n  reference=\"SUB-1182\"\n  account=\"Northwind Logistics\"\n  amount=\"$8,900\"\n  status=\"Renews in 5 days\"\n  agent=\"Renewal agent\"\n  contacts={[{ name: \"Jonas Weber\", email: \"jonas@northwind.io\" }]}\n  attachment=\"Renewal-quote.pdf\"\n  link={{ label: \"Review quote\", href: \"/quotes/1182\" }}\n  onSend={(email) => api.send(email)}\n/>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -324,7 +346,264 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "reference"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"SUB-1182\"",
+            "muted": true
+           }
+          ],
+          [
+           "Reference of the record the email is about"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "account"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Northwind Logistics\"",
+            "muted": true
+           }
+          ],
+          [
+           "Account or company under the reference"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "amount"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"$8,900\"",
+            "muted": true
+           }
+          ],
+          [
+           "Amount on the right"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "status"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Renews in 5 days\"",
+            "muted": true
+           }
+          ],
+          [
+           "Status chip next to the reference"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "agent"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Renewal agent\"",
+            "muted": true
+           }
+          ],
+          [
+           "Who wrote the draft, shown in the last row of the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "contacts"
+           }
+          ],
+          [
+           {
+            "code": "DraftContact[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "People the email can go to – the first is preselected"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "attachment"
+           }
+          ],
+          [
+           {
+            "code": "string | null",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "File name of the attachment; it can be removed and added back"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "tones"
+           }
+          ],
+          [
+           {
+            "code": "DraftTone[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Text variants { id, label, body(contact) } – Friendly, Short and Formal by default"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "link"
+           }
+          ],
+          [
+           {
+            "code": "{ label, href }",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Link appended to the email text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onSend"
+           }
+          ],
+          [
+           {
+            "code": "({ to, body, attachment }) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called after Send with the final email"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onDiscard"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when the draft is discarded"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

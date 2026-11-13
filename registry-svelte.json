@@ -251,6 +251,42 @@
       ]
     },
     {
+      "name": "tips-panel",
+      "type": "registry:ui",
+      "title": "Tips Panel",
+      "description": "Grid of short tips with one action each – taken tips turn into a done state.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/tips-panel/tips-panel.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/tips-panel/kbd.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/tips-panel/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "decision-inbox",
+      "type": "registry:ui",
+      "title": "Decision Inbox",
+      "description": "Open decisions with two quick answers each – answered ones confirm and fold away.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/decision-inbox/decision-inbox.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/decision-inbox/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "filter-menu",
       "type": "registry:ui",
       "title": "Filter Menu",
@@ -262,6 +298,170 @@
         },
         {
           "path": "registry/stylebase-svelte/ui/filter-menu/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "change-summary",
+      "type": "registry:ui",
+      "title": "Change Summary",
+      "description": "What moved since last time – one metric per row with a colored trend.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/change-summary/change-summary.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/change-summary/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "notification-stack",
+      "type": "registry:ui",
+      "title": "Notification Stack",
+      "description": "Notice cards stacked behind each other – dismiss the front one to reveal the next.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/notification-stack/notification-stack.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/notification-stack/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "progress-tracker",
+      "type": "registry:ui",
+      "title": "Progress Tracker",
+      "description": "Onboarding checklist with an animated progress bar, ticks that draw themselves and auto play.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/progress-tracker/progress-tracker.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/progress-tracker/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "message-actions",
+      "type": "registry:ui",
+      "title": "Message Actions",
+      "description": "The quiet bar under an AI message – copy turns into a check, regenerate spins and unfolds a version switcher, thumbs pop and ask why, read aloud becomes a tiny equalizer.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/message-actions/message-actions.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/message-actions/message-text.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/message-actions/swap.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/message-actions/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "thinking-loader",
+      "type": "registry:ui",
+      "title": "Thinking Loader",
+      "description": "A small working pill for AI replies – an eight-ray spinner and a shimmering label that rolls through phases and settles on a check.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/thinking-loader/thinking-loader.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/thinking-loader/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "email-draft",
+      "type": "registry:ui",
+      "title": "Email Draft",
+      "description": "Agent-written email for review – switch recipient and tone, edit inline, remove the attachment, send or discard with undo.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/email-draft/email-draft.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/email-draft/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "smart-recommendation",
+      "type": "registry:ui",
+      "title": "Smart Recommendation",
+      "description": "Suggestion card with a confidence signal, alternatives to switch to and accept with undo.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/smart-recommendation/smart-recommendation.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/smart-recommendation/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "comment-thread",
+      "type": "registry:ui",
+      "title": "Comment Thread",
+      "description": "One comment with replies – an assistant reports what it did, folds open details and answers @mentions.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/comment-thread/comment-thread.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/comment-thread/assistant-mark.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/comment-thread/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tool-call-card",
+      "type": "registry:ui",
+      "title": "Tool Call Card",
+      "description": "An agent's tool call in one line – live timer, status and summary, folds open to highlighted arguments and result with copy, retry on errors and a group that sums them up.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/tool-call-card/tool-call-card.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/tool-call-card/tool-call-code.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/tool-call-card/tool-call-group.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/tool-call-card/index.ts",
           "type": "registry:ui"
         }
       ]
@@ -414,6 +614,22 @@
         },
         {
           "path": "registry/stylebase-svelte/ui/spinner/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty State",
+      "description": "What a list, table or panel shows while it has nothing yet – an icon on a soft tile, a title, one line and a button for the first step, framed or bare.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/empty-state/empty-state.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/empty-state/index.ts",
           "type": "registry:ui"
         }
       ]

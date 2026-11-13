@@ -47,12 +47,26 @@
       {
        "p": [
         "Add Message Actions with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Message Actions with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -66,7 +80,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { MessageActions, MessageText } from \"@/components/ui/message-actions\";\n\nexport function AssistantMessage({ message }) {\n  const [version, setVersion] = useState(message.versions.length - 1);\n  const text = message.versions[version];\n\n  return (\n    // data-ui-message lets the bar light up while the whole message is hovered\n    <div data-ui-message>\n      <MessageText version={version}>{text}</MessageText>\n      <MessageActions\n        text={text}\n        versions={message.versions}\n        version={version}\n        onVersionChange={setVersion}\n        onRegenerate={() => regenerate(message.id)}\n        onFeedback={(kind, reason) => saveFeedback(message.id, version, kind, reason)}\n      />\n    </div>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { MessageActions, MessageText } from \"$lib/components/ui/message-actions/index.js\";\n\n  let { message } = $props();\n  let version = $state(message.versions.length - 1);\n  const text = $derived(message.versions[version]);\n</script>\n\n<!-- data-ui-message lets the bar light up while the whole message is hovered -->\n<div data-ui-message>\n  <MessageText {version}>{text}</MessageText>\n  <MessageActions\n    {text}\n    versions={message.versions}\n    bind:version\n    onRegenerate={() => regenerate(message.id)}\n    onFeedback={(kind, reason) => saveFeedback(message.id, version, kind, reason)}\n  />\n</div>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -78,14 +100,32 @@
         "title": "Spinning while a new version is written",
         "file": "example.tsx",
         "code": "const [writing, setWriting] = useState(false);\n\n<MessageActions\n  text={text}\n  versions={versions.length}\n  version={version}\n  onVersionChange={setVersion}\n  regenerating={writing}\n  onRegenerate={async () => {\n    setWriting(true);\n    const next = await regenerate(message.id);\n    setVersions((v) => [...v, next]);\n    setVersion(versions.length); // jump to the new one\n    setWriting(false);\n  }}\n/>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Spinning while a new version is written",
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  let writing = $state(false);\n</script>\n\n<MessageActions\n  {text}\n  versions={versions.length}\n  bind:version\n  regenerating={writing}\n  onRegenerate={async () => {\n    writing = true;\n    const next = await regenerate(message.id);\n    versions = [...versions, next];\n    version = versions.length - 1; // jump to the new one\n    writing = false;\n  }}\n/>"
+       },
+       "framework": "svelte"
       },
       {
        "example": {
         "title": "Real read aloud with the Web Speech API",
         "file": "example.tsx",
         "code": "const [speaking, setSpeaking] = useState(false);\n\n<MessageActions\n  text={text}\n  actions={[\"copy\", \"speak\"]}\n  speaking={speaking}\n  onSpeak={(play) => {\n    speechSynthesis.cancel();\n    if (play) {\n      const u = new SpeechSynthesisUtterance(text);\n      u.onend = () => setSpeaking(false);\n      speechSynthesis.speak(u);\n    }\n    setSpeaking(play);\n  }}\n/>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Real read aloud with the Web Speech API",
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  let speaking = $state(false);\n</script>\n\n<MessageActions\n  {text}\n  actions={[\"copy\", \"speak\"]}\n  {speaking}\n  onSpeak={(play) => {\n    speechSynthesis.cancel();\n    if (play) {\n      const u = new SpeechSynthesisUtterance(text);\n      u.onend = () => (speaking = false);\n      speechSynthesis.speak(u);\n    }\n    speaking = play;\n  }}\n/>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -453,7 +493,368 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "text"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The message text – Copy writes it to the clipboard, and an uncontrolled read aloud is timed by its length"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "actions"
+           }
+          ],
+          [
+           {
+            "code": "MessageActionKey[]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "[\"copy\", \"regenerate\", \"feedback\", \"speak\"]",
+            "muted": true
+           }
+          ],
+          [
+           "Which actions to show and in what order. feedback is the thumbs up and down"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "versions"
+           }
+          ],
+          [
+           {
+            "code": "number | string[]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "1",
+            "muted": true
+           }
+          ],
+          [
+           "All versions of the message, or just how many there are. From two on the \"‹ 2 / 3 ›\" switcher unfolds next to Regenerate"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:version"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Controlled version, 0-based – bind it to keep your variable in step"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultVersion"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "newest",
+            "muted": true
+           }
+          ],
+          [
+           "Starting version when uncontrolled. Uncontrolled, the switcher jumps to a version as soon as it is added"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onVersionChange"
+           }
+          ],
+          [
+           {
+            "code": "(index: number) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called with the version picked in the switcher"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onCopy"
+           }
+          ],
+          [
+           {
+            "code": "(text?: string) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called after Copy, with text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onRegenerate"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when Regenerate is pressed – add a version to versions and it shows up in the switcher"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "regenerating"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Keeps the arrow spinning and the bar lit while a new version is written"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onFeedback"
+           }
+          ],
+          [
+           {
+            "code": "(kind: \"up\" | \"down\" | null, reason?: string) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called with the vote right away, with null when it is taken back, and once more with \"down\" and a reason when the feedback row is sent. A new version starts without a vote"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "reasons"
+           }
+          ],
+          [
+           {
+            "code": "string[]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Not accurate, Too long, Didn't follow instructions, Other",
+            "muted": true
+           }
+          ],
+          [
+           "Quick reasons in the feedback row. \"Other\" unfolds a small text field whose words are sent as the reason"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onSpeak"
+           }
+          ],
+          [
+           {
+            "code": "(playing: boolean) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called with true when Read aloud starts and false when it stops"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "speaking"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Controlled playing state – tie it to your speech player. Without it the bar plays for speakDuration and stops on its own"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "speakDuration"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "from text, at least 2600",
+            "muted": true
+           }
+          ],
+          [
+           "How long an uncontrolled read aloud plays, in ms"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "quiet"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Faded until the message (an ancestor with data-ui-message) or the bar is hovered or focused. Touch screens always show it fully"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Message actions\"",
+            "muted": true
+           }
+          ],
+          [
+           "Accessible name of the bar"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

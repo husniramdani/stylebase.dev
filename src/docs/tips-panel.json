@@ -41,12 +41,26 @@
       {
        "p": [
         "Add Tips Panel with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Tips Panel with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -60,7 +74,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { Kbd, TipsPanel } from \"@/components/ui/tips-panel\";\n\nconst tips = [\n  { id: \"search\", title: \"Quick search\", description: <>Press <Kbd>⌘K</Kbd> to jump anywhere.</>, action: \"Try it\" },\n  { id: \"pro\", title: \"Ready for Pro?\", description: \"Unlimited projects and priority support.\", action: \"See plans\", primary: true },\n];\n\nexport function Tips() {\n  return <TipsPanel tips={tips} onClose={() => setOpen(false)} />;\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { Kbd, TipsPanel, type Tip } from \"$lib/components/ui/tips-panel/index.js\";\n\n  let open = $state(true);\n\n  const tips: Tip[] = [\n    { id: \"search\", title: \"Quick search\", description: search, action: \"Try it\" },\n    { id: \"pro\", title: \"Ready for Pro?\", description: \"Unlimited projects and priority support.\", action: \"See plans\", primary: true },\n  ];\n</script>\n\n{#snippet search()}Press <Kbd>⌘K</Kbd> to jump anywhere.{/snippet}\n\n{#if open}\n  <TipsPanel {tips} onClose={() => (open = false)} />\n{/if}"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -182,7 +204,122 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "tips"
+           }
+          ],
+          [
+           {
+            "code": "Tip[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, title, description (a string or a snippet), action, doneLabel, primary and onAction"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Tips\"",
+            "muted": true
+           }
+          ],
+          [
+           "Heading at the top of the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onClose"
+           }
+          ],
+          [
+           {
+            "code": "() => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shows a Close button in the last row of the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "closeLabel"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Close\"",
+            "muted": true
+           }
+          ],
+          [
+           "Text of the Close button"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the card"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },
