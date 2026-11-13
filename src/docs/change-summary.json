@@ -1,7 +1,6 @@
 {
  "name": "change-summary",
  "title": "Change Summary",
- "category": "Data display",
  "looks": {
   "clean": {
    "lead": "What moved since last time – one metric per row with a colored trend.",

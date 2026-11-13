@@ -1,7 +1,6 @@
 {
  "name": "tips-panel",
  "title": "Tips Panel",
- "category": "Cards",
  "looks": {
   "clean": {
    "lead": "Grid of short tips with one action each – taken tips turn into a done state.",

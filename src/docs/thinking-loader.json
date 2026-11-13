@@ -1,7 +1,6 @@
 {
  "name": "thinking-loader",
  "title": "Thinking Loader",
- "category": "Chat",
  "looks": {
   "clean": {
    "lead": "A small working pill for AI replies – an eight-ray spinner and a shimmering label that rolls through phases and settles on a check.",

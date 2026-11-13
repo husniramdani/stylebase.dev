@@ -16,6 +16,8 @@ import {
 import { Link, useThemeClass } from "@/components/docs"
 import { useTheme } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
+import { routes } from "@/routes"
+import registry from "../../registry.json"
 
 // A component page in the ported library: copy from src/docs/<name>.json, the live demo from
 // src/demos/<name>.tsx and the two source files, in the style picked in the sidebar.
@@ -44,7 +46,6 @@ export type ComponentDoc = {
   title: string
   // Sidebar group the item belongs to; the first breadcrumb and its URL prefix
   section?: "Blocks" | "Illustrations" | "Motion"
-  category: string
   looks: { clean: LookDoc }
 }
 
@@ -63,8 +64,8 @@ const demos = import.meta.glob<Demo>("../demos/*.tsx", {
 const docFor = (name: string) => docs[`../docs/${name}.json`]
 const demoFor = (name: string) => demos[`../demos/${name}.tsx`]
 
-const pathFor = (doc: ComponentDoc) =>
-  `/${(doc.section ?? "Components").toLowerCase()}/${doc.name}`
+const routeFor = (name: string) =>
+  routes.find((route) => route.path.endsWith(`/${name}`))
 
 const addCommand = (name: string, run = "pnpm dlx") =>
   `${run} shadcn@latest add @stylebase/${name}`
@@ -228,11 +229,22 @@ function Table({ head, rows }: { head?: string[]; rows: Run[][][] }) {
   )
 }
 
-function RelatedCard({ name }: { name: string }) {
-  const doc = docFor(name)
+// A card with the item's live preview, its category and its first line; links to its page.
+export function ItemCard({
+  name,
+  tag = true,
+}: {
+  name: string
+  // Off where a heading above the cards already names the category.
+  tag?: boolean
+}) {
+  const route = routeFor(name)
   const Demo = demoFor(name)?.clean
+  const lead =
+    docFor(name)?.looks.clean.lead ??
+    registry.items.find((item) => item.name === name)?.description
   const copy = useCopy(addCommand(name))
-  if (!doc) return null
+  if (!route) return null
   return (
     <article className="doc-card">
       <div className="doc-card__stage">
@@ -241,14 +253,14 @@ function RelatedCard({ name }: { name: string }) {
             <Demo />
           </div>
         )}
-        <span className="doc-card__tag">{doc.category}</span>
+        {tag && (
+          <span className="doc-card__tag">{route.category ?? route.group}</span>
+        )}
       </div>
       <div className="doc-card__footer">
-        <Link href={pathFor(doc)} className="doc-card__info">
-          <h3 className="doc-card__title">{doc.title}</h3>
-          <p className="doc-card__desc">
-            {doc.looks.clean.lead.replace(/\.$/, "")}
-          </p>
+        <Link href={route.path} className="doc-card__info">
+          <h3 className="doc-card__title">{route.title}</h3>
+          <p className="doc-card__desc">{lead?.replace(/\.$/, "")}</p>
         </Link>
         <button
           className="doc-icon-btn doc-icon-btn--card"
@@ -320,7 +332,7 @@ function Section({
         return (
           <div key={i} className="doc-cards">
             {block.related.map((r) => (
-              <RelatedCard key={r} name={r} />
+              <ItemCard key={r} name={r} />
             ))}
           </div>
         )
@@ -520,6 +532,7 @@ export function ComponentPage({
   sources: Sources
 }) {
   const doc = docFor(name)
+  const route = routeFor(name)
   const page = doc.looks.clean
   const Demo = demoFor(name)?.clean
   const [tab, setTab] = React.useState<"preview" | "code">("preview")
@@ -530,10 +543,14 @@ export function ComponentPage({
   return (
     <article className="doc__article">
       <nav className="doc__crumbs" aria-label="Breadcrumb">
-        <span>{doc.section ?? "Components"}</span>
+        <span>{route?.group}</span>
         <CrumbIcon />
-        <span>{doc.category}</span>
-        <CrumbIcon />
+        {route?.category && (
+          <>
+            <span>{route.category}</span>
+            <CrumbIcon />
+          </>
+        )}
         <span aria-current="page">{doc.title}</span>
       </nav>
       <header className="doc__header">

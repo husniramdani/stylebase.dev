@@ -1,7 +1,6 @@
 {
  "name": "smart-recommendation",
  "title": "Smart Recommendation",
- "category": "Cards",
  "looks": {
   "clean": {
    "lead": "Suggestion card with a confidence signal, alternatives to switch to and accept with undo.",

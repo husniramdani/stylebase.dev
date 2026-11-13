@@ -1,7 +1,6 @@
 {
  "name": "checkbox",
  "title": "Checkbox",
- "category": "Inputs",
  "looks": {
   "clean": {
    "lead": "A real checkbox with a label and a second line, a some-of-them state for Select all, an error and a card row – the check draws itself.",

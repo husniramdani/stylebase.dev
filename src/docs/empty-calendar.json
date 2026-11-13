@@ -2,7 +2,6 @@
  "name": "empty-calendar",
  "title": "Empty Calendar",
  "section": "Illustrations",
- "category": "Card illustrations",
  "looks": {
   "clean": {
    "lead": "Stack of calendar cards marked empty, fanning out on hover.",

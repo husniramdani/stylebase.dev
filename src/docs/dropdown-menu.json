@@ -1,7 +1,6 @@
 {
  "name": "dropdown-menu",
  "title": "Dropdown Menu",
- "category": "Navigation",
  "looks": {
   "clean": {
    "lead": "Actions and choices behind any trigger – icons, shortcuts, checks, red items and submenus, a gliding highlight, type-ahead and the full menu keyboard.",

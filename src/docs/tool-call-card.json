@@ -1,7 +1,6 @@
 {
  "name": "tool-call-card",
  "title": "Tool Call Card",
- "category": "Agents",
  "looks": {
   "clean": {
    "lead": "An agent's tool call in one line – live timer, status and summary, folds open to highlighted arguments and result with copy, retry on errors and a group that sums them up.",

@@ -1,31 +1,6 @@
 import { Link, Page, Prose, Section } from "@/components/docs"
 import { routes } from "@/routes"
 
-const categories = [
-  ["Design System", ["/colors", "/typography", "/radius", "/shadows"]],
-  ["Actions", ["/components/button"]],
-  [
-    "Text entry",
-    [
-      "/components/text-field",
-      "/components/text-area",
-      "/components/tag-input",
-      "/components/otp-input",
-      "/components/field",
-    ],
-  ],
-  [
-    "Choices",
-    [
-      "/components/select",
-      "/components/combobox",
-      "/components/checkbox",
-      "/components/switch",
-      "/components/segmented-control",
-    ],
-  ],
-] as const
-
 const nextSteps = [
   [
     "/docs/installation",
@@ -40,10 +15,19 @@ const nextSteps = [
   ],
 ] as const
 
-const title = (path: string) =>
-  routes.find((route) => route.path === path)?.title
-
 export default function HomePage() {
+  // One row per sidebar section, or per category where a section has them.
+  const rows: [string, typeof routes][] = []
+  for (const route of routes) {
+    if (route.group === "Docs" || route.title === "Overview") continue
+    const label = route.category
+      ? `${route.group} · ${route.category}`
+      : route.group
+    const row = rows.find(([name]) => name === label)
+    if (row) row[1].push(route)
+    else rows.push([label, [route]])
+  }
+
   return (
     <Page
       title="Introduction"
@@ -77,23 +61,23 @@ export default function HomePage() {
           <table className="w-full text-left">
             <thead className="bg-subtle">
               <tr>
-                <th className="w-36 px-4 py-2.5 font-medium">Group</th>
+                <th className="w-56 px-4 py-2.5 font-medium">Group</th>
                 <th className="px-4 py-2.5 font-medium">Pages</th>
               </tr>
             </thead>
             <tbody>
-              {categories.map(([group, paths]) => (
-                <tr key={group} className="border-t align-top">
-                  <td className="px-4 py-3 font-medium">{group}</td>
+              {rows.map(([label, members]) => (
+                <tr key={label} className="border-t align-top">
+                  <td className="px-4 py-3 font-medium">{label}</td>
                   <td className="px-4 py-3 leading-relaxed text-muted">
-                    {paths.map((path, index) => (
-                      <span key={path}>
+                    {members.map((route, index) => (
+                      <span key={route.path}>
                         {index > 0 && ", "}
                         <Link
-                          href={path}
+                          href={route.path}
                           className="transition-colors hover:text-ink hover:underline"
                         >
-                          {title(path)}
+                          {route.title}
                         </Link>
                       </span>
                     ))}

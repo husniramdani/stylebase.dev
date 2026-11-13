@@ -1,7 +1,6 @@
 {
  "name": "select",
  "title": "Select",
- "category": "Inputs",
  "looks": {
   "clean": {
    "lead": "Pick one option in the Text Field's look – icons and a second line per option, a gliding highlight, type-ahead and a list that never gets cut off.",

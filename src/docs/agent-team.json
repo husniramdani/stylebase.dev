@@ -2,7 +2,6 @@
  "name": "agent-team",
  "title": "Agent Team",
  "section": "Illustrations",
- "category": "Card illustrations",
  "looks": {
   "clean": {
    "lead": "A prompt types itself and branches out into three agents, each with a role and overlapping tool logos.",

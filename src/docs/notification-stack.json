@@ -1,7 +1,6 @@
 {
  "name": "notification-stack",
  "title": "Notification Stack",
- "category": "Feedback",
  "looks": {
   "clean": {
    "lead": "Notice cards stacked behind each other – dismiss the front one to reveal the next.",

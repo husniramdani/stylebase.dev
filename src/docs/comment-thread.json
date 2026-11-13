@@ -1,7 +1,6 @@
 {
  "name": "comment-thread",
  "title": "Comment Thread",
- "category": "Chat",
  "looks": {
   "clean": {
    "lead": "One comment with replies – an assistant reports what it did, folds open details and answers @mentions.",

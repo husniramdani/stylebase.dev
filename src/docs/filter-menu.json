@@ -1,7 +1,6 @@
 {
  "name": "filter-menu",
  "title": "Filter Menu",
- "category": "Inputs",
  "looks": {
   "clean": {
    "lead": "Grouped filters with removable chips, collapsible checkbox groups, Clear all and full keyboard control.",

@@ -2,7 +2,6 @@
  "name": "grid-background",
  "title": "Grid Background",
  "section": "Motion",
- "category": "Backgrounds",
  "looks": {
   "clean": {
    "lead": "A fine line grid that drifts slowly behind your content and fades out towards the edges.",

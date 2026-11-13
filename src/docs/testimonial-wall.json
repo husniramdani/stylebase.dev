@@ -2,7 +2,6 @@
  "name": "testimonial-wall",
  "title": "Testimonial Wall",
  "section": "Blocks",
- "category": "Social proof",
  "looks": {
   "clean": {
    "lead": "The landing-page wall of quotes – columns that scroll endlessly in opposite directions, ease to a stop on hover and scrub with inertia.",

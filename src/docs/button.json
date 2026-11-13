@@ -1,7 +1,6 @@
 {
  "name": "button",
  "title": "Button",
- "category": "Buttons",
  "looks": {
   "clean": {
    "lead": "Primary, secondary, ghost and destructive buttons with icons, sizes and a shimmering loading state.",

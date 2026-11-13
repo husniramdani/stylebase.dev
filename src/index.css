@@ -328,6 +328,7 @@ body {
 .docs-sidebar__components .docs-sidebar__items { padding-top: 3px; }
 .docs-sidebar__items { display: grid; gap: 1px; padding-top: 2px; }
 .docs-sidebar__link { padding-left: 31.5px; }
+.docs-sidebar__category { padding: 12px 8px 3px 31.5px; color: var(--doc-subtle); font-size: 11.5px; font-weight: 500; line-height: 16px; }
 .docs-main-col { position: relative; z-index: 1; min-width: 0; grid-column: 2; padding-top: var(--frame-gap); padding-bottom: var(--frame-gap); }
 .docs-panel { min-width: 0; min-height: calc(100dvh - 16px); border: 1px solid var(--doc-panel-stroke); border-radius: 18px; background: var(--doc-panel); box-shadow: var(--doc-panel-shadow); overflow: clip; }
 .docs-topbar { display: flex; align-items: center; justify-content: space-between; gap: 3.5px; height: 44px; padding: 16px 28px 0; }

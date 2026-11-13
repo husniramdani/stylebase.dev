@@ -1,7 +1,6 @@
 {
  "name": "icon-button",
  "title": "Icon Button",
- "category": "Buttons",
  "looks": {
   "clean": {
    "lead": "A square button that is only an icon – ghost, outlined or solid, two sizes, a pressed state for toggles and its label as the tooltip.",

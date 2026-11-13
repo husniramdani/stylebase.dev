@@ -1,7 +1,6 @@
 {
  "name": "segmented-control",
  "title": "Segmented Control",
- "category": "Navigation",
  "looks": {
   "clean": {
    "lead": "Switch between two to six options – a raised pill or underline that glides, stretches a little and can be dragged across, with icons, counts and badges.",

@@ -1,7 +1,6 @@
 {
  "name": "tag-input",
  "title": "Tag Input",
- "category": "Inputs",
  "looks": {
   "clean": {
    "lead": "Several values in one field as chips – paste a whole list, a check per value, duplicates flash, Backspace and arrow keys to edit.",

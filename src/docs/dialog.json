@@ -1,7 +1,6 @@
 {
  "name": "dialog",
  "title": "Dialog",
- "category": "Feedback",
  "looks": {
   "clean": {
    "lead": "A modal window on a dimmed backdrop – title and quiet line, content that scrolls under a fixed header and footer, Escape and backdrop close, the focus kept inside and handed back, a sheet on phones, and an AlertDialog to confirm with a red button.",

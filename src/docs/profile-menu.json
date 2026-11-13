@@ -1,7 +1,6 @@
 {
  "name": "profile-menu",
  "title": "Profile Menu",
- "category": "Navigation",
  "looks": {
   "clean": {
    "lead": "Account card with the signed-in user, menu actions and profile setup progress.",

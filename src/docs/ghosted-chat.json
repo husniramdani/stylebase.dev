@@ -2,7 +2,6 @@
  "name": "ghosted-chat",
  "title": "Ghosted Chat",
  "section": "Illustrations",
- "category": "Card illustrations",
  "looks": {
   "clean": {
    "lead": "Unanswered chat messages marked as read, with a thumbs-down reply on hover.",

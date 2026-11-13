@@ -104,13 +104,19 @@ function Sidebar({
   searchRef: React.RefObject<HTMLInputElement | null>
 }) {
   const [query, setQuery] = React.useState("")
-  const [closed, setClosed] = React.useState<string[]>(() =>
-    /^\/(components|blocks|illustrations|motion)\//.test(pathname)
-      ? ["Docs", "Design System"]
+  // On an item page only its own section starts open.
+  const [closed, setClosed] = React.useState<string[]>(() => {
+    const group = routes.find((r) => r.path === pathname)?.group
+    return group && itemGroups.includes(group)
+      ? sections.map((s) => s.group).filter((g) => g !== group)
       : []
-  )
-  const matches = routes.filter((r) =>
-    r.title.toLowerCase().includes(query.trim().toLowerCase())
+  })
+  const search = query.trim().toLowerCase()
+  // Titles match anywhere; categories at a word start, so "ai" skips "Pain points".
+  const matches = routes.filter(
+    (r) =>
+      r.title.toLowerCase().includes(search) ||
+      (r.category && ` ${r.category.toLowerCase()}`.includes(` ${search}`))
   )
 
   return (
@@ -132,8 +138,12 @@ function Sidebar({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && matches[0]) {
-              navigate(matches[0].path)
+            // Enter opens the first title match before any category match.
+            const first =
+              matches.find((r) => r.title.toLowerCase().includes(search)) ??
+              matches[0]
+            if (event.key === "Enter" && first) {
+              navigate(first.path)
               setQuery("")
               onNavigate()
             }
@@ -176,7 +186,9 @@ function Sidebar({
                 <Icon />
                 {group}
                 {isComponents && (
-                  <span className="docs-sidebar__count">{items.length}</span>
+                  <span className="docs-sidebar__count">
+                    {items.filter((r) => r.title !== "Overview").length}
+                  </span>
                 )}
                 <span
                   className="docs-sidebar__chevron"
@@ -187,16 +199,23 @@ function Sidebar({
               </button>
               {open && (
                 <div className="docs-sidebar__items">
-                  {items.map((r) => (
-                    <Link
-                      key={r.path}
-                      href={r.path}
-                      onClick={onNavigate}
-                      aria-current={r.path === pathname ? "page" : undefined}
-                      className="docs-sidebar__link"
-                    >
-                      {r.title}
-                    </Link>
+                  {items.map((r, index) => (
+                    <React.Fragment key={r.path}>
+                      {r.category &&
+                        r.category !== items[index - 1]?.category && (
+                          <div className="docs-sidebar__category">
+                            {r.category}
+                          </div>
+                        )}
+                      <Link
+                        href={r.path}
+                        onClick={onNavigate}
+                        aria-current={r.path === pathname ? "page" : undefined}
+                        className="docs-sidebar__link"
+                      >
+                        {r.title}
+                      </Link>
+                    </React.Fragment>
                   ))}
                 </div>
               )}
@@ -264,7 +283,7 @@ export default function App() {
 
   React.useEffect(() => {
     document.title = route
-      ? `${route.title} · Stylebase Design System`
+      ? `${route.title === "Overview" ? `${route.group} overview` : route.title} · Stylebase Design System`
       : "Stylebase Design System"
   }, [route])
 
@@ -355,6 +374,12 @@ export default function App() {
                       {route.group}
                     </span>
                     <Caret flip />
+                    {route.category && (
+                      <>
+                        <span>{route.category}</span>
+                        <Caret flip />
+                      </>
+                    )}
                     <span className="text-ink">{route.title}</span>
                   </nav>
                 )}

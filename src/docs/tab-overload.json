@@ -2,7 +2,6 @@
  "name": "tab-overload",
  "title": "Tab Overload",
  "section": "Illustrations",
- "category": "Card illustrations",
  "looks": {
   "clean": {
    "lead": "Overlapping browser windows where the highlight follows the hovered tab.",

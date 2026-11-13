@@ -2,7 +2,6 @@
  "name": "cover-flow",
  "title": "Cover Flow",
  "section": "Illustrations",
- "category": "Card illustrations",
  "looks": {
   "clean": {
    "lead": "Browse covers in 3D – drag, flick or scrub the row, it springs to the nearest cover; images drift in their frames over a soft reflection.",

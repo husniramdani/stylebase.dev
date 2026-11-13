@@ -2,7 +2,6 @@
  "name": "glow-cloud",
  "title": "Glow Cloud",
  "section": "Illustrations",
- "category": "Card illustrations",
  "looks": {
   "clean": {
    "lead": "A glowing cloud with eyes in red-orange or blue – it floats, turns to look around, blinks, follows the pointer and bounces with a wink when clicked.",

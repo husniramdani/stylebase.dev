@@ -1,7 +1,6 @@
 {
  "name": "text-area",
  "title": "Text Area",
- "category": "Inputs",
  "looks": {
   "clean": {
    "lead": "The multi-line twin of the Text Field – grows with the text, a character count, a button for more room and ⌘ Enter to send.",

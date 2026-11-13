@@ -2,7 +2,6 @@
  "name": "text-reveal",
  "title": "Text Reveal",
  "section": "Motion",
- "category": "Text",
  "looks": {
   "clean": {
    "lead": "Text that arrives word by word or letter by letter – each piece rises out of a soft blur as it scrolls into view.",

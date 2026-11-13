@@ -1,7 +1,6 @@
 {
  "name": "progress-tracker",
  "title": "Progress Tracker",
- "category": "Feedback",
  "looks": {
   "clean": {
    "lead": "Onboarding checklist with an animated progress bar, ticks that draw themselves and auto play.",

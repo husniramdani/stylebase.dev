@@ -1,7 +1,6 @@
 {
  "name": "message-actions",
  "title": "Message Actions",
- "category": "Chat",
  "looks": {
   "clean": {
    "lead": "The quiet bar under an AI message – copy turns into a check, regenerate spins and unfolds a version switcher, thumbs pop and ask why, read aloud becomes a tiny equalizer.",

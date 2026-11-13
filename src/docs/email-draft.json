@@ -1,7 +1,6 @@
 {
  "name": "email-draft",
  "title": "Email Draft",
- "category": "Cards",
  "looks": {
   "clean": {
    "lead": "Agent-written email for review – switch recipient and tone, edit inline, remove the attachment, send or discard with undo.",

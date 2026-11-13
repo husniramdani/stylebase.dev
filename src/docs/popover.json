@@ -1,7 +1,6 @@
 {
  "name": "popover",
  "title": "Popover",
- "category": "Navigation",
  "looks": {
   "clean": {
    "lead": "A small floating card attached to its trigger – a title and quiet line, any content, flips to stay on screen, closes on a press outside or Escape and hands the focus back.",

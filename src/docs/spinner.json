@@ -1,7 +1,6 @@
 {
  "name": "spinner",
  "title": "Spinner",
- "category": "Feedback",
  "looks": {
   "clean": {
    "lead": "A small turning arc for work that runs right now – a faint ring in the text color, any size, inside a button or a status row, announced only when it has a label.",

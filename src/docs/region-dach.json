@@ -2,7 +2,6 @@
  "name": "region-dach",
  "title": "DACH Region",
  "section": "Illustrations",
- "category": "Maps",
  "looks": {
   "clean": {
    "lead": "DACH map with fading neighbours and a pastel band along the border, switchable to the US, China, India, Brazil or Japan.",

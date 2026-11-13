@@ -2,7 +2,6 @@
  "name": "shimmer-loader",
  "title": "Shimmer Loader",
  "section": "Motion",
- "category": "Loaders",
  "looks": {
   "clean": {
    "lead": "Skeleton blocks that share one soft light sweep, plus shimmering text for “Thinking…” states.",
