@@ -42,12 +42,26 @@
       {
        "p": [
         "Add Integration Grid with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Integration Grid with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -61,7 +75,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { IntegrationGrid } from \"@/components/ui/integration-grid\";\n\nexport function IntegrationsSection() {\n  return (\n    <section style={{ maxWidth: 760 }}>\n      <IntegrationGrid mark={<img src=\"/logo.svg\" alt=\"\" width={40} height={40} />} />\n      <h3>Plays well with your stack</h3>\n      <p>Connect the tools your team already relies on.</p>\n    </section>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { IntegrationGrid } from \"@/components/ui/integration-grid\"\n</script>\n\n<template>\n  <section style=\"max-width: 760px\">\n    <IntegrationGrid>\n      <template #mark>\n        <img src=\"/logo.svg\" alt=\"\" width=\"40\" height=\"40\" />\n      </template>\n    </IntegrationGrid>\n    <h3>Plays well with your stack</h3>\n    <p>Connect the tools your team already relies on.</p>\n  </section>\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -186,7 +208,125 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "logos"
+           }
+          ],
+          [
+           {
+            "code": "IntegrationGridLogo[]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "22 well-known tools",
+            "muted": true
+           }
+          ],
+          [
+           "Logos filled row by row around the centre – each { name, path, color?, darkColor? } with a single 24 × 24 SVG path (e.g. from simple-icons); without color the mark follows the ink color"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "#mark"
+           }
+          ],
+          [
+           {
+            "code": "slot",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "a neutral flower mark",
+            "muted": true
+           }
+          ],
+          [
+           "Content of the larger centre tile – usually your product logo"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "columns"
+           }
+          ],
+          [
+           {
+            "code": "5 | 7 | 9",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "9",
+            "muted": true
+           }
+          ],
+          [
+           "Tiles in the middle row – the rows above and below get two fewer. Fewer columns make the tiles larger"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Accessible description – by default lists the integrations"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root, e.g. for width or margins"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },
