@@ -366,6 +366,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "empty-calendar",
+      "type": "registry:ui",
+      "title": "Empty Calendar",
+      "description": "Stack of calendar cards marked empty, fanning out on hover.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/empty-calendar/EmptyCalendar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/empty-calendar/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
