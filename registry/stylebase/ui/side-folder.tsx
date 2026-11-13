@@ -19,10 +19,6 @@ export type SideFolderProps = {
 const FRONT =
   "M40 0H290Q330 0 330 40V318Q330 338 344 348L364 362Q380 372 380 396V480Q380 520 340 520H40Q0 520 0 480V40Q0 0 40 0Z";
 const LINES = [78, 180, 140, 175, 126, 168, 110];
-/* A mask (unlike clip-path: url()) also cuts the frosted blur to the pocket shape, and scales with the box */
-const MASK = `url("data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 520' preserveAspectRatio='none'><path d='${FRONT}'/></svg>`,
-)}") 0 0 / 100% 100% no-repeat`;
 
 export function SideFolder({
   className,
@@ -141,8 +137,8 @@ const css = /* css */ `
   top: 0;
   width: 86.3636%;
   height: 100%;
-  -webkit-mask: ${MASK};
-  mask: ${MASK};
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20380%20520'%20preserveAspectRatio%3D'none'%3E%3Cpath%20d%3D'M40%200H290Q330%200%20330%2040V318Q330%20338%20344%20348L364%20362Q380%20372%20380%20396V480Q380%20520%20340%20520H40Q0%20520%200%20480V40Q0%200%2040%200Z'%2F%3E%3C%2Fsvg%3E") 0 0 / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20380%20520'%20preserveAspectRatio%3D'none'%3E%3Cpath%20d%3D'M40%200H290Q330%200%20330%2040V318Q330%20338%20344%20348L364%20362Q380%20372%20380%20396V480Q380%20520%20340%20520H40Q0%20520%200%20480V40Q0%200%2040%200Z'%2F%3E%3C%2Fsvg%3E") 0 0 / 100% 100% no-repeat;
   background:
     linear-gradient(180deg, rgba(0, 40, 75, 0) 76%, rgba(0, 40, 75, 0.26) 100%),
     linear-gradient(160deg, rgba(132, 214, 248, 0.45) 0%, rgba(69, 170, 220, 0.45) 100%);
