@@ -350,6 +350,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "tab-overload",
+      "type": "registry:ui",
+      "title": "Tab Overload",
+      "description": "Overlapping browser windows where the highlight follows the hovered tab.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/tab-overload/TabOverload.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/tab-overload/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
