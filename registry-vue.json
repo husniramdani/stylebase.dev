@@ -450,6 +450,26 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "logo-marquee",
+      "type": "registry:ui",
+      "title": "Logo Marquee",
+      "description": "The endless “Trusted by” strip – a seamless loop that eases to a stop on hover, scrubs with inertia and lifts the hovered logo to colour.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/logo-marquee/LogoMarquee.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/logo-marquee/MarqueeItem.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/logo-marquee/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
