@@ -166,6 +166,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "tag-input",
+      "type": "registry:ui",
+      "title": "Tag Input",
+      "description": "Several values in one field as chips – paste a whole list, a check per value, duplicates flash, Backspace and arrow keys to edit.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/tag-input/TagInput.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/tag-input/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
