@@ -42,12 +42,26 @@
       {
        "p": [
         "Add Glow Cloud with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Glow Cloud with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -61,7 +75,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { GlowCloud } from \"@/components/ui/glow-cloud\";\n\nexport function AssistantCard() {\n  return (\n    <article style={{ maxWidth: 320 }}>\n      <GlowCloud color=\"blue\" />\n      <h3>Meet your assistant</h3>\n    </article>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { GlowCloud } from \"$lib/components/ui/glow-cloud/index.js\";\n</script>\n\n<article style=\"max-width: 320px\">\n  <GlowCloud color=\"blue\" />\n  <h3>Meet your assistant</h3>\n</article>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -186,7 +208,125 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "color"
+           }
+          ],
+          [
+           {
+            "code": "\"blue\" | \"orange\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"orange\"",
+            "muted": true
+           }
+          ],
+          [
+           "Blue-to-cyan or red-to-orange sky; the cloud's colors follow"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "background"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Fill the whole box with the sky gradient; false leaves the cloud on a transparent background with a soft colored edge"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "followPointer"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "The eyes follow the pointer while it's over the illustration"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Accessible description of the illustration"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

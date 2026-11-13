@@ -42,12 +42,26 @@
       {
        "p": [
         "Add Text Reveal with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Text Reveal with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -61,7 +75,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { TextReveal } from \"@/components/ui/text-reveal\";\n\nexport function Intro() {\n  return <TextReveal as=\"h2\" text=\"Words that arrive one at a time.\" />;\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { TextReveal } from \"$lib/components/ui/text-reveal/index.js\";\n</script>\n\n<TextReveal as=\"h2\" text=\"Words that arrive one at a time.\" />"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -252,7 +274,191 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "text"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The text to reveal"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "by"
+           }
+          ],
+          [
+           {
+            "code": "\"word\" | \"char\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"word\"",
+            "muted": true
+           }
+          ],
+          [
+           "Reveal word by word or letter by letter"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "stagger"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "40",
+            "muted": true
+           }
+          ],
+          [
+           "Time between two pieces, in ms"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "delay"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "0",
+            "muted": true
+           }
+          ],
+          [
+           "Wait before the first piece, in ms"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "duration"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "700",
+            "muted": true
+           }
+          ],
+          [
+           "Time each piece takes to arrive, in ms"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "as"
+           }
+          ],
+          [
+           {
+            "code": "\"p\" | \"h1\" | \"h2\" | \"h3\" | \"span\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"p\"",
+            "muted": true
+           }
+          ],
+          [
+           "Element to render"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "once"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Reveal only the first time; otherwise it plays again each time it enters the view"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

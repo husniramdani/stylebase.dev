@@ -42,12 +42,26 @@
       {
        "p": [
         "Add Cover Flow with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Cover Flow with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -61,7 +75,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { CoverFlow } from \"@/components/ui/cover-flow\";\n\nexport function Albums() {\n  return (\n    <CoverFlow\n      aria-label=\"New releases\"\n      items={[\n        { id: 1, title: \"Low Tide\", subtitle: \"Mara Lind\", image: \"/covers/low-tide.jpg\" },\n        { id: 2, title: \"Night Drive\", subtitle: \"Okto\", image: \"/covers/night-drive.jpg\" },\n        { id: 3, title: \"Paper Moon\", subtitle: \"Ilse & June\", image: \"/covers/paper-moon.jpg\" },\n      ]}\n      onSelect={(item) => openAlbum(item.id)}\n    />\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { CoverFlow } from \"$lib/components/ui/cover-flow/index.js\";\n</script>\n\n<CoverFlow\n  aria-label=\"New releases\"\n  items={[\n    { id: 1, title: \"Low Tide\", subtitle: \"Mara Lind\", image: \"/covers/low-tide.jpg\" },\n    { id: 2, title: \"Night Drive\", subtitle: \"Okto\", image: \"/covers/night-drive.jpg\" },\n    { id: 3, title: \"Paper Moon\", subtitle: \"Ilse & June\", image: \"/covers/paper-moon.jpg\" },\n  ]}\n  onSelect={(item) => openAlbum(item.id)}\n/>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -73,14 +95,32 @@
         "title": "Portrait cards, own caption",
         "file": "example.tsx",
         "code": "<CoverFlow\n  items={places}\n  itemWidth={240}\n  itemHeight={320}\n  renderCaption={(item) => (\n    <>\n      <strong>{item.title}</strong>\n      <span>{item.subtitle}</span>\n    </>\n  )}\n/>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Portrait cards, own caption",
+        "file": "example.svelte",
+        "code": "{#snippet placeCaption(item)}\n  <strong>{item.title}</strong>\n  <span>{item.subtitle}</span>\n{/snippet}\n\n<CoverFlow items={places} itemWidth={240} itemHeight={320} renderCaption={placeCaption} />"
+       },
+       "framework": "svelte"
       },
       {
        "example": {
         "title": "Controlled, with a soft click",
         "file": "example.tsx",
         "code": "const [index, setIndex] = useState(0);\n\n<CoverFlow items={items} index={index} onIndexChange={setIndex} sound />"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Controlled, with a soft click",
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  let index = $state(0);\n</script>\n\n<CoverFlow {items} bind:index sound />"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -435,7 +475,355 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "items"
+           }
+          ],
+          [
+           {
+            "code": "CoverFlowItem[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "{ id, title?, subtitle?, image?, alt?, cover? } – pass an image URL or a snippet as cover (it gets the item)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bind:index"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Front cover – bind it to control it and read it back"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultIndex"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "middle cover",
+            "muted": true
+           }
+          ],
+          [
+           "Starting cover when uncontrolled"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onIndexChange"
+           }
+          ],
+          [
+           {
+            "code": "(index: number) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called whenever a different cover reaches the front, also while dragging"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onSelect"
+           }
+          ],
+          [
+           {
+            "code": "(item, index) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Clicking the front cover or pressing Enter – e.g. open a detail view"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "itemWidth"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "280",
+            "muted": true
+           }
+          ],
+          [
+           "Cover width in px – the whole row scales down in narrow containers (to half at most)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "itemHeight"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "280",
+            "muted": true
+           }
+          ],
+          [
+           "Cover height in px"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "angle"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "50",
+            "muted": true
+           }
+          ],
+          [
+           "How far the side covers turn away, in degrees"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "reflection"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Mirror the covers on the floor"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "caption"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Title and subtitle of the front cover"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "renderCaption"
+           }
+          ],
+          [
+           {
+            "code": "Snippet<[item, index]>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Replaces the default caption"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "controls"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Previous and next buttons beside the caption"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "ticks"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Small position ticks under the caption – clicking one jumps there"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "sound"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A soft click each time a new cover reaches the front (Web Audio, no file)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "aria-label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Cover flow\"",
+            "muted": true
+           }
+          ],
+          [
+           "Names the carousel"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -564,7 +952,19 @@
         [
          "Covers more than seven places from the front are hidden"
         ]
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "list": [
+        [
+         "Positions are written straight to transforms each frame; Svelte updates the markup only when the front cover changes"
+        ],
+        [
+         "Covers more than seven places from the front are hidden"
+        ]
+       ],
+       "framework": "svelte"
       }
      ]
     },

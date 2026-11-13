@@ -42,12 +42,26 @@
       {
        "p": [
         "Add Shimmer Loader with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Shimmer Loader with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -61,7 +75,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { Skeleton, ShimmerText } from \"@/components/ui/shimmer-loader\";\n\nexport function PostSkeleton() {\n  return (\n    <div aria-busy=\"true\" className=\"flex items-center gap-3\">\n      <Skeleton circle width={36} />\n      <div className=\"grid gap-2\">\n        <Skeleton width={120} height={10} />\n        <Skeleton width={80} height={8} />\n      </div>\n    </div>\n  );\n}\n\nexport function Thinking() {\n  return <ShimmerText>Generating summary…</ShimmerText>;\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { Skeleton, ShimmerText } from \"$lib/components/ui/shimmer-loader/index.js\";\n</script>\n\n<div aria-busy=\"true\" class=\"flex items-center gap-3\">\n  <Skeleton circle width={36} />\n  <div class=\"grid gap-2\">\n    <Skeleton width={120} height={10} />\n    <Skeleton width={80} height={8} />\n  </div>\n</div>\n\n<ShimmerText>Generating summary…</ShimmerText>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -249,7 +271,188 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "Skeleton · width"
+           }
+          ],
+          [
+           {
+            "code": "number | string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"100%\"",
+            "muted": true
+           }
+          ],
+          [
+           "Width – numbers are px, strings any CSS length"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Skeleton · height"
+           }
+          ],
+          [
+           {
+            "code": "number | string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "12",
+            "muted": true
+           }
+          ],
+          [
+           "Height – numbers are px"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Skeleton · radius"
+           }
+          ],
+          [
+           {
+            "code": "number | string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "6",
+            "muted": true
+           }
+          ],
+          [
+           "Corner radius"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Skeleton · circle"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Round shape that uses width for both sides, e.g. for avatars"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Skeleton · class / style"
+           }
+          ],
+          [
+           {
+            "code": "string / string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class or inline styles on the block"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "ShimmerText · children"
+           }
+          ],
+          [
+           {
+            "code": "Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The label the highlight runs through"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "ShimmerText · duration"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "2",
+            "muted": true
+           }
+          ],
+          [
+           "Seconds for one pass of the highlight"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "ShimmerText · class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class – font size and weight are inherited"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

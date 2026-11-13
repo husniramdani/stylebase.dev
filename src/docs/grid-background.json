@@ -42,12 +42,26 @@
       {
        "p": [
         "Add Grid Background with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Grid Background with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -61,7 +75,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { GridBackground } from \"@/components/ui/grid-background\";\n\nexport function Hero() {\n  return (\n    <GridBackground size={48} direction=\"diagonal\">\n      <section style={{ display: \"grid\", placeItems: \"center\", minHeight: 480 }}>\n        <h1>Build on a steady grid</h1>\n      </section>\n    </GridBackground>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { GridBackground } from \"$lib/components/ui/grid-background/index.js\";\n</script>\n\n<GridBackground size={48} direction=\"diagonal\">\n  <section style=\"display: grid; place-items: center; min-height: 480px\">\n    <h1>Build on a steady grid</h1>\n  </section>\n</GridBackground>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -252,7 +274,191 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "children"
+           }
+          ],
+          [
+           {
+            "code": "Snippet",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Content rendered above the grid"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "48",
+            "muted": true
+           }
+          ],
+          [
+           "Cell size in px"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "color"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "rgba(0,0,0,.07)",
+            "muted": true
+           }
+          ],
+          [
+           "Line color; dark mode defaults to rgba(255,255,255,.07)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "speed"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "3",
+            "muted": true
+           }
+          ],
+          [
+           "Seconds per cell; 0 keeps the grid still"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "direction"
+           }
+          ],
+          [
+           {
+            "code": "\"up\" | \"down\" | \"left\" | \"right\" | \"diagonal\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"diagonal\"",
+            "muted": true
+           }
+          ],
+          [
+           "Drift direction; diagonal runs from top right to bottom left"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "reveal"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Uncover the grid with a circle growing from the center when it first comes into view"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "fade"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "70",
+            "muted": true
+           }
+          ],
+          [
+           "Radius of the edge fade, in % of the distance to the corners"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the container – give it a height or let the content size it"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },

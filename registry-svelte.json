@@ -467,6 +467,38 @@
       ]
     },
     {
+      "name": "integration-grid",
+      "type": "registry:ui",
+      "title": "Integration Grid",
+      "description": "Honeycomb-like wall of integration logos around a bright centre tile with your product mark, fading out toward the edges.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/integration-grid/integration-grid.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/integration-grid/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "logo-marquee",
+      "type": "registry:ui",
+      "title": "Logo Marquee",
+      "description": "The endless “Trusted by” strip – a seamless loop that eases to a stop on hover, scrubs with inertia and lifts the hovered logo to colour.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/logo-marquee/logo-marquee.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/logo-marquee/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "avatar",
       "type": "registry:ui",
       "title": "Avatar",
@@ -519,6 +551,70 @@
       ]
     },
     {
+      "name": "agent-team",
+      "type": "registry:ui",
+      "title": "Agent Team",
+      "description": "A prompt types itself and branches out into three agents, each with a role and overlapping tool logos.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/agent-team/agent-team.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/agent-team/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "layer-stack",
+      "type": "registry:ui",
+      "title": "Layer Stack",
+      "description": "Isometric stack of five layers with a list beside it – the chosen entry lifts its layer out in color.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/layer-stack/layer-stack.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/layer-stack/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "testimonial-wall",
+      "type": "registry:ui",
+      "title": "Testimonial Wall",
+      "description": "The landing-page wall of quotes – columns that scroll endlessly in opposite directions, ease to a stop on hover and scrub with inertia.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/testimonial-wall/testimonial-wall.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/testimonial-wall/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "grid-background",
+      "type": "registry:ui",
+      "title": "Grid Background",
+      "description": "A fine line grid that drifts slowly behind your content and fades out towards the edges.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/grid-background/grid-background.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/grid-background/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "popover",
       "type": "registry:ui",
       "title": "Popover",
@@ -530,6 +626,26 @@
         },
         {
           "path": "registry/stylebase-svelte/ui/popover/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "lead-sourcing",
+      "type": "registry:ui",
+      "title": "Lead Sourcing",
+      "description": "ChatGPT tile linked to Gmail and Grok, with a shine running along the connection.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/lead-sourcing/lead-sourcing.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/lead-sourcing/gmail-logo.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/lead-sourcing/index.ts",
           "type": "registry:ui"
         }
       ]
@@ -579,6 +695,54 @@
       ]
     },
     {
+      "name": "cover-flow",
+      "type": "registry:ui",
+      "title": "Cover Flow",
+      "description": "Browse covers in 3D – drag, flick or scrub the row, it springs to the nearest cover; images drift in their frames over a soft reflection.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/cover-flow/cover-flow.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/cover-flow/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "number-ticker",
+      "type": "registry:ui",
+      "title": "Number Ticker",
+      "description": "Odometer-style numbers – every digit rolls to its new value and counts in from zero when it scrolls into view.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/number-ticker/number-ticker.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/number-ticker/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "logo-cluster",
+      "type": "registry:ui",
+      "title": "Logo Cluster",
+      "description": "Your mark on a white disc in the middle – company logos bounce out of it and settle around it.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/logo-cluster/logo-cluster.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/logo-cluster/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "dropdown-menu",
       "type": "registry:ui",
       "title": "Dropdown Menu",
@@ -598,6 +762,26 @@
         },
         {
           "path": "registry/stylebase-svelte/ui/dropdown-menu/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "shimmer-loader",
+      "type": "registry:ui",
+      "title": "Shimmer Loader",
+      "description": "Skeleton blocks that share one soft light sweep, plus shimmering text for “Thinking…” states.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/shimmer-loader/skeleton.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/shimmer-loader/shimmer-text.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/shimmer-loader/index.ts",
           "type": "registry:ui"
         }
       ]
@@ -635,6 +819,74 @@
       ]
     },
     {
+      "name": "text-reveal",
+      "type": "registry:ui",
+      "title": "Text Reveal",
+      "description": "Text that arrives word by word or letter by letter – each piece rises out of a soft blur as it scrolls into view.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/text-reveal/text-reveal.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/text-reveal/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "model-wheel",
+      "type": "registry:ui",
+      "title": "Model Wheel",
+      "description": "AI model names on a turning drum – the rows bend away at the edges and each model lands on a soft gray fill.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/model-wheel/model-wheel.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/model-wheel/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "region-dach",
+      "type": "registry:ui",
+      "title": "DACH Region",
+      "description": "DACH map with fading neighbours and a pastel band along the border, switchable to the US, China, India, Brazil or Japan.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/region-dach/region-dach.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/region-dach/region-switcher.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/region-dach/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "side-folder",
+      "type": "registry:ui",
+      "title": "Side Folder",
+      "description": "Glassy blue folder on its side, documents sliding out to the right as the pocket swings open on hover.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/side-folder/side-folder.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/side-folder/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
@@ -646,6 +898,134 @@
         },
         {
           "path": "registry/stylebase-svelte/ui/tooltip/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "empty-calendar",
+      "type": "registry:ui",
+      "title": "Empty Calendar",
+      "description": "Stack of calendar cards marked empty, fanning out on hover.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/empty-calendar/empty-calendar.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/empty-calendar/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tab-overload",
+      "type": "registry:ui",
+      "title": "Tab Overload",
+      "description": "Overlapping browser windows where the highlight follows the hovered tab.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/tab-overload/tab-overload.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/tab-overload/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "team-invite",
+      "type": "registry:ui",
+      "title": "Team Invite",
+      "description": "Connected teammates – a cursor drags a new one into the empty slot, the line turns solid and they go online.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/team-invite/team-invite.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/team-invite/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "enrichment-orbit",
+      "type": "registry:ui",
+      "title": "Enrichment Orbit",
+      "description": "Grok tile inside two rings with comets and data nodes orbiting around it.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/enrichment-orbit/enrichment-orbit.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/enrichment-orbit/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "frost-cloud",
+      "type": "registry:ui",
+      "title": "Frost Cloud",
+      "description": "A frosted white cloud with eyes cut out of it, on a blue or red-orange sky – it floats, turns to look around, blinks, follows the pointer and bounces with a wink when clicked.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/frost-cloud/frost-cloud.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/frost-cloud/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glow-cloud",
+      "type": "registry:ui",
+      "title": "Glow Cloud",
+      "description": "A glowing cloud with eyes in red-orange or blue – it floats, turns to look around, blinks, follows the pointer and bounces with a wink when clicked.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/glow-cloud/glow-cloud.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/glow-cloud/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "integration-beam",
+      "type": "registry:ui",
+      "title": "Integration Beam",
+      "description": "Your product between the tools it connects – light pulses flow along curved beams, hover to focus a tool, click to pause it.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/integration-beam/integration-beam.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/integration-beam/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ghosted-chat",
+      "type": "registry:ui",
+      "title": "Ghosted Chat",
+      "description": "Unanswered chat messages marked as read, with a thumbs-down reply on hover.",
+      "files": [
+        {
+          "path": "registry/stylebase-svelte/ui/ghosted-chat/ghosted-chat.svelte",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-svelte/ui/ghosted-chat/index.ts",
           "type": "registry:ui"
         }
       ]

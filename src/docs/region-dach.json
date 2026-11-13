@@ -39,12 +39,26 @@
       {
        "p": [
         "Add DACH Region with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add DACH Region with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
       },
       {
        "install": true
@@ -58,7 +72,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { RegionDach } from \"@/components/ui/region-dach\";\n\nexport function TerritorySection() {\n  return (\n    <section style={{ maxWidth: 420 }}>\n      <RegionDach />\n    </section>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { RegionDach } from \"$lib/components/ui/region-dach/index.js\";\n</script>\n\n<section style=\"max-width: 420px\">\n  <RegionDach />\n</section>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -70,14 +92,32 @@
         "title": "Start on another region",
         "file": "example.tsx",
         "code": "<RegionDach defaultRegion=\"jp\" />"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Start on another region",
+        "file": "example.svelte",
+        "code": "<RegionDach defaultRegion=\"jp\" />"
+       },
+       "framework": "svelte"
       },
       {
        "example": {
         "title": "Controlled, without the menu",
         "file": "example.tsx",
         "code": "const [region, setRegion] = useState<Region>(\"us\");\n\n<RegionDach region={region} showSwitcher={false} />\n<button onClick={() => setRegion(\"br\")}>Brazil</button>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Controlled, without the menu",
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { RegionDach, type Region } from \"$lib/components/ui/region-dach/index.js\";\n\n  let region = $state<Region>(\"us\");\n</script>\n\n<RegionDach {region} showSwitcher={false} />\n<button onclick={() => (region = \"br\")}>Brazil</button>"
+       },
+       "framework": "svelte"
       }
      ]
     },
@@ -221,7 +261,144 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "bind:region"
+           }
+          ],
+          [
+           {
+            "code": "\"dach\" | \"us\" | \"cn\" | \"in\" | \"br\" | \"jp\"",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown region; bind it to keep your variable in step with the menu, or pass it one-way with onRegionChange"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultRegion"
+           }
+          ],
+          [
+           {
+            "code": "Region",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"dach\"",
+            "muted": true
+           }
+          ],
+          [
+           "Region shown first when region is not set"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onRegionChange"
+           }
+          ],
+          [
+           {
+            "code": "(region: Region) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called when the viewer picks a region in the menu"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "showSwitcher"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Show the region menu in the top-left corner"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string | ((region: Region) => string)",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Map of the DACH region: Germany, Austria and Switzerland\" / \"Map of Japan\" …",
+            "muted": true
+           }
+          ],
+          [
+           "Accessible description of the map; by default it follows the current region"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root, e.g. for width or margins"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
       }
      ]
     },
