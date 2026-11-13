@@ -19,6 +19,8 @@ import {
   PreviewGroup,
   PropsTable,
   Related,
+  exampleFile,
+  useItemFramework,
 } from "@/components/component-doc"
 
 function checkEmail(value: unknown) {
@@ -112,12 +114,97 @@ const externalCode = `// The error comes from your server or form library.
 </Field>
 `
 
+const vuePreviewCode = `<script setup lang="ts">
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+
+const checkEmail = (value: unknown) =>
+  String(value).includes("@") ? null : "Enter a full email address."
+</script>
+
+<template>
+  <div class="flex flex-col gap-6">
+    <Field class="w-72">
+      <FieldLabel>Name</FieldLabel>
+      <Input placeholder="Ada Lovelace" />
+      <FieldDescription>Shown on your profile.</FieldDescription>
+    </Field>
+    <Field invalid class="w-72">
+      <FieldLabel>Email</FieldLabel>
+      <Input default-value="ada@" />
+      <FieldError match>This email is already in use.</FieldError>
+    </Field>
+    <Field validation-mode="onBlur" :validate="checkEmail" class="w-72">
+      <FieldLabel>Work email</FieldLabel>
+      <Input placeholder="ada@example.com" />
+      <FieldError />
+    </Field>
+  </div>
+</template>
+`
+
+const vueUsageCode = `<script setup lang="ts">
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+</script>
+
+<template>
+  <Field name="name">
+    <FieldLabel>Name</FieldLabel>
+    <Input required placeholder="Ada Lovelace" />
+    <FieldDescription>Shown on your profile.</FieldDescription>
+    <FieldError />
+  </Field>
+</template>
+`
+
+const vueValidateCode = `<Field
+  name="username"
+  validation-mode="onChange"
+  :validation-debounce-time="300"
+  :validate="(value) => (String(value).length < 3 ? 'Use at least 3 characters.' : null)"
+>
+  <FieldLabel>Username</FieldLabel>
+  <Input />
+  <FieldError />
+</Field>
+`
+
+const vueNativeCode = `<Field name="email">
+  <FieldLabel>Email</FieldLabel>
+  <Input type="email" required />
+  <FieldError match="valueMissing">Enter your email.</FieldError>
+  <FieldError match="typeMismatch">Enter a full email address.</FieldError>
+</Field>
+`
+
+const vueExternalCode = `<!-- The error comes from your server or form library. -->
+<Field name="email" :invalid="Boolean(serverError)">
+  <FieldLabel>Email</FieldLabel>
+  <Input type="email" />
+  <FieldError :match="Boolean(serverError)">{{ serverError }}</FieldError>
+</Field>
+`
+
 export default function FieldPage() {
+  const framework = useItemFramework("field")
+  const vue = framework === "vue"
+  const file = exampleFile(framework)
   return (
     <article>
       <ComponentHeader item="field" />
 
-      <Preview item="field" code={previewCode}>
+      <Preview item="field" code={vue ? vuePreviewCode : previewCode}>
         <PreviewGroup label="Label and description">
           <Field className="w-72">
             <FieldLabel>Name</FieldLabel>
@@ -161,7 +248,8 @@ export default function FieldPage() {
 
       <DocSection title="Installation">
         <DocText>
-          Add Field with the shadcn CLI, after the setup steps in Installation.
+          Add Field with the {vue ? "shadcn-vue" : "shadcn"} CLI, after the
+          setup steps in Installation.
         </DocText>
         <Install
           item="field"
@@ -171,18 +259,18 @@ export default function FieldPage() {
       </DocSection>
 
       <DocSection title="Usage">
-        <CodeFile code={usageCode} />
+        <CodeFile code={vue ? vueUsageCode : usageCode} file={file} />
       </DocSection>
 
       <DocSection title="Examples">
         <DocH3>Custom validation</DocH3>
-        <CodeFile code={validateCode} />
+        <CodeFile code={vue ? vueValidateCode : validateCode} file={file} />
         <div className="pt-3" />
         <DocH3>Native rules</DocH3>
-        <CodeFile code={nativeCode} />
+        <CodeFile code={vue ? vueNativeCode : nativeCode} file={file} />
         <div className="pt-3" />
         <DocH3>Errors from outside</DocH3>
-        <CodeFile code={externalCode} />
+        <CodeFile code={vue ? vueExternalCode : externalCode} file={file} />
       </DocSection>
 
       <DocSection title="API reference">
@@ -211,7 +299,9 @@ export default function FieldPage() {
               "validationMode",
               ['"onSubmit"', '"onBlur"', '"onChange"'],
               '"onSubmit"',
-              "When the check runs. With onSubmit, it runs again on each change after the first submit.",
+              vue
+                ? "When the check runs. With onSubmit, it runs when Enter is pressed and when you call validate()."
+                : "When the check runs. With onSubmit, it runs again on each change after the first submit.",
             ],
             [
               "validationDebounceTime",
@@ -237,55 +327,86 @@ export default function FieldPage() {
               null,
               "Sets the touched state yourself, for example from a form library.",
             ],
+            vue
+              ? [
+                  "validate()",
+                  ["exposed"],
+                  null,
+                  "Runs the check from code, through a template ref.",
+                ]
+              : [
+                  "actionsRef",
+                  ["RefObject<{ validate: () => void }>"],
+                  null,
+                  "Gives you a validate() function to run the check from code.",
+                ],
+            vue
+              ? [
+                  "as",
+                  ["string"],
+                  '"div"',
+                  "Renders another element in place of the <div>.",
+                ]
+              : [
+                  "render",
+                  ["ReactElement", "function"],
+                  null,
+                  "Renders another element in place of the <div>.",
+                ],
             [
-              "actionsRef",
-              ["RefObject<{ validate: () => void }>"],
-              null,
-              "Gives you a validate() function to run the check from code.",
-            ],
-            [
-              "render",
-              ["ReactElement", "function"],
-              null,
-              "Renders another element in place of the <div>.",
-            ],
-            [
-              "...props",
+              vue ? "...attrs" : "...props",
               ["div attributes"],
               null,
-              "Anything a div accepts, such as className and id.",
+              `Anything a div accepts, such as ${vue ? "class" : "className"} and id.`,
             ],
           ]}
         />
         <div className="pt-3" />
         <DocH3>FieldLabel</DocH3>
         <PropsTable
-          rows={[
-            [
-              "nativeLabel",
-              ["boolean"],
-              "true",
-              "Set to false when render replaces the <label> with an element that is not a label.",
-            ],
-            [
-              "render",
-              ["ReactElement", "function"],
-              null,
-              "Renders another element in place of the <label>.",
-            ],
-            [
-              "...props",
-              ["label attributes"],
-              null,
-              "Anything a label accepts, such as className.",
-            ],
-          ]}
+          rows={
+            vue
+              ? [
+                  [
+                    "id",
+                    ["string"],
+                    null,
+                    "The label's id; the control names the label with it in aria-labelledby.",
+                  ],
+                  [
+                    "...attrs",
+                    ["label attributes"],
+                    null,
+                    "Anything a label accepts, such as class.",
+                  ],
+                ]
+              : [
+                  [
+                    "nativeLabel",
+                    ["boolean"],
+                    "true",
+                    "Set to false when render replaces the <label> with an element that is not a label.",
+                  ],
+                  [
+                    "render",
+                    ["ReactElement", "function"],
+                    null,
+                    "Renders another element in place of the <label>.",
+                  ],
+                  [
+                    "...props",
+                    ["label attributes"],
+                    null,
+                    "Anything a label accepts, such as className.",
+                  ],
+                ]
+          }
         />
         <div className="pt-3" />
         <DocH3>FieldDescription</DocH3>
         <DocText>
-          Renders a {"<p>"}. It takes the same attributes as a paragraph, plus
-          render.
+          Renders a {"<p>"}. It takes the same attributes as a paragraph
+          {vue ? "." : ", plus render."}
         </DocText>
         <DocH3>FieldError</DocH3>
         <PropsTable
@@ -297,16 +418,18 @@ export default function FieldPage() {
               "When to show the message. true always shows it. A key such as valueMissing shows it only for that failed rule. Without it, the message shows whenever the field is invalid.",
             ],
             [
-              "children",
-              ["ReactNode"],
+              vue ? "default slot" : "children",
+              [vue ? "text" : "ReactNode"],
               null,
               "The message. Leave it empty to show the browser's message or the one from validate.",
             ],
             [
-              "...props",
+              vue ? "...attrs" : "...props",
               ["div attributes"],
               null,
-              "Anything a div accepts, plus render.",
+              vue
+                ? "Anything a div accepts."
+                : "Anything a div accepts, plus render.",
             ],
           ]}
         />
