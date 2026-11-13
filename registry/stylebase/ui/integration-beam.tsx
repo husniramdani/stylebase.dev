@@ -52,7 +52,7 @@ const STAGGER = 280 // between the pulses of one wave
 const REST = 1500 // quiet time between two sync cycles
 const MORPH = 460 // tiles and curves gliding to a new layout
 const FLASH = 1400 // tooltip shown after a tap
-const EASE = "cubic-bezier(0.22, 1, 0.36, 1)"
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)" // also written out as --ui-ibm-ease in the css
 
 /** Easing of the morph – the same curve as EASE (it's easeOutQuint), so curves and tiles move together */
 const easeOut = (t: number) => 1 - (1 - t) ** 5
@@ -727,7 +727,7 @@ const css = /* css */ `
   --ui-ibm-tooltip-text: #ffffff;
   --ui-ibm-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 18px -10px rgba(0, 0, 0, 0.18);
   --ui-ibm-focus: rgba(23, 23, 23, 0.22);
-  --ui-ibm-ease: ${EASE};
+  --ui-ibm-ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   width: 100%;
   container-type: inline-size;
