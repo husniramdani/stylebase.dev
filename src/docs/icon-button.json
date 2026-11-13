@@ -47,12 +47,26 @@
       {
        "p": [
         "Add Icon Button with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Icon Button with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19, Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5. Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon; an icon component (e.g. from @lucide/vue) works too, any other element goes in the #icon slot."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -66,7 +80,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { useState } from \"react\";\nimport { FilterHorizontalIcon, PinIcon, PlusSignIcon } from \"@hugeicons/core-free-icons\";\nimport { IconButton } from \"@/components/ui/icon-button\";\n\nexport function RunsToolbar({ onNew }: { onNew: () => void }) {\n  const [pinned, setPinned] = useState(false);\n\n  return (\n    <div style={{ display: \"flex\", gap: 6 }}>\n      <IconButton variant=\"secondary\" icon={FilterHorizontalIcon} label=\"Filter\" />\n      <IconButton\n        variant=\"secondary\"\n        icon={PinIcon}\n        label=\"Pinned runs only\"\n        pressed={pinned}\n        onClick={() => setPinned((p) => !p)}\n      />\n      <IconButton variant=\"primary\" icon={PlusSignIcon} label=\"New run\" onClick={onNew} />\n    </div>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nimport { FilterHorizontalIcon, PinIcon, PlusSignIcon } from \"@hugeicons/core-free-icons\"\nimport { IconButton } from \"@/components/ui/icon-button\"\n\nconst emit = defineEmits<{ new: [] }>()\nconst pinned = ref(false)\n</script>\n\n<template>\n  <div style=\"display: flex; gap: 6px\">\n    <IconButton variant=\"secondary\" :icon=\"FilterHorizontalIcon\" label=\"Filter\" />\n    <IconButton\n      variant=\"secondary\"\n      :icon=\"PinIcon\"\n      label=\"Pinned runs only\"\n      :pressed=\"pinned\"\n      @click=\"pinned = !pinned\"\n    />\n    <IconButton variant=\"primary\" :icon=\"PlusSignIcon\" label=\"New run\" @click=\"emit('new')\" />\n  </div>\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -78,7 +100,16 @@
         "title": "With your own SVG",
         "file": "example.tsx",
         "code": "<IconButton\n  label=\"Close\"\n  icon={\n    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth={1.9} strokeLinecap=\"round\">\n      <path d=\"M6 6l12 12M18 6L6 18\" />\n    </svg>\n  }\n/>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "With your own SVG",
+        "file": "example.vue",
+        "code": "<IconButton label=\"Close\">\n  <template #icon>\n    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\">\n      <path d=\"M6 6l12 12M18 6L6 18\" />\n    </svg>\n  </template>\n</IconButton>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -241,7 +272,201 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "icon"
+           }
+          ],
+          [
+           {
+            "code": "HugeIcon | Component",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The glyph – a Hugeicons icon object, drawn inline at a 1.9 stroke, or an icon component such as one from @lucide/vue. It takes the button's color"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "#icon"
+           }
+          ],
+          [
+           {
+            "code": "slot",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Any other glyph, e.g. an inline SVG or an image – used when icon is not set"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Required. What it does – the accessible name (aria-label) and the tooltip"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "variant"
+           }
+          ],
+          [
+           {
+            "code": "\"ghost\" | \"secondary\" | \"primary\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"ghost\"",
+            "muted": true
+           }
+          ],
+          [
+           "ghost: just the icon, a soft wash on hover · secondary: white with a hairline shadow, for toolbars · primary: a dark chip"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "\"sm\" | \"md\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"md\"",
+            "muted": true
+           }
+          ],
+          [
+           "24 × 24 with a 14px icon, or 28 × 28 with a 15px icon"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "pressed"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Makes it a toggle: sets aria-pressed and keeps a gray fill while true. Leave it out for a plain button"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "label",
+            "muted": true
+           }
+          ],
+          [
+           "The tooltip; pass \"\" to leave it out, e.g. when a custom tooltip wraps the button"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@click"
+           }
+          ],
+          [
+           {
+            "code": "(event: MouseEvent) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Not fired while disabled"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...attrs"
+           }
+          ],
+          [
+           {
+            "code": "button attributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "disabled, type, aria-expanded, class and the rest go to the real <button>"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },

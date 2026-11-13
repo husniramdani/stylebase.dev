@@ -334,6 +334,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "icon-button",
+      "type": "registry:ui",
+      "title": "Icon Button",
+      "description": "A square button that is only an icon – ghost, outlined or solid, two sizes, a pressed state for toggles and its label as the tooltip.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/icon-button/IconButton.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/icon-button/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
