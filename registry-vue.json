@@ -334,6 +334,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty State",
+      "description": "What a list, table or panel shows while it has nothing yet – an icon on a soft tile, a title, one line and a button for the first step, framed or bare.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/empty-state/EmptyState.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/empty-state/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
