@@ -366,6 +366,34 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A modal window on a dimmed backdrop – title and quiet line, content that scrolls under a fixed header and footer, Escape and backdrop close, the focus kept inside and handed back, a sheet on phones, and an AlertDialog to confirm with a red button.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/dialog/Dialog.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/dialog/AlertDialog.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/dialog/DialogLayer.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/dialog/open-state.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/dialog/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
