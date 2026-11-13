@@ -28,6 +28,8 @@ export type Port = {
   addCommand: (name: string, run: string) => string
   /** Where the Manual tab puts an item's files */
   dir: (name: string) => string
+  /** npm packages an item needs, for the Manual tab of pages that list them */
+  dependencies?: Record<string, string[]>
 }
 
 export const ports: Partial<Record<Framework, Port>> = { vue }

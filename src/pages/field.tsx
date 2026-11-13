@@ -117,7 +117,7 @@ export default function FieldPage() {
     <article>
       <ComponentHeader item="field" />
 
-      <Preview code={previewCode}>
+      <Preview item="field" code={previewCode}>
         <PreviewGroup label="Label and description">
           <Field className="w-72">
             <FieldLabel>Name</FieldLabel>
