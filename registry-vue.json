@@ -350,6 +350,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "decision-inbox",
+      "type": "registry:ui",
+      "title": "Decision Inbox",
+      "description": "Open decisions with two quick answers each – answered ones confirm and fold away.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/decision-inbox/DecisionInbox.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/decision-inbox/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
