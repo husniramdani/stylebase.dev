@@ -350,6 +350,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "notification-stack",
+      "type": "registry:ui",
+      "title": "Notification Stack",
+      "description": "Notice cards stacked behind each other – dismiss the front one to reveal the next.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/notification-stack/NotificationStack.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/notification-stack/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

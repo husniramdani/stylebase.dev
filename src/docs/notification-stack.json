@@ -41,12 +41,26 @@
       {
        "p": [
         "Add Notification Stack with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Notification Stack with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -60,7 +74,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { NotificationStack } from \"@/components/ui/notification-stack\";\n\nconst notices = [\n  {\n    id: \"maintenance\",\n    badge: \"Notice\",\n    title: \"Scheduled maintenance\",\n    text: \"We'll be offline on Sunday from 02:00 to 03:00 UTC.\",\n    action: { label: \"View status\", href: \"/status\", external: true },\n    pattern: \"grid\",\n  },\n];\n\nexport function Notices() {\n  return <NotificationStack notices={notices} onDismiss={(n) => markRead(n.id)} />;\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { NotificationStack, type Notice } from \"@/components/ui/notification-stack\"\n\nconst emit = defineEmits<{ read: [id: string] }>()\n\nconst notices: Notice[] = [\n  {\n    id: \"maintenance\",\n    badge: \"Notice\",\n    title: \"Scheduled maintenance\",\n    text: \"We'll be offline on Sunday from 02:00 to 03:00 UTC.\",\n    action: { label: \"View status\", href: \"/status\", external: true },\n    pattern: \"grid\",\n  },\n]\n</script>\n\n<template>\n  <NotificationStack :notices=\"notices\" @dismiss=\"(n) => emit('read', n.id)\" />\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -138,7 +160,78 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "notices"
+           }
+          ],
+          [
+           {
+            "code": "Notice[]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, badge, title, text, action ({ label, href, onClick, external }) and pattern"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@dismiss"
+           }
+          ],
+          [
+           {
+            "code": "(notice: Notice) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Emitted when a notice is dismissed with its close button"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the stack"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },
