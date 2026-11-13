@@ -41,12 +41,26 @@
       {
        "p": [
         "Add Text Area with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Text Area with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -60,7 +74,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { useState } from \"react\";\nimport { TextArea } from \"@/components/ui/text-area\";\n\nexport function CompanyContext({ onSave }: { onSave: (text: string) => void }) {\n  const [text, setText] = useState(\"\");\n\n  return (\n    <TextArea\n      label=\"Company context\"\n      hint=\"Added to every chat in this workspace.\"\n      value={text}\n      onChange={(e) => setText(e.target.value)}\n      maxLength={2000}\n      counter\n      minRows={3}\n      maxRows={8}\n      expandable\n      onSubmitShortcut={onSave}\n    />\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nimport { TextArea } from \"@/components/ui/text-area\"\n\nconst emit = defineEmits<{ save: [text: string] }>()\nconst text = ref(\"\")\n</script>\n\n<template>\n  <TextArea\n    v-model=\"text\"\n    label=\"Company context\"\n    hint=\"Added to every chat in this workspace.\"\n    :maxlength=\"2000\"\n    counter\n    :min-rows=\"3\"\n    :max-rows=\"8\"\n    expandable\n    @submit-shortcut=\"emit('save', $event)\"\n  />\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -384,7 +406,343 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "v-model"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The text. Leave it unbound and set defaultValue for a field that keeps its own text and follows form.reset()"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown above the field; clicking it focuses the textarea. Or the #label slot"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hint"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A quiet line under the field – the error takes its place while there is one"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error"
+           }
+          ],
+          [
+           {
+            "code": "string | boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Marks the field invalid (red edge, aria-invalid); a string shows where the hint was"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "optional"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Adds \"Optional\" next to the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "counter"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Shows \"120/2,000\" under the field, red once a prefilled value is over the limit; needs maxlength"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "minRows"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "3",
+            "muted": true
+           }
+          ],
+          [
+           "Height when empty, in lines"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "maxRows"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "10",
+            "muted": true
+           }
+          ],
+          [
+           "It grows with the text up to this many lines, then scrolls inside"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "expandable"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A small button in the top corner that gives the field more room – and back"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "expandedRows"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "16",
+            "muted": true
+           }
+          ],
+          [
+           "Lines while expanded"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "v-model:expanded"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Controls the expanded state from outside; leave it unbound and the button keeps its own state"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@submit-shortcut"
+           }
+          ],
+          [
+           {
+            "code": "(value: string) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "⌘/Ctrl+Enter – save or send without reaching for the mouse; Enter alone still makes a new line"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "input-class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the textarea itself, e.g. a monospace font for prompts"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the wrapper"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...attrs"
+           }
+          ],
+          [
+           {
+            "code": "textarea attributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "name, placeholder, required, disabled, readonly, maxlength, @input – everything else goes to the textarea"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "focus()"
+           }
+          ],
+          [
+           {
+            "code": "exposed",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Focuses the textarea through a template ref"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },
