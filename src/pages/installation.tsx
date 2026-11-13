@@ -1,95 +1,210 @@
 import { CodeBlock, Page, Prose, Section } from "@/components/docs"
 import { FrameworkPicker } from "@/components/framework-picker"
-import { ports, useFramework } from "@/frameworks"
+import { ports, useFramework, type Framework } from "@/frameworks"
 
-const steps = [
-  {
-    title: "Start a project",
+type Step = { title: string; description: React.ReactNode; command: string }
+
+/** What the page says for one framework */
+type Guide = {
+  description: string
+  before: React.ReactNode
+  steps: Step[]
+  /** Where components land and how to import one */
+  use: React.ReactNode
+  importLine: string
+  /** Shown under the import line */
+  importNote?: React.ReactNode
+  fontsCommand: string
+  /** The first entry of "If something goes wrong" */
+  firstProblem: React.ReactNode
+  /** The step that writes the style, as named in "Components look unstyled" */
+  styleStep: string
+}
+
+const unknownRegistry = (
+  <>
+    <strong>Unknown registry @stylebase.</strong> The registry step didn't run
+    in this project. Check that <code>components.json</code> has a{" "}
+    <code>registries</code> entry for <code>@stylebase</code>.
+  </>
+)
+
+const guides: Record<Framework, Guide> = {
+  react: {
     description:
-      "Creates components.json and writes the Stylebase tokens into your CSS: Base UI, Inter, Geist Mono, colors, radius and shadows.",
-    command: "pnpm dlx shadcn@latest init https://stylebase.dev/r/style.json",
-  },
-  {
-    title: "Add the registry",
-    description: (
+      "Three steps take a React and Tailwind v4 project to its first Stylebase component.",
+    before: (
       <>
-        Run once per project. Keep <code>{"{name}"}</code> as written: the CLI
-        fills it in with each item's name.
+        You need a React project with Tailwind CSS v4 and an <code>@/</code>{" "}
+        import alias, such as a Vite, Next.js, React Router or TanStack Start
+        app. If you don't have one yet, <code>shadcn init</code> can create it
+        for you.
       </>
     ),
-    command:
-      "pnpm dlx shadcn@latest registry add @stylebase=https://stylebase.dev/r/{name}.json",
-  },
-  {
-    title: "Add components",
-    description:
-      "Install any item by name. Several names in one command work too.",
-    command: "pnpm dlx shadcn@latest add @stylebase/button @stylebase/text-field",
-  },
-]
-
-// Vue: shadcn-vue has no `registry add`, so step 2 is one line in components.json
-const vueSteps = [
-  {
-    title: "Add the registry",
-    description: (
+    steps: [
+      {
+        title: "Start a project",
+        description:
+          "Creates components.json and writes the Stylebase tokens into your CSS: Base UI, Inter, Geist Mono, colors, radius and shadows.",
+        command:
+          "pnpm dlx shadcn@latest init https://stylebase.dev/r/style.json",
+      },
+      {
+        title: "Add the registry",
+        description: (
+          <>
+            Run once per project. Keep <code>{"{name}"}</code> as written: the
+            CLI fills it in with each item's name.
+          </>
+        ),
+        command:
+          "pnpm dlx shadcn@latest registry add @stylebase=https://stylebase.dev/r/{name}.json",
+      },
+      {
+        title: "Add components",
+        description:
+          "Install any item by name. Several names in one command work too.",
+        command:
+          "pnpm dlx shadcn@latest add @stylebase/button @stylebase/text-field",
+      },
+    ],
+    use: (
       <>
-        Add <code>@stylebase</code> under <code>registries</code> in your{" "}
-        <code>components.json</code>. Run <code>shadcn-vue init</code> first if
-        you don't have one. Keep <code>{"{name}"}</code> as written: the CLI
-        fills it in with each item's name.
+        Components land in <code>components/ui/</code>. Import them like any
+        other file in your project:
       </>
     ),
-    command: `"registries": { "@stylebase": "https://stylebase.dev/r/vue/{name}.json" }`,
+    importLine: `import { Button } from "@/components/ui/button"`,
+    fontsCommand: "pnpm dlx shadcn@latest add @stylebase/fonts",
+    firstProblem: unknownRegistry,
+    styleStep: "first",
   },
-  {
-    title: "Add the style",
+  vue: {
     description:
-      "Writes the Stylebase tokens into your CSS: Inter, Geist Mono, colors, radius and shadows.",
-    command: "pnpm dlx shadcn-vue@latest add @stylebase/style",
+      "Three steps take a Vue and Tailwind v4 project to its first Stylebase component.",
+    before: (
+      <>
+        You need a Vue 3.5 project with Tailwind CSS v4 and an <code>@/</code>{" "}
+        import alias, such as a Vite or Nuxt app. If you don't have one yet,{" "}
+        <code>shadcn-vue init</code> can create it for you.
+      </>
+    ),
+    // shadcn-vue has no `registry add`, so step 1 is one line in components.json
+    steps: [
+      {
+        title: "Add the registry",
+        description: (
+          <>
+            Add <code>@stylebase</code> under <code>registries</code> in your{" "}
+            <code>components.json</code>. Run <code>shadcn-vue init</code> first
+            if you don't have one. Keep <code>{"{name}"}</code> as written: the
+            CLI fills it in with each item's name.
+          </>
+        ),
+        command: `"registries": { "@stylebase": "https://stylebase.dev/r/vue/{name}.json" }`,
+      },
+      {
+        title: "Add the style",
+        description:
+          "Writes the Stylebase tokens into your CSS: Inter, Geist Mono, colors, radius and shadows.",
+        command: "pnpm dlx shadcn-vue@latest add @stylebase/style",
+      },
+      {
+        title: "Add components",
+        description:
+          "Install any item by name. Several names in one command work too.",
+        command:
+          "pnpm dlx shadcn-vue@latest add @stylebase/button @stylebase/badge",
+      },
+    ],
+    use: (
+      <>
+        Components land in <code>components/ui/</code>, one folder each. Import
+        them like any other file in your project:
+      </>
+    ),
+    importLine: `import { Button } from "@/components/ui/button"`,
+    fontsCommand: "pnpm dlx shadcn-vue@latest add @stylebase/fonts",
+    firstProblem: unknownRegistry,
+    styleStep: "style",
   },
-  {
-    title: "Add components",
+  svelte: {
     description:
-      "Install any item by name. Several names in one command work too.",
-    command:
-      "pnpm dlx shadcn-vue@latest add @stylebase/button @stylebase/badge",
+      "Three steps take a Svelte 5 and Tailwind v4 project to its first Stylebase component.",
+    before: (
+      <>
+        You need a Svelte 5 project with Tailwind CSS v4, such as a SvelteKit
+        app. If you don't have one yet, <code>npx sv create</code> makes one:
+        pick the <strong>tailwindcss</strong> add-on.
+      </>
+    ),
+    // shadcn-svelte has no registry namespaces, so every item is added by its URL
+    steps: [
+      {
+        title: "Start a project",
+        description:
+          "Creates components.json and sets up Tailwind for shadcn-svelte. The default import aliases are right.",
+        command: "pnpm dlx shadcn-svelte@latest init",
+      },
+      {
+        title: "Add the style",
+        description:
+          "Writes the Stylebase tokens into your CSS: Inter, Geist Mono, colors, radius and shadows.",
+        command:
+          "pnpm dlx shadcn-svelte@latest add https://stylebase.dev/r/svelte/style.json",
+      },
+      {
+        title: "Add components",
+        description:
+          "Install any item by its URL. Several URLs in one command work too.",
+        command:
+          "pnpm dlx shadcn-svelte@latest add https://stylebase.dev/r/svelte/button.json",
+      },
+    ],
+    use: (
+      <>
+        Components land in <code>src/lib/components/ui/</code>, one folder each.
+        Import them like any other file in your project:
+      </>
+    ),
+    importLine: `import { Button } from "$lib/components/ui/button/index.js"`,
+    importNote: (
+      <>
+        SvelteKit 3 replaces <code>$lib</code> with <code>#lib</code>, and{" "}
+        <code>shadcn-svelte init</code> sets that up for you. There, write{" "}
+        <code>#lib/components/ui/button/index.js</code> wherever these docs
+        write <code>$lib/…</code>.
+      </>
+    ),
+    fontsCommand:
+      "pnpm dlx shadcn-svelte@latest add https://stylebase.dev/r/svelte/fonts.json",
+    firstProblem: (
+      <>
+        <strong>Cannot find module $lib/….</strong> The project is on SvelteKit
+        3, which has no <code>$lib</code>. Change the import to{" "}
+        <code>#lib/…</code>.
+      </>
+    ),
+    styleStep: "style",
   },
-]
+}
 
 export default function InstallationPage() {
-  const vue = useFramework() === "vue"
-  const shown = vue ? vueSteps : steps
-  const cli = vue ? "shadcn-vue" : "shadcn"
+  const has = (id: Framework) => id === "react" || Boolean(ports[id])
+  const framework = useFramework()
+  const guide = guides[has(framework) ? framework : "react"]
   return (
-    <Page
-      title="Installation"
-      description={`Three steps take a ${vue ? "Vue" : "React"} and Tailwind v4 project to its first Stylebase component.`}
-    >
-      <FrameworkPicker has={(id) => id === "react" || Boolean(ports[id])} />
+    <Page title="Installation" description={guide.description}>
+      <FrameworkPicker has={has} />
       <Section title="Before you start">
         <Prose>
-          {vue ? (
-            <p>
-              You need a Vue 3.5 project with Tailwind CSS v4 and an{" "}
-              <code>@/</code> import alias, such as a Vite or Nuxt app. If you
-              don't have one yet, <code>shadcn-vue init</code> can create it
-              for you.
-            </p>
-          ) : (
-            <p>
-              You need a React project with Tailwind CSS v4 and an{" "}
-              <code>@/</code> import alias, such as a Vite, Next.js, React
-              Router or TanStack Start app. If you don't have one yet,{" "}
-              <code>shadcn init</code> can create it for you.
-            </p>
-          )}
+          <p>{guide.before}</p>
         </Prose>
       </Section>
 
       <Section title="Steps">
         <ol className="flex flex-col gap-5">
-          {shown.map((step, index) => (
+          {guide.steps.map((step, index) => (
             <li key={step.title} className="flex gap-3">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-subtle text-xs font-medium tabular-nums">
                 {index + 1}
@@ -110,13 +225,14 @@ export default function InstallationPage() {
 
       <Section title="Use a component">
         <Prose>
-          <p>
-            Components land in <code>components/ui/</code>
-            {vue ? ", one folder each" : ""}. Import them like any other file
-            in your project:
-          </p>
+          <p>{guide.use}</p>
         </Prose>
-        <CodeBlock>{`import { Button } from "@/components/ui/button"`}</CodeBlock>
+        <CodeBlock>{guide.importLine}</CodeBlock>
+        {guide.importNote && (
+          <Prose>
+            <p>{guide.importNote}</p>
+          </Prose>
+        )}
       </Section>
 
       <Section title="Optional fonts">
@@ -127,7 +243,7 @@ export default function InstallationPage() {
             Pixel as <code>font-pixel</code>.
           </p>
         </Prose>
-        <CodeBlock>{`pnpm dlx ${cli}@latest add @stylebase/fonts`}</CodeBlock>
+        <CodeBlock>{guide.fontsCommand}</CodeBlock>
       </Section>
 
       <Section title="Other package managers">
@@ -143,15 +259,11 @@ export default function InstallationPage() {
       <Section title="If something goes wrong">
         <Prose>
           <ul>
-            <li>
-              <strong>Unknown registry @stylebase.</strong> The registry step
-              didn't run in this project. Check that <code>components.json</code> has a{" "}
-              <code>registries</code> entry for <code>@stylebase</code>.
-            </li>
+            <li>{guide.firstProblem}</li>
             <li>
               <strong>Components look unstyled.</strong> The style didn't reach
-              your CSS. Run the {vue ? "style" : "first"} step again, or check that your main CSS file is
-              the one named in <code>components.json</code>.
+              your CSS. Run the {guide.styleStep} step again, or check that your
+              main CSS file is the one named in <code>components.json</code>.
             </li>
             <li>
               <strong>Files would be overwritten.</strong> The CLI asks before
