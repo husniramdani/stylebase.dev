@@ -39,12 +39,26 @@
       {
        "p": [
         "Add DACH Region with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add DACH Region with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -58,7 +72,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { RegionDach } from \"@/components/ui/region-dach\";\n\nexport function TerritorySection() {\n  return (\n    <section style={{ maxWidth: 420 }}>\n      <RegionDach />\n    </section>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { RegionDach } from \"@/components/ui/region-dach\"\n</script>\n\n<template>\n  <section style=\"max-width: 420px\">\n    <RegionDach />\n  </section>\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -70,14 +92,32 @@
         "title": "Start on another region",
         "file": "example.tsx",
         "code": "<RegionDach defaultRegion=\"jp\" />"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Start on another region",
+        "file": "example.vue",
+        "code": "<RegionDach default-region=\"jp\" />"
+       },
+       "framework": "vue"
       },
       {
        "example": {
         "title": "Controlled, without the menu",
         "file": "example.tsx",
         "code": "const [region, setRegion] = useState<Region>(\"us\");\n\n<RegionDach region={region} showSwitcher={false} />\n<button onClick={() => setRegion(\"br\")}>Brazil</button>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Controlled, without the menu",
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nimport { RegionDach, type Region } from \"@/components/ui/region-dach\"\n\nconst region = ref<Region>(\"us\")\n</script>\n\n<template>\n  <RegionDach :region=\"region\" :show-switcher=\"false\" />\n  <button type=\"button\" @click=\"region = 'br'\">Brazil</button>\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -221,7 +261,144 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "v-model:region"
+           }
+          ],
+          [
+           {
+            "code": "\"dach\" | \"us\" | \"cn\" | \"in\" | \"br\" | \"jp\"",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown region (controlled) – v-model:region keeps the menu working; a plain :region without the update shows only that region"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "default-region"
+           }
+          ],
+          [
+           {
+            "code": "Region",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"dach\"",
+            "muted": true
+           }
+          ],
+          [
+           "Region shown first when region is not bound"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "@update:region"
+           }
+          ],
+          [
+           {
+            "code": "(region: Region) => void",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Emitted when the viewer picks a region in the menu – also when unbound"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "show-switcher"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Show the region menu in the top-left corner"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "string | ((region: Region) => string)",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Map of the DACH region: Germany, Austria and Switzerland\" / \"Map of Japan\" …",
+            "muted": true
+           }
+          ],
+          [
+           "Accessible description of the map; by default it follows the current region"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the root, e.g. for width or margins"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -347,7 +524,7 @@
          "Transparent background; the neighbouring countries fade out towards the edges, so it sits on any light or dark surface"
         ],
         [
-         "Keeps a 540 : 440 aspect ratio and scales to the width of its container – set a width or max-width via className"
+         "Keeps a 540 : 440 aspect ratio and scales to the width of its container – set a width or max-width with a class"
         ],
         [
          "The menu scales down with the illustration (to about 60 %) so it still fits in small previews"

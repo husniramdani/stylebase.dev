@@ -797,6 +797,174 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "side-folder",
+      "type": "registry:ui",
+      "title": "Side Folder",
+      "description": "Glassy blue folder on its side, documents sliding out to the right as the pocket swings open on hover.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/side-folder/SideFolder.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/side-folder/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tab-overload",
+      "type": "registry:ui",
+      "title": "Tab Overload",
+      "description": "Overlapping browser windows where the highlight follows the hovered tab.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/tab-overload/TabOverload.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/tab-overload/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "empty-calendar",
+      "type": "registry:ui",
+      "title": "Empty Calendar",
+      "description": "Stack of calendar cards marked empty, fanning out on hover.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/empty-calendar/EmptyCalendar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/empty-calendar/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "ghosted-chat",
+      "type": "registry:ui",
+      "title": "Ghosted Chat",
+      "description": "Unanswered chat messages marked as read, with a thumbs-down reply on hover.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/ghosted-chat/GhostedChat.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/ghosted-chat/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "team-invite",
+      "type": "registry:ui",
+      "title": "Team Invite",
+      "description": "Connected teammates – a cursor drags a new one into the empty slot, the line turns solid and they go online.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/team-invite/TeamInvite.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/team-invite/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "layer-stack",
+      "type": "registry:ui",
+      "title": "Layer Stack",
+      "description": "Isometric stack of five layers with a list beside it – the chosen entry lifts its layer out in color.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/layer-stack/LayerStack.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/layer-stack/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "frost-cloud",
+      "type": "registry:ui",
+      "title": "Frost Cloud",
+      "description": "A frosted white cloud with eyes cut out of it, on a blue or red-orange sky – it floats, turns to look around, blinks, follows the pointer and bounces with a wink when clicked.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/frost-cloud/FrostCloud.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/frost-cloud/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glow-cloud",
+      "type": "registry:ui",
+      "title": "Glow Cloud",
+      "description": "A glowing cloud with eyes in red-orange or blue – it floats, turns to look around, blinks, follows the pointer and bounces with a wink when clicked.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/glow-cloud/GlowCloud.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/glow-cloud/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "region-dach",
+      "type": "registry:ui",
+      "title": "DACH Region",
+      "description": "DACH map with fading neighbours and a pastel band along the border, switchable to the US, China, India, Brazil or Japan.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/region-dach/RegionDach.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/region-dach/RegionSwitcher.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/region-dach/index.ts",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/region-dach/regions.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cover-flow",
+      "type": "registry:ui",
+      "title": "Cover Flow",
+      "description": "Browse covers in 3D – drag, flick or scrub the row, it springs to the nearest cover; images drift in their frames over a soft reflection.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/cover-flow/CoverFlow.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/cover-flow/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
