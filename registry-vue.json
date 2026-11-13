@@ -430,6 +430,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "frost-cloud",
+      "type": "registry:ui",
+      "title": "Frost Cloud",
+      "description": "A frosted white cloud with eyes cut out of it, on a blue or red-orange sky – it floats, turns to look around, blinks, follows the pointer and bounces with a wink when clicked.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/frost-cloud/FrostCloud.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/frost-cloud/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
