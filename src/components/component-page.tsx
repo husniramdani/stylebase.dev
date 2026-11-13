@@ -628,18 +628,6 @@ export function ComponentPage({
           blocks={section.blocks}
         />
       ))}
-      <footer className="doc__footer">
-        <span>Stylebase · Free component library</span>
-        <span>
-          Made by{" "}
-          <a
-            href="https://github.com/husniramdani"
-            className="doc__footer-link"
-          >
-            husniramdani
-          </a>
-        </span>
-      </footer>
     </article>
   )
 }
