@@ -50,12 +50,26 @@
       {
        "p": [
         "Add Avatar with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Avatar with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
       },
       {
        "p": [
         "Requires React 19."
-       ]
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
       },
       {
        "install": true
@@ -69,7 +83,15 @@
        "code": {
         "file": "example.tsx",
         "code": "import { Avatar, AvatarGroup } from \"@/components/ui/avatar\";\n\ntype Member = { id: string; name: string; picture?: string; online?: boolean };\n\nexport function Reviewers({ members }: { members: Member[] }) {\n  return (\n    <AvatarGroup size={24} max={4} aria-label={`${members.length} reviewers`}>\n      {members.map((m) => (\n        <Avatar key={m.id} seed={m.id} name={m.name} src={m.picture} status={m.online ? \"online\" : undefined} />\n      ))}\n      <Avatar kind=\"agent\" seed=\"triage\" name=\"Triage agent\" />\n    </AvatarGroup>\n  );\n}"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { Avatar, AvatarGroup } from \"@/components/ui/avatar\"\n\ntype Member = { id: string; name: string; picture?: string; online?: boolean }\n\ndefineProps<{ members: Member[] }>()\n</script>\n\n<template>\n  <AvatarGroup :size=\"24\" :max=\"4\" :aria-label=\"`${members.length} reviewers`\">\n    <Avatar\n      v-for=\"m in members\"\n      :key=\"m.id\"\n      :seed=\"m.id\"\n      :name=\"m.name\"\n      :src=\"m.picture\"\n      :status=\"m.online ? 'online' : undefined\"\n    />\n    <Avatar kind=\"agent\" seed=\"triage\" name=\"Triage agent\" />\n  </AvatarGroup>\n</template>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -81,21 +103,48 @@
         "title": "An agent while it works",
         "file": "example.tsx",
         "code": "<Avatar kind=\"agent\" seed={agent.id} name={agent.name} color=\"#a651f0\" working={agent.status === \"running\"} />"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "An agent while it works",
+        "file": "example.vue",
+        "code": "<Avatar kind=\"agent\" :seed=\"agent.id\" :name=\"agent.name\" color=\"#a651f0\" :working=\"agent.status === 'running'\" />"
+       },
+       "framework": "vue"
       },
       {
        "example": {
         "title": "Next to a visible name",
         "file": "example.tsx",
         "code": "{/* The name is already there as text – hide the avatar from screen readers */}\n<Avatar name={user.name} src={user.picture} size={24} aria-hidden />\n<span>{user.name}</span>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Next to a visible name",
+        "file": "example.vue",
+        "code": "<!-- The name is already there as text – hide the avatar from screen readers -->\n<Avatar :name=\"user.name\" :src=\"user.picture\" :size=\"24\" aria-hidden=\"true\" />\n<span>{{ user.name }}</span>"
+       },
+       "framework": "vue"
       },
       {
        "example": {
         "title": "Only the first few loaded",
         "file": "example.tsx",
         "code": "<AvatarGroup total={team.memberCount} max={3}>\n  {team.firstMembers.map((m) => <Avatar key={m.id} seed={m.id} name={m.name} src={m.picture} />)}\n</AvatarGroup>"
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Only the first few loaded",
+        "file": "example.vue",
+        "code": "<AvatarGroup :total=\"team.memberCount\" :max=\"3\">\n  <Avatar v-for=\"m in team.firstMembers\" :key=\"m.id\" :seed=\"m.id\" :name=\"m.name\" :src=\"m.picture\" />\n</AvatarGroup>"
+       },
+       "framework": "vue"
       }
      ]
     },
@@ -384,7 +433,327 @@
           ]
          ]
         ]
-       }
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "name"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Who it is – the initials (first and last word), the accessible name and the color come from it. Left out: a person outline on gray"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "src"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The picture. The initials show while it loads and stay when it fails to load"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "20 | 24 | 32 | 40",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "32",
+            "muted": true
+           }
+          ],
+          [
+           "Width and height in pixels; the initials, the status dot and an agent's mark scale with it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "shape"
+           }
+          ],
+          [
+           {
+            "code": "\"circle\" | \"square\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"circle\" (agents: \"square\")",
+            "muted": true
+           }
+          ],
+          [
+           "circle for people · square, a rounded square, for workspaces, teams and agents"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "status"
+           }
+          ],
+          [
+           {
+            "code": "\"online\" | \"away\" | \"busy\"",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "A green, amber or red dot on the corner – added to the accessible name, e.g. \"Mara Lindqvist, online\""
+          ]
+         ],
+         [
+          [
+           {
+            "code": "kind"
+           }
+          ],
+          [
+           {
+            "code": "\"person\" | \"agent\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"person\"",
+            "muted": true
+           }
+          ],
+          [
+           "agent: the agent's own 3×3 pixel mark on a white tile instead of initials – never a monogram. A src still shows its logo"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "seed"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "name",
+            "muted": true
+           }
+          ],
+          [
+           "What the color and an agent's pattern are made from – pass a stable id so a rename keeps them"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "color"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "blue",
+            "muted": true
+           }
+          ],
+          [
+           "agent: the mark's color – use the same color the agent has elsewhere"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "working"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "agent: the squares twinkle in a diagonal wave while it works"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "...attrs"
+           }
+          ],
+          [
+           {
+            "code": "span attributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "class, style, title, aria-label, aria-hidden and the rest go to the outer <span>"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "AvatarGroup max"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "4",
+            "muted": true
+           }
+          ],
+          [
+           "How many show before the rest becomes +N (99+ above 99)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "AvatarGroup size"
+           }
+          ],
+          [
+           {
+            "code": "20 | 24 | 32 | 40",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "32",
+            "muted": true
+           }
+          ],
+          [
+           "Sets the size of every Avatar in it and of the +N"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "AvatarGroup total"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "How many there are in all, when you pass only the first few – +N counts from it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "AvatarGroup #default"
+           }
+          ],
+          [
+           {
+            "code": "slot",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The Avatars – v-for works; only the first max show"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "AvatarGroup ...attrs"
+           }
+          ],
+          [
+           {
+            "code": "div attributes",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "aria-label, class, style and the rest go to the group's <div>"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
       }
      ]
     },
