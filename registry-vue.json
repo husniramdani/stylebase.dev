@@ -366,6 +366,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "progress-tracker",
+      "type": "registry:ui",
+      "title": "Progress Tracker",
+      "description": "Onboarding checklist with an animated progress bar, ticks that draw themselves and auto play.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/progress-tracker/ProgressTracker.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/progress-tracker/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
