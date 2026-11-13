@@ -350,6 +350,22 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "reaction-bar",
+      "type": "registry:ui",
+      "title": "Reaction Bar",
+      "description": "Like, comment, repost and share in one pill – icons pop and fill, counts roll in digit by digit.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/reaction-bar/ReactionBar.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/reaction-bar/index.ts",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }
