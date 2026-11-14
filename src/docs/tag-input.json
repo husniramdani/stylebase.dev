@@ -1169,7 +1169,7 @@
           }
          ],
          [
-          "Turns what you typed into a chip (Tab does too, then moves on)"
+          "Turns what you typed into a chip (Tab does too and stays in the field; the next Tab moves on)"
          ]
         ],
         [

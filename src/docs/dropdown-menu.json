@@ -67,7 +67,7 @@
       },
       {
        "p": [
-        "Requires React 19, Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
+        "Requires React 19. Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
        ],
        "framework": "react"
       },
@@ -79,7 +79,7 @@
       },
       {
        "p": [
-        "Requires Svelte 5, Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
+        "Requires Svelte 5. Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
        ],
        "framework": "svelte"
       },

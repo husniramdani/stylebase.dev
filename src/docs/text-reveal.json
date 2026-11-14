@@ -685,7 +685,7 @@
       {
        "list": [
         [
-         "Each piece fades in out of a blur while it rises a little, one after another, once 30% of the text is visible"
+         "Each piece fades in out of a blur while it rises a little, one after another, as soon as the text scrolls into view"
         ],
         [
          "Reduced motion shows the text right away"

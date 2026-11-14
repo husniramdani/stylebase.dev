@@ -219,7 +219,7 @@
            }
           ],
           [
-           "card: a bordered row that is clickable as a whole; checked, its edge turns dark"
+           "card: a bordered row that is clickable as a whole; checked, it takes a faint gray fill"
           ]
          ],
          [
@@ -371,7 +371,7 @@
            }
           ],
           [
-           "card: a bordered row that is clickable as a whole; checked, its edge turns dark"
+           "card: a bordered row that is clickable as a whole; checked, it takes a faint gray fill"
           ]
          ],
          [
@@ -504,7 +504,7 @@
            }
           ],
           [
-           "card: a bordered row that is clickable as a whole; checked, its edge turns dark"
+           "card: a bordered row that is clickable as a whole; checked, it takes a faint gray fill"
           ]
          ],
          [

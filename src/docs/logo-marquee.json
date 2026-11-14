@@ -816,6 +816,24 @@
          [
           "Moves through linked logos; the strip stops and the focused logo is nudged into view"
          ]
+        ],
+        [
+         [
+          {
+           "kbd": "←",
+           "square": true
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "→",
+           "square": true
+          }
+         ],
+         [
+          "On a linked logo: the previous or next one in its row. On a strip without links: scrubs it back or forward"
+         ]
         ]
        ]
       }

@@ -70,7 +70,7 @@
       },
       {
        "p": [
-        "Requires React 19, Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
+        "Requires React 19. Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
        ],
        "framework": "react"
       },
@@ -82,7 +82,7 @@
       },
       {
        "p": [
-        "Requires Svelte 5, Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
+        "Requires Svelte 5. Optional: @hugeicons/core-free-icons – its icon objects can be passed straight to icon."
        ],
        "framework": "svelte"
       },
@@ -148,7 +148,7 @@
        "example": {
         "title": "With an icon",
         "file": "example.tsx",
-        "code": "import { Clock01Icon } from \"@hugeicons/core-free-icons\";\n\n<Badge icon={Clock01Icon}>Scheduled</Badge>"
+        "code": "import { Clock01Icon } from \"@hugeicons/core-free-icons\";\nimport { Badge } from \"@/components/ui/badge\";\n\n<Badge icon={Clock01Icon}>Scheduled</Badge>"
        },
        "framework": "react"
       },

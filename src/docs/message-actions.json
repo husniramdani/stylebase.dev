@@ -91,7 +91,7 @@
       {
        "code": {
         "file": "example.tsx",
-        "code": "import { MessageActions, MessageText } from \"@/components/ui/message-actions\";\n\nexport function AssistantMessage({ message }) {\n  const [version, setVersion] = useState(message.versions.length - 1);\n  const text = message.versions[version];\n\n  return (\n    // data-ui-message lets the bar light up while the whole message is hovered\n    <div data-ui-message>\n      <MessageText version={version}>{text}</MessageText>\n      <MessageActions\n        text={text}\n        versions={message.versions}\n        version={version}\n        onVersionChange={setVersion}\n        onRegenerate={() => regenerate(message.id)}\n        onFeedback={(kind, reason) => saveFeedback(message.id, version, kind, reason)}\n      />\n    </div>\n  );\n}"
+        "code": "import { useState } from \"react\";\nimport { MessageActions, MessageText } from \"@/components/ui/message-actions\";\n\nexport function AssistantMessage({ message }) {\n  const [version, setVersion] = useState(message.versions.length - 1);\n  const text = message.versions[version];\n\n  return (\n    // data-ui-message lets the bar light up while the whole message is hovered\n    <div data-ui-message>\n      <MessageText version={version}>{text}</MessageText>\n      <MessageActions\n        text={text}\n        versions={message.versions}\n        version={version}\n        onVersionChange={setVersion}\n        onRegenerate={() => regenerate(message.id)}\n        onFeedback={(kind, reason) => saveFeedback(message.id, version, kind, reason)}\n      />\n    </div>\n  );\n}"
        },
        "framework": "react"
       },

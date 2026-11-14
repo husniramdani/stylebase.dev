@@ -7,7 +7,7 @@
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
-      "description": "Label, description and error around any control; wires up ids and validation, with the same states as the React Field.",
+      "description": "Label, description and error around any control; wires up ids and validation.",
       "dependencies": [
         "cn"
       ],

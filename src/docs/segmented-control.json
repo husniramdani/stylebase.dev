@@ -88,7 +88,7 @@
       {
        "code": {
         "file": "example.tsx",
-        "code": "import { SegmentedControl } from \"@/components/ui/segmented-control\";\n\nexport function DashboardTabs() {\n  const [section, setSection] = useState(\"overview\");\n  return (\n    <SegmentedControl\n      aria-label=\"Dashboard section\"\n      kind=\"tabs\"\n      value={section}\n      onChange={setSection}\n      options={[\n        { value: \"overview\", label: \"Overview\", controls: \"panel-overview\" },\n        { value: \"analytics\", label: \"Analytics\", controls: \"panel-analytics\" },\n        { value: \"reports\", label: \"Reports\", controls: \"panel-reports\" },\n        { value: \"notifications\", label: \"Notifications\", count: unread, controls: \"panel-notifications\" },\n      ]}\n    />\n  );\n}"
+        "code": "import { useState } from \"react\";\nimport { SegmentedControl } from \"@/components/ui/segmented-control\";\n\nexport function DashboardTabs({ unread }: { unread: number }) {\n  const [section, setSection] = useState(\"overview\");\n  return (\n    <SegmentedControl\n      aria-label=\"Dashboard section\"\n      kind=\"tabs\"\n      value={section}\n      onChange={setSection}\n      options={[\n        { value: \"overview\", label: \"Overview\", controls: \"panel-overview\" },\n        { value: \"analytics\", label: \"Analytics\", controls: \"panel-analytics\" },\n        { value: \"reports\", label: \"Reports\", controls: \"panel-reports\" },\n        { value: \"notifications\", label: \"Notifications\", count: unread, controls: \"panel-notifications\" },\n      ]}\n    />\n  );\n}"
        },
        "framework": "react"
       },

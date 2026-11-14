@@ -85,7 +85,7 @@
       {
        "code": {
         "file": "example.tsx",
-        "code": "import { FilterMenu } from \"@/components/ui/filter-menu\";\n\nconst groups = [\n  { id: \"stage\", label: \"Stage\", options: [{ id: \"new\", label: \"New lead\" }, { id: \"won\", label: \"Won\" }] },\n  { id: \"size\", label: \"Deal size\", chipPrefix: \"Deal: \", options: [{ id: \"s\", label: \"Under $5k\" }, { id: \"l\", label: \"Over $50k\" }] },\n];\n\nexport function DealFilters() {\n  const [filters, setFilters] = useState({});\n  return <FilterMenu groups={groups} value={filters} onChange={setFilters} />;\n}"
+        "code": "import { useState } from \"react\";\nimport { FilterMenu } from \"@/components/ui/filter-menu\";\n\nconst groups = [\n  { id: \"stage\", label: \"Stage\", options: [{ id: \"new\", label: \"New lead\" }, { id: \"won\", label: \"Won\" }] },\n  { id: \"size\", label: \"Deal size\", chipPrefix: \"Deal: \", options: [{ id: \"s\", label: \"Under $5k\" }, { id: \"l\", label: \"Over $50k\" }] },\n];\n\nexport function DealFilters() {\n  const [filters, setFilters] = useState({});\n  return <FilterMenu groups={groups} value={filters} onChange={setFilters} />;\n}"
        },
        "framework": "react"
       },

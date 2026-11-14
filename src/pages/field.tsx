@@ -574,7 +574,7 @@ export default function FieldPage() {
               ['"onSubmit"', '"onBlur"', '"onChange"'],
               '"onSubmit"',
               doc.validationMode ??
-                "When the check runs. With onSubmit, it runs again on each change after the first submit.",
+                "When the check runs. With onSubmit, it runs when a Base UI Form is submitted, and again on each change after that.",
             ],
             [
               "validationDebounceTime",

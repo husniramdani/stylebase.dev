@@ -85,7 +85,7 @@
       {
        "code": {
         "file": "example.tsx",
-        "code": "import { Kbd, TipsPanel } from \"@/components/ui/tips-panel\";\n\nconst tips = [\n  { id: \"search\", title: \"Quick search\", description: <>Press <Kbd>⌘K</Kbd> to jump anywhere.</>, action: \"Try it\" },\n  { id: \"pro\", title: \"Ready for Pro?\", description: \"Unlimited projects and priority support.\", action: \"See plans\", primary: true },\n];\n\nexport function Tips() {\n  return <TipsPanel tips={tips} onClose={() => setOpen(false)} />;\n}"
+        "code": "import { useState } from \"react\";\nimport { Kbd, TipsPanel } from \"@/components/ui/tips-panel\";\n\nconst tips = [\n  { id: \"search\", title: \"Quick search\", description: <>Press <Kbd>⌘K</Kbd> to jump anywhere.</>, action: \"Try it\" },\n  { id: \"pro\", title: \"Ready for Pro?\", description: \"Unlimited projects and priority support.\", action: \"See plans\", primary: true },\n];\n\nexport function Tips() {\n  const [open, setOpen] = useState(true);\n  return open ? <TipsPanel tips={tips} onClose={() => setOpen(false)} /> : null;\n}"
        },
        "framework": "react"
       },

@@ -136,6 +136,16 @@ function Inline({ runs }: { runs: Run[] }) {
   })
 }
 
+/**
+ * The code font joins --> into an arrow, which hides the end of an HTML comment (every Vue and Svelte file has one).
+ * Only that sequence is drawn as typed; => and -> keep their arrows
+ */
+const plainCommentEnd = (html: string) =>
+  html.replace(
+    /(?:<span[^>]*>-<\/span>){2}<span[^>]*>&gt;<\/span>/g,
+    '<span class="doc-code__plain">$&</span>'
+  )
+
 function CodeBlock({
   code,
   file,
@@ -146,7 +156,10 @@ function CodeBlock({
   maxHeight?: number
 }) {
   const copy = useCopy(code)
-  const html = React.useMemo(() => highlight(code.replace(/\n$/, "")), [code])
+  const html = React.useMemo(
+    () => plainCommentEnd(highlight(code.replace(/\n$/, ""))),
+    [code]
+  )
   return (
     <div className="doc-code">
       <div className="doc-code__head">

@@ -160,7 +160,7 @@
      "h2": "API reference",
      "blocks": [
       {
-       "h3": "DACHRegion",
+       "h3": "RegionDach",
        "code": true
       },
       {
