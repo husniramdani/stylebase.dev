@@ -100,6 +100,10 @@ onMounted(() => {
 })
 onBeforeUnmount(() => io?.disconnect())
 
+// One Tab stop for the menu: the action focused last, the first one to start with
+const active = ref(0)
+const tabStop = computed(() => Math.min(active.value, list.value.length - 1))
+
 // Arrow keys move between the actions, like in a native menu
 function onKey(e: KeyboardEvent) {
   const buttons = [
@@ -196,6 +200,8 @@ const progress = computed(() => {
           type="button"
           role="menuitem"
           class="ui-pmc__item"
+          :tabindex="i === tabStop ? 0 : -1"
+          @focus="active = i"
           @click="item.onSelect?.()"
         >
           <span class="ui-pmc__icon"

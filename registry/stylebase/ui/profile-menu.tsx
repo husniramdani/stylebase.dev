@@ -67,6 +67,10 @@ export function ProfileMenu({
     return () => io.disconnect();
   }, []);
 
+  // One Tab stop for the menu: the action focused last, the first one to start with
+  const [active, setActive] = useState(0);
+  const tabStop = Math.min(active, list.length - 1);
+
   // Arrow keys move between the actions, like in a native menu
   const onKey = (e: KeyboardEvent) => {
     const buttons = [...(listRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? [])];
@@ -107,7 +111,7 @@ export function ProfileMenu({
 
         <div ref={listRef} className="ui-pmc__items" role="menu" aria-label="Account" onKeyDown={onKey}>
           {list.map((item, i) => (
-            <button key={`${item.id}-${i}`} type="button" role="menuitem" className="ui-pmc__item" onClick={item.onSelect}>
+            <button key={`${item.id}-${i}`} type="button" role="menuitem" className="ui-pmc__item" tabIndex={i === tabStop ? 0 : -1} onFocus={() => setActive(i)} onClick={item.onSelect}>
               <span className="ui-pmc__icon">{item.icon}</span>
               <span className="ui-pmc__label" dir="auto" title={item.label}>
                 {item.label}

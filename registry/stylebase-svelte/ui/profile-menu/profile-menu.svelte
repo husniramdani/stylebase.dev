@@ -77,6 +77,10 @@
     return () => io.disconnect();
   });
 
+  // One Tab stop for the menu: the action focused last, the first one to start with
+  let active = $state(0);
+  const tabStop = $derived(Math.min(active, list.length - 1));
+
   // Arrow keys move between the actions, like in a native menu
   const onKey = (e: KeyboardEvent) => {
     const buttons = [...(listRef?.querySelectorAll<HTMLButtonElement>("button") ?? [])];
@@ -174,6 +178,8 @@
           type="button"
           role="menuitem"
           class="ui-pmc__item"
+          tabindex={i === tabStop ? 0 : -1}
+          onfocus={() => (active = i)}
           onclick={item.onSelect}
           ><span class="ui-pmc__icon">{@render item.icon?.()}</span><span
             class="ui-pmc__label"
