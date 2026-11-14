@@ -141,7 +141,7 @@
   const descId = `${uid}-desc`;
   let layer: HTMLDialogElement | null = $state(null);
   let panel: HTMLDivElement | null = $state(null);
-  // Contained and open from the first render (a demo, a restored view) leaves the focus where it is
+  // Contained and open from the first render (a demo, a restored view) leaves the focus where it is, until it closes
   let firstOpen = untrack(() => open);
 
   // Shown while open and through the way out; a new open during the way out picks it up again
@@ -153,6 +153,7 @@
     untrack(() => {
       if (now === was) return;
       was = now;
+      firstOpen = false;
       if (now) {
         shown = true;
         leaving = false;
@@ -176,15 +177,24 @@
     const el = layer;
     if (!shown || !el) return;
     return untrack(() => {
-      const back = opener.current ?? (document.activeElement as HTMLElement | null);
-      opener.current = null;
       const modal = !contained;
+      const takes = modal || !firstOpen;
+      const was = document.activeElement as HTMLElement | null;
+      // One that leaves the focus alone has no way back yet – it is where the focus last comes in from (below)
+      let back = takes ? (opener.current ?? was) : null;
+      opener.current = null;
       if (!el.open) {
         if (modal) el.showModal();
         else el.show();
       }
       if (modal) lockScroll();
-      if (modal || !firstOpen) {
+      if (!takes) {
+        // show() itself moves the focus onto the card; give it back
+        if (el.contains(document.activeElement)) {
+          if (was && was !== document.body) was.focus({ preventScroll: true });
+          else (document.activeElement as HTMLElement).blur();
+        }
+      } else {
         const target =
           initialFocus ??
           el.querySelector<HTMLElement>("[data-autofocus]") ??
@@ -194,7 +204,10 @@
           panel;
         target?.focus({ preventScroll: true });
       }
-      firstOpen = false;
+      const enter = (e: FocusEvent) => {
+        const from = e.relatedTarget;
+        if (!takes && from instanceof HTMLElement && !el.contains(from)) back = from;
+      };
 
       // Escape: the native cancel when modal, a key listener when contained
       const cancel = (e: Event) => {
@@ -219,10 +232,12 @@
       el.addEventListener("cancel", cancel);
       el.addEventListener("close", closed);
       el.addEventListener("keydown", key);
+      el.addEventListener("focusin", enter);
       return () => {
         el.removeEventListener("cancel", cancel);
         el.removeEventListener("close", closed);
         el.removeEventListener("keydown", key);
+        el.removeEventListener("focusin", enter);
         const inside = el.contains(document.activeElement);
         if (el.open) el.close();
         if (modal) unlockScroll();

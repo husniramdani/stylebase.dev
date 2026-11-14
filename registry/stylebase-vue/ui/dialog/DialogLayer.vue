@@ -109,7 +109,7 @@ const titleId = `${uid}-title`
 const descId = `${uid}-desc`
 const layer = ref<HTMLDialogElement | null>(null)
 const panel = ref<HTMLDivElement | null>(null)
-// Contained and open from the first render (a demo, a restored view) leaves the focus where it is
+// Contained and open from the first render (a demo, a restored view) leaves the focus where it is, until it closes
 let firstOpen = props.open
 
 // Shown while open and through the way out; a new open during the way out picks it up again
@@ -118,6 +118,7 @@ const leaving = ref(false)
 watch(
   () => props.open,
   (open) => {
+    firstOpen = false
     if (open) {
       shown.value = true
       leaving.value = false
@@ -138,17 +139,25 @@ watch(leaving, (on, _, onCleanup) => {
 
 // Open: into the top layer (or in place when contained), the page locked, the focus inside; closed: all undone
 function activate(el: HTMLDialogElement) {
-  const back =
-    props.opener.current ?? (document.activeElement as HTMLElement | null)
+  const modal = !props.contained
+  const takes = modal || !firstOpen
+  const was = document.activeElement as HTMLElement | null
+  // One that leaves the focus alone has no way back yet – it is where the focus last comes in from (below)
+  let back = takes ? (props.opener.current ?? was) : null
   // eslint-disable-next-line vue/no-mutating-props -- it clears the opener passed in
   props.opener.current = null
-  const modal = !props.contained
   if (!el.open) {
     if (modal) el.showModal()
     else el.show()
   }
   if (modal) lockScroll()
-  if (modal || !firstOpen) {
+  if (!takes) {
+    // show() itself moves the focus onto the card; give it back
+    if (el.contains(document.activeElement)) {
+      if (was && was !== document.body) was.focus({ preventScroll: true })
+      else (document.activeElement as HTMLElement).blur()
+    }
+  } else {
     const pick = props.initialFocus
     const target =
       (typeof pick === "function" ? pick() : pick) ??
@@ -159,7 +168,10 @@ function activate(el: HTMLDialogElement) {
       panel.value
     target?.focus({ preventScroll: true })
   }
-  firstOpen = false
+  const enter = (e: FocusEvent) => {
+    const from = e.relatedTarget
+    if (!takes && from instanceof HTMLElement && !el.contains(from)) back = from
+  }
 
   // Escape: the native cancel when modal, a key listener when contained
   const cancel = (e: Event) => {
@@ -184,10 +196,12 @@ function activate(el: HTMLDialogElement) {
   el.addEventListener("cancel", cancel)
   el.addEventListener("close", closed)
   el.addEventListener("keydown", key)
+  el.addEventListener("focusin", enter)
   return () => {
     el.removeEventListener("cancel", cancel)
     el.removeEventListener("close", closed)
     el.removeEventListener("keydown", key)
+    el.removeEventListener("focusin", enter)
     const inside = el.contains(document.activeElement)
     if (el.open) el.close()
     if (modal) unlockScroll()

@@ -280,8 +280,9 @@ function Layer({
   dismiss.current = onDismiss
   const blocked = useRef(busy)
   blocked.current = busy
-  // Contained and open from the first render (a demo, a restored view) leaves the focus where it is
-  const firstOpen = useRef(open)
+  // Contained and open from the first render (a demo, a restored view) leaves the focus where it is, until it closes.
+  // Kept in state, not set by the effect, so React's second effect run in Strict Mode doesn't take the focus.
+  const [firstOpen, setFirstOpen] = useState(open)
 
   // Shown while open and through the way out; a new open during the way out picks it up again
   const [shown, setShown] = useState(open)
@@ -289,6 +290,7 @@ function Layer({
   const [was, setWas] = useState(open)
   if (open !== was) {
     setWas(open)
+    setFirstOpen(false)
     if (open) {
       setShown(true)
       setLeaving(false)
@@ -311,17 +313,25 @@ function Layer({
   useLayoutEffect(() => {
     const el = layer.current
     if (!shown || !el) return
-    const back =
-      opener.current ?? (document.activeElement as HTMLElement | null)
+    const modal = !contained
+    const takes = modal || !firstOpen
+    const was = document.activeElement as HTMLElement | null
+    // One that leaves the focus alone has no way back yet – it is where the focus last comes in from (below)
+    let back = takes ? (opener.current ?? was) : null
     // eslint-disable-next-line react-hooks/immutability -- opener is a ref passed in
     opener.current = null
-    const modal = !contained
     if (!el.open) {
       if (modal) el.showModal()
       else el.show()
     }
     if (modal) lockScroll()
-    if (modal || !firstOpen.current) {
+    if (!takes) {
+      // show() itself moves the focus onto the card; give it back
+      if (el.contains(document.activeElement)) {
+        if (was && was !== document.body) was.focus({ preventScroll: true })
+        else (document.activeElement as HTMLElement).blur()
+      }
+    } else {
       const target =
         initialFocus?.current ??
         el.querySelector<HTMLElement>("[data-autofocus]") ??
@@ -331,7 +341,10 @@ function Layer({
         panel.current
       target?.focus({ preventScroll: true })
     }
-    firstOpen.current = false
+    const enter = (e: FocusEvent) => {
+      const from = e.relatedTarget
+      if (!takes && from instanceof HTMLElement && !el.contains(from)) back = from
+    }
 
     // Escape: the native cancel when modal, a key listener when contained
     const cancel = (e: Event) => {
@@ -357,10 +370,12 @@ function Layer({
     el.addEventListener("cancel", cancel)
     el.addEventListener("close", closed)
     el.addEventListener("keydown", key)
+    el.addEventListener("focusin", enter)
     return () => {
       el.removeEventListener("cancel", cancel)
       el.removeEventListener("close", closed)
       el.removeEventListener("keydown", key)
+      el.removeEventListener("focusin", enter)
       const inside = el.contains(document.activeElement)
       if (el.open) el.close()
       if (modal) unlockScroll()
