@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useId, useState, type ReactNode } from "react"
+import { useEffect, useId, useLayoutEffect, useState, type ReactNode } from "react"
 
 /*
  * Agent Team – an animated card illustration, in a single self-contained file.
@@ -41,6 +41,10 @@ const RESET = 600 // fade back
 
 type Phase = "typing" | "sent" | "team" | "reset"
 
+// useLayoutEffect runs before the first paint; on the server it simply never runs
+const useIsoLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect
+
 export function AgentTeam({
   prompt = "Build a team to work my inbound pipeline",
   members,
@@ -51,7 +55,8 @@ export function AgentTeam({
   const [typed, setTyped] = useState(0)
   const [phase, setPhase] = useState<Phase>("typing")
 
-  useEffect(() => {
+  // Before the first paint, so reduced motion never shows the empty prompt first
+  useIsoLayoutEffect(() => {
     // Reduced motion: show the finished scene and stay there
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setTyped(prompt.length)
