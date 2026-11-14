@@ -121,6 +121,9 @@
     if ("hidePopover" in el && el.isConnected && el.matches(":popover-open")) el.hidePopover();
   }
 
+  /** Menus placed once already – a later placing is a move, not an opening */
+  const placed = new WeakSet<HTMLElement>();
+
   /**
    * Puts a fixed panel next to a rectangle: on the preferred side, or the other one when that has more room; the
    * edge it lines up with switches when it would stick out, and it is pushed inside the window as a last resort.
@@ -182,6 +185,9 @@
     }
     el.style.top = `${Math.round(top)}px`;
     el.style.left = `${Math.round(left)}px`;
+    // A side that flips once it is open (on scroll) moves the menu without playing its entrance again
+    if (placed.has(el) && el.dataset.side !== s) el.style.animation = "none";
+    placed.add(el);
     el.dataset.side = s;
     el.dataset.align = a;
   }
