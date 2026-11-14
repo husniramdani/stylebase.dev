@@ -5,7 +5,6 @@ import { ChangeSummary as Clean } from "../../registry/stylebase/ui/change-summa
 const css = `
 .change-demo { grid-template-columns: minmax(0px, 480px); place-content: center; width: 100%; display: grid; }
 .doc-card__preview .change-demo { grid-template-columns: auto; position: absolute; inset: 0px; }
-.doc-card__preview .change-demo .ui-cs { zoom: 0.6; width: 480px; max-width: none; }
 .doc-card__preview .change-demo .ui-csc { zoom: 0.62; width: 480px; max-width: none; }
 `
 
