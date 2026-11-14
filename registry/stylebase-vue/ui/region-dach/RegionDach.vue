@@ -428,6 +428,7 @@ onBeforeUnmount(() => observer?.disconnect())
   .ui-rd-layer[data-phase="exit"] {
     display: none;
   }
+  .ui-rd-menu,
   .ui-rd-panel,
   .ui-rd-panel > *,
   .ui-rd-fill,

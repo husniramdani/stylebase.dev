@@ -46,6 +46,8 @@
   let items = $derived(notices.filter((n) => !removed.has(n.id)));
   let leaving = $state.raw(new Set<string>());
   let heights = $state.raw<Record<string, number>>({});
+  // Title ids carry the stack's own id, so two stacks with the same notices on one page don't share them
+  const uid = $props.id();
   // The rendered cards by id, kept up to date by their attachments
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- a lookup the measuring reads, not state
   const refs = new Map<string, HTMLElement>();
@@ -62,7 +64,9 @@
   // The front card's height sets the height of the stack – runs once the cards' attachments have registered them,
   // before paint, and again whenever the list changes
   $effect(() => {
+    // A dismiss that starts renders the next card in line (the fifth), which is measured right away
     void items;
+    void leaving;
     const measure = () => {
       const next: Record<string, number> = {};
       // The full height, also for a card behind that is cut to the front card's height
@@ -90,6 +94,18 @@
   };
 
   const front = $derived(visible[0] ? (heights[visible[0].id] ?? 0) : 0);
+
+  /** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+  function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+    const from = e.target as HTMLButtonElement;
+    const parent = from.parentElement;
+    if (e.relatedTarget) return;
+    queueMicrotask(() => {
+      const at = document.activeElement;
+      if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return;
+      to(parent)?.focus({ preventScroll: true });
+    });
+  }
 </script>
 
 <!-- Quiet line art for the top-right corner – fades out towards the text -->
@@ -148,10 +164,12 @@
   Written without whitespace between tags, so no stray text nodes end up in the parts – the DOM matches React's.
   Only the cards that can show are rendered – a long list stays light. Cards behind are lined up on the front card's
   bottom edge, a little lower and smaller each; a card behind that is taller than the front one is cut to its height,
-  so it never peeks out above.
+  so it never peeks out above. Dismissing the front card hands the focus to the close button of the card that moves up.
 -->
 <section
   class={["ui-nsc", className]}
+  onfocusout={(e) =>
+    keepFocus(e, (top) => top?.closest(".ui-nsc")?.querySelector<HTMLElement>('.ui-nsc__card[data-depth="0"] .ui-nsc__close'))}
   aria-label="Notifications"
   style:height={`${visible.length ? front + behind * PEEK : 0}px`}
   >{#each items as notice (notice.id)}{@const i = visible.findIndex((n) => n.id === notice.id)}{@const gone =
@@ -166,7 +184,7 @@
         class="ui-nsc__card"
         data-depth={gone ? undefined : depth}
         data-leaving={gone || undefined}
-        aria-labelledby={`${notice.id}-title`}
+        aria-labelledby={`${uid}-${notice.id}-title`}
         aria-hidden={isBehind || undefined}
         inert={isBehind || gone}
         style:z-index={gone ? 10 : 10 - depth}
@@ -185,7 +203,7 @@
                 dismiss(notice);
               }}>{@render closeIcon()}</button
             ></div
-          ><h3 id={`${notice.id}-title`} class="ui-nsc__title" dir="auto">{notice.title}</h3
+          ><h3 id={`${uid}-${notice.id}-title`} class="ui-nsc__title" dir="auto">{notice.title}</h3
           ><p class="ui-nsc__text" dir="auto">{notice.text}</p
           >{#if notice.action}{#if notice.action.href}<a
                 class="ui-nsc__btn"

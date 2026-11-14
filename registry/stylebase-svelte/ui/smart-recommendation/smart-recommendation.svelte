@@ -72,20 +72,15 @@
     flip = alt.getBoundingClientRect().right - pop.offsetWidth < card.getBoundingClientRect().left - 24;
   });
 
+  // Opening moves the focus to the checked option; a press outside closes the menu
   $effect(() => {
     if (!menu) return;
+    untrack(() => menuRef)?.querySelector<HTMLElement>('.ui-src__option[aria-checked="true"]')?.focus();
     const away = (e: PointerEvent) => {
       if (!menuRef?.contains(e.target as Node)) menu = false;
     };
-    const esc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") menu = false;
-    };
     window.addEventListener("pointerdown", away);
-    window.addEventListener("keydown", esc);
-    return () => {
-      window.removeEventListener("pointerdown", away);
-      window.removeEventListener("keydown", esc);
-    };
+    return () => window.removeEventListener("pointerdown", away);
   });
 
   const at = $derived(chosen < options.length ? chosen : 0);
@@ -94,6 +89,40 @@
   const done = $derived(accepted === at);
   const signal = $derived(level(current?.signal));
   const acceptText = $derived(`Accept ${lowerFirst(String(current?.label))}`);
+
+  /** Keys in the alternatives: the arrows, Home and End move between the options; Escape closes and goes back to the button */
+  function menuKey(e: { key: string; preventDefault: () => void }, alt: HTMLElement, close: () => void) {
+    const items = [...alt.querySelectorAll<HTMLElement>(".ui-src__option")];
+    const n = items.length;
+    if (!n) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      close();
+      alt.querySelector("button")?.focus();
+      return;
+    }
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+    const to = step ? (i < 0 ? (step > 0 ? 0 : n - 1) : (i + step + n) % n) : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    items[to].focus();
+  }
+
+  /** After Accept or Undo the other one takes the focus: the last button in the actions */
+  const lastAction = (actions: HTMLElement | null) => actions?.querySelector<HTMLElement>(":scope > button:last-of-type");
+
+  /** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+  function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+    const from = e.target as HTMLButtonElement;
+    const parent = from.parentElement;
+    if (e.relatedTarget) return;
+    queueMicrotask(() => {
+      const at = document.activeElement;
+      if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return;
+      to(parent)?.focus({ preventScroll: true });
+    });
+  }
 </script>
 
 {#snippet icon(d: string)}<svg
@@ -119,7 +148,12 @@
 
 <!-- Nothing to recommend – render nothing rather than crash -->
 {#if current}
-  <section class={["ui-src", className]} aria-label={title} data-accepted={done || undefined}
+  <!-- Accept and Undo replace each other, so the focus goes from one to the other -->
+  <section
+    class={["ui-src", className]}
+    aria-label={title}
+    data-accepted={done || undefined}
+    onfocusout={(e) => keepFocus(e, lastAction)}
     ><button type="button" class="ui-src__head" aria-expanded={open} onclick={() => (open = !open)}
       >{@render sparkMark()}<span class="ui-src__title" dir="auto" {title}>{title}</span
       >{#if !isRecommended}<span class="ui-src__pill">Alternative</span>{/if}<span class="ui-src__chevron"
@@ -135,7 +169,14 @@
           >{#each [1, 2, 3] as n (n)}<span data-on={signal >= n || undefined}></span>{/each}</span
         >{signalText[signal]}</span
       ><div class="ui-src__actions"
-        >{#if options.length > 1 && !done}<div class="ui-src__alt" bind:this={menuRef}
+        >{#if options.length > 1 && !done}<!-- svelte-ignore a11y_no_static_element_interactions --><div
+            class="ui-src__alt"
+            bind:this={menuRef}
+            onkeydown={(e) => menuKey(e, e.currentTarget, () => (menu = false))}
+            onfocusout={(e) => {
+              // Tabbing away closes it
+              if (menu && !e.currentTarget.contains(e.relatedTarget as Node | null)) menu = false;
+            }}
             ><button
               type="button"
               class="ui-src__btn ui-src__btn--icon"
@@ -149,10 +190,12 @@
                     role="menuitemradio"
                     aria-checked={i === at}
                     class="ui-src__option"
-                    onclick={() => {
+                    tabindex="-1"
+                    onclick={(e) => {
                       chosen = i;
                       menu = false;
                       open = true;
+                      e.currentTarget.closest(".ui-src__alt")?.querySelector("button")?.focus();
                     }}
                     ><span class="ui-src__option-label"
                       ><span class="ui-src__option-name" dir="auto" title={o.label}>{o.label}</span

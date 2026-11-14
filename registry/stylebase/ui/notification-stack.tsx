@@ -1,6 +1,6 @@
 "use client"
 
-import { useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 
 /*
  * Notification Stack (clean style) – notices stacked behind each other, in a single self-contained file.
@@ -51,6 +51,17 @@ export function NotificationStack({
     setGiven(notices)
     setItems(notices.filter((n) => !removed.current.has(n.id)))
   }
+  // Title ids carry the stack's own id, so two stacks with the same notices on one page don't share them
+  const uid = useId()
+  const root = useRef<HTMLElement>(null)
+  // Dismissing the front card hands the focus to the close button of the card that moves up
+  // A native listener: React doesn't pass on the blur of an element it is removing
+  useEffect(() => {
+    const el = root.current
+    const lost = (e: FocusEvent) => keepFocus(e, () => root.current?.querySelector<HTMLElement>('.ui-nsc__card[data-depth="0"] .ui-nsc__close'))
+    el?.addEventListener("focusout", lost)
+    return () => el?.removeEventListener("focusout", lost)
+  }, [])
   const [heights, setHeights] = useState<Record<string, number>>({})
   const refs = useRef(new Map<string, HTMLElement>())
 
@@ -72,7 +83,8 @@ export function NotificationStack({
     const ro = new ResizeObserver(measure)
     refs.current.forEach((el) => ro.observe(el))
     return () => ro.disconnect()
-  }, [items])
+    // A dismiss that starts renders the next card in line (the fifth), which is measured right away
+  }, [items, leaving])
 
   const dismiss = (notice: Notice) => {
     setLeaving((s) => new Set(s).add(notice.id))
@@ -96,6 +108,7 @@ export function NotificationStack({
         {css}
       </style>
       <section
+        ref={root}
         className={["ui-nsc", className].filter(Boolean).join(" ")}
         aria-label="Notifications"
         style={{ height: visible.length ? front + behind * PEEK : 0 }}
@@ -126,7 +139,7 @@ export function NotificationStack({
               className="ui-nsc__card"
               data-depth={gone ? undefined : depth}
               data-leaving={gone || undefined}
-              aria-labelledby={`${notice.id}-title`}
+              aria-labelledby={`${uid}-${notice.id}-title`}
               aria-hidden={isBehind || undefined}
               inert={isBehind || gone}
               style={{
@@ -165,7 +178,7 @@ export function NotificationStack({
                   </button>
                 </div>
                 <h3
-                  id={`${notice.id}-title`}
+                  id={`${uid}-${notice.id}-title`}
                   className="ui-nsc__title"
                   dir="auto"
                 >
@@ -205,6 +218,18 @@ export function NotificationStack({
       </section>
     </>
   )
+}
+
+/** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+  const from = e.target as HTMLButtonElement
+  const parent = from.parentElement
+  if (e.relatedTarget) return
+  queueMicrotask(() => {
+    const at = document.activeElement
+    if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return
+    to(parent)?.focus({ preventScroll: true })
+  })
 }
 
 /** Quiet line art for the top-right corner – fades out towards the text */

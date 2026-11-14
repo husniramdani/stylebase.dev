@@ -218,6 +218,25 @@
           [
            "Heading of the card"
           ]
+         ],
+         [
+          [
+           {
+            "code": "className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the card"
+          ]
          ]
         ]
        },
@@ -484,6 +503,25 @@
           [
            "Heading of the card"
           ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra class on the card"
+          ]
          ]
         ]
        },
@@ -509,7 +547,41 @@
           }
          ],
          [
-          "Fold the card, open alternatives or accept"
+          "Fold the card, open the alternatives with the checked one focused, pick one, or accept"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "↓",
+           "square": true
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "↑",
+           "square": true
+          }
+         ],
+         [
+          "Next or previous alternative, wrapping around"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Home"
+          },
+          {
+           "muted": " or "
+          },
+          {
+           "kbd": "End"
+          }
+         ],
+         [
+          "First or last alternative"
          ]
         ],
         [
@@ -519,7 +591,17 @@
           }
          ],
          [
-          "Close the alternatives"
+          "Close the alternatives – the focus goes back to the button"
+         ]
+        ],
+        [
+         [
+          {
+           "kbd": "Tab"
+          }
+         ],
+         [
+          "Close the alternatives and move on"
          ]
         ]
        ]

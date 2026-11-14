@@ -206,7 +206,16 @@
       const trigger = triggerOf(anchorEl(), el);
       let within = el.contains(document.activeElement);
       const into = () => (within = true);
-      const away = (e: FocusEvent) => (within = !!e.relatedTarget && el.contains(e.relatedTarget as Node));
+      // No new target: a press on the empty page, or the focused button (or the whole card) going away. A card that is
+      // gone keeps "within", so closing it from a button inside still gives the trigger the focus back
+      const away = (e: FocusEvent) => {
+        const to = e.relatedTarget as Node | null;
+        if (to) within = el.contains(to);
+        else
+          queueMicrotask(() => {
+            if (el.isConnected) within = el.contains(document.activeElement);
+          });
+      };
       el.addEventListener("focusin", into);
       el.addEventListener("focusout", away);
       return () => {

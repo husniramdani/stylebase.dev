@@ -79,23 +79,22 @@ watch(
 const away = (e: PointerEvent) => {
   if (!menuRef.value?.contains(e.target as Node)) menu.value = false
 }
-const esc = (e: KeyboardEvent) => {
-  if (e.key === "Escape") menu.value = false
-}
-function unlisten() {
-  window.removeEventListener("pointerdown", away)
-  window.removeEventListener("keydown", esc)
-}
+const unlisten = () => window.removeEventListener("pointerdown", away)
+// Opening moves the focus to the checked option; a press outside closes the menu
 watch(
   menu,
   (on) => {
     unlisten()
     if (!on) return
+    menuRef.value?.querySelector<HTMLElement>('.ui-src__option[aria-checked="true"]')?.focus()
     window.addEventListener("pointerdown", away)
-    window.addEventListener("keydown", esc)
   },
   { flush: "post" }
 )
+// Tabbing away closes it
+function leave(e: FocusEvent) {
+  if (menu.value && !menuRef.value?.contains(e.relatedTarget as Node | null)) menu.value = false
+}
 onBeforeUnmount(unlisten)
 
 const at = computed(() => (chosen.value < props.options.length ? chosen.value : 0))
@@ -108,6 +107,7 @@ function pick(i: number) {
   chosen.value = i
   menu.value = false
   open.value = true
+  menuRef.value?.querySelector("button")?.focus()
 }
 function accept() {
   accepted.value = at.value
@@ -118,16 +118,51 @@ function undo() {
   accepted.value = null
   emit("undo", current.value!)
 }
+
+/** Keys in the alternatives: the arrows, Home and End move between the options; Escape closes and goes back to the button */
+function menuKey(e: { key: string; preventDefault: () => void }, alt: HTMLElement, close: () => void) {
+  const items = [...alt.querySelectorAll<HTMLElement>(".ui-src__option")]
+  const n = items.length
+  if (!n) return
+  if (e.key === "Escape") {
+    e.preventDefault()
+    close()
+    alt.querySelector("button")?.focus()
+    return
+  }
+  const i = items.indexOf(document.activeElement as HTMLElement)
+  const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0
+  const to = step ? (i < 0 ? (step > 0 ? 0 : n - 1) : (i + step + n) % n) : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1
+  if (to < 0) return
+  e.preventDefault()
+  items[to].focus()
+}
+
+/** After Accept or Undo the other one takes the focus: the last button in the actions */
+const lastAction = (actions: HTMLElement | null) => actions?.querySelector<HTMLElement>(":scope > button:last-of-type")
+
+/** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+  const from = e.target as HTMLButtonElement
+  const parent = from.parentElement
+  if (e.relatedTarget) return
+  queueMicrotask(() => {
+    const at = document.activeElement
+    if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return
+    to(parent)?.focus({ preventScroll: true })
+  })
+}
 </script>
 
 <template>
-  <!-- Nothing to recommend – render nothing rather than crash -->
+  <!-- Nothing to recommend – render nothing rather than crash. Accept and Undo replace each other, so the focus goes from one to the other -->
   <section
     v-if="current"
     class="ui-src"
     :aria-label="title"
     :data-accepted="done || undefined"
-  >
+  
+    @focusout="keepFocus($event, lastAction)">
     <button type="button" class="ui-src__head" :aria-expanded="open" @click="open = !open">
       <!-- The assistant mark: a solid blue sparkle with a small one beside it -->
       <svg viewBox="0 0 16 16" class="ui-src__mark" aria-hidden="true">
@@ -161,7 +196,13 @@ function undo() {
       </span>
 
       <div class="ui-src__actions">
-        <div v-if="options.length > 1 && !done" ref="menuRef" class="ui-src__alt">
+        <div
+          v-if="options.length > 1 && !done"
+          ref="menuRef"
+          class="ui-src__alt"
+          @keydown="menuKey($event, $event.currentTarget as HTMLElement, () => (menu = false))"
+          @focusout="leave"
+        >
           <button
             type="button"
             class="ui-src__btn ui-src__btn--icon"
@@ -182,6 +223,7 @@ function undo() {
               role="menuitemradio"
               :aria-checked="i === at"
               class="ui-src__option"
+              tabindex="-1"
               @click="pick(i)"
             >
               <span class="ui-src__option-label">

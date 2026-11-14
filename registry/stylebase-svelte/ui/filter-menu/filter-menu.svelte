@@ -201,10 +201,23 @@
       else toggle(row.group.id, row.option.id);
     }
   };
+
+  /** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+  function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+    const from = e.target as HTMLButtonElement;
+    const parent = from.parentElement;
+    if (e.relatedTarget) return;
+    queueMicrotask(() => {
+      const at = document.activeElement;
+      if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return;
+      to(parent)?.focus({ preventScroll: true });
+    });
+  }
 </script>
 
 <!-- Written without whitespace between tags, so no stray text nodes end up in the parts – the DOM matches React's -->
-<div class={["ui-fmc", className]}
+<!-- Clear all turning off, or the last chip's × going away, hands the focus to the list -->
+<div class={["ui-fmc", className]} onfocusout={(e) => keepFocus(e, () => listRef?.querySelector<HTMLElement>('[tabindex="0"]'))}
   ><div class="ui-fmc__head"
     ><span class="ui-fmc__title" dir="auto" {title}>{title}</span
     ><button type="button" class="ui-fmc__clear" disabled={chips.length === 0} onclick={() => commit({})}

@@ -49,13 +49,41 @@
     patch(d.id, { answered: answer === "primary" ? d.primary : d.secondary });
     onDecide?.(d, answer);
     // Show the confirmation for a moment, then fold the row away and open the next folded one
-    window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
+      timers.delete(timer);
       const next = { ...states, [d.id]: { ...states[d.id], gone: true } };
       const folded = decisions.find((x) => x.id !== d.id && !next[x.id]?.open && !next[x.id]?.answered);
       if (folded) next[folded.id] = { ...next[folded.id], open: true };
       states = next;
     }, 1100);
+    timers.add(timer);
   };
+  // Folding a row away after the confirmation stops when the inbox goes
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- pending timers, not state
+  const timers = new Set<number>();
+  $effect(() => () => timers.forEach((t) => window.clearTimeout(t)));
+
+  /** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+  function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+    const from = e.target as HTMLButtonElement;
+    const parent = from.parentElement;
+    if (e.relatedTarget) return;
+    queueMicrotask(() => {
+      const at = document.activeElement;
+      if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return;
+      to(parent)?.focus({ preventScroll: true });
+    });
+  }
+
+  /** The first button of the next open decision, or the heading once none is left */
+  const next = (actions: HTMLElement | null) => {
+    const card = actions?.closest(".ui-dic")
+    return (
+      card?.querySelector<HTMLElement>(
+        ".ui-dic__row:not([data-gone]) .ui-dic__item:not([data-answered]) button"
+      ) ?? card?.querySelector<HTMLElement>(".ui-dic__head")
+    );
+  }
 </script>
 
 <!-- ---------- Icons ---------- -->
@@ -85,10 +113,12 @@
   >{/snippet}
 
 <!-- Written without whitespace between tags, so no stray text nodes end up in the parts – the DOM matches React's -->
-<section class={["ui-dic", className]} data-clear={open === 0 || undefined}
+<!-- Answering hands the focus to the next open decision (or the heading once none is left), not the page -->
+<section class={["ui-dic", className]} data-clear={open === 0 || undefined} onfocusout={(e) => keepFocus(e, next)}
   ><!-- Only the icon is swapped when everything is answered; the line stays, as in React, so it doesn't fade in again --><header
     class="ui-dic__head"
     aria-live="polite"
+    tabindex="-1"
     >{#if open > 0}{@render alertIcon()}{:else}{@render doneIcon()}{/if}<span
       ><!-- One text node per part, as React renders them -->{#if open > 0}{#each [count, " ", open === 1 ? "needs" : "need", " your input"] as part, i (i)}{part}{/each}{:else}All caught up{/if}</span
     ></header
@@ -187,6 +217,7 @@
   font-weight: 500;
   line-height: 20px;
   color: var(--ui-dic-ink);
+  outline: none;
 }
 .ui-dic__head .ui-dic__glyph { color: var(--ui-dic-alert); animation: ui-dic-pop 360ms var(--ui-dic-ease) both; }
 .ui-dic[data-clear] .ui-dic__head .ui-dic__glyph { color: var(--ui-dic-ok); }

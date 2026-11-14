@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /*
  * Tips Panel (clean style) – a panel of short tips, each with one action, in one white card, in a single self-contained file.
@@ -42,13 +42,22 @@ export function TipsPanel({ title = "Tips", tips, onClose, closeLabel = "Close",
   });
   // Only tips that are still in the list count
   const doneCount = keyed.filter((k) => done.has(k.key)).length;
+  const root = useRef<HTMLElement>(null);
+  // An action that turns into its done text hands the focus to that text, so the place in the list is kept
+  // A native listener: React doesn't pass on the blur of an element it is removing
+  useEffect(() => {
+    const el = root.current;
+    const lost = (e: FocusEvent) => keepFocus(e, (li) => li?.querySelector<HTMLElement>(".ui-tpc__done"));
+    el?.addEventListener("focusout", lost);
+    return () => el?.removeEventListener("focusout", lost);
+  }, []);
 
   return (
     <>
       <style href="ui-tips-panel-clean" precedence="default">
         {css}
       </style>
-      <section className={["ui-tpc", className].filter(Boolean).join(" ")} aria-label={title}>
+      <section ref={root} className={["ui-tpc", className].filter(Boolean).join(" ")} aria-label={title}>
         <header className="ui-tpc__head">
           <h3 className="ui-tpc__title" dir="auto">
             {title}
@@ -71,7 +80,7 @@ export function TipsPanel({ title = "Tips", tips, onClose, closeLabel = "Close",
                     {tip.description}
                   </p>
                   {isDone ? (
-                    <span className="ui-tpc__done" role="status">
+                    <span className="ui-tpc__done" role="status" tabIndex={-1}>
                       <CheckIcon />
                       {tip.doneLabel ?? "Done"}
                     </span>
@@ -106,6 +115,18 @@ export function TipsPanel({ title = "Tips", tips, onClose, closeLabel = "Close",
 }
 
 const count = new Intl.NumberFormat("en");
+
+/** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+  const from = e.target as HTMLButtonElement;
+  const parent = from.parentElement;
+  if (e.relatedTarget) return;
+  queueMicrotask(() => {
+    const at = document.activeElement;
+    if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return;
+    to(parent)?.focus({ preventScroll: true });
+  });
+}
 
 /** Keyboard key for tip descriptions, e.g. <Kbd>⌘K</Kbd> */
 export const Kbd = ({ children }: { children: ReactNode }) => <kbd className="ui-tpc__kbd">{children}</kbd>;
@@ -299,6 +320,7 @@ const css = /* css */ `
   font-weight: 500;
   line-height: 20px;
   color: var(--ui-tpc-ok);
+  outline: none;
   animation: ui-tpc-pop 360ms var(--ui-tpc-ease);
 }
 

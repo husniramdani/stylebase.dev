@@ -34,6 +34,7 @@ import {
   onMounted,
   ref,
   shallowRef,
+  useId,
   watch,
 } from "vue"
 
@@ -54,6 +55,8 @@ watch(
   () => props.notices,
   (notices) => (items.value = notices.filter((n) => !removed.has(n.id)))
 )
+// Title ids carry the stack's own id, so two stacks with the same notices on one page don't share them
+const uid = useId()
 const heights = ref<Record<string, number>>({})
 const refs = new Map<string, HTMLElement>()
 const timers = new Set<number>()
@@ -81,7 +84,8 @@ function observe() {
   refs.forEach((el) => ro!.observe(el))
 }
 onMounted(observe)
-watch(items, observe, { flush: "post" })
+// A dismiss that starts renders the next card in line (the fifth), which is measured right away
+watch([items, leaving], observe, { flush: "post" })
 
 function setRef(id: string, el: unknown) {
   if (el) refs.set(id, el as HTMLElement)
@@ -144,6 +148,23 @@ const cards = computed(() =>
   items.value.map(place).filter((card) => card.gone || card.depth <= 3)
 )
 
+/** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+  const from = e.target as HTMLButtonElement
+  const parent = from.parentElement
+  if (e.relatedTarget) return
+  queueMicrotask(() => {
+    const at = document.activeElement
+    if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return
+    to(parent)?.focus({ preventScroll: true })
+  })
+}
+
+const nextClose = (top: HTMLElement | null) =>
+  top
+    ?.closest(".ui-nsc")
+    ?.querySelector<HTMLElement>('.ui-nsc__card[data-depth="0"] .ui-nsc__close')
+
 const rays = [0, 1, 2, 3, 4, 5, 6, 7].map(
   (i) =>
     `M210 6 L${210 - Math.cos((i * Math.PI) / 16) * 230} ${6 + Math.sin((i * Math.PI) / 16) * 230}`
@@ -151,10 +172,12 @@ const rays = [0, 1, 2, 3, 4, 5, 6, 7].map(
 </script>
 
 <template>
+  <!-- Dismissing the front card hands the focus to the close button of the card that moves up -->
   <section
     class="ui-nsc"
     aria-label="Notifications"
     :style="{ height: `${visible.length ? front + behind * PEEK : 0}px` }"
+    @focusout="keepFocus($event, nextClose)"
   >
     <article
       v-for="{ notice, gone, depth, isBehind, style } in cards"
@@ -163,7 +186,7 @@ const rays = [0, 1, 2, 3, 4, 5, 6, 7].map(
       class="ui-nsc__card"
       :data-depth="gone ? undefined : depth"
       :data-leaving="gone || undefined"
-      :aria-labelledby="`${notice.id}-title`"
+      :aria-labelledby="`${uid}-${notice.id}-title`"
       :aria-hidden="isBehind || undefined"
       :inert="isBehind || gone"
       :style="style"
@@ -238,7 +261,7 @@ const rays = [0, 1, 2, 3, 4, 5, 6, 7].map(
             </svg>
           </button>
         </div>
-        <h3 :id="`${notice.id}-title`" class="ui-nsc__title" dir="auto">
+        <h3 :id="`${uid}-${notice.id}-title`" class="ui-nsc__title" dir="auto">
           {{ notice.title }}
         </h3>
         <p class="ui-nsc__text" dir="auto">{{ notice.text }}</p>

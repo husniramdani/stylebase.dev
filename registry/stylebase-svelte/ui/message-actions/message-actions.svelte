@@ -269,6 +269,22 @@
       closePanel();
     }
   };
+
+  /** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+  function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+    const from = e.target as HTMLButtonElement;
+    const parent = from.parentElement;
+    if (e.relatedTarget) return;
+    queueMicrotask(() => {
+      const at = document.activeElement;
+      if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return;
+      to(parent)?.focus({ preventScroll: true });
+    });
+  }
+
+  /** Where the focus goes when the button it was on turns off or folds away */
+  const fallback = (parent: HTMLElement | null) =>
+    parent?.closest(".ui-mac")?.querySelector<HTMLElement>(parent.closest(".ui-mac__versions") ? ".ui-mac__step:not(:disabled)" : ".ui-mac__btn--down");
 </script>
 
 <!-- ---------- Icons ---------- -->
@@ -319,7 +335,12 @@
     ><span class="ui-mac__tip" aria-hidden="true"><Swap id={o.tip}>{o.tip}</Swap></span></span
   >{/snippet}
 
-<div class={["ui-mac", className]} data-quiet={quiet ? "" : undefined} data-active={active ? "" : undefined}
+<!-- A step arrow that turns off hands the focus to the other one; the feedback row folding away hands it to the thumbs down -->
+<div
+  class={["ui-mac", className]}
+  data-quiet={quiet ? "" : undefined}
+  data-active={active ? "" : undefined}
+  onfocusout={(e) => keepFocus(e, fallback)}
   ><div class="ui-mac__bar" role="group" aria-label={label}
     >{#each actions as key (key)}{#if key === "copy"}{@render item({
           key: "copy",

@@ -52,6 +52,18 @@ const doneCount = computed(
   () => keyed.value.filter((k) => done.value.has(k.key)).length
 )
 
+/** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+  const from = e.target as HTMLButtonElement
+  const parent = from.parentElement
+  if (e.relatedTarget) return
+  queueMicrotask(() => {
+    const at = document.activeElement
+    if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return
+    to(parent)?.focus({ preventScroll: true })
+  })
+}
+
 function take(tip: Tip, key: string) {
   done.value = new Set(done.value).add(key)
   tip.onAction?.()
@@ -59,7 +71,12 @@ function take(tip: Tip, key: string) {
 </script>
 
 <template>
-  <section class="ui-tpc" :aria-label="title">
+  <!-- An action that turns into its done text hands the focus to that text, so the place in the list is kept -->
+  <section
+    class="ui-tpc"
+    :aria-label="title"
+    @focusout="keepFocus($event, (li) => li?.querySelector<HTMLElement>('.ui-tpc__done'))"
+  >
     <header class="ui-tpc__head">
       <h3 class="ui-tpc__title" dir="auto">{{ title }}</h3>
       <span class="ui-tpc__count" aria-live="polite"
@@ -83,7 +100,12 @@ function take(tip: Tip, key: string) {
             }}</template>
             <component :is="tip.description" v-else />
           </p>
-          <span v-if="done.has(key)" class="ui-tpc__done" role="status">
+          <span
+            v-if="done.has(key)"
+            class="ui-tpc__done"
+            role="status"
+            tabindex="-1"
+          >
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
               <circle cx="8" cy="8" r="6.5" fill="currentColor" />
               <path
@@ -297,6 +319,7 @@ function take(tip: Tip, key: string) {
   font-weight: 500;
   line-height: 20px;
   color: var(--ui-tpc-ok);
+  outline: none;
   animation: ui-tpc-pop 360ms var(--ui-tpc-ease);
 }
 

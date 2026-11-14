@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 
 /*
  * Filter Menu (Clean) – grouped filters with chips, in a single self-contained file.
@@ -69,6 +69,7 @@ export function FilterMenu({
   const [open, setOpen] = useState<Set<string>>(() => new Set(defaultOpen ?? groups.slice(0, 1).map((g) => g.id)));
   const [focus, setFocus] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const chipsInner = useRef<HTMLDivElement>(null);
   const chipsOuter = useSmoothHeight(chipsInner);
   const measure = useRef<HTMLDivElement>(null);
@@ -128,6 +129,15 @@ export function FilterMenu({
     return () => ro.disconnect();
   }, [chipKey]);
 
+  // Clear all turning off, or the last chip's × going away, hands the focus to the list.
+  // A native listener: React doesn't pass on the blur of an element it is removing
+  useEffect(() => {
+    const el = root.current;
+    const lost = (e: FocusEvent) => keepFocus(e, () => listRef.current?.querySelector<HTMLElement>('[tabindex="0"]'));
+    el?.addEventListener("focusout", lost);
+    return () => el?.removeEventListener("focusout", lost);
+  }, []);
+
   const shown = chips.slice(0, fit);
   const hidden = chips.slice(fit);
 
@@ -170,7 +180,7 @@ export function FilterMenu({
   };
 
   return (
-    <div className={["ui-fmc", className].filter(Boolean).join(" ")}>
+    <div ref={root} className={["ui-fmc", className].filter(Boolean).join(" ")}>
       {/* React 19 hoists this into <head> once, no matter how many menus render */}
       <style href="ui-filter-menu-clean" precedence="default">
         {css}
@@ -330,6 +340,18 @@ function useSmoothHeight(inner: RefObject<HTMLElement | null>) {
     };
   }, [inner]);
   return outer;
+}
+
+/** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+  const from = e.target as HTMLButtonElement;
+  const parent = from.parentElement;
+  if (e.relatedTarget) return;
+  queueMicrotask(() => {
+    const at = document.activeElement;
+    if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return;
+    to(parent)?.focus({ preventScroll: true });
+  });
 }
 
 /* ---------- Styles ---------- */

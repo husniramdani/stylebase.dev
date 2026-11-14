@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 /*
  * Decision Inbox (clean style) – open decisions with two quick answers each, in one white card, in a single self-contained file.
@@ -46,11 +46,27 @@ export function DecisionInbox({
   // 1284 → "1,284"
   const count = new Intl.NumberFormat("en").format(open)
 
+  const root = useRef<HTMLElement>(null)
+  // Answering hands the focus to the next open decision (or the heading once none is left), not the page
+  // A native listener: React doesn't pass on the blur of an element it is removing
+  useEffect(() => {
+    const el = root.current
+    const lost = (e: FocusEvent) => keepFocus(e, next)
+    el?.addEventListener("focusout", lost)
+    return () => el?.removeEventListener("focusout", lost)
+  }, [])
+  // Folding a row away after the confirmation stops when the inbox goes
+  const timers = useRef(new Set<number>())
+  useEffect(() => {
+    const all = timers.current
+    return () => all.forEach((t) => window.clearTimeout(t))
+  }, [])
   const decide = (d: Decision, answer: "primary" | "secondary") => {
     patch(d.id, { answered: answer === "primary" ? d.primary : d.secondary })
     onDecide?.(d, answer)
     // Show the confirmation for a moment, then fold the row away and open the next folded one
-    window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
+      timers.current.delete(timer)
       setState((s) => {
         const next = { ...s, [d.id]: { ...s[d.id], gone: true } }
         const folded = decisions.find(
@@ -60,6 +76,7 @@ export function DecisionInbox({
         return next
       })
     }, 1100)
+    timers.current.add(timer)
   }
 
   return (
@@ -68,10 +85,11 @@ export function DecisionInbox({
         {css}
       </style>
       <section
+        ref={root}
         className={["ui-dic", className].filter(Boolean).join(" ")}
         data-clear={open === 0 || undefined}
       >
-        <header className="ui-dic__head" aria-live="polite">
+        <header className="ui-dic__head" aria-live="polite" tabIndex={-1}>
           {open > 0 ? (
             <>
               <AlertIcon />
@@ -168,6 +186,28 @@ export function DecisionInbox({
         </div>
       </section>
     </>
+  )
+}
+
+/** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+  const from = e.target as HTMLButtonElement
+  const parent = from.parentElement
+  if (e.relatedTarget) return
+  queueMicrotask(() => {
+    const at = document.activeElement
+    if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return
+    to(parent)?.focus({ preventScroll: true })
+  })
+}
+
+/** The first button of the next open decision, or the heading once none is left */
+const next = (actions: HTMLElement | null) => {
+  const card = actions?.closest(".ui-dic")
+  return (
+    card?.querySelector<HTMLElement>(
+      ".ui-dic__row:not([data-gone]) .ui-dic__item:not([data-answered]) button"
+    ) ?? card?.querySelector<HTMLElement>(".ui-dic__head")
   )
 }
 
@@ -279,6 +319,7 @@ const css = /* css */ `
   font-weight: 500;
   line-height: 20px;
   color: var(--ui-dic-ink);
+  outline: none;
 }
 .ui-dic__head .ui-dic__glyph { color: var(--ui-dic-alert); animation: ui-dic-pop 360ms var(--ui-dic-ease) both; }
 .ui-dic[data-clear] .ui-dic__head .ui-dic__glyph { color: var(--ui-dic-ok); }

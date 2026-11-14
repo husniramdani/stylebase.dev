@@ -56,6 +56,22 @@ export type MessageActionsProps = {
 
 /* ---------- Helpers ---------- */
 
+/** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+  const from = e.target as HTMLButtonElement;
+  const parent = from.parentElement;
+  if (e.relatedTarget) return;
+  queueMicrotask(() => {
+    const at = document.activeElement;
+    if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return;
+    to(parent)?.focus({ preventScroll: true });
+  });
+}
+
+/** Where the focus goes when the button it was on turns off or folds away */
+const fallback = (parent: HTMLElement | null) =>
+  parent?.closest(".ui-mac")?.querySelector<HTMLElement>(parent.closest(".ui-mac__versions") ? ".ui-mac__step:not(:disabled)" : ".ui-mac__btn--down");
+
 const reduced = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -268,6 +284,15 @@ export function MessageActions({
     return () => window.clearTimeout(t);
   }, [sent]);
   const downRef = useRef<HTMLButtonElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  // A step arrow that turns off hands the focus to the other one; the feedback row folding away hands it to the thumbs down
+  // A native listener: React doesn't pass on the blur of an element it is removing
+  useEffect(() => {
+    const el = root.current;
+    const lost = (e: FocusEvent) => keepFocus(e, fallback);
+    el?.addEventListener("focusout", lost);
+    return () => el?.removeEventListener("focusout", lost);
+  }, []);
   const closePanel = () => {
     setPanel(false);
     downRef.current?.focus();
@@ -465,6 +490,7 @@ export function MessageActions({
 
   return (
     <div
+      ref={root}
       className={["ui-mac", className].filter(Boolean).join(" ")}
       data-quiet={quiet ? "" : undefined}
       data-active={active ? "" : undefined}

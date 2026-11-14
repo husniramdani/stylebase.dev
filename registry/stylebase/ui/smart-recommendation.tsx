@@ -65,17 +65,24 @@ export function SmartRecommendation({
     setFlip(alt.getBoundingClientRect().right - pop.offsetWidth < card.getBoundingClientRect().left - 24);
   }, [menu]);
 
+  // Opening moves the focus to the checked option; a press outside closes the menu
   useEffect(() => {
     if (!menu) return;
+    menuRef.current?.querySelector<HTMLElement>('.ui-src__option[aria-checked="true"]')?.focus();
     const away = (e: PointerEvent) => !menuRef.current?.contains(e.target as Node) && setMenu(false);
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
     window.addEventListener("pointerdown", away);
-    window.addEventListener("keydown", esc);
-    return () => {
-      window.removeEventListener("pointerdown", away);
-      window.removeEventListener("keydown", esc);
-    };
+    return () => window.removeEventListener("pointerdown", away);
   }, [menu]);
+  const root = useRef<HTMLElement>(null);
+  // Accept and Undo replace each other, so the focus goes from one to the other
+  // A native listener: React doesn't pass on the blur of an element it is removing
+  useEffect(() => {
+    const el = root.current;
+    const lost = (e: FocusEvent) => keepFocus(e, lastAction);
+    el?.addEventListener("focusout", lost);
+    return () => el?.removeEventListener("focusout", lost);
+  }, []);
+
 
   const at = chosen < options.length ? chosen : 0;
   const current = options[at];
@@ -91,7 +98,7 @@ export function SmartRecommendation({
       <style href="ui-smart-recommendation-clean" precedence="default">
         {css}
       </style>
-      <section className={["ui-src", className].filter(Boolean).join(" ")} aria-label={title} data-accepted={done || undefined}>
+      <section ref={root} className={["ui-src", className].filter(Boolean).join(" ")} aria-label={title} data-accepted={done || undefined}>
         <button type="button" className="ui-src__head" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           <SparkMark />
           <span className="ui-src__title" dir="auto" title={title}>
@@ -120,7 +127,13 @@ export function SmartRecommendation({
 
           <div className="ui-src__actions">
             {options.length > 1 && !done && (
-              <div className="ui-src__alt" ref={menuRef}>
+              <div
+                className="ui-src__alt"
+                ref={menuRef}
+                onKeyDown={(e) => menuKey(e, e.currentTarget, () => setMenu(false))}
+                // Tabbing away closes it
+                onBlur={(e) => menu && !e.currentTarget.contains(e.relatedTarget) && setMenu(false)}
+              >
                 <button
                   type="button"
                   className="ui-src__btn ui-src__btn--icon"
@@ -140,10 +153,12 @@ export function SmartRecommendation({
                         role="menuitemradio"
                         aria-checked={i === at}
                         className="ui-src__option"
-                        onClick={() => {
+                        tabIndex={-1}
+                        onClick={(e) => {
                           setChosen(i);
                           setMenu(false);
                           setOpen(true);
+                          e.currentTarget.closest(".ui-src__alt")?.querySelector("button")?.focus();
                         }}
                       >
                         <span className="ui-src__option-label">
@@ -202,6 +217,40 @@ export function SmartRecommendation({
       </section>
     </>
   );
+}
+
+/** Keys in the alternatives: the arrows, Home and End move between the options; Escape closes and goes back to the button */
+function menuKey(e: { key: string; preventDefault: () => void }, alt: HTMLElement, close: () => void) {
+  const items = [...alt.querySelectorAll<HTMLElement>(".ui-src__option")];
+  const n = items.length;
+  if (!n) return;
+  if (e.key === "Escape") {
+    e.preventDefault();
+    close();
+    alt.querySelector("button")?.focus();
+    return;
+  }
+  const i = items.indexOf(document.activeElement as HTMLElement);
+  const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+  const to = step ? (i < 0 ? (step > 0 ? 0 : n - 1) : (i + step + n) % n) : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+  if (to < 0) return;
+  e.preventDefault();
+  items[to].focus();
+}
+
+/** After Accept or Undo the other one takes the focus: the last button in the actions */
+const lastAction = (actions: HTMLElement | null) => actions?.querySelector<HTMLElement>(":scope > button:last-of-type");
+
+/** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+  const from = e.target as HTMLButtonElement;
+  const parent = from.parentElement;
+  if (e.relatedTarget) return;
+  queueMicrotask(() => {
+    const at = document.activeElement;
+    if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return;
+    to(parent)?.focus({ preventScroll: true });
+  });
 }
 
 /** The assistant mark: a solid blue sparkle with a small one beside it */

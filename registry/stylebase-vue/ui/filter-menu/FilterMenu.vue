@@ -222,10 +222,25 @@ function onKeydown(e: KeyboardEvent) {
 
 const countOf = (g: FilterGroup) =>
   new Set(pickedIn(g.id).filter((id) => g.options.some((o) => o.id === id))).size
+
+const listRow = () => listRef.value?.querySelector<HTMLElement>('[tabindex="0"]')
+
+/** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+  const from = e.target as HTMLButtonElement
+  const parent = from.parentElement
+  if (e.relatedTarget) return
+  queueMicrotask(() => {
+    const at = document.activeElement
+    if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return
+    to(parent)?.focus({ preventScroll: true })
+  })
+}
 </script>
 
 <template>
-  <div class="ui-fmc">
+  <!-- Clear all turning off, or the last chip's × going away, hands the focus to the list -->
+  <div class="ui-fmc" @focusout="keepFocus($event, listRow)">
     <div class="ui-fmc__head">
       <span class="ui-fmc__title" dir="auto" :title="title">{{ title }}</span>
       <button type="button" class="ui-fmc__clear" :disabled="chips.length === 0" @click="commit({})">

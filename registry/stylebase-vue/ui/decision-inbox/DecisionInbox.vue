@@ -66,11 +66,38 @@ function decide(d: Decision, answer: DecisionAnswer) {
   }, 1100)
   timers.add(timer)
 }
+
+/** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+  const from = e.target as HTMLButtonElement
+  const parent = from.parentElement
+  if (e.relatedTarget) return
+  queueMicrotask(() => {
+    const at = document.activeElement
+    if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return
+    to(parent)?.focus({ preventScroll: true })
+  })
+}
+
+/** The first button of the next open decision, or the heading once none is left */
+const next = (actions: HTMLElement | null) => {
+  const card = actions?.closest(".ui-dic")
+  return (
+    card?.querySelector<HTMLElement>(
+      ".ui-dic__row:not([data-gone]) .ui-dic__item:not([data-answered]) button"
+    ) ?? card?.querySelector<HTMLElement>(".ui-dic__head")
+  )
+}
 </script>
 
 <template>
-  <section class="ui-dic" :data-clear="open === 0 || undefined">
-    <header class="ui-dic__head" aria-live="polite">
+  <!-- Answering hands the focus to the next open decision (or the heading once none is left), not the page -->
+  <section
+    class="ui-dic"
+    :data-clear="open === 0 || undefined"
+    @focusout="keepFocus($event, next)"
+  >
+    <header class="ui-dic__head" aria-live="polite" tabindex="-1">
       <template v-if="open > 0">
         <!-- Solid glyphs – the cut-out mark takes the card color, so it works in dark mode too -->
         <svg class="ui-dic__glyph" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
@@ -234,6 +261,7 @@ function decide(d: Decision, answer: DecisionAnswer) {
   font-weight: 500;
   line-height: 20px;
   color: var(--ui-dic-ink);
+  outline: none;
 }
 .ui-dic__head .ui-dic__glyph { color: var(--ui-dic-alert); animation: ui-dic-pop 360ms var(--ui-dic-ease) both; }
 .ui-dic[data-clear] .ui-dic__head .ui-dic__glyph { color: var(--ui-dic-ok); }

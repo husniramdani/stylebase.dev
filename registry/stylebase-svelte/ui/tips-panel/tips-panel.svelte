@@ -49,12 +49,28 @@
   });
   // Only tips that are still in the list count
   const doneCount = $derived(keyed.filter((k) => done.has(k.key)).length);
+
+  /** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+  function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+    const from = e.target as HTMLButtonElement;
+    const parent = from.parentElement;
+    if (e.relatedTarget) return;
+    queueMicrotask(() => {
+      const at = document.activeElement;
+      if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return;
+      to(parent)?.focus({ preventScroll: true });
+    });
+  }
 </script>
 
 <!-- Written without whitespace between tags, so no stray text nodes end up in the parts – the DOM matches React's -->
 {#snippet node(content: string | Snippet)}{#if typeof content === "function"}{@render content()}{:else}{content}{/if}{/snippet}
 
-<section class={["ui-tpc", className].filter(Boolean).join(" ")} aria-label={title}
+<!-- An action that turns into its done text hands the focus to that text, so the place in the list is kept -->
+<section
+  class={["ui-tpc", className].filter(Boolean).join(" ")}
+  aria-label={title}
+  onfocusout={(e) => keepFocus(e, (li) => li?.querySelector<HTMLElement>(".ui-tpc__done"))}
   ><header class="ui-tpc__head"
     ><h3 class="ui-tpc__title" dir="auto">{title}</h3
     ><!-- One text node per part, as React renders them, so the digits are shaped the same --><span
@@ -70,7 +86,7 @@
           style:animation-delay={`${80 + Math.min(i, 12) * 50}ms`}
           ><p class="ui-tpc__tip-title" dir="auto">{tip.title}</p
           ><p class="ui-tpc__tip-text" dir="auto">{@render node(tip.description)}</p
-          >{#if isDone}<span class="ui-tpc__done" role="status"
+          >{#if isDone}<span class="ui-tpc__done" role="status" tabindex="-1"
               ><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"
                 ><circle cx="8" cy="8" r="6.5" fill="currentColor" /><path
                   d="m5.6 8.1 1.7 1.7 3.2-3.4"
@@ -277,6 +293,7 @@
   font-weight: 500;
   line-height: 20px;
   color: var(--ui-tpc-ok);
+  outline: none;
   animation: ui-tpc-pop 360ms var(--ui-tpc-ease);
 }
 
