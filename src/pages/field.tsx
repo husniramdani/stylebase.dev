@@ -272,25 +272,24 @@ const vueExternalCode = `<!-- The error comes from your server or form library. 
 
 type Rows = ComponentProps<typeof PropsTable>["rows"]
 
-// What differs between frameworks: code samples, the install line, and the framework-specific props
-const docs: Partial<
-  Record<
-    Framework,
-    {
-      preview: string
-      usage: string
-      validate: string
-      native: string
-      external: string
-      install: string
-      /** The validationMode row's text, when it differs from React's */
-      validationMode?: string
-      fieldRows: Rows
-      labelRows: Rows
-      description: string
-      errorRows: Rows
-    }
-  >
+// What differs between frameworks: code samples, the install line, and the framework-specific props. Every framework
+// needs an entry, so tsc fails when a port's docs are missing
+const docs: Record<
+  Framework,
+  {
+    preview: string
+    usage: string
+    validate: string
+    native: string
+    external: string
+    install: string
+    /** The validationMode row's text, when it differs from React's */
+    validationMode?: string
+    fieldRows: Rows
+    labelRows: Rows
+    description: string
+    errorRows: Rows
+  }
 > = {
   react: {
     preview: previewCode,
@@ -476,7 +475,7 @@ const docs: Partial<
 
 export default function FieldPage() {
   const framework = useItemFramework("field")
-  const doc = docs[framework] ?? docs.react!
+  const doc = docs[framework]
   const file = exampleFile(framework)
   return (
     <article>

@@ -1,6 +1,6 @@
 # design-system
 
-The Stylebase shadcn/ui registry: shadcn/ui on Base UI with its own tokens. The preview site is Vite + React.
+The Stylebase shadcn/ui registry: shadcn/ui on Base UI with its own tokens, with Vue (shadcn-vue, reka-ui) and Svelte 5 (shadcn-svelte, bits-ui) versions of every item. The preview site is Vite + React and shows each framework's version.
 
 ## Items
 
@@ -29,14 +29,51 @@ The tokens are defined in `registry.json` (the `style` item) and mirrored in `sr
 ```bash
 pnpm install
 pnpm dev               # site at http://localhost:5173: home page at /, docs under /docs
-pnpm registry:build    # writes public/r/*.json (React) and public/r/vue/*.json (Vue)
-pnpm build             # registry:build + typecheck + vite build into dist/ (what deploys run)
+pnpm registry:build    # writes public/r/*.json (React), public/r/vue/*.json (Vue) and public/r/svelte/*.json (Svelte)
+pnpm build             # check:ports + registry:build + typecheck + vite build into dist/ (what deploys run)
+pnpm lint              # eslint + check:ports
+pnpm check:ports       # fails when a Vue or Svelte version differs from React (see below)
 pnpm preview           # serve dist/
 ```
 
-Add a component: put its file in `registry/stylebase/ui/<name>.tsx` and add it to `registry.json`. Its docs page reads the copy from `src/docs/<name>.json` and the preview from `src/demos/<name>.tsx`; add a page in `src/pages/` and list it in `src/routes.ts` with a path under `/docs`, such as `/docs/components/<name>`. Old root paths such as `/components/<name>` redirect to `/docs` in `vercel.json` and in the app.
+### Where each framework lives
 
-Add a Vue version: put it in `registry/stylebase-vue/ui/<name>/` (`<Name>.vue` plus `index.ts`), list it in `registry-vue.json`, and add its demo as `src/demos/vue/<name>.vue`. Leave its `<style>` block empty and run `pnpm sync-css`: it copies the CSS from the React file, which stays the source of truth, and `pnpm lint` fails when a copy drifts. In `src/docs/<name>.json`, a block with `"framework": "react"` or `"vue"` shows only for that framework.
+The React file is the source of truth; Vue and Svelte are ports of it, kept in this repo so one change covers all three.
+
+| | React | Vue | Svelte |
+|---|---|---|---|
+| Component | `registry/stylebase/ui/<name>.tsx` | `registry/stylebase-vue/ui/<name>/` (`<Name>.vue` + `index.ts`) | `registry/stylebase-svelte/ui/<name>/` (`<name>.svelte` + `index.ts`) |
+| Registry list | `registry.json` | `registry-vue.json` | `registry-svelte.json` |
+| Demo | `src/demos/<name>.tsx` | `src/demos/vue/<name>.vue` | `src/demos/svelte/<name>.svelte` |
+
+The `style`, `fonts` and `skill` items are defined once in `registry.json`; `scripts/registry-vue.ts` and `scripts/registry-svelte.ts` copy them into the Vue and Svelte registries. Each item's docs are in `src/docs/<name>.json`: a block with `"framework": "react"`, `"vue"` or `"svelte"` shows only for that framework, a block without one for all three. Combobox and Field have hand-written pages in `src/pages/` with an entry per framework.
+
+### Change a component
+
+Make the whole change in one PR, for all three frameworks:
+
+1. Change the React file.
+2. Run `pnpm sync-css`. It copies the React file's `const css` into the `<style>` block of each Vue and Svelte version; never edit those blocks by hand.
+3. Make the same change to props, behaviour, keyboard and ARIA in the Vue and Svelte versions and their demos.
+4. Update `src/docs/<name>.json`: shared text once, and the install and props blocks for each framework.
+5. Run `pnpm lint && pnpm build`, then check the page with `?framework=vue` and `?framework=svelte`.
+6. Add an entry to `src/changelog.ts` when users would notice the change.
+
+### Add a component
+
+Put its file in `registry/stylebase/ui/<name>.tsx` and add it to `registry.json`. Its docs page reads the copy from `src/docs/<name>.json` and the preview from `src/demos/<name>.tsx`; add a page in `src/pages/` and list it in `src/routes.ts` with a path under `/docs`, such as `/docs/components/<name>`. Old root paths such as `/components/<name>` redirect to `/docs` in `vercel.json` and in the app.
+
+Then add the Vue and Svelte versions in the folders above, list them in `registry-vue.json` and `registry-svelte.json`, add their demos, and run `pnpm sync-css` with their `<style>` blocks empty. To ship an item in React first, list it in `notPorted` in `scripts/check-parity.ts` with the frameworks it lacks; the docs show the React version on those frameworks until the port lands.
+
+### What the checks catch
+
+`pnpm check:ports` runs in `pnpm lint` and `pnpm build`, so a deploy fails when a port has drifted:
+
+- `scripts/sync-css.ts --check`: a Vue or Svelte `<style>` block differs from the React file's CSS.
+- `scripts/check-parity.ts`: an item is missing from a port's registry, folder or demos; a port has an item React doesn't; or a docs section has a different number of code, example, props, keys or install blocks for a port than for React.
+- `tsc`: the Combobox and Field pages lack an entry for a framework.
+
+They don't compare props, behaviour or the contents of the props tables: review those against the React file in each PR.
 
 ## Use in a project
 
@@ -56,6 +93,13 @@ In a Vue project, add `"@stylebase": "https://stylebase.dev/r/vue/{name}.json"` 
 ```bash
 pnpm dlx shadcn-vue@latest add @stylebase/style
 pnpm dlx shadcn-vue@latest add @stylebase/button @stylebase/badge
+```
+
+In a Svelte 5 project with Tailwind CSS v4, run `pnpm dlx shadcn-svelte@latest init`, then add each item by its URL (shadcn-svelte has no registry namespaces), `style` first:
+
+```bash
+pnpm dlx shadcn-svelte@latest add https://stylebase.dev/r/svelte/style.json
+pnpm dlx shadcn-svelte@latest add https://stylebase.dev/r/svelte/button.json
 ```
 
 ## Author

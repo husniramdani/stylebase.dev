@@ -556,8 +556,9 @@ const vueRootRows: Row[] = [
   ["name", ["string"], null, "The field name used when the form is sent."],
 ]
 
-// The page's code samples, text and props rows for each framework; a framework without its own falls back to React
-const docs: { react: Doc } & Partial<Record<Framework, Doc>> = {
+// The page's code samples, text and props rows for each framework. Every framework needs an entry, so tsc fails when
+// a port's docs are missing
+const docs: Record<Framework, Doc> = {
   react: {
     cli: "shadcn",
     preview: previewCode,
@@ -775,7 +776,7 @@ const docs: { react: Doc } & Partial<Record<Framework, Doc>> = {
 
 export default function ComboboxPage() {
   const framework = useItemFramework("combobox")
-  const doc = docs[framework] ?? docs.react
+  const doc = docs[framework]
   const file = exampleFile(framework)
   return (
     <article>
