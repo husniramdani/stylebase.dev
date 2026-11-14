@@ -115,13 +115,13 @@
 <!-- Written without whitespace between tags, so no stray text nodes end up in the parts – the DOM matches React's -->
 <!-- Answering hands the focus to the next open decision (or the heading once none is left), not the page -->
 <section class={["ui-dic", className]} data-clear={open === 0 || undefined} onfocusout={(e) => keepFocus(e, next)}
-  ><!-- Only the icon is swapped when everything is answered; the line stays, as in React, so it doesn't fade in again --><header
+  ><!-- "All caught up" is a new line, so it fades in; a count change keeps its line --><header
     class="ui-dic__head"
     aria-live="polite"
     tabindex="-1"
-    >{#if open > 0}{@render alertIcon()}{:else}{@render doneIcon()}{/if}<span
-      ><!-- One text node per part, as React renders them -->{#if open > 0}{#each [count, " ", open === 1 ? "needs" : "need", " your input"] as part, i (i)}{part}{/each}{:else}All caught up{/if}</span
-    ></header
+    >{#if open > 0}{@render alertIcon()}<span
+      ><!-- One text node per part, as React renders them -->{#each [count, " ", open === 1 ? "needs" : "need", " your input"] as part, i (i)}{part}{/each}</span
+    >{:else}{@render doneIcon()}<span>All caught up</span>{/if}</header
   ><div class="ui-dic__card"
     >{#each decisions as d (d.id)}{@const s = states[d.id] ?? { open: true }}<div
         class="ui-dic__row"

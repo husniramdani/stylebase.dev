@@ -90,17 +90,18 @@ export function DecisionInbox({
         data-clear={open === 0 || undefined}
       >
         <header className="ui-dic__head" aria-live="polite" tabIndex={-1}>
+          {/* Keyed lines, so "All caught up" fades in as a new line; a count change keeps its line */}
           {open > 0 ? (
             <>
               <AlertIcon />
-              <span>
+              <span key="open">
                 {count} {open === 1 ? "needs" : "need"} your input
               </span>
             </>
           ) : (
             <>
               <DoneIcon />
-              <span>All caught up</span>
+              <span key="clear">All caught up</span>
             </>
           )}
         </header>
