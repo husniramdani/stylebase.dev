@@ -229,7 +229,8 @@ function startLoop() {
     cancelAnimationFrame(raf)
   }
 }
-watch(reduced, startLoop, { flush: "post" })
+// Also when the logos first arrive: an empty strip renders nothing, so there was no element to move yet
+watch([reduced, () => props.logos.length > 0], startLoop, { flush: "post" })
 
 onMounted(() => {
   startMeasure()

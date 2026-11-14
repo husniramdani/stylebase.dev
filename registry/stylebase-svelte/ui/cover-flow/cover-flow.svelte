@@ -100,6 +100,8 @@
   }
   // Motion state lives outside Svelte's reactivity: pos follows target on a spring, painted every frame
   const m = { pos: start, target: start, vel: 0, raf: 0, last: 0, active: start };
+  // The covers reported while controlled, until the bound index passes them back
+  const reported: number[] = [];
 
   let reduced = false;
   $effect(() => {
@@ -167,7 +169,10 @@
       dir = now > m.active ? 1 : -1;
       m.active = now;
       active = now;
-      if (index !== undefined) index = now;
+      if (index !== undefined) {
+        reported.push(now);
+        index = now;
+      }
       onIndexChange?.(now);
       tick();
     }
@@ -210,11 +215,19 @@
 
   $effect(() => () => cancelAnimationFrame(m.raf));
 
-  // Controlled index
+  // Controlled index. While the row travels it reports every cover it passes, and the bound index comes back with
+  // each one. Those echoes are skipped – only an index the row didn't report moves it
   $effect(() => {
     const i = index;
     untrack(() => {
-      if (i !== undefined && i !== Math.round(m.target)) goTo(i);
+      if (i === undefined) return;
+      const echo = reported.indexOf(i);
+      if (echo >= 0) {
+        reported.splice(0, echo + 1);
+        return;
+      }
+      reported.length = 0;
+      if (i !== Math.round(m.target)) goTo(i);
     });
   });
 

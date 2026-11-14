@@ -102,8 +102,11 @@ export function CoverFlow({
     last: 0,
     active: start,
   })
-  const opts = useRef({ angle, scale, itemWidth, onIndexChange, sound, count })
-  opts.current = { angle, scale, itemWidth, onIndexChange, sound, count }
+  const controlled = index !== undefined
+  const opts = useRef({ angle, scale, itemWidth, onIndexChange, sound, count, controlled })
+  opts.current = { angle, scale, itemWidth, onIndexChange, sound, count, controlled }
+  // The covers reported while controlled, until the owner passes them back
+  const reported = useRef<number[]>([])
 
   const reduced = useRef(false)
   useEffect(() => {
@@ -177,6 +180,7 @@ export function CoverFlow({
       setDir(now > m.current.active ? 1 : -1)
       m.current.active = now
       setActive(now)
+      if (opts.current.controlled) reported.current.push(now)
       opts.current.onIndexChange?.(now)
       tick()
     }
@@ -222,10 +226,17 @@ export function CoverFlow({
 
   useEffect(() => () => cancelAnimationFrame(m.current.raf), [])
 
-  // Controlled index
+  // Controlled index. While the row travels it reports every cover it passes; the owner hands each one back, a
+  // render later. Those echoes are skipped – only an index the row didn't report moves it
   useEffect(() => {
-    if (index !== undefined && index !== Math.round(m.current.target))
-      goTo(index)
+    if (index === undefined) return
+    const echo = reported.current.indexOf(index)
+    if (echo >= 0) {
+      reported.current.splice(0, echo + 1)
+      return
+    }
+    reported.current.length = 0
+    if (index !== Math.round(m.current.target)) goTo(index)
   }, [index, goTo])
 
   // Keep the position valid when items are added or removed

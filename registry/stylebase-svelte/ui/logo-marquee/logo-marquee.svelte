@@ -179,8 +179,9 @@
 
   // The loop: one velocity per row that eases toward its target, so stops and starts are never abrupt
   $effect(() => {
-    // Started once per reduced-motion change, like the measuring above – a strip that mounts empty and gets its
-    // logos later keeps still, as in the React version
+    // Started once per reduced-motion change, and when the logos first arrive: an empty strip renders nothing, so
+    // there was no element to move yet
+    void (logos.length > 0);
     const el = untrack(() => root);
     if (reduced || !el) return;
     let raf = 0;

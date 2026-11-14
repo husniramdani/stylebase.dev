@@ -63,6 +63,9 @@ export function ModelWheel({
     const n = models.length;
     let offset = 0;
 
+    // The fill follows the name: its own width, not the box of the tilted (or zoomed) row
+    const fit = (row: HTMLElement) =>
+      el.style.setProperty("--ui-mw-fill-w", `${(row.querySelector(".ui-mw-label") as HTMLElement).offsetWidth + 28}px`);
     // Places every row on the drum for the current offset
     const place = () => {
       rows.current.forEach((row, i) => {
@@ -76,12 +79,18 @@ export function ModelWheel({
         const active = Math.abs(rel) < 0.5;
         if (active && !row.hasAttribute("data-active")) {
           // The fill grows or shrinks to the new model's name
-          el.style.setProperty("--ui-mw-fill-w", `${row.querySelector(".ui-mw-label")!.getBoundingClientRect().width + 28}px`);
+          fit(row);
         }
         row.toggleAttribute("data-active", active);
       });
     };
     place();
+    // A font that loads late changes the name's width
+    const refit = () => {
+      const row = rows.current.find((r) => r?.hasAttribute("data-active"));
+      if (row) fit(row);
+    };
+    document.fonts?.addEventListener("loadingdone", refit);
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -212,6 +221,7 @@ export function ModelWheel({
 
     return () => {
       io.disconnect();
+      document.fonts?.removeEventListener("loadingdone", refit);
       cancelAnimationFrame(frame);
       window.clearTimeout(timer);
       el.removeEventListener("pointerenter", enter);

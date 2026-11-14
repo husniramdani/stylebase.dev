@@ -70,7 +70,7 @@ export function Button({
   useLayoutEffect(() => {
     const el = inner.current;
     if (!el) return;
-    const width = el.getBoundingClientRect().width;
+    const width = widthOf(el);
     const from = lastWidth.current;
     const changed = lastContent.current !== content;
     lastWidth.current = width;
@@ -175,6 +175,9 @@ function contentKey(node: ReactNode) {
   if (!ids.has(type)) ids.set(type, nextId++);
   return ids.get(type)!;
 }
+
+/** The width in the button's own pixels – a zoomed parent or button (as on the docs stage) doesn't stretch the glide */
+const widthOf = (el: HTMLElement) => el.getBoundingClientRect().width / (el.currentCSSZoom || 1);
 
 /* ---------- Styles ---------- */
 

@@ -62,7 +62,7 @@ export default defineComponent({
     function measure() {
       const node = el.value
       if (!node) return
-      const width = node.getBoundingClientRect().width
+      const width = widthOf(node)
       const from = lastWidth
       const changed = lastContent !== content
       lastWidth = width
@@ -83,7 +83,7 @@ export default defineComponent({
     onBeforeUpdate(() => {
       const node = el.value
       if (node && glide?.playState !== "running")
-        lastWidth = node.getBoundingClientRect().width
+        lastWidth = widthOf(node)
     })
     onUpdated(measure)
 
@@ -223,6 +223,9 @@ const spinner = () =>
   )
 
 /** A stable id per icon component, so swapping e.g. <CopyIcon /> for <CheckIcon /> counts as a change */
+/** The width in the button's own pixels – a zoomed parent or button (as on the docs stage) doesn't stretch the glide */
+const widthOf = (el: HTMLElement) => el.getBoundingClientRect().width / (el.currentCSSZoom || 1)
+
 const ids = new WeakMap<object, number>()
 let nextId = 1
 function contentKey(nodes: VNode[]) {

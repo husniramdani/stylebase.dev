@@ -30,6 +30,9 @@
   };
 
   /** Replays the CSS enter animation of a part whose content changed */
+  /** The width in the button's own pixels – a zoomed parent or button (as on the docs stage) doesn't stretch the glide */
+  const widthOf = (el: HTMLElement) => el.getBoundingClientRect().width / (el.currentCSSZoom || 1);
+
   const replay = (el: Element | null) => {
     for (const animation of el?.getAnimations() ?? []) {
       animation.cancel();
@@ -76,15 +79,15 @@
     if (!el) return;
     ready = true;
     text = readText();
-    let lastWidth = el.getBoundingClientRect().width;
+    let lastWidth = widthOf(el);
     let glide: Animation | undefined;
     // The width before a change: kept current as fonts load or the layout changes, but not mid-glide
     const resize = new ResizeObserver(() => {
-      if (glide?.playState !== "running") lastWidth = el.getBoundingClientRect().width;
+      if (glide?.playState !== "running") lastWidth = widthOf(el);
     });
     // Runs once Svelte has applied a change, before the next paint
     const observer = new MutationObserver(() => {
-      const width = el.getBoundingClientRect().width;
+      const width = widthOf(el);
       const from = lastWidth;
       lastWidth = width;
       const next = readText();

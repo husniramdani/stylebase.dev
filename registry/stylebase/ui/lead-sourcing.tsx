@@ -71,7 +71,7 @@ export function LeadSourcing({
             <stop offset="82%" stopColor="#B5C0FF" />
             <stop className="ui-ls-gray" offset="100%" stopColor="#E4E7EC" />
           </linearGradient>
-          {/* Gray line with a colored shine that sweeps across every 5 seconds */}
+          {/* Gray line with a colored shine that sweeps across every 3.6 seconds */}
           <linearGradient id={`${id}-shine`} gradientUnits="userSpaceOnUse" x1="-195" y1="120" x2="195" y2="120">
             <stop className="ui-ls-gray" offset="0%" stopColor="#E4E7EC" />
             <stop className="ui-ls-gray" offset="43%" stopColor="#E4E7EC" />

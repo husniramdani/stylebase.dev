@@ -295,7 +295,7 @@ const ariaLabel = computed(() => {
     0 calc(12 * var(--u)) calc(14 * var(--u)) calc(-10 * var(--u)) rgb(0 0 0 / calc(0.06 * (0.65 + 0.35 * var(--ui-ig-k)) * var(--ui-ig-shadow-a)));
   transition: transform 0.35s var(--ui-ig-ease), background-color 0.35s var(--ui-ig-ease), box-shadow 0.35s var(--ui-ig-ease);
 }
-/* Hover: the tile stays put and turns fully white, its logo grows a little from the centre */
+/* Hover: the tile stays put and turns fully opaque (white, or the dark tile color in dark mode), its logo grows a little from the centre */
 .ui-ig-tile:not(.ui-ig-tile--center):hover { --ui-ig-a: 1; }
 .ui-ig-tile:hover .ui-ig-logo { transform: scale(1.18); }
 

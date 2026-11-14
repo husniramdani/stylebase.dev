@@ -74,7 +74,7 @@
         <stop offset="82%" stop-color="#B5C0FF" />
         <stop class="ui-ls-gray" offset="100%" stop-color="#E4E7EC" />
       </linearGradient>
-      <!-- Gray line with a colored shine that sweeps across every 5 seconds -->
+      <!-- Gray line with a colored shine that sweeps across every 3.6 seconds -->
       <linearGradient id={`${id}-shine`} gradientUnits="userSpaceOnUse" x1="-195" y1="120" x2="195" y2="120">
         <stop class="ui-ls-gray" offset="0%" stop-color="#E4E7EC" />
         <stop class="ui-ls-gray" offset="43%" stop-color="#E4E7EC" />

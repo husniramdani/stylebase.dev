@@ -115,7 +115,7 @@ onBeforeUnmount(() => media?.removeEventListener("change", onChange))
           <stop offset="82%" stop-color="#B5C0FF" />
           <stop class="ui-ls-gray" offset="100%" stop-color="#E4E7EC" />
         </linearGradient>
-        <!-- Gray line with a colored shine that sweeps across every 5 seconds -->
+        <!-- Gray line with a colored shine that sweeps across every 3.6 seconds -->
         <linearGradient
           :id="`${id}-shine`"
           gradientUnits="userSpaceOnUse"

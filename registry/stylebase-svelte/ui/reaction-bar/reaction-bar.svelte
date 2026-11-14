@@ -49,11 +49,15 @@
       void text;
       const inner = outer.firstElementChild;
       if (!(inner instanceof HTMLElement)) return;
-      outer.style.width = `${inner.offsetWidth}px`;
+      const refit = () => (outer.style.width = `${inner.offsetWidth}px`);
+      refit();
       if (!smooth.has(outer)) {
         smooth.add(outer);
         requestAnimationFrame(() => outer.setAttribute("data-smooth", ""));
       }
+      // A font that loads after the count was drawn (Inter, late) changes its width
+      document.fonts?.addEventListener("loadingdone", refit);
+      return () => document.fonts?.removeEventListener("loadingdone", refit);
     };
 </script>
 

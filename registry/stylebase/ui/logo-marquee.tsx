@@ -203,6 +203,7 @@ export function LogoMarquee({
   }, [reduced, split.length, logos, gap, labels])
 
   // The loop: one velocity per row that eases toward its target, so stops and starts are never abrupt
+  const shown = logos.length > 0
   useEffect(() => {
     const el = root.current
     if (reduced || !el) return
@@ -251,7 +252,8 @@ export function LogoMarquee({
       io.disconnect()
       cancelAnimationFrame(raf)
     }
-  }, [reduced])
+    // Also when the logos first arrive: an empty strip renders nothing, so there was no element to move yet
+  }, [reduced, shown])
 
   /* ---------- Drag / swipe ---------- */
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { defineComponent, h, onMounted, ref, watch } from "vue"
+import { defineComponent, h, onBeforeUnmount, onMounted, ref, watch } from "vue"
 
 export type ReactionKey = "like" | "comment" | "repost" | "share"
 
@@ -30,7 +30,10 @@ const Count = defineComponent({
     onMounted(() => {
       fit()
       requestAnimationFrame(() => outer.value?.setAttribute("data-smooth", ""))
+      // A font that loads after the count was drawn (Inter, late) changes its width
+      document.fonts?.addEventListener("loadingdone", fit)
     })
+    onBeforeUnmount(() => document.fonts?.removeEventListener("loadingdone", fit))
     watch(text, fit, { flush: "post" })
 
     return () => {

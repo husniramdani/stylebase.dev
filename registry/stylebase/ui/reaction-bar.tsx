@@ -1,6 +1,6 @@
 "use client"
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 
 /*
  * Reaction Bar (clean style) – like, comment, repost and share as a row of quiet chips, in a single self-contained file.
@@ -140,6 +140,15 @@ function Count({ value }: { value: number }) {
       requestAnimationFrame(() => o.setAttribute("data-smooth", ""))
     }
   }, [text])
+
+  // A font that loads after the count was drawn (Inter, late) changes its width
+  useEffect(() => {
+    const refit = () => {
+      if (outer.current && inner.current) outer.current.style.width = `${inner.current.offsetWidth}px`
+    }
+    document.fonts?.addEventListener("loadingdone", refit)
+    return () => document.fonts?.removeEventListener("loadingdone", refit)
+  }, [])
 
   return (
     <span className="ui-rbc__count" ref={outer} aria-hidden="true">

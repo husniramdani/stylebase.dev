@@ -290,13 +290,13 @@ export function Tooltip({
 
 /* ---------- Helpers ---------- */
 
-/** The top layer, so no overflow cuts it and no z-index fights it */
 /** Hands the element to a ref of either kind */
 function setRef<T>(ref: Ref<T> | undefined, el: T | null) {
   if (typeof ref === "function") ref(el)
   else if (ref) ref.current = el
 }
 
+/** The top layer, so no overflow cuts it and no z-index fights it */
 function showLayer(el: HTMLElement) {
   if ("showPopover" in el && !el.matches(":popover-open")) el.showPopover()
 }
