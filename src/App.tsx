@@ -25,6 +25,9 @@ const sections = [
   { group: "Motion", icon: MotionIcon },
 ] as const
 
+// The search shortcut's modifier: ⌘ on Apple keyboards, Ctrl elsewhere.
+const modKey = /Mac|iP(hone|ad|od)/.test(navigator.platform) ? "⌘" : "Ctrl"
+
 // Item groups: counted in the sidebar and drawn with the wide item page.
 const itemGroups: string[] = ["Components", "Blocks", "Illustrations", "Motion"]
 
@@ -110,7 +113,7 @@ function Sidebar({
           className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-placeholder"
         />
         <kbd className="flex gap-0.5 font-sans text-[11px] text-muted">
-          <span className="rounded bg-subtle px-1">⌘</span>
+          <span className="rounded bg-subtle px-1">{modKey}</span>
           <span className="rounded bg-subtle px-1">K</span>
         </kbd>
       </label>
