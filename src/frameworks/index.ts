@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react"
+import { useEffect, useSyncExternalStore } from "react"
 
 import { vue } from "@/frameworks/vue"
 import { svelte } from "@/frameworks/svelte"
@@ -20,11 +20,18 @@ export type SourceFile = { file: string; code: string }
 /** Mounts a demo into `el` and returns the function that unmounts it */
 export type Mount = (el: HTMLElement) => () => void
 
-export type Port = {
+/** A port's files and demos, with its framework runtime: a chunk that loads the first time a page needs it */
+export type PortFiles = {
   /** Each ported item's files, main file first */
   sources: Record<string, SourceFile[]>
   /** Each ported item's demo */
   demos: Record<string, Mount>
+}
+
+export type Port = {
+  /** The items the port has, from its registry manifest */
+  items: string[]
+  load: () => Promise<PortFiles>
   /** The CLI command that adds an item, e.g. run = "pnpm dlx" */
   addCommand: (name: string, run: string) => string
   /** Where the Manual tab puts an item's files */
@@ -39,7 +46,33 @@ export const ports: Partial<Record<Framework, Port>> = { vue, svelte }
 
 /** The framework an item shows in: the chosen one when the item has it, else React */
 export const shownFor = (framework: Framework, name: string): Framework =>
-  ports[framework]?.sources[name] ? framework : "react"
+  ports[framework]?.items.includes(name) ? framework : "react"
+
+// Each port's files once loaded; usePortFiles starts the load and returns undefined until it lands
+
+const loaded: Partial<Record<Framework, PortFiles>> = {}
+const loadListeners = new Set<() => void>()
+
+function subscribeLoaded(onChange: () => void) {
+  loadListeners.add(onChange)
+  return () => {
+    loadListeners.delete(onChange)
+  }
+}
+
+export function usePortFiles(framework: Framework) {
+  const files = useSyncExternalStore(subscribeLoaded, () => loaded[framework])
+  useEffect(() => {
+    const port = ports[framework]
+    if (!port || loaded[framework]) return
+    // import() runs a chunk once, so pages that ask at the same time share the load
+    void port.load().then((result) => {
+      loaded[framework] = result
+      loadListeners.forEach((listener) => listener())
+    })
+  }, [framework])
+  return files
+}
 
 export const labelOf = (framework: Framework) =>
   frameworks.find((entry) => entry.id === framework)!.label

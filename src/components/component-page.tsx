@@ -21,8 +21,10 @@ import {
   ports,
   shownFor,
   useFramework,
+  usePortFiles,
   type Framework,
   type Mount,
+  type PortFiles,
   type SourceFile,
 } from "@/frameworks"
 import { cn } from "@/lib/utils"
@@ -87,14 +89,16 @@ const commandFor = (framework: Framework, name: string, run = "pnpm dlx") =>
     ? addCommand(name, run)
     : ports[framework]!.addCommand(name, run)
 
+// A port's files are empty until its chunk loads
 const filesFor = (
   framework: Framework,
   name: string,
-  sources: Sources
+  sources: Sources,
+  portFiles: PortFiles | undefined
 ): SourceFile[] =>
   framework === "react"
     ? [{ file: `${name}.tsx`, code: sources.clean }]
-    : ports[framework]!.sources[name]
+    : (portFiles?.sources[name] ?? [])
 
 /** All files as one text, for the Copy button and AI prompts */
 const joined = (files: SourceFile[]) =>
@@ -233,7 +237,12 @@ function Install({
             </code>
           </p>
           {files.map((f) => (
-            <CodeBlock key={f.file} code={f.code} file={f.file} maxHeight={360} />
+            <CodeBlock
+              key={f.file}
+              code={f.code}
+              file={f.file}
+              maxHeight={360}
+            />
           ))}
         </div>
       )}
@@ -594,8 +603,10 @@ export function ComponentPage({
   const [tab, setTab] = React.useState<"preview" | "code">("preview")
   const [run, setRun] = React.useState(0)
   const framework = shownFor(useFramework(), name)
-  const files = filesFor(framework, name, sources)
-  const mount = ports[framework]?.demos[name]
+  const portFiles = usePortFiles(framework)
+  const files = filesFor(framework, name, sources, portFiles)
+  const loading = framework !== "react" && !portFiles
+  const mount = portFiles?.demos[name]
   const command = commandFor(framework, name)
   const copyCommand = useCopy(command)
 
@@ -675,11 +686,17 @@ export function ComponentPage({
             className={cn("stage", doc.section === "Blocks" && "stage--block")}
           >
             <div className="stage__look" key={`${framework}-${run}`}>
-              {mount ? <ForeignDemo mount={mount} /> : Demo && <Demo />}
+              {loading ? null : mount ? (
+                <ForeignDemo mount={mount} />
+              ) : (
+                Demo && <Demo />
+              )}
             </div>
           </div>
         ) : (
-          files.map((f) => <CodeBlock key={f.file} code={f.code} file={f.file} />)
+          files.map((f) => (
+            <CodeBlock key={f.file} code={f.code} file={f.file} />
+          ))
         )}
       </section>
 

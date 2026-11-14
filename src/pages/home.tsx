@@ -187,7 +187,7 @@ type Manager = keyof typeof managers
 const components = registry.items.filter((item) => item.type === "registry:ui")
 const shipsFor = new Intl.ListFormat("en-GB").format(
   frameworks
-    .filter(({ id }) => id === "react" || components.every(({ name }) => ports[id]?.sources[name]))
+    .filter(({ id }) => id === "react" || components.every(({ name }) => ports[id]?.items.includes(name)))
     .map(({ label }) => label)
 )
 

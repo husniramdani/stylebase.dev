@@ -11,7 +11,13 @@ import registry from "../../registry.json"
 import { ForeignDemo } from "@/components/component-page"
 import { Link } from "@/components/docs"
 import { FrameworkPicker } from "@/components/framework-picker"
-import { ports, shownFor, useFramework, type Framework } from "@/frameworks"
+import {
+  ports,
+  shownFor,
+  useFramework,
+  usePortFiles,
+  type Framework,
+} from "@/frameworks"
 import { cn } from "@/lib/utils"
 import { routes } from "@/routes"
 
@@ -236,7 +242,9 @@ export function Preview({
   children: React.ReactNode
 }) {
   const framework = useItemFramework(item)
-  const mount = ports[framework]?.demos[item]
+  const portFiles = usePortFiles(framework)
+  const loading = framework !== "react" && !portFiles
+  const mount = portFiles?.demos[item]
   const [tab, setTab] = React.useState<"preview" | "code">("preview")
   const [copied, copy] = useCopy(code)
 
@@ -285,7 +293,7 @@ export function Preview({
             key={framework}
             className="flex flex-col items-center gap-[22px]"
           >
-            {mount ? <ForeignDemo mount={mount} /> : children}
+            {loading ? null : mount ? <ForeignDemo mount={mount} /> : children}
           </div>
         </div>
       ) : (
@@ -378,8 +386,10 @@ export function Install({
 }) {
   const framework = useItemFramework(item)
   const port = ports[framework]
+  const portFiles = usePortFiles(framework)
+  // A port's files are empty until its chunk loads
   const files = port
-    ? port.sources[item]
+    ? (portFiles?.sources[item] ?? [])
     : [{ file: `components/ui/${item}.tsx`, code: source }]
   const dependencies = port
     ? (port.dependencies?.[item] ?? [])
