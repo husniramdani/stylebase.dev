@@ -14,6 +14,9 @@ const css = `
 .doc-card__preview .ta-demo { zoom: 0.5; grid-template-columns: 400px; }
 `
 
+// Apple keyboards say ⌘, others Ctrl
+const sendHint = /Mac|iP(hone|ad|od)/.test(navigator.platform) ? "⌘ Enter to send" : "Ctrl Enter to send"
+
 const context = `We're Acme, a 40-person B2B company selling scheduling software to clinics in Germany and Austria.
 Common terms: MRR, churn, onboarding call, practice (= customer).
 Answer in English unless someone writes in German.`
@@ -43,7 +46,7 @@ function demo(TextArea: typeof Clean): ComponentType {
             setNote(event.target.value)
             setSent(false)
           }}
-          hint={sent ? "Sent – thanks!" : "⌘ Enter to send"}
+          hint={sent ? "Sent – thanks!" : sendHint}
           onSubmitShortcut={(value) => {
             if (!value.trim()) return
             setNote("")

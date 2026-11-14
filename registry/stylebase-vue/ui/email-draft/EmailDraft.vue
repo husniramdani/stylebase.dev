@@ -126,6 +126,11 @@ const generated = computed(
   () => props.tones.find((t) => t.id === tone.value)?.body(to.value) ?? ""
 )
 const body = computed(() => edited.value ?? generated.value)
+// Apple keyboards say ⌘, others Ctrl; a server render says ⌘ until the page loads
+const mac = ref(true)
+onMounted(() => {
+  mac.value = /Mac|iP(hone|ad|od)/.test(navigator.platform)
+})
 
 // The outer box follows the inner box's height, with a transition after the first frame
 let ro: ResizeObserver | undefined
@@ -421,7 +426,7 @@ function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget |
                 </svg>
               </button>
             </div>
-            <span class="ui-edc__hint">⌘ Enter to send</span>
+            <span class="ui-edc__hint">{{ mac ? "⌘" : "Ctrl" }} Enter to send</span>
           </div>
         </div>
         <div v-else class="ui-edc__receipt" role="status">

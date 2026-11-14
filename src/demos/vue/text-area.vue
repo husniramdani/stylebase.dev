@@ -3,11 +3,14 @@ import { ref } from "vue"
 
 import { TextArea } from "../../../registry/stylebase-vue/ui/text-area"
 
-// The preview: a company context with a count and More room, and a reviewer note that sends with ⌘ Enter.
+// The preview: a company context with a count and More room, and a reviewer note that sends with ⌘ or Ctrl Enter.
 
 const context = `We're Acme, a 40-person B2B company selling scheduling software to clinics in Germany and Austria.
 Common terms: MRR, churn, onboarding call, practice (= customer).
 Answer in English unless someone writes in German.`
+
+// Apple keyboards say ⌘, others Ctrl
+const sendHint = /Mac|iP(hone|ad|od)/.test(navigator.platform) ? "⌘ Enter to send" : "Ctrl Enter to send"
 
 const note = ref("")
 const sent = ref(false)
@@ -41,7 +44,7 @@ function send(value: string) {
         placeholder="What should they look at first?"
         :min-rows="2"
         :model-value="note"
-        :hint="sent ? 'Sent – thanks!' : '⌘ Enter to send'"
+        :hint="sent ? 'Sent – thanks!' : sendHint"
         @update:model-value="onNote"
         @submit-shortcut="send"
       />

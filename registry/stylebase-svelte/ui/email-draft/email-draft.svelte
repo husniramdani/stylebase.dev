@@ -81,7 +81,7 @@
 </script>
 
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { onMount, untrack } from "svelte";
 
   let {
     reference = "SUB-1182",
@@ -118,6 +118,12 @@
   const body = $derived(edited ?? generated);
 
   $effect(() => () => timers.forEach((t) => window.clearTimeout(t)));
+
+  // Apple keyboards say ⌘, others Ctrl; a server render says ⌘ until the page loads
+  let mac = $state(true);
+  onMount(() => {
+    mac = /Mac|iP(hone|ad|od)/.test(navigator.platform);
+  });
 
   // Close the recipient menu on outside click or Escape
   $effect(() => {
@@ -346,7 +352,7 @@
                 aria-label="Edit text"
                 onclick={startEditing}>{@render icon("M14.5 5.5 18.5 9.5M5 19l1-4L15.5 5.5l4 4L10 19l-5 0Z")}</button
               ></div
-            ><span class="ui-edc__hint">⌘ Enter to send</span></div
+            ><span class="ui-edc__hint">{mac ? "⌘" : "Ctrl"} Enter to send</span></div
           ></div
         >{:else}<div class="ui-edc__receipt" role="status"
           ><span class="ui-edc__receipt-icon" data-tone={phase === "sent" ? "ok" : "muted"} aria-hidden="true"

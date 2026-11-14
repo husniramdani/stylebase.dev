@@ -5,6 +5,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
   type RefObject,
 } from "react"
@@ -72,6 +73,10 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 // Without contacts there is no one to send to – the recipient button and Send step back
 const NO_ONE: DraftContact = { name: "", email: "" }
 
+// Apple keyboards say ⌘, others Ctrl; a server render says ⌘ until the page loads
+const onMac = () => /Mac|iP(hone|ad|od)/.test(navigator.platform)
+const never = () => () => {}
+
 const defaultTones: DraftTone[] = [
   {
     id: "friendly",
@@ -118,6 +123,7 @@ export function EmailDraft({
   const [menu, setMenu] = useState(false)
   const [phase, setPhase] = useState<Phase>("draft")
   const [toneKey, setToneKey] = useState(0)
+  const mac = useSyncExternalStore(never, onMac, () => true)
   const inner = useRef<HTMLDivElement>(null)
   const outer = useSmoothHeight(inner)
   const textRef = useRef<HTMLTextAreaElement>(null)
@@ -429,7 +435,7 @@ export function EmailDraft({
                     </Icon>
                   </button>
                 </div>
-                <span className="ui-edc__hint">⌘ Enter to send</span>
+                <span className="ui-edc__hint">{mac ? "⌘" : "Ctrl"} Enter to send</span>
               </div>
             </div>
           ) : (

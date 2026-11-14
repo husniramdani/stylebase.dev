@@ -1,6 +1,6 @@
 <!--
   The preview: a company context that is long enough to grow, with a count and More room, and an optional note
-  that sends on ⌘ Enter and says thanks.
+  that sends on ⌘ or Ctrl Enter and says thanks.
   Mirrors src/demos/text-area.tsx prop for prop, so both previews render the same.
 -->
 <script lang="ts">
@@ -9,6 +9,9 @@
   const context = `We're Acme, a 40-person B2B company selling scheduling software to clinics in Germany and Austria.
 Common terms: MRR, churn, onboarding call, practice (= customer).
 Answer in English unless someone writes in German.`;
+
+  // Apple keyboards say ⌘, others Ctrl
+  const sendHint = /Mac|iP(hone|ad|od)/.test(navigator.platform) ? "⌘ Enter to send" : "Ctrl Enter to send";
 
   let note = $state("");
   let sent = $state(false);
@@ -32,7 +35,7 @@ Answer in English unless someone writes in German.`;
       minRows={2}
       bind:value={note}
       oninput={() => (sent = false)}
-      hint={sent ? "Sent – thanks!" : "⌘ Enter to send"}
+      hint={sent ? "Sent – thanks!" : sendHint}
       onSubmitShortcut={(value) => {
         if (!value.trim()) return;
         note = "";
