@@ -47,7 +47,7 @@
   let step = $state(0);
   let open = $state(true);
   let touched = false;
-  // Opening or closing anything by hand stops the replay, so it stays as the visitor left it
+  // Opening or closing anything by hand, or a retry, stops the replay, so it stays as the visitor left it
   const touch = () => {
     touched = true;
   };
@@ -117,7 +117,10 @@
             }}
             result={fetchStatus === "success" ? { status: 200, title: "Sales Hub Pricing", words: 2140 } : undefined}
             error="Request timed out after 8s – hubspot.com didn't respond."
-            onRetry={() => (step = Math.max(step, 3))}
+            onRetry={() => {
+              touch();
+              step = Math.max(step, 3);
+            }}
           />
         {/if}
         {#if step >= 4}

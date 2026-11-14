@@ -93,7 +93,7 @@ const ToolCallCardDemo: ComponentType = () => {
   const [step, setStep] = useState(0)
   const [open, setOpen] = useState(true)
   const touched = useRef(false)
-  // Opening or closing anything by hand stops the replay, so it stays as the visitor left it
+  // Opening or closing anything by hand, or a retry, stops the replay, so it stays as the visitor left it
   const touch = () => {
     touched.current = true
   }
@@ -173,7 +173,10 @@ const ToolCallCardDemo: ComponentType = () => {
                   : undefined
               }
               error="Request timed out after 8s – hubspot.com didn't respond."
-              onRetry={() => setStep((s) => Math.max(s, 3))}
+              onRetry={() => {
+                touch()
+                setStep((s) => Math.max(s, 3))
+              }}
             />
           )}
           {step >= 4 && (

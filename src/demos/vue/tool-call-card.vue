@@ -67,7 +67,7 @@ const DatabaseIcon: FunctionalComponent = () =>
 const run = ref(0)
 const step = ref(0)
 const open = ref(true)
-// Opening or closing anything by hand stops the replay, so it stays as the visitor left it
+// Opening or closing anything by hand, or a retry, stops the replay, so it stays as the visitor left it
 let touched = false
 const touch = () => {
   touched = true
@@ -108,7 +108,10 @@ function onGroupOpen(next: boolean) {
   touch()
   open.value = next
 }
-const retry = () => (step.value = Math.max(step.value, 3))
+const retry = () => {
+  touch()
+  step.value = Math.max(step.value, 3)
+}
 </script>
 
 <template>
