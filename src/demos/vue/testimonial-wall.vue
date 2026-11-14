@@ -137,6 +137,8 @@ const items: Testimonial[] = [
 .doc-card__preview .testimonial-wall-demo__head { display: none; }
 .doc-card__preview .testimonial-wall-demo :is(.ui-tw, .ui-twc) { --ui-tw-fade: 110px; --ui-twc-fade: 120px; flex: 1; height: auto; min-height: 0; }
 .stage:has(.testimonial-wall-demo) { height: 760px; padding: 48px 32px 32px; }
+/* Reduced motion shows every quote in a still wall, so the stage grows with it */
+.stage:has(.testimonial-wall-demo [data-static]) { height: auto; }
 @media (width <= 760px) {
   .stage:has(.testimonial-wall-demo) { height: 720px; min-height: 0; padding: 56px 12px 16px; }
   .testimonial-wall-demo { gap: 18px; }
