@@ -49,6 +49,8 @@
 
   // 1284 → "1,284"
   const count = new Intl.NumberFormat("en");
+  /** Counts the messages sent from here, so two in the same millisecond still get their own id */
+  let sent = 0;
 
   /** Two initials from whole letters – skips emoji and stray spaces, so "🦊 Fox" gives "F" */
   const initials = (name: string) =>
@@ -125,7 +127,7 @@
     draft = "";
     now = Date.now();
     lockHeight(true);
-    messages = [...messages, { id: `m-${Date.now()}`, author: currentUser, createdAt: Date.now(), text }];
+    messages = [...messages, { id: `m-${Date.now()}-${++sent}`, author: currentUser, createdAt: Date.now(), text }];
     const answer = onReply?.(text);
     if (!answer) return;
     // The thinking state starts with a fresh avatar
@@ -134,6 +136,8 @@
     try {
       const reply = await answer;
       if (reply) messages = [...messages, { ...reply, createdAt: Date.now() }];
+    } catch {
+      // A failed reply leaves the thread as it is – onReply shows its own error
     } finally {
       thinking = false;
       now = Date.now();
@@ -306,7 +310,7 @@
   border-bottom: 0.5px solid var(--ui-ctc-line);
 }
 /* A long title takes two lines at most – the count and close stay in place */
-.ui-ctc__title { display: -webkit-box; min-width: 0; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; margin: 0; font-size: 13px; font-weight: 500; line-height: 20px; color: var(--ui-ctc-strong); }
+.ui-ctc__title { display: -webkit-box; min-width: 0; overflow: hidden; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; margin: 0; font-size: 13px; font-weight: 500; line-height: 20px; color: var(--ui-ctc-strong); }
 .ui-ctc__count { flex: none; margin-right: auto; white-space: nowrap; font-size: 12px; line-height: 16px; color: var(--ui-ctc-muted); font-variant-numeric: tabular-nums; }
 /* Close: a ghost icon button */
 .ui-ctc__icon-btn {

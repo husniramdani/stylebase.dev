@@ -182,11 +182,12 @@ export function EmailDraft({
     const full = to.name.trim()
     const parts = [
       full && escape(full),
-      first(to) && `\\b${escape(first(to))}\\b`,
+      first(to) && `(?<![\\p{L}\\p{N}_])${escape(first(to))}(?![\\p{L}\\p{N}_])`,
     ].filter(Boolean)
+    // Whole words only, in any script – \b alone misses a name like "Ödön"
     if (edited !== null && parts.length)
       setEdited(
-        edited.replace(new RegExp(parts.join("|"), "g"), (m) =>
+        edited.replace(new RegExp(parts.join("|"), "gu"), (m) =>
           m === full ? c.name.trim() : first(c)
         )
       )
@@ -216,6 +217,16 @@ export function EmailDraft({
 
   const undo = () => setPhase("draft")
 
+  const root = useRef<HTMLDivElement>(null)
+  // Send keeps the focus while it sends (the draft goes inert), then the focus moves to Undo, and from Undo back to Send
+  // A native listener: React doesn't pass on the blur of an element it is removing
+  useEffect(() => {
+    const el = root.current
+    const lost = (e: FocusEvent) => keepFocus(e, () => root.current?.querySelector<HTMLElement>(".ui-edc__undo, .ui-edc__primary"))
+    el?.addEventListener("focusout", lost)
+    return () => el?.removeEventListener("focusout", lost)
+  }, [])
+
   const open = phase === "draft" || phase === "sending"
   const badge =
     phase === "sent"
@@ -226,6 +237,7 @@ export function EmailDraft({
 
   return (
     <div
+      ref={root}
       className={["ui-edc", className].filter(Boolean).join(" ")}
       data-phase={phase}
     >
@@ -262,6 +274,7 @@ export function EmailDraft({
             <div
               className="ui-edc__draft"
               data-sending={phase === "sending" ? "" : undefined}
+              inert={phase === "sending"}
             >
               <div className="ui-edc__meta">
                 <div className="ui-edc__to" ref={menuRef}>
@@ -474,7 +487,8 @@ export function EmailDraft({
               type="button"
               className="ui-edc__primary"
               onClick={send}
-              disabled={phase === "sending" || !to.email}
+              disabled={!to.email}
+              aria-disabled={phase === "sending" || undefined}
             >
               {phase === "sending" ? (
                 <>
@@ -490,6 +504,18 @@ export function EmailDraft({
       </div>
     </div>
   )
+}
+
+/** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+  const from = e.target as HTMLButtonElement
+  const parent = from.parentElement
+  if (e.relatedTarget) return
+  queueMicrotask(() => {
+    const at = document.activeElement
+    if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return
+    to(parent)?.focus({ preventScroll: true })
+  })
 }
 
 const Icon = ({ children }: { children: ReactNode }) => (
@@ -921,12 +947,12 @@ const css = /* css */ `
 }
 /* Discard: white with the card's hairline shadow */
 .ui-edc__secondary { background: var(--ui-edc-card); box-shadow: var(--ui-edc-shadow); color: var(--ui-edc-strong); }
-.ui-edc__secondary:hover:not(:disabled) { background: linear-gradient(var(--ui-edc-wash), var(--ui-edc-wash)), var(--ui-edc-card); }
+.ui-edc__secondary:hover:not(:disabled, [aria-disabled="true"]) { background: linear-gradient(var(--ui-edc-wash), var(--ui-edc-wash)), var(--ui-edc-card); }
 /* Send: the dark chip */
 .ui-edc__primary { background: var(--ui-edc-solid); color: var(--ui-edc-on-solid); }
-.ui-edc__primary:hover:not(:disabled) { background: var(--ui-edc-strong); }
-.ui-edc__secondary:disabled, .ui-edc__primary:disabled { cursor: default; }
-.ui-edc__secondary:not(:disabled):active, .ui-edc__primary:not(:disabled):active { transform: scale(0.97); }
+.ui-edc__primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--ui-edc-strong); }
+.ui-edc__secondary:disabled, .ui-edc__primary:is(:disabled, [aria-disabled="true"]) { cursor: default; }
+.ui-edc__secondary:not(:disabled):active, .ui-edc__primary:not(:disabled, [aria-disabled="true"]):active { transform: scale(0.97); }
 .ui-edc__spinner {
   width: 12px;
   height: 12px;
@@ -995,5 +1021,5 @@ const css = /* css */ `
   --ui-edc-shadow-pop: var(--sb-shadow-popover, 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 28px -10px rgba(0, 0, 0, 0.6));
   --ui-edc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
 }
-:where(.dark, [data-theme="dark"]) .ui-edc__primary:hover:not(:disabled) { background: #ffffff; }
+:where(.dark, [data-theme="dark"]) .ui-edc__primary:hover:not(:disabled, [aria-disabled="true"]) { background: #ffffff; }
 `

@@ -124,6 +124,8 @@ const props = withDefaults(
   }
 )
 
+// Your attributes go on the avatar before its own label, so an empty aria-label can't blank the name
+defineOptions({ inheritAttrs: false })
 const attrs = useAttrs()
 
 // The picture that failed or finished loading – kept per src, so a new src tries again
@@ -142,11 +144,11 @@ const form = computed(() =>
 const key = computed(() => (props.seed ?? props.name ?? "").trim())
 const showImage = computed(() => !!props.src && failed.value !== props.src)
 const ready = computed(() => showImage.value && loaded.value === props.src)
-// "Mara Lindqvist, online" – an aria-label of your own wins; with no name at all it is left to the text beside it
+// "Mara Lindqvist, online" – an aria-label of your own wins (an empty one doesn't); with no name at all it is left to the text beside it
 const label = computed(() => {
   const who = props.name?.trim()
   return (
-    (attrs["aria-label"] as string | undefined) ??
+    (attrs["aria-label"] as string | undefined) ||
     (who
       ? props.status && STATUS_LABEL[props.status]
         ? `${who}, ${STATUS_LABEL[props.status]}`
@@ -174,9 +176,10 @@ function checkCached(el: unknown) {
     :data-ready="ready ? '' : undefined"
     :data-working="agent && working ? '' : undefined"
     :role="label ? 'img' : undefined"
-    :aria-label="label"
     :aria-hidden="label ? undefined : true"
     :style="agent && color ? { '--ui-avtc-mark': color } : undefined"
+    v-bind="attrs"
+    :aria-label="label"
   >
     <span class="ui-avtc__face">
       <span v-if="agent" class="ui-avtc__mark" aria-hidden="true">

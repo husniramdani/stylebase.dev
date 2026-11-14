@@ -189,8 +189,9 @@ export function GlowCloud({
       frame = requestAnimationFrame(tick)
     }
 
-    const start = () => {
-      if (frame || still) return
+    // With reduced motion it only runs for a click, which passes `click`
+    const start = (click = false) => {
+      if (frame || (still && !click)) return
       last = 0
       frame = requestAnimationFrame(tick)
     }
@@ -223,13 +224,15 @@ export function GlowCloud({
       target.y = 0
       nextGlance = time + 1.2
     }
+    let settle = 0
     const onDown = () => {
       squish.p = 0.9
       squish.v = 0
       winkAt = time + 0.12
       if (still) {
-        start()
-        window.setTimeout(stop, 1200)
+        start(true)
+        window.clearTimeout(settle)
+        settle = window.setTimeout(stop, 1200)
       }
     }
     el.addEventListener("pointermove", onMove)
@@ -240,6 +243,7 @@ export function GlowCloud({
     return () => {
       stop()
       io.disconnect()
+      window.clearTimeout(settle)
       el.removeEventListener("pointermove", onMove)
       el.removeEventListener("pointerleave", onLeave)
       el.removeEventListener("pointerdown", onDown)

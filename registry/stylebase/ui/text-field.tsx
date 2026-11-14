@@ -393,7 +393,7 @@ const css = /* css */ `
 .ui-tfc__input::placeholder { color: var(--ui-tfc-faint); opacity: 1; }
 .ui-tfc__input:disabled { cursor: not-allowed; }
 .ui-tfc__input[type="search"]::-webkit-search-cancel-button { display: none; }
-.ui-tfc__input[type="number"] { -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
+.ui-tfc__input[type="number"] { -moz-appearance: textfield; appearance: textfield; font-variant-numeric: tabular-nums; }
 .ui-tfc__input[type="number"]::-webkit-inner-spin-button,
 .ui-tfc__input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 /* Revealing a password: the characters come out of a short blur */

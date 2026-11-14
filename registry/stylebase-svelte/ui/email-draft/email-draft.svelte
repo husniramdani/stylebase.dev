@@ -108,6 +108,7 @@
   let phase = $state<Phase>("draft");
   let toneKey = $state(0);
   let inner: HTMLDivElement | null = $state(null);
+  let root: HTMLDivElement | null = $state(null);
   let outer: HTMLDivElement | null = $state(null);
   let textRef: HTMLTextAreaElement | null = $state(null);
   let menuRef: HTMLDivElement | null = $state(null);
@@ -187,9 +188,10 @@
     menu = false;
     // Keep manual edits, but follow the new name in the generated text – the full name first, then the first name alone
     const full = prev.name.trim();
-    const parts = [full && escape(full), first(prev) && `\\b${escape(first(prev))}\\b`].filter(Boolean);
+    const parts = [full && escape(full), first(prev) && `(?<![\\p{L}\\p{N}_])${escape(first(prev))}(?![\\p{L}\\p{N}_])`].filter(Boolean);
+    // Whole words only, in any script – \b alone misses a name like "Ödön"
     if (edited !== null && parts.length)
-      edited = edited.replace(new RegExp(parts.join("|"), "g"), (m) => (m === full ? c.name.trim() : first(c)));
+      edited = edited.replace(new RegExp(parts.join("|"), "gu"), (m) => (m === full ? c.name.trim() : first(c)));
   };
 
   const send = () => {
@@ -222,12 +224,29 @@
         ? { text: "Discarded", tone: "muted" }
         : { text: "Ready for review", tone: "ok" },
   );
+
+  /** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+  function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
+    const from = e.target as HTMLButtonElement;
+    const parent = from.parentElement;
+    if (e.relatedTarget) return;
+    queueMicrotask(() => {
+      const at = document.activeElement;
+      if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return;
+      to(parent)?.focus({ preventScroll: true });
+    });
+  }
 </script>
 
 {#snippet icon(d: string)}<svg viewBox="0 0 24 24" aria-hidden="true"><path {d} /></svg>{/snippet}
 
 <!-- Written without whitespace between tags, so no stray text nodes end up in the parts – the DOM matches React's -->
-<div class={["ui-edc", className].filter(Boolean).join(" ")} data-phase={phase}
+<!-- Send keeps the focus while it sends (the draft goes inert), then the focus moves to Undo, and from Undo back to Send -->
+<div
+  bind:this={root}
+  class={["ui-edc", className].filter(Boolean).join(" ")}
+  data-phase={phase}
+  onfocusout={(e) => keepFocus(e, () => root?.querySelector<HTMLElement>(".ui-edc__undo, .ui-edc__primary"))}
   ><!-- The record the email is about --><div class="ui-edc__record"
     ><div class="ui-edc__ref"
       ><span class="ui-edc__id" title={reference}>{reference}</span
@@ -240,7 +259,7 @@
     bind:this={outer}
     data-menu={menu ? "" : undefined}
     ><div bind:this={inner}
-      >{#if open}<div class="ui-edc__draft" data-sending={phase === "sending" ? "" : undefined}
+      >{#if open}<div class="ui-edc__draft" data-sending={phase === "sending" ? "" : undefined} inert={phase === "sending"}
           ><div class="ui-edc__meta"
             ><div class="ui-edc__to" bind:this={menuRef}
               ><span class="ui-edc__label">To</span
@@ -343,7 +362,7 @@
         class="ui-edc__buttons"
         ><button type="button" class="ui-edc__secondary" onclick={discard} disabled={phase === "sending"}
           >Discard</button
-        ><button type="button" class="ui-edc__primary" onclick={send} disabled={phase === "sending" || !to.email}
+        ><button type="button" class="ui-edc__primary" onclick={send} disabled={!to.email} aria-disabled={phase === "sending" || undefined}
           >{#if phase === "sending"}<span class="ui-edc__spinner" aria-hidden="true"></span>Sending{:else}Send email{/if}</button
         ></div
       >{/if}</div
@@ -749,12 +768,12 @@
 }
 /* Discard: white with the card's hairline shadow */
 .ui-edc__secondary { background: var(--ui-edc-card); box-shadow: var(--ui-edc-shadow); color: var(--ui-edc-strong); }
-.ui-edc__secondary:hover:not(:disabled) { background: linear-gradient(var(--ui-edc-wash), var(--ui-edc-wash)), var(--ui-edc-card); }
+.ui-edc__secondary:hover:not(:disabled, [aria-disabled="true"]) { background: linear-gradient(var(--ui-edc-wash), var(--ui-edc-wash)), var(--ui-edc-card); }
 /* Send: the dark chip */
 .ui-edc__primary { background: var(--ui-edc-solid); color: var(--ui-edc-on-solid); }
-.ui-edc__primary:hover:not(:disabled) { background: var(--ui-edc-strong); }
-.ui-edc__secondary:disabled, .ui-edc__primary:disabled { cursor: default; }
-.ui-edc__secondary:not(:disabled):active, .ui-edc__primary:not(:disabled):active { transform: scale(0.97); }
+.ui-edc__primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--ui-edc-strong); }
+.ui-edc__secondary:disabled, .ui-edc__primary:is(:disabled, [aria-disabled="true"]) { cursor: default; }
+.ui-edc__secondary:not(:disabled):active, .ui-edc__primary:not(:disabled, [aria-disabled="true"]):active { transform: scale(0.97); }
 .ui-edc__spinner {
   width: 12px;
   height: 12px;
@@ -823,5 +842,5 @@
   --ui-edc-shadow-pop: var(--sb-shadow-popover, 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 28px -10px rgba(0, 0, 0, 0.6));
   --ui-edc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
 }
-:where(.dark, [data-theme="dark"]) .ui-edc__primary:hover:not(:disabled) { background: #ffffff; }
+:where(.dark, [data-theme="dark"]) .ui-edc__primary:hover:not(:disabled, [aria-disabled="true"]) { background: #ffffff; }
 }</style>

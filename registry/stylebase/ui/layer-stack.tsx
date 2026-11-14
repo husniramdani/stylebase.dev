@@ -54,7 +54,7 @@ export function LayerStack({ items = defaultItems, defaultIndex = 0, interval = 
   const id = "ui-lyr" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   // No items: the defaults rather than an empty highlighted row
   const list = (items.length ? items : defaultItems).slice(0, 5);
-  const [active, setActive] = useState(Math.min(defaultIndex, list.length - 1));
+  const [active, setActive] = useState(Math.max(0, Math.min(defaultIndex, list.length - 1)));
   const [paused, setPaused] = useState(false);
   const touched = useRef(false);
 

@@ -176,7 +176,9 @@ export function SegmentedControl<T extends string = string>({
     s.scrollTo({ left: Math.max(0, left), behavior: smooth ? "smooth" : "auto" });
   };
 
-  // Sizes: measured on mount and whenever a label, the container or the font changes
+  // Sizes: measured on mount and whenever a label, the container or the font changes. Swapped options (the same
+  // count, other values) are new elements, so they are observed again too
+  const optionKeys = options.map((o) => String(o.value)).join("\n");
   useLayoutEffect(() => {
     const t = track.current;
     const s = scroller.current;
@@ -204,7 +206,7 @@ export function SegmentedControl<T extends string = string>({
       cancelAnimationFrame(ready);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [options.length, fullWidth, variant, size]);
+  }, [optionKeys, fullWidth, variant, size]);
 
   // A new value: the pill glides there, focus follows if it was inside, and a scrolling control brings it into view
   useLayoutEffect(() => {

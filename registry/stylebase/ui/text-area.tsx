@@ -109,9 +109,15 @@ export function TextArea({
   };
 
   useLayoutEffect(fit, [text, expanded, minRows, maxRows, expandedRows]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The observers below are set up once and call the latest fit, with this render's rows
+  const latestFit = useRef(fit);
+  useLayoutEffect(() => {
+    latestFit.current = fit;
+  });
 
   // A narrower or wider field wraps differently – measure again
   useEffect(() => {
+    const fit = () => latestFit.current();
     const el = area.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     let width = el.clientWidth;
@@ -128,7 +134,7 @@ export function TextArea({
       ro.disconnect();
       mq.removeEventListener("change", fit);
     };
-  }); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   // An uncontrolled field follows form.reset(), so the count and the height don't keep the old text
   useEffect(() => {

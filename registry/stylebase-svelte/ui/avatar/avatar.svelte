@@ -161,9 +161,9 @@
   const showImage = $derived(!!src && failed !== src);
   const ready = $derived(showImage && loaded === src);
   const who = $derived(name?.trim());
-  // "Mara Lindqvist, online" – an aria-label of your own wins; with no name at all it is left to the text beside it
+  // "Mara Lindqvist, online" – an aria-label of your own wins (an empty one doesn't); with no name at all it is left to the text beside it
   const label = $derived(
-    rest["aria-label"] ??
+    rest["aria-label"] ||
       (who ? (status && STATUS_LABEL[status] ? `${who}, ${STATUS_LABEL[status]}` : who) : undefined),
   );
   const initials = $derived(agent ? "" : initialsOf(name ?? ""));
@@ -180,10 +180,10 @@
     data-ready={ready ? "" : undefined}
     data-working={agent && working ? "" : undefined}
     role={label ? "img" : undefined}
-    aria-label={label}
     aria-hidden={label ? undefined : true}
     style={agent && color ? `--ui-avtc-mark: ${color};${style ? ` ${style}` : ""}` : style}
     {...rest}
+    aria-label={label}
   >
     <span class="ui-avtc__face">
       {#if agent}

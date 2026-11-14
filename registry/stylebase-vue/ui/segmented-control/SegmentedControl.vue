@@ -264,8 +264,9 @@ onMounted(() => {
   watchSizes()
   onValue()
 })
+// Swapped options (the same count, other values) are new elements, so they are observed again too
 watch(
-  [() => options.value.length, () => props.fullWidth, variant, size],
+  [() => options.value.map((o) => String(o.value)).join("\n"), () => props.fullWidth, variant, size],
   watchSizes,
   { flush: "post" }
 )

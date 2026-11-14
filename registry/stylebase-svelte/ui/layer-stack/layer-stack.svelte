@@ -58,7 +58,7 @@
   // No items: the defaults rather than an empty highlighted row
   const list = $derived((items.length ? items : defaultItems).slice(0, 5));
   // The start entry is read once, like an uncontrolled default
-  let active = $state(untrack(() => Math.min(defaultIndex, list.length - 1)));
+  let active = $state(untrack(() => Math.max(0, Math.min(defaultIndex, list.length - 1))));
   let paused = $state(false);
   let touched = false;
 

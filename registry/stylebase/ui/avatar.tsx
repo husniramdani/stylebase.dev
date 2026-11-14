@@ -71,9 +71,9 @@ export function Avatar({
   const showImage = !!src && failed !== src
   const ready = showImage && loaded === src
   const who = name?.trim()
-  // "Mara Lindqvist, online" – an aria-label of your own wins; with no name at all it is left to the text beside it
+  // "Mara Lindqvist, online" – an aria-label of your own wins (an empty one doesn't); with no name at all it is left to the text beside it
   const label =
-    rest["aria-label"] ??
+    rest["aria-label"] ||
     (who
       ? status && STATUS_LABEL[status]
         ? `${who}, ${STATUS_LABEL[status]}`
@@ -95,7 +95,6 @@ export function Avatar({
         data-ready={ready ? "" : undefined}
         data-working={agent && working ? "" : undefined}
         role={label ? "img" : undefined}
-        aria-label={label}
         aria-hidden={label ? undefined : true}
         style={
           agent && color
@@ -103,6 +102,7 @@ export function Avatar({
             : style
         }
         {...rest}
+        aria-label={label}
       >
         <span className="ui-avtc__face">
           {agent ? (
@@ -168,9 +168,14 @@ export function AvatarGroup({
   )
   const shown = items.slice(0, limit)
   const more = all - shown.length
+  // The +N takes the last avatar's shape – one it can draw, as the avatar itself does
+  const lastProps = shown[shown.length - 1]?.props
   const last =
-    shown[shown.length - 1]?.props.shape ??
-    (shown[shown.length - 1]?.props.kind === "agent" ? "square" : "circle")
+    lastProps?.shape === "circle" || lastProps?.shape === "square"
+      ? lastProps.shape
+      : lastProps?.kind === "agent"
+        ? "square"
+        : "circle"
 
   return (
     <>

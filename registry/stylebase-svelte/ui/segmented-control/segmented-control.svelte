@@ -176,7 +176,8 @@
 
   // Sizes: measured on mount and whenever a label, the container or the font changes
   $effect(() => {
-    void [options.length, fullWidth, variant, size];
+    // Swapped options (the same count, other values) are new elements, so they are observed again too
+    void [options.map((o) => String(o.value)).join("\n"), fullWidth, variant, size];
     const t = track;
     const s = scroller;
     if (!t || !s) return;

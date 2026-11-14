@@ -71,7 +71,8 @@ const lead = () =>
     ? undefined
     : props.live || props.dot
       ? "dot"
-      : props.icon || shows(slots.icon?.())
+      : // An empty list draws nothing, so it leaves no empty slot either
+        props.icon?.length || shows(slots.icon?.())
         ? "icon"
         : undefined
 // Nothing to say – no text, no count, no mark: no empty pill either (e.g. :count="NaN" from missing data)

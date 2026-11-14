@@ -63,7 +63,7 @@ const list = computed(() =>
 )
 // Bottom layer first, so the upper ones overlap it
 const order = computed(() => list.value.map((_, i) => i).reverse())
-const active = ref(Math.min(props.defaultIndex, list.value.length - 1))
+const active = ref(Math.max(0, Math.min(props.defaultIndex, list.value.length - 1)))
 const paused = ref(false)
 let touched = false
 

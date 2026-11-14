@@ -194,7 +194,7 @@ const css = /* css */ `
   color: var(--ui-csc-text);
 }
 /* The change keeps its numbers: it wraps up to three lines instead of being cut off */
-.ui-csc__text { display: -webkit-box; overflow: hidden; white-space: pre-line; overflow-wrap: anywhere; text-align: start; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.ui-csc__text { display: -webkit-box; overflow: hidden; white-space: pre-line; overflow-wrap: anywhere; text-align: start; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; }
 
 /* Trend mark: a small tinted square, no strokes */
 .ui-csc__trend {

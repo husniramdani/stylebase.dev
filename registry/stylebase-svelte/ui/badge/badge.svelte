@@ -81,7 +81,10 @@
   const hue = $derived(TONES.includes(tone) ? tone : "neutral");
   const scale = $derived(size === "md" ? "md" : "sm");
   const isCount = $derived(typeof count === "number" && Number.isFinite(count));
-  const lead = $derived(isCount ? null : live || dot ? "dot" : icon != null ? "icon" : null);
+  // An empty icon list draws nothing, so it leaves no empty slot either
+  const lead = $derived(
+    isCount ? null : live || dot ? "dot" : icon != null && !(Array.isArray(icon) && !icon.length) ? "icon" : null
+  );
   // Nothing to say – no text, no count, no mark: no empty pill either (e.g. count={NaN} from missing data)
   const empty = $derived(!isCount && !lead && !children);
 </script>

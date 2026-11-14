@@ -41,9 +41,11 @@
   const all = $derived(Math.max(items.length, Math.floor(Number.isFinite(total) ? (total as number) : 0)));
   const shown = $derived(items.slice(0, limit));
   const more = $derived(all - shown.length);
-  const last = $derived(
-    shown[shown.length - 1]?.shape ?? (shown[shown.length - 1]?.kind === "agent" ? "square" : "circle"),
-  );
+  // The +N takes the last avatar's shape – one it can draw, as the avatar itself does
+  const last = $derived.by(() => {
+    const item = shown[shown.length - 1];
+    return item?.shape === "circle" || item?.shape === "square" ? item.shape : item?.kind === "agent" ? "square" : "circle";
+  });
 
   setContext<GroupContext>(GROUP, {
     get size() {

@@ -70,6 +70,8 @@ function ago(time: number, now: number) {
 
 // 1284 → "1,284"
 const count = new Intl.NumberFormat("en")
+/** Counts the messages sent from here, so two in the same millisecond still get their own id */
+let sent = 0
 
 // Shallow: authors may carry a component as their avatar, which must not be made reactive
 const messages = shallowRef(props.messages)
@@ -132,7 +134,7 @@ async function send() {
   lockHeight(true)
   messages.value = [
     ...messages.value,
-    { id: `m-${Date.now()}`, author: props.currentUser, createdAt: Date.now(), text },
+    { id: `m-${Date.now()}-${++sent}`, author: props.currentUser, createdAt: Date.now(), text },
   ]
   const answer = props.onReply?.(text)
   if (!answer) return
@@ -140,6 +142,8 @@ async function send() {
   try {
     const reply = await answer
     if (reply) messages.value = [...messages.value, { ...reply, createdAt: Date.now() }]
+  } catch {
+    // A failed reply leaves the thread as it is – onReply shows its own error
   } finally {
     thinking.value = false
     now.value = Date.now()
@@ -344,7 +348,7 @@ function toggle(id: string) {
   border-bottom: 0.5px solid var(--ui-ctc-line);
 }
 /* A long title takes two lines at most – the count and close stay in place */
-.ui-ctc__title { display: -webkit-box; min-width: 0; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; margin: 0; font-size: 13px; font-weight: 500; line-height: 20px; color: var(--ui-ctc-strong); }
+.ui-ctc__title { display: -webkit-box; min-width: 0; overflow: hidden; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; margin: 0; font-size: 13px; font-weight: 500; line-height: 20px; color: var(--ui-ctc-strong); }
 .ui-ctc__count { flex: none; margin-right: auto; white-space: nowrap; font-size: 12px; line-height: 16px; color: var(--ui-ctc-muted); font-variant-numeric: tabular-nums; }
 /* Close: a ghost icon button */
 .ui-ctc__icon-btn {

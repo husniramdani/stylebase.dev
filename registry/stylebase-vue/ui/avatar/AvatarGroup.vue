@@ -56,8 +56,13 @@ export default defineComponent({
       const shown = items.slice(0, limit)
       const more = all - shown.length
       const lastProps = shown[shown.length - 1]?.props
+      // The +N takes the last avatar's shape – one it can draw, as the avatar itself does
       const last =
-        lastProps?.shape ?? (lastProps?.kind === "agent" ? "square" : "circle")
+        lastProps?.shape === "circle" || lastProps?.shape === "square"
+          ? lastProps.shape
+          : lastProps?.kind === "agent"
+            ? "square"
+            : "circle"
 
       return h("div", { role: "group", class: "ui-avtc__group", "data-size": scale }, [
         ...shown.map((item) =>

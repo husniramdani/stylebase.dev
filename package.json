@@ -10,7 +10,7 @@
     "lint": "eslint . && pnpm check:ports",
     "check:ports": "node scripts/sync-css.ts --check && node scripts/check-parity.ts",
     "format": "prettier --write \"**/*.{ts,tsx,vue}\"",
-    "typecheck": "tsc -b && vue-tsc -p tsconfig.vue.json && svelte-check --tsconfig ./tsconfig.svelte.json --fail-on-warnings --diagnostic-sources js,svelte",
+    "typecheck": "tsc -b && vue-tsc -p tsconfig.vue.json && svelte-check --tsconfig ./tsconfig.svelte.json --fail-on-warnings --diagnostic-sources js,svelte,css",
     "preview": "vite preview",
     "registry:build": "shadcn build && node scripts/registry-vue.ts && node scripts/registry-svelte.ts",
     "sync-css": "node scripts/sync-css.ts"

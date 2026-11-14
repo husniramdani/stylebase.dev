@@ -209,7 +209,7 @@ export function OtpInput({
     let i = boxes.current.findIndex((b) => b && x < b.getBoundingClientRect().right + 4);
     if (i < 0) i = length - 1;
     setIdx(Math.min(i, code.length, length - 1));
-    requestAnimationFrame(syncSelection);
+    syncLater();
   };
 
   // The real input selects the active character, so typing replaces it and Backspace removes it
@@ -220,7 +220,13 @@ export function OtpInput({
     if (i < code.length) el.setSelectionRange(i, i + 1);
     else el.setSelectionRange(i, i);
   };
-  useLayoutEffect(syncSelection);
+  // A frame later, after the browser placed its own caret – with this render's box, not the one before the click
+  const latestSync = useRef(syncSelection);
+  useLayoutEffect(() => {
+    latestSync.current = syncSelection;
+    syncSelection();
+  });
+  const syncLater = () => requestAnimationFrame(() => latestSync.current());
 
   useEffect(() => {
     if (autoFocus) input.current?.focus({ preventScroll: true });
@@ -415,7 +421,7 @@ export function OtpInput({
             onKeyDown={onKeyDown}
             onFocus={() => {
               setFocused(true);
-              requestAnimationFrame(syncSelection);
+              syncLater();
             }}
             onBlur={() => setFocused(false)}
             onPointerUp={(e) => pick(e.clientX)}

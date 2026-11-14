@@ -59,7 +59,8 @@ export function Badge({
     ? null
     : live || dot
       ? "dot"
-      : icon != null && icon !== false
+      : // An empty list draws nothing, so it leaves no empty slot either
+        icon != null && icon !== false && !(Array.isArray(icon) && icon.length === 0)
         ? "icon"
         : null
   // Nothing to say – no text, no count, no mark: no empty pill either (e.g. count={NaN} from missing data)
