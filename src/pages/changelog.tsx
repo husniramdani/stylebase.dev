@@ -16,15 +16,22 @@ function title(path: string) {
   return route.title === "Overview" ? route.group : route.title
 }
 
-// Text in `backticks` becomes inline code.
+// Text in `backticks` becomes inline code. It may wrap, so a long command or URL fits on phones.
 function Body({ text }: { text: string }) {
   return (
     <p>
-      {text
-        .split("`")
-        .map((part, index) =>
-          index % 2 ? <code key={index}>{part}</code> : part
-        )}
+      {text.split("`").map((part, index) =>
+        index % 2 ? (
+          <code
+            key={index}
+            className="[overflow-wrap:anywhere] !whitespace-normal"
+          >
+            {part}
+          </code>
+        ) : (
+          part
+        )
+      )}
     </p>
   )
 }

@@ -12,6 +12,17 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-11-13",
+    title: "Every item now ships for Vue and Svelte",
+    body: "All 58 components, blocks, illustrations and motion effects come in React, Vue and Svelte 5 versions that look and behave the same and read the same tokens. Every docs page has a React, Vue and Svelte switch for the preview, code, install command and props, and links keep your pick with `?framework=vue` or `?framework=svelte`. For Vue, add `@stylebase` to `registries` in `components.json` and run `shadcn-vue add @stylebase/button`. For Svelte, add an item by its URL, such as `shadcn-svelte add https://stylebase.dev/r/svelte/button.json`. The agent skill covers all three.",
+    items: [
+      "/docs/installation",
+      "/docs/components",
+      "/docs/illustrations",
+      "/docs/using-with-ai",
+    ],
+  },
+  {
+    date: "2026-11-13",
     title: "Stylebase launches with 58 open-source items",
     body: "Stylebase is a design system shipped as a shadcn registry and built on Base UI. Add the style, then any item by name, such as `@stylebase/button`. Each item is one source file in your project, with nothing to upgrade. Every item has a live preview you can click and type in, in dark and light.",
     items: ["/docs", "/docs/installation"],
@@ -111,10 +122,6 @@ export const changelog: ChangelogEntry[] = [
     date: "2026-11-13",
     title: "Guides for accessibility and AI",
     body: "Learn what the components handle for accessibility, and let your coding agent find and use them through the MCP server and an agent skill.",
-    items: [
-      "/docs/accessibility",
-      "/docs/using-with-ai",
-      "/docs/agent-skills",
-    ],
+    items: ["/docs/accessibility", "/docs/using-with-ai", "/docs/agent-skills"],
   },
 ]
