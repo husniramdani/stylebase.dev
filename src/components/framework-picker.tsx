@@ -1,6 +1,7 @@
 import {
   frameworks,
   labelOf,
+  ports,
   setFramework,
   useFramework,
   type Framework,
@@ -27,6 +28,9 @@ export function FrameworkPicker({
             disabled={!has(id)}
             title={has(id) ? undefined : `${label} version coming`}
             onClick={() => setFramework(id)}
+            // Start the port's chunk on approach so it is loading, or loaded, by the click
+            onPointerEnter={() => void ports[id]?.load()}
+            onFocus={() => void ports[id]?.load()}
           >
             {label}
           </button>
