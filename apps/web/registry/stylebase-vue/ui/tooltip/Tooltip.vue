@@ -5,6 +5,7 @@
  * on Escape, when the pointer leaves, on blur and on a click. Once one is open, its neighbours show at once (the
  * skip-delay window), so you can run along a toolbar and read every name. It lives in the top layer, so no card's
  * overflow cuts it, and flips to stay on screen. An optional shortcut sits inside it (⌘K). Never interactive content.
+ * UI SDK's tooltip runs it: the timing, the one-at-a-time group, the placing and the closing.
  * The trigger is the one element in the default slot. The styles are in the <style> block below, so no extra files
  * are needed.
  */
@@ -16,29 +17,26 @@ import {
   defineComponent,
   h,
   onBeforeUnmount,
-  onMounted,
   ref,
-  useId,
   watch,
   type ComponentPublicInstance,
   type PropType,
   type SlotsType,
   type VNode,
 } from "vue"
+import {
+  Tooltip as Root,
+  TooltipContent,
+  TooltipTrigger,
+} from "@ui-sdk/vue/tooltip"
 
 type Side = "top" | "bottom" | "left" | "right"
 type Align = "start" | "center" | "end"
+/** The side it lands on, and the edge UI SDK lines up (start and end swapped in RTL above and below) */
+type Fit = { side: Side; align: Align }
 
-/** A neighbour that opens within this many ms of the last one closing shows at once */
-const SKIP = 300
 /** The pointer may cross the gap onto the label without it closing (so it can be read under a magnifier) */
 const GRACE = 120
-
-/** Only one label at a time on the page – and the skip-delay window that makes neighbours show at once */
-const group: { current: { close: () => void } | null; warmUntil: number } = {
-  current: null,
-  warmUntil: 0,
-}
 
 export default defineComponent({
   name: "Tooltip",
@@ -71,161 +69,68 @@ export default defineComponent({
     content?: () => VNode[]
   }>,
   setup(props, { slots, emit, attrs }) {
-    const uid = useId()
-    const tipId = `${uid}-tip`
-    const keysId = `${uid}-keys`
     let trigger: HTMLElement | null = null
-    const tip = ref<HTMLSpanElement | null>(null)
-    let timer = 0
-    // After a click or Escape it stays closed until the pointer leaves or the focus goes
-    let blocked = false
+    const tip = ref<HTMLElement | null>(null)
+    // The child called preventDefault when the pointer came in: this time the pointer doesn't open it
+    let kept = false
     const shown = ref(false)
-    const instant = ref(false)
-    const quiet = ref(false)
     const empty = () => !props.content && !slots.content
     const isOpen = () =>
       !props.disabled && !empty() && (props.open ?? shown.value)
 
-    const change = (v: boolean) => {
-      window.clearTimeout(timer)
-      if (props.open === undefined) shown.value = v
-      if (v !== isOpen()) emit("update:open", v)
-    }
-    const me = { close: () => change(false) }
-
-    const show = (now: boolean) => {
-      window.clearTimeout(timer)
-      const el = trigger
-      if (
-        props.disabled ||
-        empty() ||
-        blocked ||
-        !el ||
-        el.getAttribute("aria-expanded") === "true"
-      )
-        return
-      // A neighbour is open, or one just closed: no wait and no fade
-      const warm =
-        (group.current && group.current !== me) || Date.now() < group.warmUntil
-      if (now || warm) {
-        instant.value = !!warm
-        change(true)
-      } else {
-        timer = window.setTimeout(
-          () => {
-            instant.value = false
-            change(true)
-          },
-          Math.max(0, props.delay)
-        )
-      }
-    }
-    const hide = (later = false) => {
-      window.clearTimeout(timer)
-      if (later) timer = window.setTimeout(() => change(false), GRACE)
-      else change(false)
+    function onOpenChange(
+      next: boolean,
+      details: { reason: string; cancel: () => void }
+    ) {
+      if (next && details.reason === "trigger-hover" && kept)
+        return details.cancel()
+      // A press elsewhere leaves it alone, as before: the focus or the pointer leaving closes it
+      if (!next && details.reason === "outside-press") return details.cancel()
+      const was = isOpen()
+      if (props.open === undefined) shown.value = next
+      if (next !== was) emit("update:open", next)
     }
 
-    // One at a time: opening this one closes the other; closing opens the skip-delay window.
-    // Escape closes it first – caught early, so a dialog around it stays open.
-    effect(isOpen, (on) => {
-      if (!on) return
-      if (group.current && group.current !== me) group.current.close()
-      group.current = me
-      // When the label just repeats the trigger's own name, screen readers only get the shortcut from it
-      const name = (
-        trigger?.getAttribute("aria-label") ||
-        trigger?.textContent ||
-        ""
-      ).trim()
-      quiet.value =
-        typeof props.content === "string" && props.content.trim() === name
-      const key = (e: KeyboardEvent) => {
-        if (e.key !== "Escape" || e.defaultPrevented) return
-        e.preventDefault()
-        e.stopPropagation()
-        blocked = true
-        change(false)
-      }
-      window.addEventListener("keydown", key, true)
-      return () => {
-        window.removeEventListener("keydown", key, true)
-        if (group.current === me) {
-          group.current = null
-          group.warmUntil = Date.now() + SKIP
-        }
-      }
-    })
-
-    // Into the top layer next to the trigger before paint; it follows on scroll and resize
-    effect(
-      () => [isOpen(), props.side, props.align, props.offset] as const,
-      ([on, side, align, offset]) => {
-        const el = tip.value
-        if (!on || !el) return
-        showLayer(el)
-        const update = () => {
-          if (trigger) place(el, trigger, side, align, offset)
-        }
-        update()
-        window.addEventListener("resize", update)
-        window.addEventListener("scroll", update, true)
-        const ro =
-          typeof ResizeObserver === "undefined"
-            ? null
-            : new ResizeObserver(update)
-        ro?.observe(el)
-        return () => {
-          window.removeEventListener("resize", update)
-          window.removeEventListener("scroll", update, true)
+    // The side it lands on, chosen as before; UI SDK places it there
+    const fit = ref<Fit>({ side: props.side, align: props.align })
+    // Read on every check, so it follows the trigger as it moves. Shifted so the label lands on whole pixels, as before
+    const at = {
+      getBoundingClientRect: () => {
+        const r = trigger?.getBoundingClientRect() ?? new DOMRect()
+        const { side, align } = fit.value
+        return tip.value ? onPixels(r, tip.value, side, align, props.offset) : r
+      },
+    }
+    const refit = () => {
+      const el = tip.value
+      if (!el || !trigger) return
+      const next = fitOf(el, trigger, props.side, props.align, props.offset)
+      const f = fit.value
+      if (f.side !== next.side || f.align !== next.align) fit.value = next
+    }
+    let off: (() => void) | null = null
+    watch(
+      () => [isOpen(), tip.value, props.side, props.align, props.offset],
+      () => {
+        off?.()
+        off = null
+        if (!isOpen() || !tip.value) return
+        refit()
+        window.addEventListener("resize", refit)
+        window.addEventListener("scroll", refit, true)
+        // and when its own size changes, such as once the font has loaded
+        const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(refit)
+        ro?.observe(tip.value)
+        off = () => {
+          window.removeEventListener("resize", refit)
+          window.removeEventListener("scroll", refit, true)
           ro?.disconnect()
-          hideLayer(el)
         }
-      }
+      },
+      { flush: "post", immediate: true }
     )
+    onBeforeUnmount(() => off?.())
 
-    onBeforeUnmount(() => window.clearTimeout(timer))
-
-    // The trigger's own handlers run first (Vue merges them before these); preventDefault in one leaves the event alone
-    const mine =
-      <E extends Event>(fn: (e: E) => void) =>
-      (e: E) => {
-        if (!e.defaultPrevented) fn(e)
-      }
-    const handlers = {
-      // Touch has no hover: a tap never opens it (the label must not live only in a tooltip)
-      onPointerenter: mine((e: PointerEvent) => {
-        if (e.pointerType !== "touch") show(false)
-      }),
-      onPointerleave: mine((e: PointerEvent) => {
-        blocked = false
-        if (e.pointerType !== "touch") hide(true)
-      }),
-      onPointerdown: mine(() => {
-        blocked = true
-        hide()
-      }),
-      onClick: mine(() => {
-        blocked = true
-        hide()
-      }),
-      // Keyboard focus shows it at once; a click's focus does not
-      onFocus: mine((e: FocusEvent) => {
-        let focusVisible = true
-        try {
-          focusVisible = (e.currentTarget as HTMLElement).matches(
-            ":focus-visible"
-          )
-        } catch {
-          // No :focus-visible support: treat it as keyboard focus
-        }
-        if (focusVisible) show(true)
-      }),
-      onBlur: mine(() => {
-        blocked = false
-        hide()
-      }),
-    }
     // The child's own ref still gets its element or component – this one only reads the element
     const setTrigger = (r: unknown) => {
       trigger =
@@ -237,72 +142,137 @@ export default defineComponent({
     return () => {
       const nodes = visible(slots.default?.())
       const child = nodes[0]
-      if (!child || child.type === Text) return nodes
-      const open = isOpen()
+      if (!child || child.type === Text || empty()) return nodes
       const own = (child.props ?? {}) as Record<string, unknown>
-      const describedBy =
-        [
-          own["aria-describedby"],
-          open && (quiet.value ? (props.shortcut ? keysId : null) : tipId),
-        ]
-          .filter(Boolean)
-          .join(" ") || undefined
-      const trig = cloneVNode(
-        child,
-        { ref: setTrigger, "aria-describedby": describedBy, ...handlers },
-        true
-      )
-      return [
-        trig,
-        open
-          ? h(
-              "span",
-              {
-                ...attrs,
-                ref: tip,
-                id: tipId,
-                role: "tooltip",
-                class: ["ui-tipc", attrs.class],
-                popover: "manual",
-                "data-side": props.side,
-                "data-instant": instant.value || undefined,
-                // The pointer can rest on the label itself; leaving it closes it
-                onPointerenter: () => window.clearTimeout(timer),
-                onPointerleave: () => hide(true),
-              },
-              [
-                h(
-                  "span",
-                  { class: "ui-tipc__text", dir: "auto" },
-                  slots.content ? slots.content() : props.content
-                ),
-                props.shortcut
-                  ? h(
-                      "kbd",
-                      { class: "ui-tipc__keys", id: keysId },
-                      props.shortcut
+      const open = isOpen()
+      return h(
+        Root,
+        {
+          open,
+          disabled: props.disabled,
+          delay: Math.max(0, props.delay),
+          closeDelay: GRACE,
+          type: "description",
+          onOpenChange,
+        },
+        () => [
+          h(TooltipTrigger, null, {
+            render: ({
+              props: part,
+              state,
+            }: {
+              props: Record<string, unknown>
+              state: { open: boolean }
+            }) => {
+              const tipId = part["aria-describedby"] as string | undefined
+              // When the label just repeats the trigger's own name, screen readers only get the shortcut from it
+              const name = (
+                trigger?.getAttribute("aria-label") ||
+                trigger?.textContent ||
+                ""
+              ).trim()
+              const quiet =
+                typeof props.content === "string" &&
+                props.content.trim() === name
+              const mine = state.open
+                ? quiet
+                  ? props.shortcut && tipId && `${tipId}-keys`
+                  : tipId
+                : null
+              const partRef = part.ref as ((el: unknown) => void) | undefined
+              return cloneVNode(
+                child,
+                {
+                  ...handlers(part, (e) => {
+                    // The child's say on the pointer coming in, for onOpenChange
+                    if (e.type === "pointerenter") kept = e.defaultPrevented
+                  }),
+                  ref: (r: unknown) => {
+                    setTrigger(r)
+                    partRef?.(
+                      r instanceof Element
+                        ? r
+                        : ((r as ComponentPublicInstance | null)?.$el ?? null)
                     )
-                  : null,
-              ]
-            )
-          : null,
-      ]
+                  },
+                  "aria-describedby":
+                    [own["aria-describedby"], mine].filter(Boolean).join(" ") ||
+                    undefined,
+                },
+                true
+              )
+            },
+          }),
+          h(
+            TooltipContent,
+            {
+              anchor: at,
+              side: fit.value.side,
+              align: props.align,
+              sideOffset: props.offset,
+            },
+            {
+              render: ({
+                props: part,
+                state,
+              }: {
+                props: Record<string, unknown>
+                state: { open: boolean; instant: boolean }
+              }) => {
+                const partRef = part.ref as ((el: unknown) => void) | undefined
+                if (!state.open) return h("span", { ...part, hidden: true })
+                return h(
+                  "span",
+                  {
+                    ...attrs,
+                    ...part,
+                    ref: (el: unknown) => {
+                      tip.value = el as HTMLElement | null
+                      partRef?.(el)
+                    },
+                    class: ["ui-tipc", attrs.class],
+                    "data-instant": state.instant || undefined,
+                  },
+                  [
+                    h(
+                      "span",
+                      { class: "ui-tipc__text", dir: "auto" },
+                      slots.content ? slots.content() : props.content
+                    ),
+                    props.shortcut
+                      ? h(
+                          "kbd",
+                          { class: "ui-tipc__keys", id: `${part.id}-keys` },
+                          props.shortcut
+                        )
+                      : null,
+                  ]
+                )
+              },
+            }
+          ),
+        ]
+      )
     }
   },
 })
 
 /* ---------- Helpers ---------- */
 
-/** Runs after mount and after each change of the source, with the cleanup the last run returned – like React's useEffect */
-function effect<T>(source: () => T, run: (value: T) => (() => void) | void) {
-  let stop: (() => void) | void
-  const go = () => {
-    stop?.()
-    stop = run(source())
+/**
+ * UI SDK's event handlers, after the child's (Vue merges the child's first): when the child calls preventDefault, the
+ * tooltip leaves the event alone. The button type stays the child's own.
+ */
+function handlers(part: Record<string, unknown>, seen: (e: Event) => void) {
+  const out: Record<string, unknown> = {}
+  for (const [key, fn] of Object.entries(part)) {
+    if (!/^on[A-Z]/.test(key) || typeof fn !== "function") continue
+    out[key] = (e: Event) => {
+      seen(e)
+      if (!e.defaultPrevented) (fn as (e: Event) => void)(e)
+    }
   }
-  onMounted(go)
-  watch(source, go, { flush: "post" })
-  onBeforeUnmount(() => stop?.())
+  return out
 }
 
 /** The slot's nodes without comments, blank text and wrapping fragments – what actually shows */
@@ -315,33 +285,23 @@ function visible(nodes: VNode[] | undefined): VNode[] {
   })
 }
 
-/** The top layer, so no overflow cuts it and no z-index fights it */
-function showLayer(el: HTMLElement) {
-  if ("showPopover" in el && !el.matches(":popover-open")) el.showPopover()
-}
-function hideLayer(el: HTMLElement) {
-  if ("hidePopover" in el && el.isConnected && el.matches(":popover-open"))
-    el.hidePopover()
-}
-
 /**
- * Puts the fixed label next to the trigger: on the preferred side, or the other one when that has more room (beside it
- * with no room either way: above or under it); the edge it lines up with switches when it would stick out, and it is
- * pushed inside the window as a last resort
+ * The side it lands on: the preferred one, or the other one when that has more room (beside it with no room either
+ * way: above or under it)
  */
-function place(
+function fitOf(
   el: HTMLElement,
   trigger: HTMLElement,
-  side: Side,
-  align: Align,
+  side: "top" | "bottom" | "left" | "right",
+  align: "start" | "center" | "end",
   gap: number
-) {
+): Fit {
   const pad = 8
   const r = trigger.getBoundingClientRect()
   const vw = document.documentElement.clientWidth || window.innerWidth
   const vh = window.innerHeight
-  const w = el.offsetWidth
-  const h = el.offsetHeight
+  const ow = el.offsetWidth
+  const oh = el.offsetHeight
   const room = {
     bottom: vh - r.bottom - gap - pad,
     top: r.top - gap - pad,
@@ -356,44 +316,62 @@ function place(
   } as const
   let s: keyof typeof room = side
   if (
-    room[s] < (s === "top" || s === "bottom" ? h : w) &&
+    room[s] < (s === "top" || s === "bottom" ? oh : ow) &&
     room[flip[s]] > room[s]
   )
     s = flip[s]
-  if ((s === "left" || s === "right") && room[s] < w)
-    s = room.top >= h || room.top >= room.bottom ? "top" : "bottom"
+  if ((s === "left" || s === "right") && room[s] < ow)
+    s = room.top >= oh || room.top >= room.bottom ? "top" : "bottom"
   // start and end follow the reading direction above and below
+  const vertical = s === "top" || s === "bottom"
   const rtl = getComputedStyle(trigger).direction === "rtl"
   const a =
-    (s === "top" || s === "bottom") && rtl && align !== "center"
+    vertical && rtl && align !== "center"
       ? align === "start"
         ? "end"
         : "start"
       : align
-  let top: number
-  let left: number
-  if (s === "top" || s === "bottom") {
-    top = s === "bottom" ? r.bottom + gap : r.top - gap - h
-    left =
-      a === "start"
-        ? r.left
-        : a === "end"
-          ? r.right - w
-          : r.left + r.width / 2 - w / 2
-    left = Math.min(Math.max(pad, left), vw - pad - w)
-  } else {
-    left = s === "right" ? r.right + gap : r.left - gap - w
-    top =
-      a === "start"
-        ? r.top
-        : a === "end"
-          ? r.bottom - h
-          : r.top + r.height / 2 - h / 2
-    top = Math.min(Math.max(pad, top), Math.max(pad, vh - pad - h))
+  return { side: s, align: a }
+}
+
+/**
+ * The trigger's box moved by less than a pixel, so the label placed against it lands on the whole pixel the old
+ * placing rounded to
+ */
+function onPixels(
+  r: DOMRect,
+  el: HTMLElement,
+  side: "top" | "bottom" | "left" | "right",
+  align: "start" | "center" | "end",
+  gap: number
+) {
+  // Where UI SDK puts it for a size; the old placing measured the label in whole pixels, UI SDK in exact ones
+  const at = (w: number, h: number) => {
+    const along = (lo: number, size: number, own: number) =>
+      align === "start"
+        ? lo
+        : align === "end"
+          ? lo + size - own
+          : lo + size / 2 - own / 2
+    return side === "top" || side === "bottom"
+      ? [
+          along(r.x, r.width, w),
+          side === "bottom" ? r.bottom + gap : r.y - h - gap,
+        ]
+      : [
+          side === "right" ? r.right + gap : r.x - w - gap,
+          along(r.y, r.height, h),
+        ]
   }
-  el.style.top = `${Math.round(top)}px`
-  el.style.left = `${Math.round(left)}px`
-  el.dataset.side = s
+  const css = getComputedStyle(el)
+  const [x, y] = at(parseFloat(css.width) || 0, parseFloat(css.height) || 0)
+  const [ox, oy] = at(el.offsetWidth, el.offsetHeight)
+  return new DOMRect(
+    r.x + Math.round(ox) - x,
+    r.y + Math.round(oy) - y,
+    r.width,
+    r.height
+  )
 }
 </script>
 

@@ -429,6 +429,10 @@
       "type": "registry:ui",
       "title": "Tooltip",
       "description": "A small dark label for one control – shows on hover after a short wait and at once under keyboard focus, neighbours follow instantly, an optional shortcut inside, flips to stay on screen.",
+      "dependencies": [
+        "@ui-sdk/vue@npm:@spindyzel/ui-sdk-vue@0.1.0-beta.5.stylebase.2",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2"
+      ],
       "files": [
         {
           "path": "registry/stylebase-vue/ui/tooltip/Tooltip.vue",

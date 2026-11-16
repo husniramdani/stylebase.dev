@@ -4,11 +4,12 @@
   on Escape, when the pointer leaves, on blur and on a click. Once one is open, its neighbours show at once (the
   skip-delay window), so you can run along a toolbar and read every name. It lives in the top layer, so no card's
   overflow cuts it, and flips to stay on screen. An optional shortcut sits inside it (⌘K). Never interactive content.
+  UI SDK's tooltip runs it: the timing, the one-at-a-time group, the placing and the closing.
   The styles live in the <style> block below, so no extra files are needed.
 -->
 <script lang="ts" module>
   import type { Snippet } from "svelte";
-  import type { Attachment } from "svelte/attachments";
+  import { createAttachmentKey, type Attachment } from "svelte/attachments";
 
   /** Spread these on the trigger element: they hand it to the tooltip, which adds its handlers and aria-describedby */
   export type TooltipTriggerProps = { [key: symbol]: Attachment<HTMLElement> };
@@ -37,80 +38,107 @@
     class?: string;
   };
 
-  /** A neighbour that opens within this many ms of the last one closing shows at once */
-  const SKIP = 300;
+  /** The side it lands on, and the edge UI SDK lines up (start and end swapped in RTL above and below) */
+  type Fit = { side: "top" | "bottom" | "left" | "right"; align: "start" | "center" | "end" };
+
   /** The pointer may cross the gap onto the label without it closing (so it can be read under a magnifier) */
   const GRACE = 120;
 
-  /** Only one label at a time on the page – and the skip-delay window that makes neighbours show at once */
-  const group: { current: { close: () => void } | null; warmUntil: number } = {
-    current: null,
-    warmUntil: 0,
-  };
-
   /* ---------- Helpers ---------- */
 
-  /** The top layer, so no overflow cuts it and no z-index fights it */
-  function showLayer(el: HTMLElement) {
-    if ("showPopover" in el && !el.matches(":popover-open")) el.showPopover();
-  }
-  function hideLayer(el: HTMLElement) {
-    if ("hidePopover" in el && el.isConnected && el.matches(":popover-open")) el.hidePopover();
-  }
-
   /**
-   * Puts the fixed label next to the trigger: on the preferred side, or the other one when that has more room (beside it
-   * with no room either way: above or under it); the edge it lines up with switches when it would stick out, and it is
-   * pushed inside the window as a last resort
+   * The side it lands on: the preferred one, or the other one when that has more room (beside it with no room either
+   * way: above or under it)
    */
-  function place(
+  function fitOf(
     el: HTMLElement,
     trigger: HTMLElement,
     side: "top" | "bottom" | "left" | "right",
     align: "start" | "center" | "end",
-    gap: number,
-  ) {
-    const pad = 8;
-    const r = trigger.getBoundingClientRect();
-    const vw = document.documentElement.clientWidth || window.innerWidth;
-    const vh = window.innerHeight;
-    const w = el.offsetWidth;
-    const h = el.offsetHeight;
+    gap: number
+  ): Fit {
+    const pad = 8
+    const r = trigger.getBoundingClientRect()
+    const vw = document.documentElement.clientWidth || window.innerWidth
+    const vh = window.innerHeight
+    const ow = el.offsetWidth
+    const oh = el.offsetHeight
     const room = {
       bottom: vh - r.bottom - gap - pad,
       top: r.top - gap - pad,
       right: vw - r.right - gap - pad,
       left: r.left - gap - pad,
-    };
-    const flip = { top: "bottom", bottom: "top", left: "right", right: "left" } as const;
-    let s: keyof typeof room = side;
-    if (room[s] < (s === "top" || s === "bottom" ? h : w) && room[flip[s]] > room[s]) s = flip[s];
-    if ((s === "left" || s === "right") && room[s] < w) s = room.top >= h || room.top >= room.bottom ? "top" : "bottom";
-    // start and end follow the reading direction above and below
-    const rtl = getComputedStyle(trigger).direction === "rtl";
-    const a =
-      (s === "top" || s === "bottom") && rtl && align !== "center" ? (align === "start" ? "end" : "start") : align;
-    let top: number;
-    let left: number;
-    if (s === "top" || s === "bottom") {
-      top = s === "bottom" ? r.bottom + gap : r.top - gap - h;
-      left = a === "start" ? r.left : a === "end" ? r.right - w : r.left + r.width / 2 - w / 2;
-      left = Math.min(Math.max(pad, left), vw - pad - w);
-    } else {
-      left = s === "right" ? r.right + gap : r.left - gap - w;
-      top = a === "start" ? r.top : a === "end" ? r.bottom - h : r.top + r.height / 2 - h / 2;
-      top = Math.min(Math.max(pad, top), Math.max(pad, vh - pad - h));
     }
-    el.style.top = `${Math.round(top)}px`;
-    el.style.left = `${Math.round(left)}px`;
-    el.dataset.side = s;
+    const flip = {
+      top: "bottom",
+      bottom: "top",
+      left: "right",
+      right: "left",
+    } as const
+    let s: keyof typeof room = side
+    if (
+      room[s] < (s === "top" || s === "bottom" ? oh : ow) &&
+      room[flip[s]] > room[s]
+    )
+      s = flip[s]
+    if ((s === "left" || s === "right") && room[s] < ow)
+      s = room.top >= oh || room.top >= room.bottom ? "top" : "bottom"
+    // start and end follow the reading direction above and below
+    const vertical = s === "top" || s === "bottom"
+    const rtl = getComputedStyle(trigger).direction === "rtl"
+    const a =
+      vertical && rtl && align !== "center"
+        ? align === "start"
+          ? "end"
+          : "start"
+        : align
+    return { side: s, align: a }
+  }
+
+  /**
+   * The trigger's box moved by less than a pixel, so the label placed against it lands on the whole pixel the old
+   * placing rounded to
+   */
+  function onPixels(
+    r: DOMRect,
+    el: HTMLElement,
+    side: "top" | "bottom" | "left" | "right",
+    align: "start" | "center" | "end",
+    gap: number
+  ) {
+    // Where UI SDK puts it for a size; the old placing measured the label in whole pixels, UI SDK in exact ones
+    const at = (w: number, h: number) => {
+      const along = (lo: number, size: number, own: number) =>
+        align === "start"
+          ? lo
+          : align === "end"
+            ? lo + size - own
+            : lo + size / 2 - own / 2
+      return side === "top" || side === "bottom"
+        ? [
+            along(r.x, r.width, w),
+            side === "bottom" ? r.bottom + gap : r.y - h - gap,
+          ]
+        : [
+            side === "right" ? r.right + gap : r.x - w - gap,
+            along(r.y, r.height, h),
+          ]
+    }
+    const css = getComputedStyle(el)
+    const [x, y] = at(parseFloat(css.width) || 0, parseFloat(css.height) || 0)
+    const [ox, oy] = at(el.offsetWidth, el.offsetHeight)
+    return new DOMRect(
+      r.x + Math.round(ox) - x,
+      r.y + Math.round(oy) - y,
+      r.width,
+      r.height
+    )
   }
 </script>
 
 <script lang="ts">
   import { untrack } from "svelte";
-  import { createAttachmentKey } from "svelte/attachments";
-  import { on } from "svelte/events";
+  import { Tooltip as Root, TooltipContent, TooltipTrigger } from "@ui-sdk/svelte/tooltip";
 
   let {
     content,
@@ -121,232 +149,129 @@
     offset = 6,
     delay = 500,
     disabled,
-    open = $bindable(),
+    open: openProp = $bindable(),
     onOpenChange,
     class: className,
   }: TooltipProps = $props();
 
-  const uid = $props.id();
-  const tipId = `${uid}-tip`;
-  const keysId = `${uid}-keys`;
   let trigger: HTMLElement | null = $state.raw(null);
-  let tip: HTMLSpanElement | null = $state(null);
-  let timer = 0;
-  // After a click or Escape it stays closed until the pointer leaves or the focus goes
-  let blocked = false;
+  let tip: HTMLElement | null = $state.raw(null);
+  // The child called preventDefault when the pointer came in: this time the pointer doesn't open it
+  let kept = false;
   let shown = $state(false);
-  let instant = $state(false);
-  let quiet = $state(false);
-  const empty = $derived(content == null || typeof content === "boolean" || content === "");
-  const isOpen = $derived(!disabled && !empty && (open ?? shown));
+  const empty = $derived(content == null || content === "");
+  const isOpen = $derived(!disabled && !empty && (openProp ?? shown));
+  // UI SDK's open, bound so it follows this one's and writes back its own changes
+  let rootOpen = $derived(isOpen);
 
-  const change = (v: boolean) => {
-    window.clearTimeout(timer);
+  function change(next: boolean, details: { reason: string; cancel: () => void }) {
+    if (next && details.reason === "trigger-hover" && kept) return details.cancel();
+    // A press elsewhere leaves it alone, as before: the focus or the pointer leaving closes it
+    if (!next && details.reason === "outside-press") return details.cancel();
     const was = isOpen;
-    if (open === undefined) shown = v;
-    else open = v;
-    if (v !== was) onOpenChange?.(v);
-  };
-  const me = { close: () => change(false) };
+    if (openProp === undefined) shown = next;
+    else openProp = next;
+    if (next !== was) onOpenChange?.(next);
+  }
 
-  const show = (now: boolean) => {
-    window.clearTimeout(timer);
-    const el = trigger;
-    if (disabled || empty || blocked || !el || el.getAttribute("aria-expanded") === "true") return;
-    // A neighbour is open, or one just closed: no wait and no fade
-    const warm = (group.current && group.current !== me) || Date.now() < group.warmUntil;
-    if (now || warm) {
-      instant = !!warm;
-      change(true);
-    } else {
-      timer = window.setTimeout(
-        () => {
-          instant = false;
-          change(true);
-        },
-        Math.max(0, delay),
-      );
-    }
+  // The side it lands on, chosen as before; UI SDK places it there
+  let fit: Fit = $state(untrack(() => ({ side, align })));
+  // Read on every check, so it follows the trigger as it moves. Shifted so the label lands on whole pixels, as before
+  const at = {
+    getBoundingClientRect: () => {
+      const r = trigger?.getBoundingClientRect() ?? new DOMRect();
+      return tip ? onPixels(r, tip, fit.side, fit.align, offset) : r;
+    },
   };
-  const hide = (later = false) => {
-    window.clearTimeout(timer);
-    if (later) timer = window.setTimeout(() => change(false), GRACE);
-    else change(false);
-  };
-
-  // One at a time: opening this one closes the other; closing opens the skip-delay window
   $effect(() => {
-    if (!isOpen) return;
-    return untrack(() => {
-      const self = me;
-      if (group.current && group.current !== self) group.current.close();
-      group.current = self;
+    const [on, el, at, s, a, gap] = [isOpen, tip, trigger, side, align, offset];
+    if (!on || !el || !at) return;
+    const update = () => {
+      const next = fitOf(el, at, s, a, gap);
+      if (next.side !== fit.side || next.align !== fit.align) fit = next;
+    };
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+    // and when its own size changes, such as once the font has loaded
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    ro?.observe(el);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+      ro?.disconnect();
+    };
+  });
+
+  const own = createAttachmentKey();
+  /**
+   * UI SDK's attachment as it is, and one that writes its attributes on the trigger: aria-describedby is added to the
+   * trigger's own, and the button type stays the trigger's own
+   */
+  function triggerProps(part: Record<string | symbol, unknown>, open: boolean): TooltipTriggerProps {
+    const out: TooltipTriggerProps = {};
+    for (const key of Object.getOwnPropertySymbols(part)) out[key] = part[key] as Attachment<HTMLElement>;
+    out[own] = (el) => {
+      trigger = el;
+      const tipId = part["aria-describedby"] as string | undefined;
       // When the label just repeats the trigger's own name, screen readers only get the shortcut from it
-      const el = trigger;
-      const name = (el?.getAttribute("aria-label") || el?.textContent || "").trim();
-      quiet = typeof content === "string" && content.trim() === name;
+      const name = (el.getAttribute("aria-label") || el.textContent || "").trim();
+      const quiet = typeof content === "string" && content.trim() === name;
+      const mine = open ? (quiet ? shortcut && tipId && `${tipId}-keys` : tipId) : null;
+      // What each attribute was before, so taking the tooltip off puts it back
+      const before: Record<string, string | null> = {};
+      const set = (k: string, v: string | null | undefined) => {
+        if (!(k in before)) before[k] = el.getAttribute(k);
+        if (v == null) el.removeAttribute(k);
+        else el.setAttribute(k, v);
+      };
+      for (const [k, v] of Object.entries(part))
+        if (k !== "type" && k !== "aria-describedby" && (typeof v === "string" || typeof v === "number"))
+          set(k, String(v));
+      set("aria-describedby", [el.getAttribute("aria-describedby"), mine].filter(Boolean).join(" ") || null);
+      const enter = (e: Event) => (kept = e.defaultPrevented);
+      el.addEventListener("pointerenter", enter);
       return () => {
-        if (group.current === self) {
-          group.current = null;
-          group.warmUntil = Date.now() + SKIP;
-        }
+        el.removeEventListener("pointerenter", enter);
+        for (const [k, v] of Object.entries(before)) if (v == null) el.removeAttribute(k);
+        else el.setAttribute(k, v);
+        if (trigger === el) trigger = null;
       };
-    });
-  });
-
-  $effect(() => () => window.clearTimeout(timer));
-
-  // Into the top layer next to the trigger before paint; it follows on scroll and resize
-  $effect(() => {
-    const el = tip;
-    const s = side;
-    const a = align;
-    const gap = offset;
-    if (!isOpen || !el) return;
-    return untrack(() => {
-      showLayer(el);
-      const update = () => {
-        if (trigger) place(el, trigger, s, a, gap);
-      };
-      update();
-      window.addEventListener("resize", update);
-      window.addEventListener("scroll", update, true);
-      const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-      ro?.observe(el);
-      return () => {
-        window.removeEventListener("resize", update);
-        window.removeEventListener("scroll", update, true);
-        ro?.disconnect();
-        hideLayer(el);
-      };
-    });
-  });
-
-  // Escape closes it first – caught early, so a dialog around it stays open
-  $effect(() => {
-    if (!isOpen) return;
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
-      e.preventDefault();
-      e.stopPropagation();
-      blocked = true;
-      change(false);
     };
-    window.addEventListener("keydown", key, true);
-    return () => window.removeEventListener("keydown", key, true);
-  });
-
-  // While it shows, the trigger points to it – added to any aria-describedby the trigger already has
-  const describedBy = $derived(isOpen ? (quiet ? (shortcut ? keysId : null) : tipId) : null);
-  $effect(() => {
-    const el = trigger;
-    const id = describedBy;
-    if (!el || !id) return;
-    untrack(() => {
-      const own = el.getAttribute("aria-describedby");
-      el.setAttribute("aria-describedby", own ? `${own} ${id}` : id);
-    });
-    return () => {
-      const rest = (el.getAttribute("aria-describedby") ?? "")
-        .split(/\s+/)
-        .filter((token) => token && token !== id)
-        .join(" ");
-      if (rest) el.setAttribute("aria-describedby", rest);
-      else el.removeAttribute("aria-describedby");
-    };
-  });
-
-  // The trigger's own handlers run first (`on` keeps Svelte's order); when one calls preventDefault, the tooltip
-  // leaves the event alone
-  const attach: Attachment<HTMLElement> = (el) => {
-    trigger = el;
-    const mine =
-      <E extends Event>(fn: (e: E) => void) =>
-      (e: E) => {
-        if (!e.defaultPrevented) fn(e);
-      };
-    const off = [
-      // Touch has no hover: a tap never opens it (the label must not live only in a tooltip)
-      on(
-        el,
-        "pointerenter",
-        mine((e: PointerEvent) => {
-          if (e.pointerType !== "touch") show(false);
-        }),
-      ),
-      on(
-        el,
-        "pointerleave",
-        mine((e: PointerEvent) => {
-          blocked = false;
-          if (e.pointerType !== "touch") hide(true);
-        }),
-      ),
-      on(
-        el,
-        "pointerdown",
-        mine(() => {
-          blocked = true;
-          hide();
-        }),
-      ),
-      on(
-        el,
-        "click",
-        mine(() => {
-          blocked = true;
-          hide();
-        }),
-      ),
-      // Keyboard focus shows it at once; a click's focus does not
-      on(
-        el,
-        "focus",
-        mine(() => {
-          let visible = true;
-          try {
-            visible = el.matches(":focus-visible");
-          } catch {
-            // No :focus-visible support: treat it as keyboard focus
-          }
-          if (visible) show(true);
-        }),
-      ),
-      on(
-        el,
-        "blur",
-        mine(() => {
-          blocked = false;
-          hide();
-        }),
-      ),
-    ];
-    return () => {
-      for (const remove of off) remove();
-      if (trigger === el) trigger = null;
-    };
-  };
-  const triggerProps: TooltipTriggerProps = { [createAttachmentKey()]: attach };
+    return out;
+  }
 </script>
 
-{@render children?.({ props: triggerProps })}
-{#if isOpen}
-  <span
-    bind:this={tip}
-    id={tipId}
-    role="tooltip"
-    class={["ui-tipc", className]}
-    popover="manual"
-    data-side={side}
-    data-instant={instant || undefined}
-    onpointerenter={() => window.clearTimeout(timer)}
-    onpointerleave={() => hide(true)}
-  >
-    <span class="ui-tipc__text" dir="auto">{#if typeof content === "function"}{@render content()}{:else}{content}{/if}</span>
-    {#if shortcut}
-      <kbd class="ui-tipc__keys" id={keysId}>{shortcut}</kbd>
-    {/if}
-  </span>
+{#if empty}
+  {@render children?.({ props: {} })}
+{:else}
+  <Root bind:open={rootOpen} {disabled} delay={Math.max(0, delay)} closeDelay={GRACE} type="description" onOpenChange={change}>
+    <TooltipTrigger>
+      {#snippet render({ props, state })}
+        {@render children?.({ props: triggerProps(props, state.open) })}
+      {/snippet}
+    </TooltipTrigger>
+    <TooltipContent anchor={at} side={fit.side} {align} sideOffset={offset}>
+      {#snippet render({ props, state })}
+        <!-- One element open and closed: UI SDK hides it again once its close has run -->
+        <span
+          {...props}
+          bind:this={tip}
+          class={state.open ? ["ui-tipc", className] : undefined}
+          data-instant={state.open ? state.instant || undefined : undefined}
+        >
+          {#if state.open}
+            <span class="ui-tipc__text" dir="auto"
+              >{#if typeof content === "function"}{@render content()}{:else}{content}{/if}</span
+            >
+            {#if shortcut}
+              <kbd class="ui-tipc__keys" id={`${props.id}-keys`}>{shortcut}</kbd>
+            {/if}
+          {/if}
+        </span>
+      {/snippet}
+    </TooltipContent>
+  </Root>
 {/if}
 
 <style>:global {
