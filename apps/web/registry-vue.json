@@ -409,6 +409,10 @@
       "type": "registry:ui",
       "title": "Popover",
       "description": "A small floating card attached to its trigger – a title and quiet line, any content, flips to stay on screen, closes on a press outside or Escape and hands the focus back.",
+      "dependencies": [
+        "@ui-sdk/vue@npm:@spindyzel/ui-sdk-vue@0.1.0-beta.5.stylebase.2",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2"
+      ],
       "files": [
         {
           "path": "registry/stylebase-vue/ui/popover/Popover.vue",

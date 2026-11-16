@@ -4,6 +4,7 @@
   you ask for and flips to the other side (or edge) when there is no room, so it is always fully reachable; it lives
   in the top layer, so no card's overflow cuts it. A press outside, Escape or tabbing away closes it, and the focus
   goes back to the trigger. It fades and scales in from the side it is attached to.
+  UI SDK's popover runs it: the placing, the dismissal and the focus.
   The styles live in the style block below, so no extra files are needed.
 -->
 <script lang="ts" module>
@@ -56,27 +57,11 @@
     return null;
   }
 
-  /** Back to the trigger – unless something inside moved the focus somewhere on purpose */
-  const refocus = (trigger: HTMLElement | null) =>
-    window.setTimeout(() => {
-      const at = document.activeElement;
-      if (trigger?.isConnected && (!at || at === document.body)) trigger.focus({ preventScroll: true });
-    });
-
-  /** The top layer, so no overflow cuts it and no z-index fights it */
-  function showLayer(el: HTMLElement) {
-    if ("showPopover" in el && !el.matches(":popover-open")) el.showPopover();
-  }
-  function hideLayer(el: HTMLElement) {
-    if ("hidePopover" in el && el.isConnected && el.matches(":popover-open")) el.hidePopover();
-  }
-
   /**
-   * Puts the fixed card next to a rectangle: on the preferred side, or the other one when that has more room; the edge
-   * it lines up with switches when it would stick out, and it is pushed inside the window as a last resort. Too tall
-   * for the room it gets: it scrolls.
+   * The side and edge it lands on: the preferred side, or the other one when that has more room; the edge it lines
+   * up with switches when it would stick out. Beside it with no room either way, under or over it instead.
    */
-  function place(
+  function fitOf(
     el: HTMLElement,
     r: DOMRect,
     side: "top" | "bottom" | "left" | "right",
@@ -86,7 +71,6 @@
     const pad = 8;
     const vw = document.documentElement.clientWidth || window.innerWidth;
     const vh = window.innerHeight;
-    el.style.maxHeight = "";
     const w = el.offsetWidth;
     const h = el.offsetHeight;
     const room = {
@@ -99,45 +83,57 @@
     let s: keyof typeof room = side;
     let a = align;
     if (room[s] < (s === "top" || s === "bottom" ? h : w) && room[flip[s]] > room[s]) s = flip[s];
-    // Beside it but no room either way (a phone): under it instead
     if ((s === "left" || s === "right") && room[s] < w) s = room.bottom >= room.top ? "bottom" : "top";
-    let top: number;
-    let left: number;
-    if (s === "top" || s === "bottom") {
-      const fit = Math.min(h, Math.max(120, room[s]));
-      top = s === "bottom" ? r.bottom + gap : r.top - gap - fit;
-      left = a === "start" ? r.left : a === "end" ? r.right - w : r.left + r.width / 2 - w / 2;
-      if (a === "start" && left + w > vw - pad && r.right - w >= pad) {
-        a = "end";
-        left = r.right - w;
-      } else if (a === "end" && left < pad && r.left + w <= vw - pad) {
-        a = "start";
-        left = r.left;
-      }
-      left = Math.min(Math.max(pad, left), vw - pad - w);
-      if (h > fit) el.style.maxHeight = `${fit}px`;
-    } else {
-      left = s === "right" ? r.right + gap : r.left - gap - w;
-      top = a === "start" ? r.top : a === "end" ? r.bottom - h : r.top + r.height / 2 - h / 2;
-      if (a === "start" && top + h > vh - pad && r.bottom - h >= pad) {
-        a = "end";
-        top = r.bottom - h;
-      } else if (a === "end" && top < pad && r.top + h <= vh - pad) {
-        a = "start";
-        top = r.top;
-      }
-      top = Math.min(Math.max(pad, top), Math.max(pad, vh - pad - h));
-      if (h > vh - 2 * pad) el.style.maxHeight = `${vh - 2 * pad}px`;
+    const [lo, hi, size, max] = s === "top" || s === "bottom" ? [r.left, r.right, w, vw] : [r.top, r.bottom, h, vh];
+    if (a === "start" && lo + size > max - pad && hi - size >= pad) a = "end";
+    else if (a === "end" && hi - size < pad && lo + size <= max - pad) a = "start";
+    return { side: s, align: a };
+  }
+
+  /**
+   * The anchor's box moved by less than a pixel, so the card placed against it lands on the whole pixel the old
+   * placing rounded to
+   */
+  function onPixels(
+    r: DOMRect,
+    el: HTMLElement,
+    side: "top" | "bottom" | "left" | "right",
+    align: "start" | "center" | "end",
+    gap: number
+  ) {
+    // Where UI SDK puts it for a size; the old placing measured the card in whole pixels, UI SDK in exact ones
+    const at = (w: number, h: number) => {
+      const along = (lo: number, size: number, own: number) =>
+        align === "start"
+          ? lo
+          : align === "end"
+            ? lo + size - own
+            : lo + size / 2 - own / 2
+      return side === "top" || side === "bottom"
+        ? [
+            along(r.x, r.width, w),
+            side === "bottom" ? r.bottom + gap : r.y - h - gap,
+          ]
+        : [
+            side === "right" ? r.right + gap : r.x - w - gap,
+            along(r.y, r.height, h),
+          ]
     }
-    el.style.top = `${Math.round(top)}px`;
-    el.style.left = `${Math.round(left)}px`;
-    el.dataset.side = s;
-    el.dataset.align = a;
+    const css = getComputedStyle(el)
+    const [x, y] = at(parseFloat(css.width) || 0, parseFloat(css.height) || 0)
+    const [ox, oy] = at(el.offsetWidth, el.offsetHeight)
+    return new DOMRect(
+      r.x + Math.round(ox) - x,
+      r.y + Math.round(oy) - y,
+      r.width,
+      r.height
+    )
   }
 </script>
 
 <script lang="ts">
   import { untrack } from "svelte";
+  import { Popover as Root, PopoverContent, PopoverDescription, PopoverTitle } from "@ui-sdk/svelte/popover";
 
   let {
     open = $bindable(false),
@@ -159,141 +155,134 @@
     ...rest
   }: PopoverProps = $props();
 
-  const uid = $props.id();
-  const titleId = `${uid}-title`;
-  const descId = `${uid}-desc`;
-  // Open from the start (a demo, a restored view) leaves the focus where it is – only an opening moves it
-  let wasClosed = untrack(() => !open);
-
   const close = () => {
     open = false;
     onClose?.();
   };
-  const anchorEl = () => anchor ?? ref?.parentElement ?? null;
-  const inside = (n: Node | null) => !!n && (!!ref?.contains(n) || !!anchorEl()?.contains(n));
 
-  // Into the top layer and next to the anchor, before paint; it follows on scroll and resize
+  // Open from the start (a demo, a restored view) leaves the focus where it is – only an opening moves it
+  let still = $state(untrack(() => open));
+  $effect.pre(() => {
+    if (!open) still = false;
+  });
+
+  const anchorEl = () => anchor ?? ref?.parentElement ?? null;
+  const inside = (n: unknown) => n instanceof Node && (!!ref?.contains(n) || !!anchorEl()?.contains(n));
+  // Read on every check, so it follows the anchor as it moves
+  // Shifted so the card lands on whole pixels, as before
+  const at = {
+    getBoundingClientRect: () => {
+      const r = anchorEl()?.getBoundingClientRect() ?? new DOMRect();
+      return ref ? onPixels(r, ref, fit.side, fit.align, offset) : r;
+    },
+  };
+
+  function onOpenChange(next: boolean, details: { reason: string; event?: Event; cancel: () => void }) {
+    if (next) return;
+    // The trigger sits in the anchor: a press on it is the trigger's to handle. The focus closes it only when it
+    // leaves the trigger or the card for somewhere else, not when it moves between them or comes from elsewhere
+    const { reason, event } = details;
+    if (reason === "outside-press" && inside(event?.target)) return details.cancel();
+    if (reason === "focus-out" && event instanceof FocusEvent) {
+      const [from, to] =
+        event.type === "focusout" ? [event.target, event.relatedTarget] : [event.relatedTarget, event.target];
+      if (!inside(from) || inside(to)) return details.cancel();
+    }
+    close();
+  }
+
+  const initialFocus = () => (ref ? (firstControl(ref) ?? ref) : null);
+  const finalFocus = () => triggerOf(anchorEl(), ref);
+
+  // The side and edge it lands on, chosen as before: an edge that would stick out switches to the other one, and
+  // beside it with no room either way (a phone) it goes under or over. UI SDK places it there and keeps it on screen
+  let fit = $state(untrack(() => ({ side, align })));
   $effect(() => {
-    const el = ref;
-    if (!open || !el) return;
-    const [s, a, gap] = [side, align, offset];
-    showLayer(el);
+    const [isOpen, el, s, a, gap] = [open, ref, side, align, offset];
+    if (!isOpen || !el) {
+      fit = { side: s, align: a };
+      return;
+    }
     const update = () => {
-      const at = untrack(anchorEl);
-      if (at) place(el, at.getBoundingClientRect(), s, a, gap);
+      const at = anchorEl();
+      if (!at) return;
+      const next = fitOf(el, at.getBoundingClientRect(), s, a, gap);
+      if (next.side !== fit.side || next.align !== fit.align) fit = next;
     };
     update();
     window.addEventListener("resize", update);
     window.addEventListener("scroll", update, true);
+    // and when its own size changes
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
     ro?.observe(el);
     return () => {
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update, true);
       ro?.disconnect();
-      hideLayer(el);
     };
   });
 
-  // The focus moves in; however it closes, if the focus was inside, the trigger gets it back
+  // Tabbing out of the trigger closes it too, not only out of the card
   $effect(() => {
-    const el = ref;
-    if (!open) wasClosed = true;
-    if (!open || !el) return;
-    return untrack(() => {
-      if (focusOnOpen && wasClosed && !el.contains(document.activeElement))
-        (firstControl(el) ?? el).focus({ preventScroll: true });
-      const trigger = triggerOf(anchorEl(), el);
-      let within = el.contains(document.activeElement);
-      const into = () => (within = true);
-      // No new target: a press on the empty page, or the focused button (or the whole card) going away. A card that is
-      // gone keeps "within", so closing it from a button inside still gives the trigger the focus back
-      const away = (e: FocusEvent) => {
-        const to = e.relatedTarget as Node | null;
-        if (to) within = el.contains(to);
-        else
-          queueMicrotask(() => {
-            if (el.isConnected) within = el.contains(document.activeElement);
-          });
-      };
-      el.addEventListener("focusin", into);
-      el.addEventListener("focusout", away);
-      return () => {
-        el.removeEventListener("focusin", into);
-        el.removeEventListener("focusout", away);
-        if (within) refocus(trigger);
-      };
-    });
-  });
-
-  $effect(() => {
-    if (!open || !ref) return;
-    const down = (e: PointerEvent) => {
-      if (!inside(e.target as Node)) close();
-    };
-    // Caught first (window, capture), so a page's own Escape – e.g. closing a detail view – doesn't fire as well
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
-      // A menu or another popover opened from inside this one closes first
-      const layer = (e.target as Element | null)?.closest?.("[popover]");
-      if (layer && layer !== ref && ref?.contains(layer)) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const back = inside(document.activeElement);
-      const trigger = triggerOf(anchorEl(), ref);
-      close();
-      if (back) trigger?.focus({ preventScroll: true });
-    };
-    // Tabbing out of the trigger and the popover closes it
+    if (!open) return;
     const out = (e: FocusEvent) => {
-      const to = e.relatedTarget as Node | null;
-      if (inside(e.target as Node) && to && !inside(to)) close();
+      const to = e.relatedTarget;
+      if (anchorEl()?.contains(e.target as Node) && !ref?.contains(e.target as Node) && to && !inside(to))
+        // Once the focus has landed, so closing doesn't send it back to the trigger
+        setTimeout(close);
     };
-    document.addEventListener("pointerdown", down, true);
-    window.addEventListener("keydown", key, true);
     document.addEventListener("focusout", out);
-    return () => {
-      document.removeEventListener("pointerdown", down, true);
-      window.removeEventListener("keydown", key, true);
-      document.removeEventListener("focusout", out);
-    };
+    return () => document.removeEventListener("focusout", out);
   });
 </script>
 
-{#if open}
-  <div
-    {...rest}
-    bind:this={ref}
-    class={["ui-popc", className]}
-    data-unstyled={unstyled || undefined}
-    {role}
-    aria-labelledby={shows(title) ? titleId : rest["aria-labelledby"]}
-    aria-describedby={shows(description) ? descId : rest["aria-describedby"]}
-    tabindex="-1"
-    popover="manual"
-    data-side={side}
-    data-align={align}
-    {style}
-    style:width={width == null ? undefined : typeof width === "number" ? `${width}px` : width}
-    style:max-width={width == null ? undefined : "calc(100vw - 16px)"}
+{#snippet text(value: string | Snippet)}
+  {#if typeof value === "function"}{@render value()}{:else}{value}{/if}
+{/snippet}
+
+<Root {open} {onOpenChange}>
+  <PopoverContent
+    anchor={at}
+    side={fit.side}
+    align={fit.align}
+    sideOffset={offset}
+    initialFocus={still || !focusOnOpen ? "none" : initialFocus}
+    {finalFocus}
   >
-    {#if shows(title) || shows(description)}
-      <div class="ui-popc__head">
-        {#if shows(title)}
-          <p class="ui-popc__title" id={titleId}>
-            {#if typeof title === "function"}{@render title()}{:else}{title}{/if}
-          </p>
+    {#snippet render({ props })}
+      <div
+        {...rest}
+        {...props}
+        bind:this={ref}
+        class={["ui-popc", className]}
+        data-unstyled={unstyled || undefined}
+        {role}
+        aria-labelledby={shows(title) ? (props["aria-labelledby"] as string | undefined) : rest["aria-labelledby"]}
+        aria-describedby={shows(description) ? (props["aria-describedby"] as string | undefined) : rest["aria-describedby"]}
+        tabindex="-1"
+        style={[props.style, style].filter(Boolean).join("; ")}
+        style:width={width == null ? undefined : typeof width === "number" ? `${width}px` : width}
+        style:max-width={width == null ? undefined : "calc(100vw - 16px)"}
+      >
+        {#if shows(title) || shows(description)}
+          <div class="ui-popc__head">
+            {#if shows(title)}
+              <PopoverTitle>
+                {#snippet render({ props: t })}
+                  <p {...t} class="ui-popc__title">{@render text(title!)}</p>
+                {/snippet}
+              </PopoverTitle>
+            {/if}
+            {#if shows(description)}
+              <PopoverDescription class="ui-popc__desc">{@render text(description!)}</PopoverDescription>
+            {/if}
+          </div>
         {/if}
-        {#if shows(description)}
-          <p class="ui-popc__desc" id={descId}>
-            {#if typeof description === "function"}{@render description()}{:else}{description}{/if}
-          </p>
-        {/if}
+        {@render children?.()}
       </div>
-    {/if}
-    {@render children?.()}
-  </div>
-{/if}
+    {/snippet}
+  </PopoverContent>
+</Root>
 
 <style>:global {
 /* Colors and motion as variables – override them on .ui-popc (see Theming in the docs) */
@@ -311,7 +300,8 @@
   z-index: 1000;
   display: block;
   box-sizing: border-box;
-  max-height: calc(100vh - 16px);
+  /* Never taller than the room on the side it opens on – it scrolls instead */
+  max-height: min(calc(100vh - 16px), var(--available-height, 100vh));
   margin: 0;
   border: 0;
   transform-origin: top left;
