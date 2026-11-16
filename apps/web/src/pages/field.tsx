@@ -647,7 +647,6 @@ export default function FieldPage() {
         <DocList
           items={[
             "Field has no animation. The error shows and hides at once.",
-            "FieldError sets data-starting-style and data-ending-style, so you can add a fade with your own classes.",
           ]}
         />
       </DocSection>
