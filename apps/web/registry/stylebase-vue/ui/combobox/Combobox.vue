@@ -1,60 +1,79 @@
 <script setup lang="ts">
 /*
- * Combobox – a searchable select, single or multiple with chips, on reka-ui.
+ * Combobox – a searchable select, single or multiple with chips, on @ui-sdk/vue.
+ * UI SDK owns the behaviour (filtering, highlight, keyboard, popup, ARIA, form value); these parts keep
+ * Stylebase's names and props, add its styles, and behave as the React version does: opening highlights the
+ * chosen item, and Escape on a closed list clears the value.
  * Give it items and render them in ComboboxList's slot; typing filters them by their text.
  * Bind the choice with v-model (an array with multiple), or leave it unbound and set default-value.
  */
-import { ComboboxRoot, useForwardPropsEmits, type ComboboxRootEmits, type ComboboxRootProps } from "reka-ui"
-import { computed, provide, toRef } from "vue"
+import { Combobox, createComboboxController } from "@ui-sdk/vue/combobox"
+import { computed, inject, provide, ref } from "vue"
 
-import { ITEMS, NAVIGATION } from "./context"
+import { COMBOBOX, FIELD, labelOf, toData } from "./context"
 
 const props = withDefaults(
-  defineProps<
-    ComboboxRootProps & {
-      /** The list ComboboxList renders: strings, or objects with a label (and a value for the key) */
-      items?: readonly unknown[]
-      /** Highlights the first match, so Enter picks it */
-      autoHighlight?: boolean
-    }
-  >(),
-  { items: undefined, autoHighlight: false, openOnClick: true, resetModelValueOnClear: true }
+  defineProps<{
+    /** The list ComboboxList renders: strings, or objects with a label (and a value for the key) */
+    items?: readonly unknown[]
+    defaultValue?: unknown
+    multiple?: boolean
+    /** Highlights the first match, so Enter picks it */
+    autoHighlight?: boolean
+    disabled?: boolean
+    name?: string
+    required?: boolean
+    /** How object items are compared, e.g. by="value" */
+    by?: string | ((a: unknown, b: unknown) => boolean)
+    /** Turns filtering off, for example when the server filters */
+    ignoreFilter?: boolean
+  }>(),
+  { items: undefined, defaultValue: undefined, by: undefined, name: undefined }
 )
-const emits = defineEmits<ComboboxRootEmits>()
+const model = defineModel<unknown>()
+const open = defineModel<boolean>("open")
+const query = defineModel<string>("searchTerm")
 
-provide(ITEMS, toRef(props, "items"))
+// Inside a Stylebase Field, the combobox takes the field's name and disabled state
+const field = inject(FIELD, null)
 
-// Like Base UI, nothing is highlighted until the arrow keys or the pointer pick an item (or the chosen one on open)
-let user = false
-let timer = 0
-function mark() {
-  user = true
-  window.clearTimeout(timer)
-  timer = window.setTimeout(() => (user = false))
-}
-provide(NAVIGATION, {
-  mark,
-  take() {
-    const was = user
-    user = false
-    return was
-  },
-  auto: () => props.autoHighlight,
+const display = ref<((item: unknown) => string) | undefined>()
+const label = (item: unknown) => (display.value ?? labelOf)(item)
+const data = computed(() => props.items && toData(props.items, label))
+const equal = computed(() => {
+  const by = props.by
+  if (typeof by !== "string") return by
+  return (a: unknown, b: unknown) => (a as Record<string, unknown>)?.[by] === (b as Record<string, unknown>)?.[by]
 })
-const NAV_KEYS = ["ArrowDown", "ArrowUp", "Home", "End", "PageUp", "PageDown"]
-function onKeydown(event: KeyboardEvent) {
-  if (NAV_KEYS.includes(event.key)) mark()
-}
+const controller = createComboboxController()
+provide(COMBOBOX, { label, display, group: ref<HTMLElement | null>(null), controller })
 
-const forwarded = useForwardPropsEmits(props, emits)
-const rootProps = computed(() => {
-  const { items: _items, autoHighlight: _auto, ...rest } = forwarded.value as Record<string, unknown>
-  return rest
-})
+// As the reka-ui version did, picking an item closes the list with multiple too
+function onValue(next: unknown) {
+  model.value = next
+  if (props.multiple) controller.close()
+}
 </script>
 
 <template>
-  <ComboboxRoot v-bind="rootProps" data-slot="combobox" @keydown.capture="onKeydown">
+  <Combobox
+    v-model:open="open"
+    v-model:query="query"
+    :value="model as never"
+    :default-value="defaultValue as never"
+    :multiple="multiple as never"
+    :items="data"
+    :filter="ignoreFilter ? false : undefined"
+    :auto-highlight="autoHighlight"
+    :disabled="disabled || field?.state.value.disabled"
+    :name="name ?? (field?.control.base({}).name as string | undefined)"
+    :required="required"
+    :item-to-label="label"
+    :is-item-equal-to-value="equal"
+    :controller="controller as never"
+    highlight-selected
+    @update:value="onValue"
+  >
     <slot />
-  </ComboboxRoot>
+  </Combobox>
 </template>

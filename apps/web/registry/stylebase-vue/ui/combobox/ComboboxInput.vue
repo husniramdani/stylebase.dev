@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { ChevronDownIcon, XIcon } from "@lucide/vue"
+import { ComboboxClear, ComboboxInput, ComboboxTrigger } from "@ui-sdk/vue/combobox"
 import { cn } from "cn"
-import { ComboboxAnchor, ComboboxCancel, ComboboxInput, ComboboxTrigger, injectComboboxRootContext } from "reka-ui"
-import { computed, useAttrs } from "vue"
+import { computed, inject, useAttrs, watchEffect } from "vue"
 
-import { clearOnEscape, labelOf } from "./context"
+import { clearOnEscape, COMBOBOX, FIELD } from "./context"
 import { iconButton } from "./styles"
 
 // The field of a single combobox: the input, an optional × and the ▾ that opens the list.
@@ -22,24 +22,23 @@ const props = withDefaults(
     /** The text the input shows for the chosen item (default: its label, or the item itself) */
     displayValue?: (value: unknown) => string
   }>(),
-  { showTrigger: true, showClear: false, displayValue: labelOf }
+  { showTrigger: true, showClear: false, displayValue: undefined }
 )
 
 const attrs = useAttrs()
-const root = injectComboboxRootContext()
-// The × shows while something is chosen
-const hasValue = computed(() => {
-  const value = root.modelValue.value
-  return Array.isArray(value) ? value.length > 0 : value != null
-})
+const root = inject(COMBOBOX)!
+const field = inject(FIELD, null)
+watchEffect(() => (root.display.value = props.displayValue))
 const inputAttrs = computed(() => {
   const { class: _class, ...rest } = attrs
-  return rest
+  return { id: field?.controlId.value, "aria-labelledby": field?.labelId.value, ...rest }
 })
 </script>
 
 <template>
-  <ComboboxAnchor
+  <div
+    :ref="(el) => (root.group.value = el as HTMLElement | null)"
+    role="group"
     data-slot="combobox-input-group"
     :class="
       cn(
@@ -49,33 +48,19 @@ const inputAttrs = computed(() => {
     "
   >
     <ComboboxInput
-      data-slot="combobox-input"
-      aria-haspopup="listbox"
-      autocapitalize="none"
-      autocorrect="off"
-      spellcheck="false"
       :disabled="disabled"
-      :display-value="props.displayValue"
       class="h-full min-w-0 flex-1 bg-transparent pl-2.5 text-[13px] text-ink outline-none placeholder:text-placeholder disabled:cursor-not-allowed pointer-coarse:text-base"
       v-bind="inputAttrs"
-      @keydown="clearOnEscape($event, root)"
+      @keydown="clearOnEscape($event, root.controller)"
     />
-    <ComboboxCancel
-      v-if="showClear && hasValue"
-      data-slot="combobox-clear"
-      aria-label="Clear"
-      :disabled="disabled"
-      :class="iconButton"
-    >
+    <ComboboxClear v-if="showClear" aria-label="Clear" :class="iconButton">
       <XIcon />
-    </ComboboxCancel>
+    </ComboboxClear>
     <ComboboxTrigger
       v-if="showTrigger"
-      data-slot="combobox-trigger"
-      :disabled="disabled"
-      :class="cn(iconButton, '[&_svg]:transition-transform data-[state=open]:[&_svg]:rotate-180')"
+      :class="cn(iconButton, '[&_svg]:transition-transform data-open:[&_svg]:rotate-180')"
     >
       <ChevronDownIcon />
     </ComboboxTrigger>
-  </ComboboxAnchor>
+  </div>
 </template>

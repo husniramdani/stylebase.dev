@@ -43,7 +43,7 @@ const singles = [
       <Combobox :items="frameworks" multiple :default-value="['Vite', 'Astro']">
         <ComboboxChips class="w-72">
           <ComboboxValue v-slot="{ value }">
-            <ComboboxChip v-for="v in value as string[]" :key="v">{{ v }}</ComboboxChip>
+            <ComboboxChip v-for="v in value as string[]" :key="v" :value="v">{{ v }}</ComboboxChip>
           </ComboboxValue>
           <ComboboxChipsInput placeholder="Add framework" aria-label="Frameworks" />
         </ComboboxChips>

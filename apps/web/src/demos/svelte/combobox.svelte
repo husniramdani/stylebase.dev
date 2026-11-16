@@ -46,7 +46,7 @@
             <ComboboxValue>
               {#snippet children(values: string[])}
                 {#each values as value (value)}
-                  <ComboboxChip>{value}</ComboboxChip>
+                  <ComboboxChip {value}>{value}</ComboboxChip>
                 {/each}
               {/snippet}
             </ComboboxValue>

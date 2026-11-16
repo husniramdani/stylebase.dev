@@ -13,70 +13,28 @@
 
 <script lang="ts">
   import { cn } from "cn";
-  import { hiddenAbsolute, inChips, useCombobox } from "./combobox.svelte";
+  import { ComboboxInput } from "@ui-sdk/svelte/combobox";
+  import { useCombobox } from "./combobox.svelte";
 
-  let {
-    class: className,
-    disabled: disabledProp = false,
-    ref = $bindable(null),
-    onmousedown,
-    oninput,
-    onkeydown,
-    onblur,
-    ...rest
-  }: ComboboxChipsInputProps = $props();
+  let { class: className, ref = $bindable(null), id, onkeydown, ...rest }: ComboboxChipsInputProps = $props();
 
   const root = useCombobox();
-  const chips = inChips();
-  const disabled = $derived(root.disabled || !!disabledProp);
-
-  $effect(() => {
-    root.inputEl = ref;
-    return () => {
-      if (root.inputEl === ref) root.inputEl = null;
-    };
-  });
-  let dismiss = $state<HTMLElement | null>(null);
-  $effect(() => {
-    root.startDismissEl = dismiss;
-  });
 </script>
 
-{#if root.open}
-  <!-- svelte-ignore a11y_interactive_supports_focus, a11y_click_events_have_key_events -->
-<span
-    bind:this={dismiss}
-    role="button"
-    aria-label="Dismiss"
-    style={hiddenAbsolute}
-    onclick={(event) => root.setOpen(false, { reason: "close-press", event })}
-  ></span>
-{/if}
-<input
-  bind:this={ref}
-  {...root.inputAttrs(disabled)}
-  data-slot="combobox-chip-input"
+<ComboboxInput
+  id={id ?? root.id}
+  aria-labelledby={root.labelId}
   class={cn(
     "h-6 min-w-16 flex-1 bg-transparent px-1.5 text-[13px] outline-none placeholder:text-placeholder pointer-coarse:text-base",
     className
   )}
   {...rest}
-  value={root.inputValue}
-  defaultValue={root.inputValue}
-  onmousedown={(event) => {
-    onmousedown?.(event);
-    root.inputMouseDown(event, disabled);
-  }}
-  oninput={(event) => {
-    oninput?.(event);
-    root.onInput(event, disabled);
-  }}
-  onkeydown={(event) => {
+  onkeydown={(event: KeyboardEvent & { currentTarget: HTMLInputElement }) => {
     onkeydown?.(event);
-    root.onKeyDown(event, disabled, chips);
+    root.clearOnEscape(event);
   }}
-  onblur={(event) => {
-    onblur?.(event);
-    root.onBlur(event);
-  }}
-/>
+>
+  {#snippet render({ props })}
+    <input {...props} data-slot="combobox-chip-input" bind:this={ref} />
+  {/snippet}
+</ComboboxInput>

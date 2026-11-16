@@ -268,9 +268,10 @@
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
-      "description": "Label, description and error around any control; wires up ids and validation through Base UI Field.",
+      "description": "Label, description and error around any control; wires up ids and validation through UI SDK Field.",
       "dependencies": [
-        "@base-ui/react",
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.5.stylebase.2",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2",
         "cn"
       ],
       "files": [
@@ -286,7 +287,8 @@
       "title": "Input",
       "description": "Text field: card surface with a hairline edge that firms up on hover and focus. 28/32/36px.",
       "dependencies": [
-        "@base-ui/react",
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.5.stylebase.2",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2",
         "cn",
         "class-variance-authority"
       ],
@@ -975,7 +977,8 @@
       "title": "Combobox",
       "description": "Searchable select, single or multiple with chips.",
       "dependencies": [
-        "@base-ui/react",
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.5.stylebase.2",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2",
         "cn",
         "lucide-react"
       ],

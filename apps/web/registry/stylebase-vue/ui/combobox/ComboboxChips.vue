@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { ComboboxChips } from "@ui-sdk/vue/combobox"
 import { cn } from "cn"
-import { ComboboxAnchor } from "reka-ui"
 import { useAttrs } from "vue"
 
 import { chips } from "./styles"
@@ -10,22 +10,10 @@ import { chips } from "./styles"
 defineOptions({ inheritAttrs: false })
 
 const attrs = useAttrs()
-
-// A click on the empty space puts the caret in the input
-function onPointerdown(event: PointerEvent) {
-  if (event.target !== event.currentTarget) return
-  event.preventDefault()
-  ;(event.currentTarget as HTMLElement).querySelector("input")?.focus()
-}
 </script>
 
 <template>
-  <ComboboxAnchor
-    v-bind="attrs"
-    data-slot="combobox-chips"
-    :class="cn(chips, attrs.class as string)"
-    @pointerdown="onPointerdown"
-  >
+  <ComboboxChips v-bind="attrs" :class="cn(chips, attrs.class as string)">
     <slot />
-  </ComboboxAnchor>
+  </ComboboxChips>
 </template>

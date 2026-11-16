@@ -80,7 +80,9 @@ function MultipleCombobox() {
         <ComboboxValue>
           {(values: string[]) =>
             values.map((value) => (
-              <ComboboxChip key={value}>{value}</ComboboxChip>
+              <ComboboxChip key={value} value={value}>
+                {value}
+              </ComboboxChip>
             ))
           }
         </ComboboxValue>
@@ -179,7 +181,7 @@ const multipleCode = `const anchor = useComboboxAnchor()
   <ComboboxChips ref={anchor} className="max-w-sm">
     <ComboboxValue>
       {(values: string[]) =>
-        values.map((value) => <ComboboxChip key={value}>{value}</ComboboxChip>)
+        values.map((value) => <ComboboxChip key={value} value={value}>{value}</ComboboxChip>)
       }
     </ComboboxValue>
     <ComboboxChipsInput placeholder="Add framework" />
@@ -309,7 +311,7 @@ const svelteMultipleCode = `<script lang="ts">
     <ComboboxValue>
       {#snippet children(values: string[])}
         {#each values as value (value)}
-          <ComboboxChip>{value}</ComboboxChip>
+          <ComboboxChip {value}>{value}</ComboboxChip>
         {/each}
       {/snippet}
     </ComboboxValue>
@@ -431,7 +433,7 @@ const framework = ref<string | null>(null)
 const vueMultipleCode = `<Combobox :items="frameworks" multiple :default-value="['Vite']">
   <ComboboxChips class="max-w-sm">
     <ComboboxValue v-slot="{ value }">
-      <ComboboxChip v-for="v in value" :key="v">{{ v }}</ComboboxChip>
+      <ComboboxChip v-for="v in value" :key="v" :value="v">{{ v }}</ComboboxChip>
     </ComboboxValue>
     <ComboboxChipsInput placeholder="Add framework" />
   </ComboboxChips>
@@ -634,7 +636,7 @@ const docs: Record<WebFramework, Doc> = {
   vue: {
     cli: "shadcn-vue",
     installNote:
-      "The Vue version is built on reka-ui, the headless library shadcn-vue uses.",
+      "The Vue version is built on @ui-sdk/vue, the same headless core as the React and Svelte versions.",
     preview: vuePreviewCode,
     usage: vueUsageCode,
     multiple: vueMultipleCode,
@@ -692,7 +694,7 @@ const docs: Record<WebFramework, Doc> = {
       "Renders the current value. With multiple, v-for over the array to make chips. Without a slot, it shows the label.",
     ],
     chipText:
-      'Shows the × button that removes the chip. When the chip\'s slot is text, the button is labeled "Remove" plus that text; otherwise just "Remove". Put one chip per value, in the value\'s order.',
+      'Shows the × button that removes the chip, labeled "Remove" plus the value\'s label. Give each chip its value with :value.',
   },
   svelte: {
     cli: "shadcn-svelte",
@@ -822,7 +824,7 @@ export default function ComboboxPage() {
         <Install
           item="combobox"
           source={source}
-          dependencies={["@base-ui/react", "cn", "lucide-react"]}
+          dependencies={["@ui-sdk/react", "@ui-sdk/core", "cn", "lucide-react"]}
         />
       </DocSection>
 

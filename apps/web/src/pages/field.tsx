@@ -529,7 +529,7 @@ export default function FieldPage() {
         <Install
           item="field"
           source={source}
-          dependencies={["@base-ui/react", "cn"]}
+          dependencies={["@ui-sdk/react", "@ui-sdk/core", "cn"]}
         />
       </DocSection>
 
@@ -575,7 +575,7 @@ export default function FieldPage() {
               ['"onSubmit"', '"onBlur"', '"onChange"'],
               '"onSubmit"',
               doc.validationMode ??
-                "When the check runs. With onSubmit, it runs when a Base UI Form is submitted, and again on each change after that.",
+                "When the message shows. With onSubmit, it shows once a submit finds the field invalid, and updates on each change after that.",
             ],
             [
               "validationDebounceTime",

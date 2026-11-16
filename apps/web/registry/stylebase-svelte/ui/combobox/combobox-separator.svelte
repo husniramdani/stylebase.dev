@@ -4,24 +4,14 @@
 <script lang="ts" module>
   import type { HTMLAttributes } from "svelte/elements";
 
-  export type ComboboxSeparatorProps = HTMLAttributes<HTMLDivElement> & {
-    /** The separator element */
-    ref?: HTMLElement | null;
-  };
+  export type ComboboxSeparatorProps = Omit<HTMLAttributes<HTMLDivElement>, "children">;
 </script>
 
 <script lang="ts">
   import { cn } from "cn";
+  import { ComboboxSeparator } from "@ui-sdk/svelte/combobox";
 
-  let { class: className, ref = $bindable(null), ...rest }: ComboboxSeparatorProps = $props();
+  let { class: className, ...rest }: ComboboxSeparatorProps = $props();
 </script>
 
-<div
-  bind:this={ref}
-  role="separator"
-  aria-orientation="horizontal"
-  data-orientation="horizontal"
-  data-slot="combobox-separator"
-  class={cn("-mx-1 my-1 h-px bg-border", className)}
-  {...rest}
-></div>
+<ComboboxSeparator class={cn("-mx-1 my-1 h-px bg-border", className)} {...rest} />

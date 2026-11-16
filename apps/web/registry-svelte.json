@@ -1036,7 +1036,8 @@
       "title": "Combobox",
       "description": "Searchable select, single or multiple with chips.",
       "dependencies": [
-        "bits-ui",
+        "@ui-sdk/svelte@npm:@spindyzel/ui-sdk-svelte@0.1.0-beta.5.stylebase.2",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2",
         "@lucide/svelte",
         "cn"
       ],

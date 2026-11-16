@@ -1,6 +1,6 @@
 <!--
-  ComboboxCollection – runs its snippet for each matching item: inside a ComboboxGroup with items, that group's
-  items; otherwise the Combobox's filtered items. Renders no element of its own.
+  ComboboxCollection – inside a ComboboxGroup, runs its snippet for each of the group's matching items. Renders no
+  element of its own.
 -->
 <script lang="ts" module>
   import type { Snippet } from "svelte";
@@ -12,13 +12,12 @@
 </script>
 
 <script lang="ts">
-  import { useCombobox, useGroup } from "./combobox.svelte";
+  import { useGroup } from "./combobox.svelte";
 
   let { children }: ComboboxCollectionProps = $props();
 
-  const root = useCombobox();
   const group = useGroup();
-  const items = $derived(group?.items() ?? root.filteredItems);
+  const items = $derived(group?.() ?? []);
 </script>
 
 {#each items as item, index (item)}

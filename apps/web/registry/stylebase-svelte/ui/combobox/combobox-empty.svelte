@@ -1,35 +1,24 @@
 <!--
-  ComboboxEmpty – the text shown when nothing matches. A polite live region, so the message is read out.
+  ComboboxEmpty – the text shown when nothing matches. Its message is announced when it appears.
 -->
 <script lang="ts" module>
   import type { HTMLAttributes } from "svelte/elements";
 
-  export type ComboboxEmptyProps = HTMLAttributes<HTMLDivElement> & {
-    /** The live region element */
-    ref?: HTMLElement | null;
+  export type ComboboxEmptyProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+    children?: import("svelte").Snippet;
   };
 </script>
 
 <script lang="ts">
   import { cn } from "cn";
-  import { useCombobox } from "./combobox.svelte";
+  import { ComboboxEmpty } from "@ui-sdk/svelte/combobox";
 
-  let { class: className, ref = $bindable(null), children, ...rest }: ComboboxEmptyProps = $props();
-
-  const root = useCombobox();
+  let { class: className, children, ...rest }: ComboboxEmptyProps = $props();
 </script>
 
-<div
-  bind:this={ref}
-  role="status"
-  aria-live="polite"
-  aria-atomic="true"
-  data-slot="combobox-empty"
-  class={cn(
-    "hidden w-full justify-center py-2.5 text-center text-[13px] text-muted group-data-empty/combobox-content:flex",
-    className
-  )}
+<ComboboxEmpty
+  class={cn("hidden w-full justify-center py-2.5 text-center text-[13px] text-muted data-empty:flex", className)}
   {...rest}
 >
-  {#if root.listEmpty}{@render children?.()}{/if}
-</div>
+  {@render children?.()}
+</ComboboxEmpty>

@@ -16,46 +16,34 @@
 
 <script lang="ts">
   import { cn } from "cn";
-  import { useCombobox } from "./combobox.svelte";
+  import { ComboboxList, type ComboboxContentState } from "@ui-sdk/svelte/combobox";
+  import type { DataGroup } from "./combobox.svelte";
 
-  let { class: className, children, ref = $bindable(null), onkeydown, ...rest }: ComboboxListProps = $props();
+  let { class: className, children, ref = $bindable(null), ...rest }: ComboboxListProps = $props();
 
-  const root = useCombobox();
-  const id = $props.id();
-  $effect(() => {
-    root.listId = id;
-    return () => {
-      if (root.listId === id) root.listId = undefined;
-    };
-  });
+  // A data entry back to what was passed in: the item, or the group with only its matching items
+  const source = (entry: ComboboxContentState["items"][number]) =>
+    typeof entry === "object" && "type" in entry && entry.type === "group"
+      ? { ...(entry as DataGroup).source, items: (entry as DataGroup).items.map((item) => item.value) }
+      : typeof entry === "object" && "value" in entry
+        ? entry.value
+        : entry;
 </script>
 
-<div
-  bind:this={ref}
-  role="listbox"
-  tabindex={-1}
-  {id}
-  aria-multiselectable={root.multiple ? "true" : undefined}
-  data-slot="combobox-list"
-  data-empty={root.listEmpty ? "" : undefined}
+<ComboboxList
   class={cn(
-    "max-h-[min(18rem,var(--available-height))] scroll-py-1 overflow-y-auto overscroll-contain p-1 data-empty:p-0",
+    "max-h-[min(18rem,var(--list-height))] scroll-py-1 overflow-y-auto overscroll-contain p-1 empty:p-0",
     className
   )}
   {...rest}
-  onkeydown={(event) => {
-    onkeydown?.(event);
-    if (root.disabled || event.key !== "Enter" || root.activeIndex == null) return;
-    event.preventDefault();
-    event.stopPropagation();
-    root.options[root.activeIndex]?.el.click();
-  }}
 >
-  {#if root.hasItems}
-    {#each root.filteredItems as item, index (item)}
-      {@render children?.(item as never, index)}
-    {/each}
-  {:else}
-    {@render children?.(undefined as never, 0)}
-  {/if}
-</div>
+  {#snippet render({ props, state })}
+    <div {...props} bind:this={ref}>
+      {#if state.items}
+        {#each state.items as entry, index (entry)}{@render children?.(source(entry) as never, index)}{/each}
+      {:else}
+        {@render children?.(undefined as never, 0)}
+      {/if}
+    </div>
+  {/snippet}
+</ComboboxList>

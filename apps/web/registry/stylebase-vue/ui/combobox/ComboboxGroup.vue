@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { ComboboxGroup } from "reka-ui"
+import { ComboboxGroup } from "@ui-sdk/vue/combobox"
 </script>
 
 <template>
-  <ComboboxGroup data-slot="combobox-group">
+  <ComboboxGroup>
     <slot />
   </ComboboxGroup>
 </template>

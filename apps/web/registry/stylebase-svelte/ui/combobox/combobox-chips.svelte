@@ -1,43 +1,33 @@
 <!--
   ComboboxChips – the box that holds the chips and ComboboxChipsInput, in place of ComboboxInput when multiple.
-  Pass its ref (bind:ref={anchor.current}, from useComboboxAnchor) to ComboboxContent as the anchor, so the list
-  opens under the whole box. A toolbar while it holds chips, so screen readers stay in focus mode on arrow keys.
+  The list opens under the whole box. bind:ref and useComboboxAnchor still work for an anchor of your own.
 -->
 <script lang="ts" module>
   import type { HTMLAttributes } from "svelte/elements";
 
-  export type ComboboxChipsProps = HTMLAttributes<HTMLDivElement> & {
+  export type ComboboxChipsProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
     /** The box element, to anchor the list to */
     ref?: HTMLElement | null;
+    children?: import("svelte").Snippet;
   };
 </script>
 
 <script lang="ts">
   import { cn } from "cn";
-  import { setInChips, useCombobox } from "./combobox.svelte";
+  import { ComboboxChips } from "@ui-sdk/svelte/combobox";
 
-  let { class: className, ref = $bindable(null), children, onmousedown, ...rest }: ComboboxChipsProps = $props();
-
-  const root = useCombobox();
-  setInChips();
-  $effect(() => {
-    root.chipsEl = ref;
-  });
+  let { class: className, ref = $bindable(null), children, ...rest }: ComboboxChipsProps = $props();
 </script>
 
-<div
-  bind:this={ref}
-  role={root.values.length > 0 ? "toolbar" : undefined}
-  data-slot="combobox-chips"
+<ComboboxChips
   class={cn(
     "flex min-h-8 w-full flex-wrap items-center gap-1 rounded-lg bg-surface px-1 py-[3px] text-[13px] shadow-card transition-shadow focus-within:shadow-card-focus hover:shadow-card-hover has-aria-invalid:shadow-[0_0_0_1px_color-mix(in_srgb,var(--sui-danger)_55%,transparent)]",
     className
   )}
   {...rest}
-  onmousedown={(event) => {
-    onmousedown?.(event);
-    root.pressBox(event);
-  }}
 >
+  {#snippet render({ props, children: inside, state })}
+    <div {...props} bind:this={ref}>{@render inside?.(state)}</div>
+  {/snippet}
   {@render children?.()}
-</div>
+</ComboboxChips>

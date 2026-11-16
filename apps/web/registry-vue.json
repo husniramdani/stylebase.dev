@@ -254,7 +254,12 @@
       "type": "registry:ui",
       "title": "Combobox",
       "description": "Searchable select, single or multiple with chips.",
-      "dependencies": ["reka-ui", "cn", "@lucide/vue"],
+      "dependencies": [
+        "@ui-sdk/vue@npm:@spindyzel/ui-sdk-vue@0.1.0-beta.5.stylebase.2",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2",
+        "cn",
+        "@lucide/vue"
+      ],
       "files": [
         {
           "path": "registry/stylebase-vue/ui/combobox/Combobox.vue",

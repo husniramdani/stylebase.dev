@@ -1,37 +1,31 @@
 <script setup lang="ts">
+import { ComboboxContent } from "@ui-sdk/vue/combobox"
 import { cn } from "cn"
-import { ComboboxContent, ComboboxPortal, injectListboxRootContext } from "reka-ui"
-import { computed, inject, useAttrs, watch } from "vue"
+import { computed, inject, useAttrs } from "vue"
 
-import { NAVIGATION } from "./context"
+import { COMBOBOX } from "./context"
 import { content } from "./styles"
 
-// The popup with the list, as wide as the field or the chips it opens from
+// The popup with the list, opened in the top layer and as wide as the field or the chips it opens from
 
 defineOptions({ inheritAttrs: false })
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     side?: "top" | "right" | "bottom" | "left"
     sideOffset?: number
     align?: "start" | "center" | "end"
     alignOffset?: number
+    /** What the list lines up with, instead of the input's box or the chips */
+    anchor?: HTMLElement | null
   }>(),
-  { side: "bottom", sideOffset: 6, align: "start", alignOffset: 0 }
+  { side: "bottom", sideOffset: 6, align: "start", alignOffset: 0, anchor: undefined }
 )
 
 const attrs = useAttrs()
-const listbox = injectListboxRootContext()
-const navigation = inject(NAVIGATION, null)
-
-// reka-ui highlights the first item on open and while typing; Base UI only after the arrow keys or the
-// pointer, or the chosen item on open. Keep those and clear the rest.
-watch(listbox.highlightedElement, (el) => {
-  if (!el || !navigation) return
-  if (navigation.take() || navigation.auto() || el.dataset.state === "checked") return
-  listbox.highlightedElement.value = null
-})
-
+const root = inject(COMBOBOX)!
+// Chips anchor the list themselves; a single input lines up with its whole box, chevron included
+const anchor = computed(() => props.anchor ?? root.group.value ?? undefined)
 const rest = computed(() => {
   const { class: _class, ...other } = attrs
   return other
@@ -39,18 +33,15 @@ const rest = computed(() => {
 </script>
 
 <template>
-  <ComboboxPortal>
-    <ComboboxContent
-      position="popper"
-      :side="side"
-      :side-offset="sideOffset"
-      :align="align"
-      :align-offset="alignOffset"
-      data-slot="combobox-content"
-      :class="cn(content, attrs.class as string)"
-      v-bind="rest"
-    >
-      <slot />
-    </ComboboxContent>
-  </ComboboxPortal>
+  <ComboboxContent
+    :side="side"
+    :side-offset="sideOffset"
+    :align="align"
+    :align-offset="alignOffset"
+    :anchor="anchor"
+    :class="cn(content, attrs.class as string)"
+    v-bind="rest"
+  >
+    <slot />
+  </ComboboxContent>
 </template>

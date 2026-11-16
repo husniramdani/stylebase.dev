@@ -14,19 +14,19 @@
 </script>
 
 <script lang="ts">
-  import { useCombobox } from "./combobox.svelte";
+  import { ComboboxValue } from "@ui-sdk/svelte/combobox";
 
-  let { children, placeholder }: ComboboxValueProps = $props();
-
-  const root = useCombobox();
+  let { children: content, placeholder }: ComboboxValueProps = $props();
 </script>
 
-{#if children}
-  {@render children(root.value as never)}
-{:else if !root.hasSelectedValue && placeholder != null}
-  {placeholder}
-{:else if root.multiple}
-  {root.values.map(root.label).join(", ")}
-{:else}
-  {root.label(root.value)}
-{/if}
+<ComboboxValue>
+  {#snippet children(state)}
+    {#if content}
+      {@render content(state.value as never)}
+    {:else if !state.label && placeholder != null}
+      {placeholder}
+    {:else}
+      {state.label}
+    {/if}
+  {/snippet}
+</ComboboxValue>

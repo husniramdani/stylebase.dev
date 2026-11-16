@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { ComboboxList } from "@ui-sdk/vue/combobox"
 import { cn } from "cn"
-import { inject, useAttrs } from "vue"
+import { useAttrs } from "vue"
 
-import { ITEMS, keyOf } from "./context"
+import { keyOf, sourceOf } from "./context"
 
-// The scrolling list. With items on Combobox, the slot renders each one: <ComboboxList v-slot="{ item }">.
+// The scrolling list. With items on Combobox, the slot renders each one that matches: <ComboboxList v-slot="{ item }">.
 // Without them, put the items (or groups) in the slot yourself.
 
 defineOptions({ inheritAttrs: false })
@@ -12,25 +13,25 @@ defineOptions({ inheritAttrs: false })
 defineSlots<{ default?: (props: { item: never; index: number }) => unknown }>()
 
 const attrs = useAttrs()
-const items = inject(ITEMS, undefined)
 </script>
 
 <template>
-  <div
+  <ComboboxList
     v-bind="attrs"
-    data-slot="combobox-list"
     :class="
       cn(
-        'max-h-[min(18rem,var(--reka-combobox-content-available-height))] scroll-py-1 overflow-y-auto overscroll-contain p-1 group-data-empty/combobox-content:p-0',
+        'max-h-[min(18rem,var(--list-height))] scroll-py-1 overflow-y-auto overscroll-contain p-1 empty:p-0',
         attrs.class as string
       )
     "
   >
-    <template v-if="items">
-      <template v-for="(item, index) in items" :key="keyOf(item, index)">
-        <slot :item="item as never" :index="index" />
+    <template #default="{ state }">
+      <template v-if="state.items">
+        <template v-for="(entry, index) in state.items" :key="keyOf(sourceOf(entry), index)">
+          <slot :item="sourceOf(entry) as never" :index="index" />
+        </template>
       </template>
+      <slot v-else :item="undefined as never" :index="-1" />
     </template>
-    <slot v-else :item="undefined as never" :index="-1" />
-  </div>
+  </ComboboxList>
 </template>
