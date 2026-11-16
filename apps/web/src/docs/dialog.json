@@ -553,7 +553,7 @@
            "–"
           ],
           [
-           "className, style, id, aria-* … go to the <dialog> layer"
+           "className, style, id, aria-* … go to the layer"
           ]
          ]
         ]
@@ -888,7 +888,7 @@
            "–"
           ],
           [
-           "class, style, id, aria-* … go to the <dialog> layer"
+           "class, style, id, aria-* … go to the layer"
           ]
          ]
         ]
@@ -1229,7 +1229,7 @@
            "–"
           ],
           [
-           "class, style, id, aria-* … go to the <dialog> layer"
+           "class, style, id, aria-* … go to the layer"
           ]
          ]
         ]
@@ -1283,7 +1283,7 @@
       {
        "list": [
         [
-         "A native <dialog> opened with showModal(): the top layer, everything behind it inert, the focus kept inside by the browser"
+         "UI SDK's dialog runs it: the top layer, everything behind it inert, the focus kept inside"
         ],
         [
          "Named by its title and described by its description; AlertDialog has role=\"alertdialog\""
@@ -1295,7 +1295,7 @@
          "AlertDialog puts the focus on the safe button, never closes on a backdrop press, and its busy confirm sets aria-busy"
         ],
         [
-         "contained keeps aria-modal and loops Tab itself, since the page around it isn't inert"
+         "contained renders in place, keeps aria-modal and keeps Tab inside, while the page around it stays usable"
         ]
        ]
       }

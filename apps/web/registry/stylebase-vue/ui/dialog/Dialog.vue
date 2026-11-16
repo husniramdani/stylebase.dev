@@ -2,17 +2,18 @@
 /*
  * Dialog – clean style.
  * A modal window on a dimmed backdrop: a title and a quiet line, any content, a footer for the actions and a close ×.
- * It is a native <dialog> opened with showModal(), so it sits in the top layer, the page behind it is inert and the
- * browser keeps the focus inside. Escape and a press on the backdrop close it, the focus goes to the first control
- * (or one you pick) and back to what opened it, and the page under it stops scrolling. Long content scrolls inside
+ * UI SDK's dialog runs it: it opens in the top layer, the page behind it is inert and the focus stays inside.
+ * Escape and a press on the backdrop close it, the focus goes to the first control (or one you pick) and back to
+ * what opened it, and the page under it stops scrolling. Long content scrolls inside
  * while the title and the actions stay put. On phones it becomes a sheet from the bottom.
  * AlertDialog, in the same folder, asks to confirm one thing.
  * The styles are in DialogLayer.vue's <style> block, so no extra files are needed.
  */
+import { Dialog as Root, DialogClose, DialogTrigger } from "@ui-sdk/vue/dialog"
 import type { VNode } from "vue"
 
 import DialogLayer, { type InitialFocus } from "./DialogLayer.vue"
-import { DialogTrigger, useOpenState } from "./open-state"
+import { TriggerElement, useOpenState } from "./open-state"
 
 defineOptions({ inheritAttrs: false })
 
@@ -75,33 +76,58 @@ const state = useOpenState(props, emit)
 </script>
 
 <template>
-  <DialogTrigger
+  <Root
     :open="state.value()"
-    @open="(el: HTMLElement) => ((state.opener.current = el), state.set(true))"
+    :modal="contained ? 'trap-focus' : true"
+    :close-on-outside-press="false"
+    @open-change="(next: boolean) => state.set(next)"
   >
-    <slot name="trigger" />
-  </DialogTrigger>
-  <DialogLayer
-    v-bind="$attrs"
-    :open="state.value()"
-    :title="title"
-    :description="description"
-    :size="size"
-    :width="width"
-    :initial-focus="initialFocus"
-    :contained="contained"
-    :close-on-backdrop="closeOnBackdrop"
-    :opener="state.opener"
-    :close="
-      closeButton ? { label: closeLabel, onClick: () => state.set(false) } : undefined
-    "
-    @dismiss="state.set(false)"
-  >
-    <template v-if="$slots.title" #title><slot name="title" /></template>
-    <template v-if="$slots.description" #description>
-      <slot name="description" />
-    </template>
-    <template v-if="$slots.default" #default><slot /></template>
-    <template v-if="$slots.footer" #footer><slot name="footer" /></template>
-  </DialogLayer>
+    <DialogTrigger v-if="$slots.trigger">
+      <template #render="{ props: part }">
+        <TriggerElement :part="part"><slot name="trigger" /></TriggerElement>
+      </template>
+    </DialogTrigger>
+    <DialogLayer
+      v-bind="$attrs"
+      kind="dialog"
+      :open="state.value()"
+      :title="title"
+      :description="description"
+      :size="size"
+      :width="width"
+      :initial-focus="initialFocus"
+      :contained="contained"
+      :on-backdrop="closeOnBackdrop ? () => state.set(false) : undefined"
+    >
+      <template v-if="$slots.title" #title><slot name="title" /></template>
+      <template v-if="$slots.description" #description>
+        <slot name="description" />
+      </template>
+      <template v-if="closeButton" #close>
+        <DialogClose
+          class="ui-dlgc__close"
+          :aria-label="closeLabel"
+          :title="closeLabel"
+        >
+          <!-- Cancel01 – Hugeicons Free (MIT, © Hugeicons, hugeicons.com) -->
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M18 6L6.00081 17.9992M17.9992 18L6 6.00085"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </DialogClose>
+      </template>
+      <template v-if="$slots.default" #default><slot /></template>
+      <template v-if="$slots.footer" #footer><slot name="footer" /></template>
+    </DialogLayer>
+  </Root>
 </template>

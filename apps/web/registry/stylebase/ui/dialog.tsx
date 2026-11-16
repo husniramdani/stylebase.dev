@@ -1,11 +1,7 @@
 "use client"
 
 import {
-  cloneElement,
   isValidElement,
-  useEffect,
-  useId,
-  useLayoutEffect,
   useRef,
   useState,
   type ComponentPropsWithoutRef,
@@ -15,14 +11,16 @@ import {
   type ReactNode,
   type RefObject,
 } from "react"
+import * as AlertParts from "@ui-sdk/react/alert-dialog"
+import * as DialogParts from "@ui-sdk/react/dialog"
 
 /*
  * Dialog – a single self-contained file, clean style.
  * A modal window on a dimmed backdrop: a title and a quiet line, any content, a footer for the actions and a close ×.
- * It is a native <dialog> opened with showModal(), so it sits in the top layer, the page behind it is inert and the
- * browser keeps the focus inside. Escape and a press on the backdrop close it, the focus goes to the first control
- * (or one you pick) and back to what opened it, and the page under it stops scrolling. Long content scrolls inside
- * while the title and the actions stay put. On phones it becomes a sheet from the bottom.
+ * UI SDK's dialog runs it: it opens in the top layer, the page behind it is inert and the focus stays inside.
+ * Escape and a press on the backdrop close it, the focus goes to the first control (or one you pick) and back to
+ * what opened it, and the page under it stops scrolling. Long content scrolls inside while the title and the
+ * actions stay put. On phones it becomes a sheet from the bottom.
  * AlertDialog, exported from the same file, asks to confirm one thing: no backdrop close, the focus on the safe
  * action, a red confirm button for things that can't be undone.
  * The styles are injected below, so no extra files are needed.
@@ -35,8 +33,8 @@ type TriggerProps = {
 }
 
 type Shared = Omit<
-  ComponentPropsWithoutRef<"dialog">,
-  "title" | "open" | "children" | "onCancel" | "onClose"
+  ComponentPropsWithoutRef<"div">,
+  "title" | "children" | "onCancel"
 > & {
   /** Shows it – pass it with onOpenChange to control it, or leave it out and use trigger */
   open?: boolean
@@ -91,36 +89,57 @@ export function Dialog({
   closeLabel = "Close",
   ...rest
 }: DialogProps) {
-  const [isOpen, setOpen, opener] = useOpenState(
-    open,
-    defaultOpen,
-    onOpenChange
-  )
+  const [isOpen, setOpen] = useOpenState(open, defaultOpen, onOpenChange)
+  const P = DialogParts
   return (
-    <>
-      {withTrigger(trigger, isOpen, setOpen, opener)}
+    <P.Dialog
+      open={isOpen}
+      onOpenChange={(next) => setOpen(next)}
+      modal={contained ? "trap-focus" : true}
+      closeOnOutsidePress={false}
+    >
+      {isValidElement(trigger) && <P.DialogTrigger render={trigger} />}
       <Layer
         {...rest}
         open={isOpen}
-        onDismiss={() => setOpen(false)}
+        parts={P}
         title={title}
         description={description}
         size={size}
         width={width}
         initialFocus={initialFocus}
         contained={contained}
-        closeOnBackdrop={closeOnBackdrop}
-        opener={opener}
+        onBackdrop={closeOnBackdrop ? () => setOpen(false) : undefined}
         close={
-          closeButton
-            ? { label: closeLabel, onClick: () => setOpen(false) }
-            : undefined
+          closeButton ? (
+            <P.DialogClose
+              className="ui-dlgc__close"
+              aria-label={closeLabel}
+              title={closeLabel}
+            >
+              {/* Cancel01 – Hugeicons Free (MIT, © Hugeicons, hugeicons.com) */}
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M18 6L6.00081 17.9992M17.9992 18L6 6.00085"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </P.DialogClose>
+          ) : undefined
         }
-        footer={footer}
+        footer={() => footer}
       >
         {children}
       </Layer>
-    </>
+    </P.Dialog>
   )
 }
 
@@ -158,112 +177,120 @@ export function AlertDialog({
   danger,
   ...rest
 }: AlertDialogProps) {
-  const [isOpen, setOpen, opener] = useOpenState(
-    open,
-    defaultOpen,
-    onOpenChange
-  )
-  const [busy, setBusy] = useState(false)
+  const [isOpen, setOpen] = useOpenState(open, defaultOpen, onOpenChange)
   const safe = useRef<HTMLButtonElement>(null)
-  const cancel = () => {
-    if (busy) return
-    onCancel?.()
-    setOpen(false)
-  }
-  const confirm = async () => {
-    if (busy) return
-    const result = onConfirm?.()
-    if (!result || typeof (result as Promise<unknown>).then !== "function")
-      return setOpen(false)
-    setBusy(true)
-    try {
-      await result
-      setOpen(false)
-    } catch {
-      // Stays open, so it can be tried again
-    } finally {
-      setBusy(false)
-    }
-  }
-
+  // UI SDK's alert dialog is always modal; contained, the page around the frame stays usable, so it is a dialog
+  // that keeps the focus and says it is an alert
+  const P = contained ? DialogParts : AlertParts
+  const Root = (
+    contained ? DialogParts.Dialog : AlertParts.AlertDialog
+  ) as typeof DialogParts.Dialog
+  const Trigger = contained
+    ? DialogParts.DialogTrigger
+    : AlertParts.AlertDialogTrigger
+  const Close = contained
+    ? DialogParts.DialogClose
+    : AlertParts.AlertDialogClose
   return (
-    <>
-      {withTrigger(trigger, isOpen, setOpen, opener)}
+    <Root
+      open={isOpen}
+      onOpenChange={(next, details) => {
+        // Every way out but the confirm button's action is a cancel
+        if (!next && details.reason !== "action") onCancel?.()
+        setOpen(next)
+      }}
+      {...(contained && {
+        modal: "trap-focus" as const,
+        closeOnOutsidePress: false,
+      })}
+    >
+      {isValidElement(trigger) && <Trigger render={trigger} />}
       <Layer
         {...rest}
-        alert
         open={isOpen}
-        onDismiss={cancel}
+        role={contained ? "alertdialog" : rest.role}
+        alert
+        parts={P}
         title={title}
         description={description}
         size={size}
         width={width}
         initialFocus={initialFocus ?? safe}
         contained={contained}
-        closeOnBackdrop={false}
-        busy={busy}
-        opener={opener}
-        footer={
+        footer={(busy) => (
           <>
-            <button
-              ref={safe}
-              type="button"
-              className="ui-dlgc__btn"
-              disabled={busy}
-              onClick={cancel}
-            >
+            <Close ref={safe} className="ui-dlgc__btn" disabled={busy}>
               {cancelLabel}
-            </button>
-            <button
-              type="button"
-              className="ui-dlgc__btn"
-              data-tone={danger ? "danger" : "primary"}
-              data-busy={busy || undefined}
-              aria-disabled={busy || undefined}
-              onClick={confirm}
-            >
-              <span className="ui-dlgc__btn-label">{confirmLabel}</span>
-              {busy && <span className="ui-dlgc__spin" aria-hidden="true" />}
-            </button>
+            </Close>
+            <Close
+              value="confirm"
+              action={() => onConfirm?.()}
+              render={(props, state) => (
+                <button
+                  {...props}
+                  className="ui-dlgc__btn"
+                  data-tone={danger ? "danger" : "primary"}
+                  data-busy={state.pending || undefined}
+                >
+                  <span className="ui-dlgc__btn-label">{confirmLabel}</span>
+                  {state.pending && (
+                    <span className="ui-dlgc__spin" aria-hidden="true" />
+                  )}
+                </button>
+              )}
+            />
           </>
-        }
+        )}
       >
         {children}
       </Layer>
-    </>
+    </Root>
   )
 }
 
 /* ---------- The layer both build on ---------- */
 
+type Parts = {
+  Content: typeof DialogParts.DialogContent
+  Title: typeof DialogParts.DialogTitle
+  Description: typeof DialogParts.DialogDescription
+}
+const partsOf = (p: typeof DialogParts | typeof AlertParts): Parts =>
+  "DialogContent" in p
+    ? {
+        Content: p.DialogContent,
+        Title: p.DialogTitle,
+        Description: p.DialogDescription,
+      }
+    : {
+        Content: p.AlertDialogContent as unknown as Parts["Content"],
+        Title: p.AlertDialogTitle,
+        Description: p.AlertDialogDescription,
+      }
+
 type LayerProps = Omit<Shared, "defaultOpen" | "onOpenChange" | "trigger"> & {
   open: boolean
-  onDismiss: () => void
-  closeOnBackdrop: boolean
-  opener: RefObject<HTMLElement | null>
+  parts: typeof DialogParts | typeof AlertParts
   alert?: boolean
-  busy?: boolean
-  close?: { label: string; onClick: () => void }
-  footer?: ReactNode
+  /** A press on the backdrop – without it the card gives a small nudge */
+  onBackdrop?: () => void
+  close?: ReactNode
+  /** The actions, given whether a Close part's action is running */
+  footer: (busy: boolean) => ReactNode
   children?: ReactNode
 }
 
-/** How long the way out takes – the backdrop and the card fade, a sheet slides down. The css below writes it out as 200ms */
-const EXIT_MS = 200
-
 function Layer({
   open,
-  onDismiss,
+  parts,
   title,
   description,
   size = "md",
   width,
   initialFocus,
   contained,
-  closeOnBackdrop,
-  opener,
   alert,
-  busy,
+  onBackdrop,
   close,
   footer,
   children,
@@ -271,127 +298,31 @@ function Layer({
   style,
   ...rest
 }: LayerProps) {
-  const uid = useId()
-  const titleId = `${uid}-title`
-  const descId = `${uid}-desc`
-  const layer = useRef<HTMLDialogElement>(null)
+  const { Content, Title, Description } = partsOf(parts)
   const panel = useRef<HTMLDivElement>(null)
-  const dismiss = useRef(onDismiss)
-  dismiss.current = onDismiss
-  const blocked = useRef(busy)
-  blocked.current = busy
-  // Contained and open from the first render (a demo, a restored view) leaves the focus where it is, until it closes.
-  // Kept in state, not set by the effect, so React's second effect run in Strict Mode doesn't take the focus.
-  const [firstOpen, setFirstOpen] = useState(open)
-
-  // Shown while open and through the way out; a new open during the way out picks it up again
-  const [shown, setShown] = useState(open)
-  const [leaving, setLeaving] = useState(false)
+  // Contained and open from the first render (a demo, a restored view) leaves the focus where it is, until it closes
+  const [still, setStill] = useState(() => !!contained && open)
+  // Whether this time it's open it left the focus alone – then the way back is where the focus last came in from
+  const [quiet, setQuiet] = useState(still)
   const [was, setWas] = useState(open)
   if (open !== was) {
     setWas(open)
-    setFirstOpen(false)
-    if (open) {
-      setShown(true)
-      setLeaving(false)
-    } else if (shown) setLeaving(true)
+    if (open) setQuiet(still)
+    else setStill(false)
   }
-  useEffect(() => {
-    if (!leaving) return
-    const t = window.setTimeout(
-      () => {
-        setShown(false)
-        setLeaving(false)
-      },
-      reduced() ? 0 : EXIT_MS
-    )
-    return () => window.clearTimeout(t)
-  }, [leaving])
-
-  // Open: into the top layer (or in place when contained), the page locked, the focus inside; closed: all undone
-  // eslint-disable-next-line react-hooks/immutability -- it clears the opener ref passed in
-  useLayoutEffect(() => {
-    const el = layer.current
-    if (!shown || !el) return
-    const modal = !contained
-    const takes = modal || !firstOpen
-    const was = document.activeElement as HTMLElement | null
-    // One that leaves the focus alone has no way back yet – it is where the focus last comes in from (below)
-    let back = takes ? (opener.current ?? was) : null
-    // eslint-disable-next-line react-hooks/immutability -- opener is a ref passed in
-    opener.current = null
-    if (!el.open) {
-      if (modal) el.showModal()
-      else el.show()
-    }
-    if (modal) lockScroll()
-    if (!takes) {
-      // show() itself moves the focus onto the card; give it back
-      if (el.contains(document.activeElement)) {
-        if (was && was !== document.body) was.focus({ preventScroll: true })
-        else (document.activeElement as HTMLElement).blur()
-      }
-    } else {
-      const target =
-        initialFocus?.current ??
-        el.querySelector<HTMLElement>("[data-autofocus]") ??
-        firstControl(el.querySelector(".ui-dlgc__body")) ??
-        firstControl(el.querySelector(".ui-dlgc__foot")) ??
-        firstControl(el) ??
-        panel.current
-      target?.focus({ preventScroll: true })
-    }
-    const enter = (e: FocusEvent) => {
-      const from = e.relatedTarget
-      if (!takes && from instanceof HTMLElement && !el.contains(from)) back = from
-    }
-
-    // Escape: the native cancel when modal, a key listener when contained
-    const cancel = (e: Event) => {
-      e.preventDefault()
-      if (!blocked.current) dismiss.current()
-    }
-    // Closed by the browser itself (a second Escape) – tell the owner; while busy it opens again
-    const closed = () => {
-      // A close from an earlier run of this effect (React re-runs it, e.g. in Strict Mode) lands while it's open again
-      if (el.open) return
-      if (!blocked.current) return dismiss.current()
-      if (modal) el.showModal()
-      else el.show()
-    }
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        // Keeps a page's own Escape (closing a detail view) from firing as well
-        e.stopPropagation()
-        if (!modal && !e.defaultPrevented) cancel(e)
-      }
-      if (e.key === "Tab" && !modal) trapTab(e, el)
-    }
-    el.addEventListener("cancel", cancel)
-    el.addEventListener("close", closed)
-    el.addEventListener("keydown", key)
-    el.addEventListener("focusin", enter)
-    return () => {
-      el.removeEventListener("cancel", cancel)
-      el.removeEventListener("close", closed)
-      el.removeEventListener("keydown", key)
-      el.removeEventListener("focusin", enter)
-      const inside = el.contains(document.activeElement)
-      if (el.open) el.close()
-      if (modal) unlockScroll()
-      const at = document.activeElement
-      if (back?.isConnected && (inside || !at || at === document.body))
-        back.focus({ preventScroll: true })
-    }
-  }, [shown]) // eslint-disable-line react-hooks/exhaustive-deps
+  const from = useRef<HTMLElement | null>(null)
 
   // A press that starts and ends on the backdrop closes it; when it can't, the card gives a small nudge instead
   const downOnBackdrop = useRef(false)
-  const onBackdrop = (e: ReactMouseEvent<HTMLDialogElement>) => {
+  const pressBackdrop = (
+    e: ReactMouseEvent<HTMLDivElement>,
+    leaving: boolean,
+    busy: boolean
+  ) => {
     const hit = downOnBackdrop.current && e.target === e.currentTarget
     downOnBackdrop.current = false
     if (!hit || leaving) return
-    if (closeOnBackdrop && !busy) return dismiss.current()
+    if (onBackdrop && !busy) return onBackdrop()
     if (!reduced())
       panel.current?.animate(
         [
@@ -403,7 +334,6 @@ function Layer({
       )
   }
 
-  if (!shown) return null
   const panelStyle =
     width != null
       ? ({
@@ -412,89 +342,93 @@ function Layer({
       : undefined
 
   return (
-    <dialog
+    <Content
       {...rest}
-      ref={layer}
-      className={["ui-dlgc", className].filter(Boolean).join(" ")}
-      style={style}
-      role={alert ? "alertdialog" : rest.role}
-      aria-modal={contained ? true : undefined}
-      aria-labelledby={titleId}
-      aria-describedby={shows(description) ? descId : rest["aria-describedby"]}
-      aria-busy={busy || undefined}
-      data-contained={contained || undefined}
-      data-leaving={leaving || undefined}
-      onPointerDown={(e) =>
-        (downOnBackdrop.current = e.target === e.currentTarget)
+      inline={contained}
+      finalFocus={quiet ? () => from.current : undefined}
+      initialFocus={
+        still
+          ? "none"
+          : () => {
+              const el = panel.current?.parentElement
+              if (!el) return null
+              return (
+                initialFocus?.current ??
+                el.querySelector<HTMLElement>("[data-autofocus]") ??
+                firstControl(el.querySelector(".ui-dlgc__body")) ??
+                firstControl(el.querySelector(".ui-dlgc__foot")) ??
+                firstControl(el) ??
+                panel.current
+              )
+            }
       }
-      onClick={onBackdrop}
-    >
-      {/* React 19 hoists this into <head> once, no matter how many dialogs render */}
-      <style href="ui-dialog-clean" precedence="default">
-        {css}
-      </style>
-      <div
-        ref={panel}
-        className="ui-dlgc__panel"
-        data-size={size}
-        data-alert={alert || undefined}
-        tabIndex={-1}
-        style={panelStyle}
-      >
-        <div className="ui-dlgc__head">
-          <div className="ui-dlgc__heading">
-            <h2 className="ui-dlgc__title" id={titleId}>
-              {title}
-            </h2>
-            {shows(description) && (
-              <p className="ui-dlgc__desc" id={descId}>
-                {description}
-              </p>
-            )}
-          </div>
-          {close && (
-            <button
-              type="button"
-              className="ui-dlgc__close"
-              aria-label={close.label}
-              title={close.label}
-              onClick={close.onClick}
+      render={(props, state) => {
+        return (
+          <div
+            {...props}
+            className={["ui-dlgc", className].filter(Boolean).join(" ")}
+            style={style}
+            // Contained, the frame is modal to the person using it even though the page around it isn't inert
+            aria-modal={contained || props["aria-modal"]}
+            data-contained={contained || undefined}
+            data-leaving={!state.open || undefined}
+            aria-busy={state.pending || undefined}
+            onFocusCapture={(e) => {
+              const at = e.relatedTarget
+              if (at instanceof HTMLElement && !e.currentTarget.contains(at))
+                from.current = at
+            }}
+            onPointerDown={(e) =>
+              (downOnBackdrop.current = e.target === e.currentTarget)
+            }
+            onClick={(e) => pressBackdrop(e, !state.open, state.pending)}
+          >
+            {/* React 19 hoists this into <head> once, no matter how many dialogs render */}
+            <style href="ui-dialog-clean" precedence="default">
+              {css}
+            </style>
+            <div
+              ref={panel}
+              className="ui-dlgc__panel"
+              data-size={size}
+              data-alert={alert || undefined}
+              tabIndex={-1}
+              style={panelStyle}
             >
-              {/* Cancel01 – Hugeicons Free (MIT, © Hugeicons, hugeicons.com) */}
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path
-                  d="M18 6L6.00081 17.9992M17.9992 18L6 6.00085"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-          )}
-        </div>
-        {shows(children) && <div className="ui-dlgc__body">{children}</div>}
-        {shows(footer) && <div className="ui-dlgc__foot">{footer}</div>}
-      </div>
-    </dialog>
+              <div className="ui-dlgc__head">
+                <div className="ui-dlgc__heading">
+                  <Title className="ui-dlgc__title">{title}</Title>
+                  {shows(description) && (
+                    <Description className="ui-dlgc__desc">
+                      {description}
+                    </Description>
+                  )}
+                </div>
+                {close}
+              </div>
+              {shows(children) && (
+                <div className="ui-dlgc__body">{children}</div>
+              )}
+              {shows(footer(state.pending)) && (
+                <div className="ui-dlgc__foot">{footer(state.pending)}</div>
+              )}
+            </div>
+          </div>
+        )
+      }}
+    />
   )
 }
 
 /* ---------- Helpers ---------- */
 
-/** Controlled when open is passed, its own state otherwise; the third value remembers the trigger for the way back */
+/** Controlled when open is passed, its own state otherwise */
 function useOpenState(
   open: boolean | undefined,
   defaultOpen: boolean | undefined,
   onOpenChange: ((open: boolean) => void) | undefined
 ) {
   const [own, setOwn] = useState(defaultOpen ?? false)
-  const opener = useRef<HTMLElement | null>(null)
   const controlled = open !== undefined
   const value = controlled ? open : own
   const set = (next: boolean) => {
@@ -502,27 +436,7 @@ function useOpenState(
     if (!controlled) setOwn(next)
     onOpenChange?.(next)
   }
-  return [value, set, opener] as const
-}
-
-/** The trigger with the click that opens it – it is remembered, so the focus comes back to it even in Safari */
-function withTrigger(
-  trigger: ReactElement<TriggerProps> | undefined,
-  open: boolean,
-  setOpen: (open: boolean) => void,
-  opener: RefObject<HTMLElement | null>
-) {
-  if (!isValidElement(trigger)) return null
-  return cloneElement(trigger, {
-    "aria-haspopup": "dialog",
-    "aria-expanded": open,
-    onClick: (e: ReactMouseEvent<HTMLElement>) => {
-      trigger.props.onClick?.(e)
-      if (e.defaultPrevented) return
-      opener.current = e.currentTarget
-      setOpen(true)
-    },
-  })
+  return [value, set] as const
 }
 
 /** Text or an element – not true, false, null or an empty string */
@@ -535,55 +449,16 @@ const reduced = () =>
 const FOCUSABLE =
   "input, textarea, select, button, [href], [tabindex], [contenteditable='true']"
 
-/** The controls inside that are shown and reachable by Tab */
-const controls = (root: Element | null) =>
-  root
-    ? [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+/** The first control inside that is shown and reachable by Tab */
+const firstControl = (root: Element | null) =>
+  (root
+    ? [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].find(
         (el) =>
           el.tabIndex >= 0 &&
           !(el as HTMLButtonElement).disabled &&
           el.getClientRects().length > 0
       )
-    : []
-const firstControl = (root: Element | null) => controls(root)[0] ?? null
-
-/** Contained: Tab and Shift+Tab go round inside, like the browser does for a modal */
-function trapTab(e: KeyboardEvent, root: HTMLElement) {
-  const list = controls(root)
-  if (!list.length) return e.preventDefault()
-  const first = list[0]
-  const last = list[list.length - 1]
-  const at = document.activeElement
-  const outside = !at || !list.includes(at as HTMLElement)
-  if (e.shiftKey && (at === first || outside)) {
-    e.preventDefault()
-    last.focus()
-  } else if (!e.shiftKey && (at === last || outside)) {
-    e.preventDefault()
-    first.focus()
-  }
-}
-
-/** The page stops scrolling while a dialog is open – counted, so stacked dialogs unlock only once the last closes */
-let locks = 0
-let saved: { overflow: string; gutter: string } | null = null
-function lockScroll() {
-  if (locks++ > 0) return
-  const html = document.documentElement
-  // The scrollbar's room is kept, so the page doesn't shift sideways
-  const bar = window.innerWidth - html.clientWidth
-  saved = { overflow: html.style.overflow, gutter: html.style.scrollbarGutter }
-  html.style.overflow = "hidden"
-  if (bar > 0) html.style.scrollbarGutter = "stable"
-}
-function unlockScroll() {
-  if (--locks > 0 || !saved) return
-  locks = 0
-  const html = document.documentElement
-  html.style.overflow = saved.overflow
-  html.style.scrollbarGutter = saved.gutter
-  saved = null
-}
+    : undefined) ?? null
 
 /* ---------- Styles ---------- */
 
@@ -639,7 +514,7 @@ const css = /* css */ `
   -webkit-font-smoothing: antialiased;
   animation: ui-dlgc-scrim 180ms ease both;
 }
-.ui-dlgc:not([open]) { display: none; }
+.ui-dlgc[hidden] { display: none; }
 .ui-dlgc::backdrop { background: transparent; }
 .ui-dlgc[data-contained] { position: absolute; z-index: 70; }
 .ui-dlgc *, .ui-dlgc *::before, .ui-dlgc *::after { box-sizing: border-box; }

@@ -2,12 +2,19 @@
 /*
  * AlertDialog – clean style.
  * Asks to confirm one thing: no backdrop close, the focus on the safe action, a red confirm button for things that
- * can't be undone. Built on the same layer as Dialog; the styles are in DialogLayer.vue's <style> block.
+ * can't be undone. UI SDK's alert dialog runs it, on the same layer as Dialog; the styles are in DialogLayer.vue's
+ * <style> block.
  */
-import { ref, type VNode } from "vue"
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogTrigger,
+} from "@ui-sdk/vue/alert-dialog"
+import { Dialog, DialogClose, DialogTrigger } from "@ui-sdk/vue/dialog"
+import { computed, ref, type VNode } from "vue"
 
 import DialogLayer, { type InitialFocus } from "./DialogLayer.vue"
-import { DialogTrigger, useOpenState } from "./open-state"
+import { TriggerElement, useOpenState } from "./open-state"
 
 defineOptions({ inheritAttrs: false })
 
@@ -69,79 +76,85 @@ defineSlots<{
 }>()
 
 const state = useOpenState(props, emit)
-const busy = ref(false)
 const safe = ref<HTMLButtonElement | null>(null)
+// UI SDK's alert dialog is always modal; contained, the page around the frame stays usable, so it is a dialog that
+// keeps the focus and says it is an alert
+const Root = computed(() => (props.contained ? Dialog : AlertDialog))
+const Trigger = computed(() =>
+  props.contained ? DialogTrigger : AlertDialogTrigger
+)
+const Close = computed(() => (props.contained ? DialogClose : AlertDialogClose))
 
-function cancel() {
-  if (busy.value) return
-  emit("cancel")
-  state.set(false)
-}
-async function confirm() {
-  if (busy.value) return
-  const result = props.onConfirm?.()
-  if (!result || typeof (result as Promise<unknown>).then !== "function")
-    return state.set(false)
-  busy.value = true
-  try {
-    await result
-    state.set(false)
-  } catch {
-    // Stays open, so it can be tried again
-  } finally {
-    busy.value = false
-  }
+function change(next: boolean, details: { reason: string }) {
+  // Every way out but the confirm button's action is a cancel
+  if (!next && details.reason !== "action") emit("cancel")
+  state.set(next)
 }
 </script>
 
 <template>
-  <DialogTrigger
+  <component
+    :is="Root"
     :open="state.value()"
-    @open="(el: HTMLElement) => ((state.opener.current = el), state.set(true))"
+    v-bind="
+      contained ? { modal: 'trap-focus', closeOnOutsidePress: false } : {}
+    "
+    @open-change="change"
   >
-    <slot name="trigger" />
-  </DialogTrigger>
-  <DialogLayer
-    v-bind="$attrs"
-    alert
-    :open="state.value()"
-    :title="title"
-    :description="description"
-    :size="size"
-    :width="width"
-    :initial-focus="initialFocus ?? (() => safe)"
-    :contained="contained"
-    :close-on-backdrop="false"
-    :busy="busy"
-    :opener="state.opener"
-    @dismiss="cancel"
-  >
-    <template v-if="$slots.title" #title><slot name="title" /></template>
-    <template v-if="$slots.description" #description>
-      <slot name="description" />
-    </template>
-    <template v-if="$slots.default" #default><slot /></template>
-    <template #footer>
-      <button
-        ref="safe"
-        type="button"
-        class="ui-dlgc__btn"
-        :disabled="busy"
-        @click="cancel"
-      >
-        {{ cancelLabel }}
-      </button>
-      <button
-        type="button"
-        class="ui-dlgc__btn"
-        :data-tone="danger ? 'danger' : 'primary'"
-        :data-busy="busy || undefined"
-        :aria-disabled="busy || undefined"
-        @click="confirm"
-      >
-        <span class="ui-dlgc__btn-label">{{ confirmLabel }}</span>
-        <span v-if="busy" class="ui-dlgc__spin" aria-hidden="true" />
-      </button>
-    </template>
-  </DialogLayer>
+    <component :is="Trigger" v-if="$slots.trigger">
+      <template #render="{ props: part }">
+        <TriggerElement :part="part"><slot name="trigger" /></TriggerElement>
+      </template>
+    </component>
+    <DialogLayer
+      v-bind="$attrs"
+      :role="contained ? 'alertdialog' : ($attrs.role as string | undefined)"
+      :kind="contained ? 'dialog' : 'alert'"
+      alert
+      :open="state.value()"
+      :title="title"
+      :description="description"
+      :size="size"
+      :width="width"
+      :initial-focus="initialFocus ?? (() => safe)"
+      :contained="contained"
+    >
+      <template v-if="$slots.title" #title><slot name="title" /></template>
+      <template v-if="$slots.description" #description>
+        <slot name="description" />
+      </template>
+      <template v-if="$slots.default" #default><slot /></template>
+      <template #footer="{ busy }">
+        <component :is="Close">
+          <template #render="{ props: part }">
+            <button
+              v-bind="part"
+              ref="safe"
+              class="ui-dlgc__btn"
+              :disabled="busy"
+            >
+              {{ cancelLabel }}
+            </button>
+          </template>
+        </component>
+        <component :is="Close" value="confirm" :action="() => onConfirm?.()">
+          <template #render="{ props: part, state: close }">
+            <button
+              v-bind="part"
+              class="ui-dlgc__btn"
+              :data-tone="danger ? 'danger' : 'primary'"
+              :data-busy="close.pending || undefined"
+            >
+              <span class="ui-dlgc__btn-label">{{ confirmLabel }}</span>
+              <span
+                v-if="close.pending"
+                class="ui-dlgc__spin"
+                aria-hidden="true"
+              />
+            </button>
+          </template>
+        </component>
+      </template>
+    </DialogLayer>
+  </component>
 </template>

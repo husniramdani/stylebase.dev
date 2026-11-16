@@ -1,5 +1,5 @@
 <!--
-  AlertDialog – asks to confirm one thing, on the same layer as Dialog: no backdrop close, the focus on the safe
+  AlertDialog – asks to confirm one thing, run by UI SDK's alert dialog on the same layer as Dialog: no backdrop close, the focus on the safe
   action, a red confirm button for things that can't be undone. A promise from onConfirm keeps it open with a busy
   button until it settles.
 -->
@@ -24,6 +24,8 @@
 </script>
 
 <script lang="ts">
+  import { AlertDialog } from "@ui-sdk/svelte/alert-dialog";
+  import { Dialog, DialogClose, DialogTrigger } from "@ui-sdk/svelte/dialog";
   import { untrack } from "svelte";
 
   import Layer from "./dialog-layer.svelte";
@@ -48,87 +50,71 @@
     ...rest
   }: AlertDialogProps = $props();
 
-  // Controlled when open is passed, its own state otherwise; opener remembers the trigger for the way back
+  // Controlled when open is passed, its own state otherwise
   let own = $state(untrack(() => defaultOpen ?? false));
   const isOpen = $derived(open !== undefined ? open : own);
-  const opener: { current: HTMLElement | null } = { current: null };
   const setOpen = (next: boolean) => {
     if (next === isOpen) return;
     if (open === undefined) own = next;
     else open = next;
     onOpenChange?.(next);
   };
+  const change = (next: boolean, details: { reason: string }) => {
+    // Every way out but the confirm button's action is a cancel
+    if (!next && details.reason !== "action") onCancel?.();
+    setOpen(next);
+  };
 
-  // The trigger's click opens it – the trigger is remembered, so the focus comes back to it even in Safari
-  const triggerProps: TriggerProps = $derived({
-    "aria-haspopup": "dialog",
-    "aria-expanded": isOpen,
-    onclick: (e) => {
-      if (e.defaultPrevented) return;
-      opener.current = e.currentTarget;
-      setOpen(true);
-    },
-  });
-
-  let busy = $state(false);
+  // UI SDK's alert dialog is always modal; contained, the page around the frame stays usable, so it is a dialog that
+  // keeps the focus and says it is an alert
+  const Root = $derived(contained ? Dialog : AlertDialog);
   let safe: HTMLButtonElement | null = $state(null);
-  const cancel = () => {
-    if (busy) return;
-    onCancel?.();
-    setOpen(false);
-  };
-  const confirm = async () => {
-    if (busy) return;
-    const result = onConfirm?.();
-    if (!result || typeof (result as Promise<unknown>).then !== "function") return setOpen(false);
-    busy = true;
-    try {
-      await result;
-      setOpen(false);
-    } catch {
-      // Stays open, so it can be tried again
-    } finally {
-      busy = false;
-    }
-  };
 </script>
 
 {#snippet text(value: string | Snippet)}
   {#if typeof value === "function"}{@render value()}{:else}{value}{/if}
 {/snippet}
 
-{#snippet footer()}
-  <button bind:this={safe} type="button" class="ui-dlgc__btn" disabled={busy} onclick={cancel}>
-    {@render text(cancelLabel)}
-  </button>
-  <button
-    type="button"
-    class="ui-dlgc__btn"
-    data-tone={danger ? "danger" : "primary"}
-    data-busy={busy || undefined}
-    aria-disabled={busy || undefined}
-    onclick={confirm}
-  >
-    <span class="ui-dlgc__btn-label">{@render text(confirmLabel)}</span>
-    {#if busy}<span class="ui-dlgc__spin" aria-hidden="true"></span>{/if}
-  </button>
+{#snippet footer(busy: boolean)}
+  <DialogClose>
+    {#snippet render({ props })}
+      <button bind:this={safe} {...props} class="ui-dlgc__btn" disabled={busy}>
+        {@render text(cancelLabel)}
+      </button>
+    {/snippet}
+  </DialogClose>
+  <DialogClose value="confirm" action={() => onConfirm?.()}>
+    {#snippet render({ props, state })}
+      <button {...props} class="ui-dlgc__btn" data-tone={danger ? "danger" : "primary"} data-busy={state.pending || undefined}>
+        <span class="ui-dlgc__btn-label">{@render text(confirmLabel)}</span>
+        {#if state.pending}<span class="ui-dlgc__spin" aria-hidden="true"></span>{/if}
+      </button>
+    {/snippet}
+  </DialogClose>
 {/snippet}
 
-{@render trigger?.(triggerProps)}
-<Layer
-  {...rest}
-  alert
+<Root
   open={isOpen}
-  onDismiss={cancel}
-  {title}
-  {description}
-  {size}
-  {width}
-  initialFocus={initialFocus ?? safe}
-  {contained}
-  closeOnBackdrop={false}
-  {busy}
-  {opener}
-  {footer}
-  {children}
-/>
+  onOpenChange={change}
+  {...contained ? { modal: "trap-focus" as const, closeOnOutsidePress: false } : {}}
+>
+  {#if trigger}
+    <DialogTrigger>
+      {#snippet render({ props })}{@render trigger(props as TriggerProps)}{/snippet}
+    </DialogTrigger>
+  {/if}
+  <Layer
+    {...rest}
+    role={contained ? "alertdialog" : rest.role}
+    alert
+    open={isOpen}
+    {title}
+    {description}
+    {size}
+    {width}
+    initialFocus={initialFocus ?? safe}
+    {contained}
+    {footer}
+    {children}
+  />
+</Root>

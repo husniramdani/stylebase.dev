@@ -1,9 +1,9 @@
 <!--
   Dialog – a self-contained Svelte 5 component, clean style.
   A modal window on a dimmed backdrop: a title and a quiet line, any content, a footer for the actions and a close ×.
-  It is a native <dialog> opened with showModal(), so it sits in the top layer, the page behind it is inert and the
-  browser keeps the focus inside. Escape and a press on the backdrop close it, the focus goes to the first control
-  (or one you pick) and back to what opened it, and the page under it stops scrolling. Long content scrolls inside
+  UI SDK's dialog runs it: it opens in the top layer, the page behind it is inert and the focus stays inside.
+  Escape and a press on the backdrop close it, the focus goes to the first control (or one you pick) and back to
+  what opened it, and the page under it stops scrolling. Long content scrolls inside
   while the title and the actions stay put. On phones it becomes a sheet from the bottom.
   AlertDialog, in alert-dialog.svelte, asks to confirm one thing: no backdrop close, the focus on the safe action, a
   red confirm button for things that can't be undone. Both build on dialog-layer.svelte, which holds the styles.
@@ -27,6 +27,7 @@
 </script>
 
 <script lang="ts">
+  import { Dialog, DialogClose, DialogTrigger } from "@ui-sdk/svelte/dialog";
   import { untrack } from "svelte";
 
   import Layer from "./dialog-layer.svelte";
@@ -50,43 +51,57 @@
     ...rest
   }: DialogProps = $props();
 
-  // Controlled when open is passed, its own state otherwise; opener remembers the trigger for the way back
+  // Controlled when open is passed, its own state otherwise
   let own = $state(untrack(() => defaultOpen ?? false));
   const isOpen = $derived(open !== undefined ? open : own);
-  const opener: { current: HTMLElement | null } = { current: null };
   const setOpen = (next: boolean) => {
     if (next === isOpen) return;
     if (open === undefined) own = next;
     else open = next;
     onOpenChange?.(next);
   };
-
-  // The trigger's click opens it – the trigger is remembered, so the focus comes back to it even in Safari
-  const triggerProps: TriggerProps = $derived({
-    "aria-haspopup": "dialog",
-    "aria-expanded": isOpen,
-    onclick: (e) => {
-      if (e.defaultPrevented) return;
-      opener.current = e.currentTarget;
-      setOpen(true);
-    },
-  });
 </script>
 
-{@render trigger?.(triggerProps)}
-<Layer
-  {...rest}
+{#snippet close()}
+  <DialogClose class="ui-dlgc__close" aria-label={closeLabel} title={closeLabel}>
+    <!-- Cancel01 – Hugeicons Free (MIT, © Hugeicons, hugeicons.com) -->
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+      <path
+        d="M18 6L6.00081 17.9992M17.9992 18L6 6.00085"
+        stroke="currentColor"
+        stroke-width="1.9"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </DialogClose>
+{/snippet}
+
+{#snippet actions()}{@render footer?.()}{/snippet}
+
+<Dialog
   open={isOpen}
-  onDismiss={() => setOpen(false)}
-  {title}
-  {description}
-  {size}
-  {width}
-  {initialFocus}
-  {contained}
-  {closeOnBackdrop}
-  {opener}
-  close={closeButton ? { label: closeLabel, onClick: () => setOpen(false) } : undefined}
-  {footer}
-  {children}
-/>
+  modal={contained ? "trap-focus" : true}
+  closeOnOutsidePress={false}
+  onOpenChange={(next) => setOpen(next)}
+>
+  {#if trigger}
+    <DialogTrigger>
+      {#snippet render({ props })}{@render trigger(props as TriggerProps)}{/snippet}
+    </DialogTrigger>
+  {/if}
+  <Layer
+    {...rest}
+    open={isOpen}
+    {title}
+    {description}
+    {size}
+    {width}
+    {initialFocus}
+    {contained}
+    onBackdrop={closeOnBackdrop ? () => setOpen(false) : undefined}
+    close={closeButton ? close : undefined}
+    footer={footer ? actions : undefined}
+    {children}
+  />
+</Dialog>
