@@ -63,10 +63,3 @@ export function sourceOf(entry: unknown): unknown {
   return entry && typeof entry === "object" && "value" in entry ? (entry as { value: unknown }).value : entry
 }
 
-/** The part of a Stylebase Field the combobox reads: its control id, label, name and disabled state */
-export const FIELD = Symbol.for("stylebase.field") as InjectionKey<{
-  controlId: Ref<string>
-  labelId: Ref<string | undefined>
-  state: Ref<{ disabled: boolean }>
-  control: { base: (own: object) => Record<string, unknown> }
-}>

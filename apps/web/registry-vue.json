@@ -204,7 +204,11 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "Label, description and error around any control; wires up ids and validation.",
-      "dependencies": ["cn"],
+      "dependencies": [
+        "@ui-sdk/vue@npm:@spindyzel/ui-sdk-vue@0.1.0-beta.5.stylebase.2",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2",
+        "cn"
+      ],
       "files": [
         {
           "path": "registry/stylebase-vue/ui/field/Field.vue",
@@ -237,7 +241,12 @@
       "type": "registry:ui",
       "title": "Input",
       "description": "Text field: card surface with a hairline edge that firms up on hover and focus. 28/32/36px.",
-      "dependencies": ["cn", "class-variance-authority"],
+      "dependencies": [
+        "@ui-sdk/vue@npm:@spindyzel/ui-sdk-vue@0.1.0-beta.5.stylebase.2",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2",
+        "cn",
+        "class-variance-authority"
+      ],
       "files": [
         {
           "path": "registry/stylebase-vue/ui/input/Input.vue",

@@ -283,8 +283,6 @@ const docs: Record<
     native: string
     external: string
     install: string
-    /** The validationMode row's text, when it differs from React's */
-    validationMode?: string
     fieldRows: Rows
     labelRows: Rows
     description: string
@@ -324,7 +322,7 @@ const docs: Record<
         "nativeLabel",
         ["boolean"],
         "true",
-        "Set to false when render replaces the <label> with an element that is not a label.",
+        "Not needed any more: the label finds out itself whether render gave it a <label>. Kept so existing code still works.",
       ],
       [
         "render",
@@ -364,8 +362,6 @@ const docs: Record<
     external: vueExternalCode,
     install:
       "Add Field with the shadcn-vue CLI, after the setup steps in Installation.",
-    validationMode:
-      "When the check runs. With onSubmit, it runs when Enter is pressed and when you call validate().",
     fieldRows: [
       [
         "validate()",
@@ -574,8 +570,7 @@ export default function FieldPage() {
               "validationMode",
               ['"onSubmit"', '"onBlur"', '"onChange"'],
               '"onSubmit"',
-              doc.validationMode ??
-                "When the message shows. With onSubmit, it shows once a submit finds the field invalid, and updates on each change after that.",
+              "When the check runs. With onSubmit, it runs when the form is submitted and when Enter is pressed in the Input.",
             ],
             [
               "validationDebounceTime",

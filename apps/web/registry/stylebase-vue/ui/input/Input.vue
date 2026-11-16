@@ -19,29 +19,29 @@ export const inputVariants = cva(
 
 export type InputSize = NonNullable<VariantProps<typeof inputVariants>["size"]>
 
-/** The part of a surrounding Field that Input uses – Field provides it under this key */
-type FieldControl = {
-  base: (own: { id?: string; name?: string; disabled?: boolean }) => Record<string, unknown>
-  validation: (describedBy: unknown, disabled?: boolean) => Record<string, unknown>
-  data: (disabled?: boolean) => Record<string, string | undefined>
-  register: (el: HTMLInputElement | null, id?: string, value?: string) => void
-  input: (value: string) => void
+/** What Input tells a surrounding Field – Field provides it under this key */
+export const FIELD_KEY = Symbol.for("stylebase.field") as InjectionKey<{
   valueChanged: (value: string) => void
-  focus: () => void
-  blur: (value: string) => void
-  enter: (value: string) => void
-}
-export const FIELD_KEY = Symbol.for("stylebase.field") as InjectionKey<{ control: FieldControl }>
+}>
 </script>
 
 <script setup lang="ts">
 /*
- * Input – a text field: card surface with a hairline edge that firms up on hover and focus. 28/32/36px.
+ * Input – a text field on @ui-sdk/vue: card surface with a hairline edge that firms up on hover and focus. 28/32/36px.
  * Inside a Field it takes the field's id, name, label, description and validation.
  * Bind it with v-model, or leave it unbound and set defaultValue.
  */
+import { Input as InputPrimitive } from "@ui-sdk/vue/input"
 import { cn } from "cn"
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, useId, watch, type InjectionKey } from "vue"
+import {
+  computed,
+  inject,
+  ref,
+  useAttrs,
+  watch,
+  type ComponentPublicInstance,
+  type InjectionKey,
+} from "vue"
 
 defineOptions({ inheritAttrs: false })
 
@@ -57,37 +57,22 @@ const props = withDefaults(
     name?: string
     disabled?: boolean
   }>(),
-  { size: "default", modelValue: undefined, defaultValue: undefined, id: undefined, name: undefined }
+  {
+    size: "default",
+    modelValue: undefined,
+    defaultValue: undefined,
+    id: undefined,
+    name: undefined,
+  }
 )
 
 const emit = defineEmits<{ "update:modelValue": [value: string] }>()
 
 const attrs = useAttrs()
-const field = inject(FIELD_KEY, null)?.control ?? null
-const autoId = useId()
-const el = ref<HTMLInputElement | null>(null)
-const bound = () => props.modelValue != null
+const field = inject(FIELD_KEY, null)
+const el = ref<ComponentPublicInstance | null>(null)
 
-const inputAttrs = computed(() => {
-  const { class: className, ...rest } = attrs
-  const own = { id: props.id, name: props.name, disabled: props.disabled }
-  return {
-    "data-slot": "input",
-    "data-size": props.size,
-    ...(field ? field.base(own) : { ...own, id: props.id ?? autoId }),
-    // Only a bound input sets value: Vue writes it to the value attribute too, which form.reset() goes back to
-    ...(bound() ? { value: String(props.modelValue) } : { defaultValue: props.defaultValue }),
-    ...rest,
-    ...(field ? field.validation(rest["aria-describedby"], props.disabled) : {}),
-    ...(field ? field.data(props.disabled) : { "data-disabled": props.disabled ? "" : undefined }),
-    class: cn(inputVariants({ size: props.size }), className as string),
-  }
-})
-
-onMounted(() => field?.register(el.value, props.id, bound() ? String(props.modelValue) : undefined))
-onBeforeUnmount(() => field?.register(null))
-
-// A bound value that changes – typed or set from outside – goes to the field's checks
+// A bound value set from outside fires no input event: the field hears of it here
 watch(
   () => props.modelValue,
   (value) => {
@@ -95,33 +80,31 @@ watch(
   }
 )
 
-function onInput(event: Event) {
-  const value = (event.target as HTMLInputElement).value
-  emit("update:modelValue", value)
-  if (bound()) {
-    // The input shows the bound value: when v-model didn't take the change, put it back
-    nextTick(() => {
-      if (el.value && bound() && el.value.value !== String(props.modelValue)) el.value.value = String(props.modelValue)
-    })
-    return
+const inputAttrs = computed(() => {
+  const { class: className, ...rest } = attrs
+  return {
+    "data-slot": "input",
+    "data-size": props.size,
+    // Left out when unset, so a surrounding Field's id and name apply
+    ...(props.id !== undefined && { id: props.id }),
+    ...(props.name !== undefined && { name: props.name }),
+    ...rest,
+    class: cn(inputVariants({ size: props.size }), className as string),
   }
-  if (!event.defaultPrevented) field?.input(value)
-}
+})
 
-function onKeydown(event: KeyboardEvent) {
-  if (event.key === "Enter") field?.enter((event.currentTarget as HTMLInputElement).value)
-}
-
-defineExpose({ focus: () => el.value?.focus() })
+defineExpose({
+  focus: () => (el.value?.$el as HTMLInputElement | undefined)?.focus(),
+})
 </script>
 
 <template>
-  <input
+  <InputPrimitive
     ref="el"
     v-bind="inputAttrs"
-    @input="onInput"
-    @focus="field?.focus()"
-    @blur="field?.blur(($event.currentTarget as HTMLInputElement).value)"
-    @keydown="onKeydown"
+    :disabled="disabled || undefined"
+    :model-value="modelValue == null ? undefined : String(modelValue)"
+    :default-value="modelValue != null ? undefined : String(defaultValue ?? '')"
+    @update:model-value="emit('update:modelValue', $event)"
   />
 </template>

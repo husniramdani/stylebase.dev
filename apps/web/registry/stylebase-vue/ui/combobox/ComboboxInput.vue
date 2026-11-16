@@ -4,7 +4,7 @@ import { ComboboxClear, ComboboxInput, ComboboxTrigger } from "@ui-sdk/vue/combo
 import { cn } from "cn"
 import { computed, inject, useAttrs, watchEffect } from "vue"
 
-import { clearOnEscape, COMBOBOX, FIELD } from "./context"
+import { clearOnEscape, COMBOBOX } from "./context"
 import { iconButton } from "./styles"
 
 // The field of a single combobox: the input, an optional × and the ▾ that opens the list.
@@ -27,11 +27,10 @@ const props = withDefaults(
 
 const attrs = useAttrs()
 const root = inject(COMBOBOX)!
-const field = inject(FIELD, null)
 watchEffect(() => (root.display.value = props.displayValue))
 const inputAttrs = computed(() => {
   const { class: _class, ...rest } = attrs
-  return { id: field?.controlId.value, "aria-labelledby": field?.labelId.value, ...rest }
+  return rest
 })
 </script>
 

@@ -3,7 +3,7 @@ import { ComboboxInput } from "@ui-sdk/vue/combobox"
 import { cn } from "cn"
 import { computed, inject, useAttrs } from "vue"
 
-import { clearOnEscape, COMBOBOX, FIELD } from "./context"
+import { clearOnEscape, COMBOBOX } from "./context"
 
 
 // The input after the chips. Backspace in an empty input takes the last chip out; ← at its start moves to the chips.
@@ -11,11 +11,10 @@ import { clearOnEscape, COMBOBOX, FIELD } from "./context"
 defineOptions({ inheritAttrs: false })
 
 const attrs = useAttrs()
-const field = inject(FIELD, null)
 const root = inject(COMBOBOX)!
 const rest = computed(() => {
   const { class: _class, ...other } = attrs
-  return { id: field?.controlId.value, "aria-labelledby": field?.labelId.value, ...other }
+  return other
 })
 </script>
 
