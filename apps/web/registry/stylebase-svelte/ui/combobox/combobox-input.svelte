@@ -57,7 +57,6 @@
 >
   <ComboboxInput
     id={id ?? root.id}
-    aria-labelledby={root.labelId}
     class="h-full min-w-0 flex-1 bg-transparent pl-2.5 text-[13px] text-ink outline-none placeholder:text-placeholder disabled:cursor-not-allowed pointer-coarse:text-base"
     {...rest}
     onkeydown={(event: KeyboardEvent & { currentTarget: HTMLInputElement }) => {

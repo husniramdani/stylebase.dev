@@ -62,7 +62,6 @@
   /** What the parts share besides UI SDK's own state */
   export type ComboboxContext = {
     readonly id: string | undefined;
-    readonly labelId: string | undefined;
     readonly label: (item: unknown) => string;
     /** The input's box, which the list lines up with */
     groupEl: HTMLElement | null;
@@ -154,11 +153,6 @@
     children,
   }: ComboboxProps = $props();
 
-  // Inside a Stylebase Field, the input takes the field's control id, label, name and disabled
-  const field = getContext<{ controlId: string; labelId?: string; name?: string; disabled?: boolean } | undefined>(
-    Symbol.for("stylebase.field")
-  );
-
   const label = (item: unknown) => labelOf(item, itemToStringLabel as ((item: unknown) => string) | undefined);
   const data = $derived(items && toData(items, label));
 
@@ -167,10 +161,7 @@
   let inputDisabled = $state(false);
   setContext<ComboboxContext>(KEY, {
     get id() {
-      return id ?? field?.controlId;
-    },
-    get labelId() {
-      return field?.labelId;
+      return id;
     },
     label,
     get groupEl() {
@@ -213,8 +204,8 @@
   {autoHighlight}
   highlightSelected
   {controller}
-  disabled={disabled || inputDisabled || !!field?.disabled}
-  name={name ?? field?.name}
+  disabled={disabled || inputDisabled}
+  {name}
   {required}
   itemToLabel={label}
   itemToValue={itemToStringValue as ((value: unknown) => string) | undefined}

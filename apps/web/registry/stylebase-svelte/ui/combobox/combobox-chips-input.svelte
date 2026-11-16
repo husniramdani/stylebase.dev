@@ -23,7 +23,6 @@
 
 <ComboboxInput
   id={id ?? root.id}
-  aria-labelledby={root.labelId}
   class={cn(
     "h-6 min-w-16 flex-1 bg-transparent px-1.5 text-[13px] outline-none placeholder:text-placeholder pointer-coarse:text-base",
     className

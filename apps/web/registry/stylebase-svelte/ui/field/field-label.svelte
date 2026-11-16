@@ -1,6 +1,5 @@
 <!--
-  FieldLabel – a native <label> tied to the field's control: clicking it focuses the control, and the control
-  names it in aria-labelledby.
+  FieldLabel – a native <label> tied to the field's control: clicking it focuses the control.
 -->
 <script lang="ts" module>
   import type { Snippet } from "svelte";
@@ -14,32 +13,15 @@
 </script>
 
 <script lang="ts">
+  import { FieldLabel as FieldLabelPrimitive } from "@ui-sdk/svelte/field";
   import { cn } from "cn";
   import { getContext } from "svelte";
 
-  import { FIELD, stateAttrs, type FieldContext } from "./field.svelte";
+  import { FIELD_EXTRA, type FieldExtra } from "./field.svelte";
 
-  let {
-    id: idProp,
-    class: className,
-    onmousedown,
-    ref = $bindable(null),
-    children,
-    ...rest
-  }: FieldLabelProps = $props();
+  let { class: className, onmousedown, ref = $bindable(null), children, ...rest }: FieldLabelProps = $props();
 
-  const field = getContext<FieldContext | undefined>(FIELD);
-  const autoId = $props.id();
-  const id = $derived(idProp ?? `base-ui-${autoId}`);
-
-  $effect(() => {
-    if (!field) return;
-    const current = id;
-    field.setLabelId(current);
-    return () => {
-      if (field.labelId === current) field.setLabelId(undefined);
-    };
-  });
+  const extra = getContext<FieldExtra | undefined>(FIELD_EXTRA);
 
   // A double click doesn't select the label's text
   function onMouseDown(event: MouseEvent & { currentTarget: EventTarget & HTMLLabelElement }) {
@@ -49,15 +31,15 @@
   }
 </script>
 
-<label
+<FieldLabelPrimitive
   data-slot="field-label"
-  bind:this={ref}
-  {id}
-  for={field?.controlId}
-  class={cn("flex items-baseline gap-1.5 font-medium text-ink", className)}
+  {...extra?.attrs}
   {...rest}
-  {...field ? stateAttrs(field.state) : {}}
+  class={cn("flex items-baseline gap-1.5 font-medium text-ink", className)}
   onmousedown={onMouseDown}
 >
+  {#snippet render({ props, children: content, state })}
+    <label bind:this={ref} {...props}>{@render content?.(state)}</label>
+  {/snippet}
   {@render children?.()}
-</label>
+</FieldLabelPrimitive>

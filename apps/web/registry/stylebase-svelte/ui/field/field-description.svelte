@@ -13,37 +13,25 @@
 </script>
 
 <script lang="ts">
+  import { FieldDescription as FieldDescriptionPrimitive } from "@ui-sdk/svelte/field";
   import { cn } from "cn";
-  import { getContext, untrack } from "svelte";
+  import { getContext } from "svelte";
 
-  import { FIELD, stateAttrs, type FieldContext } from "./field.svelte";
+  import { FIELD_EXTRA, type FieldExtra } from "./field.svelte";
 
-  let {
-    id: idProp,
-    class: className,
-    ref = $bindable(null),
-    children,
-    ...rest
-  }: FieldDescriptionProps = $props();
+  let { class: className, ref = $bindable(null), children, ...rest }: FieldDescriptionProps = $props();
 
-  const field = getContext<FieldContext | undefined>(FIELD);
-  const autoId = $props.id();
-  const id = $derived(idProp ?? `base-ui-${autoId}`);
-
-  // The control lists this id in aria-describedby
-  $effect(() => {
-    const current = id;
-    if (field) return untrack(() => field.addMessage(current));
-  });
+  const extra = getContext<FieldExtra | undefined>(FIELD_EXTRA);
 </script>
 
-<p
+<FieldDescriptionPrimitive
   data-slot="field-description"
-  bind:this={ref}
-  {id}
-  class={cn("text-xs text-muted", className)}
+  {...extra?.attrs}
   {...rest}
-  {...field ? stateAttrs(field.state) : {}}
+  class={cn("text-xs text-muted", className)}
 >
+  {#snippet render({ props, children: content, state })}
+    <p bind:this={ref} {...props}>{@render content?.(state)}</p>
+  {/snippet}
   {@render children?.()}
-</p>
+</FieldDescriptionPrimitive>
