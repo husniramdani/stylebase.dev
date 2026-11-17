@@ -1,0 +1,14 @@
+{
+  "$description": "The states every platform renders for Text Field: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size.",
+  "states": [
+    { "name": "empty", "props": { "label": "Email", "placeholder": "you@example.com" } },
+    { "name": "filled", "props": { "label": "Email", "value": "ada@example.com" } },
+    { "name": "hint", "props": { "label": "Workspace", "value": "acme", "hint": "Letters, numbers and dashes" } },
+    { "name": "error", "props": { "label": "Email", "value": "ada@", "error": "Enter a full email address" } },
+    { "name": "counter", "props": { "label": "Bio", "value": "Designer in Tokyo", "counter": true, "maxLength": 40 } },
+    { "name": "optional", "props": { "label": "Company", "placeholder": "Acme", "optional": true } },
+    { "name": "small", "props": { "label": "Small", "value": "sm", "size": "sm" } },
+    { "name": "large", "props": { "label": "Large", "value": "lg", "size": "lg" } },
+    { "name": "disabled", "props": { "label": "Plan", "value": "Pro", "disabled": true } }
+  ]
+}

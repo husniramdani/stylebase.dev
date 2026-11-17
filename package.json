@@ -8,12 +8,16 @@
     "dev": "vite",
     "build": "pnpm check:ports && pnpm registry:build && pnpm typecheck && vite build",
     "lint": "eslint . && pnpm check:ports",
-    "check:ports": "node scripts/sync-css.ts --check && node scripts/check-parity.ts",
+    "check:ports": "node scripts/sync-css.ts --check && node scripts/check-parity.ts && node scripts/tokens.ts --check && node scripts/native-spec.ts --check && node scripts/native-sizes.ts --check",
     "format": "prettier --write \"**/*.{ts,tsx,vue}\"",
     "typecheck": "tsc -b && vue-tsc -p tsconfig.vue.json && svelte-check --tsconfig ./tsconfig.svelte.json --fail-on-warnings --diagnostic-sources js,svelte,css",
     "preview": "vite preview",
     "registry:build": "shadcn build && node scripts/registry-vue.ts && node scripts/registry-svelte.ts",
-    "sync-css": "node scripts/sync-css.ts"
+    "sync-css": "node scripts/sync-css.ts",
+    "tokens": "node scripts/tokens.ts && node scripts/native-spec.ts",
+    "native-spec": "node scripts/native-spec.ts",
+    "native-gallery": "node scripts/native-gallery.ts",
+    "native-sizes": "node scripts/native-sizes.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -53,6 +57,7 @@
     "eslint-plugin-svelte": "^3.24.1",
     "eslint-plugin-vue": "^10.12.1",
     "globals": "^17",
+    "playwright-core": "^1.65.1",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "shadcn-svelte": "^1.8.1",

@@ -25,3 +25,10 @@ dist-ssr
 
 # registry output (built by `pnpm registry:build` / `pnpm build`)
 /public/r/
+
+# native: SwiftPM and Gradle build output, the generated gallery (pnpm native-gallery)
+/.build/
+/.swiftpm/
+Package.resolved
+!/native/ios/Catalog/StylebaseCatalog.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+/native/gallery.html

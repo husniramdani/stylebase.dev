@@ -1,0 +1,15 @@
+{
+  "$description": "The states every platform renders for Button: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. Icons: plus, ellipsis.",
+  "states": [
+    { "name": "primary", "props": { "variant": "primary", "label": "Save changes" } },
+    { "name": "secondary", "props": { "variant": "secondary", "label": "Cancel" } },
+    { "name": "ghost", "props": { "variant": "ghost", "label": "Skip" } },
+    { "name": "destructive", "props": { "variant": "destructive", "label": "Delete" } },
+    { "name": "small", "props": { "variant": "primary", "size": "sm", "label": "Small" } },
+    { "name": "large", "props": { "variant": "primary", "size": "lg", "label": "Large" } },
+    { "name": "icon", "props": { "variant": "secondary", "label": "Add member", "icon": "plus" } },
+    { "name": "icon-only", "props": { "variant": "ghost", "icon": "ellipsis", "accessibilityLabel": "More" } },
+    { "name": "loading", "props": { "variant": "primary", "label": "Saving", "icon": "plus", "loading": true } },
+    { "name": "disabled", "props": { "variant": "secondary", "label": "Disabled", "disabled": true } }
+  ]
+}

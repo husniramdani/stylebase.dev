@@ -1,0 +1,46 @@
+{
+  "$description": "The web size of each state, in CSS px, measured by scripts/native-sizes.ts. The iOS and Android tests fail when theirs differ by more than 1.",
+  "source": "a185d8a4bb655b3c",
+  "sizes": {
+    "primary": {
+      "width": 107.13,
+      "height": 34
+    },
+    "secondary": {
+      "width": 63.16,
+      "height": 34
+    },
+    "ghost": {
+      "width": 46.98,
+      "height": 34
+    },
+    "destructive": {
+      "width": 59.88,
+      "height": 34
+    },
+    "small": {
+      "width": 47.28,
+      "height": 32
+    },
+    "large": {
+      "width": 59.22,
+      "height": 36
+    },
+    "icon": {
+      "width": 120.09,
+      "height": 34
+    },
+    "icon-only": {
+      "width": 34,
+      "height": 34
+    },
+    "loading": {
+      "width": 82.2,
+      "height": 34
+    },
+    "disabled": {
+      "width": 74.03,
+      "height": 34
+    }
+  }
+}

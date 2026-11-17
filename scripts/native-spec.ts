@@ -1,0 +1,378 @@
+// Writes each native component's spec from its React file, so sizes, colors, shadows, easings and option names
+// have one source: the React file's css and props.
+//
+//   registry/stylebase/ui/<name>.tsx  →  native/ios/…/Generated/<Name>Spec.swift
+//                                     →  native/android/…/generated/<Name>Spec.kt
+//
+// Sizes are the touch sizes: each size's custom properties with the file's `@media (pointer: coarse)` rules applied.
+// A web font size becomes a native text style (tokens: native.text, dev.stylebase.fromWeb). `var(--sb-x, …)` reads
+// the theme's token x, so a theme change reaches the component; its fallback is ignored. Views stay hand-written.
+// `--check` (run by `pnpm check:ports`) fails when a spec differs from its React file.
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs"
+import { dirname } from "node:path"
+
+import { cssOf } from "./css-of.ts"
+
+const check = process.argv.includes("--check")
+
+type Component = {
+  /** The React file's class, e.g. .ui-buttonc */
+  root: string
+  /** The prefix of its color and motion variables, e.g. --ui-btnc- */
+  prefix: string
+  sizes: string[]
+  /** CSS property or variable → native metric. text: a font size, read as a text style */
+  metrics: Record<string, { name: string; kind: "length" | "text" }>
+  /** Props whose string unions become enums */
+  enums: string[]
+}
+
+const components: Record<string, Component> = {
+  button: {
+    root: ".ui-buttonc",
+    prefix: "--ui-btnc-",
+    sizes: ["sm", "md", "lg"],
+    metrics: {
+      "--h": { name: "height", kind: "length" },
+      "--px": { name: "paddingX", kind: "length" },
+      "--gap": { name: "gap", kind: "length" },
+      "--icon": { name: "icon", kind: "length" },
+      "--radius": { name: "radius", kind: "length" },
+      "--fs": { name: "text", kind: "text" },
+    },
+    enums: ["variant", "size"],
+  },
+  "text-field": {
+    root: ".ui-tfc",
+    prefix: "--ui-tfc-",
+    sizes: ["sm", "md", "lg"],
+    metrics: {
+      "--h": { name: "height", kind: "length" },
+      "--px": { name: "paddingX", kind: "length" },
+      "--radius": { name: "radius", kind: "length" },
+      "--fs": { name: "text", kind: "text" },
+    },
+    enums: ["size"],
+  },
+  switch: {
+    root: ".ui-swc",
+    prefix: "--ui-swc-",
+    sizes: ["sm", "md"],
+    metrics: {
+      "--w": { name: "trackWidth", kind: "length" },
+      "--h": { name: "trackHeight", kind: "length" },
+      "font-size": { name: "text", kind: "text" },
+    },
+    enums: ["size", "placement"],
+  },
+}
+
+const tokens = JSON.parse(readFileSync("tokens/stylebase.tokens.json", "utf8"))
+const fromWeb: Record<string, string> = tokens.native.text.$extensions["dev.stylebase.fromWeb"]
+const colorTokens = new Set(Object.keys(tokens.color))
+const radiusTokens = new Set(Object.keys(tokens.radius))
+
+const camel = (name: string) => name.replace(/-(\w)/g, (_, c: string) => c.toUpperCase())
+const pascal = (name: string) => camel(name).replace(/^\w/, (c) => c.toUpperCase())
+
+// ---------- Reading the css ----------
+
+type Rule = { selector: string; media?: string; decls: Map<string, string> }
+
+/** Every rule with its declarations, one level of @media deep */
+function rules(css: string, media?: string): Rule[] {
+  css = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const out: Rule[] = []
+  let i = 0
+  while (i < css.length) {
+    const open = css.indexOf("{", i)
+    if (open < 0) break
+    const head = css.slice(i, open).trim()
+    let depth = 1
+    let j = open + 1
+    while (depth && j < css.length) {
+      if (css[j] === "{") depth++
+      else if (css[j] === "}") depth--
+      j++
+    }
+    const body = css.slice(open + 1, j - 1)
+    if (head.startsWith("@media")) out.push(...rules(body, head.slice(6).trim()))
+    else if (!head.startsWith("@")) {
+      const decls = new Map<string, string>()
+      for (const m of body.matchAll(/([\w-]+)\s*:\s*([^;]+);/g)) decls.set(m[1], m[2].trim())
+      for (const selector of split(head)) out.push({ selector, media, decls })
+    }
+    i = j
+  }
+  return out
+}
+
+/** The declarations of every rule with exactly this selector and media, later ones winning */
+function declsOf(all: Rule[], selector: string, media?: string) {
+  const merged = new Map<string, string>()
+  for (const rule of all)
+    if (rule.selector === selector && rule.media === media) for (const [k, v] of rule.decls) merged.set(k, v)
+  return merged
+}
+
+// ---------- Values ----------
+
+type Length = { px: number; token?: string }
+type Color = { token?: string; rgba?: [number, number, number, number]; alpha: number }
+type Shadow = { x: number; y: number; blur: number; spread: number; color: Color }
+
+const SB = /^var\(--sb-([\w-]+),\s*(.+)\)$/
+
+function length(value: string): Length {
+  value = value.trim()
+  const calc = value.match(/^calc\((.+)\s+([+-])\s+(-?[\d.]+)px\)$/)
+  if (calc) {
+    const base = length(calc[1])
+    return { ...base, px: base.px + (calc[2] === "+" ? 1 : -1) * +calc[3] }
+  }
+  const sb = value.match(SB)
+  if (sb) {
+    if (!radiusTokens.has(sb[1])) throw new Error(`--sb-${sb[1]} is not a radius token`)
+    return { token: camel(sb[1]), px: 0 }
+  }
+  const px = value.match(/^(-?[\d.]+)px$/)
+  if (px) return { px: +px[1] }
+  throw new Error(`Can't read the length ${value}`)
+}
+
+function rgba(value: string): [number, number, number, number] {
+  const hex = value.match(/^#([0-9a-f]{6})$/i)
+  if (hex) {
+    const n = parseInt(hex[1], 16)
+    return [n >> 16, (n >> 8) & 255, n & 255, 1]
+  }
+  const fn = value.match(/^rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)$/)
+  if (fn) return [+fn[1], +fn[2], +fn[3], fn[4] === undefined ? 1 : +fn[4]]
+  throw new Error(`Can't read the color ${value}`)
+}
+
+function color(value: string): Color {
+  value = value.trim()
+  const mix = value.match(/^color-mix\(in srgb,\s*(.+)\s+([\d.]+)%,\s*transparent\)$/)
+  if (mix) {
+    const base = color(mix[1])
+    return { ...base, alpha: base.alpha * (+mix[2] / 100) }
+  }
+  const sb = value.match(SB)
+  if (sb) {
+    if (!colorTokens.has(sb[1])) throw new Error(`--sb-${sb[1]} is not a color token`)
+    return { token: camel(sb[1]), alpha: 1 }
+  }
+  return { rgba: rgba(value), alpha: 1 }
+}
+
+/** The parts of a list, split on commas outside parentheses */
+function split(value: string) {
+  const parts = [""]
+  let depth = 0
+  for (const char of value) {
+    if (char === "(") depth++
+    else if (char === ")") depth--
+    if (char === "," && !depth) parts.push("")
+    else parts[parts.length - 1] += char
+  }
+  return parts.map((part) => part.trim())
+}
+const layers = split
+function shadow(value: string): Shadow[] {
+  return layers(value).map((layer) => {
+    // Two to four lengths, then the color: x y [blur [spread]] color
+    const m = layer.match(/^((?:-?[\d.]+(?:px)?\s+){2,4})(.+)$/)
+    if (!m) throw new Error(`Can't read the shadow layer ${layer}`)
+    const [x, y, blur = 0, spread = 0] = m[1].trim().split(/\s+/).map((v) => (v === "0" ? 0 : length(v).px))
+    return { x, y, blur, spread, color: color(m[2]) }
+  })
+}
+
+// ---------- Reading a component ----------
+
+type Spec = {
+  name: string
+  file: string
+  enums: { prop: string; doc?: string; values: string[] }[]
+  sizes: { size: string; metrics: Record<string, Length | string> }[]
+  colors: { name: string; light: Color; dark: Color }[]
+  shadows: { name: string; light: Shadow[]; dark: Shadow[] }[]
+  easings: { name: string; curve: number[] }[]
+  durations: { name: string; ms: number }[]
+}
+
+function read(name: string, c: Component): Spec {
+  const file = `registry/stylebase/ui/${name}.tsx`
+  const all = rules(cssOf(file))
+  const coarse = "(pointer: coarse)"
+  const dark = declsOf(all, `:where(.dark, [data-theme="dark"]) ${c.root}`)
+  const base = declsOf(all, c.root)
+
+  const sizes = c.sizes.map((size) => {
+    const at = `${c.root}[data-size="${size}"]`
+    const decls = new Map([...base, ...declsOf(all, at), ...declsOf(all, c.root, coarse), ...declsOf(all, at, coarse)])
+    const metrics: Record<string, Length | string> = {}
+    for (const [prop, metric] of Object.entries(c.metrics)) {
+      const value = decls.get(prop)
+      if (!value) throw new Error(`${file}: no ${prop} for size ${size}`)
+      if (metric.kind === "text") {
+        const style = fromWeb[String(length(value).px)]
+        if (!style) throw new Error(`${file}: no native text style for ${value} (tokens: dev.stylebase.fromWeb)`)
+        metrics[metric.name] = style
+      } else metrics[metric.name] = length(value)
+    }
+    return { size, metrics }
+  })
+
+  const spec: Spec = { name, file, enums: [], sizes, colors: [], shadows: [], easings: [], durations: [] }
+  for (const [prop, value] of base) {
+    if (!prop.startsWith(c.prefix)) continue
+    const key = camel(prop.slice(c.prefix.length))
+    const darkValue = dark.get(prop) ?? value
+    const bezier = value.match(/^cubic-bezier\((.+)\)$/)
+    if (bezier) spec.easings.push({ name: key, curve: bezier[1].split(",").map(Number) })
+    else if (/^\d+ms$/.test(value)) spec.durations.push({ name: key, ms: parseInt(value) })
+    else if (/\dpx/.test(value)) spec.shadows.push({ name: key, light: shadow(value), dark: shadow(darkValue) })
+    else spec.colors.push({ name: key, light: color(value), dark: color(darkValue) })
+  }
+
+  // Option names and their doc comments, from the props type
+  const source = readFileSync(file, "utf8")
+  const props = source.match(/export type \w+Props = [\s\S]*?\n};/)?.[0] ?? ""
+  for (const prop of c.enums) {
+    const m = props.match(new RegExp(`(?:/\\*\\*\\s*(.+?)\\s*\\*/\\s*)?\\n\\s*${prop}\\?: ((?:"[\\w-]+"(?: \\| )?)+);`))
+    if (!m) throw new Error(`${file}: no string union prop ${prop}`)
+    spec.enums.push({ prop, doc: m[1], values: [...m[2].matchAll(/"([\w-]+)"/g)].map((v) => v[1]) })
+  }
+  return spec
+}
+
+// ---------- Writing ----------
+
+const header = (comment: string, file: string) =>
+  `${comment} Generated by scripts/native-spec.ts from ${file}. Don't edit it: change the React file and run pnpm native-spec.\n`
+const same = (a: Color, b: Color) => a.token && a.token === b.token && a.alpha === b.alpha
+const round = (n: number) => +n.toFixed(4)
+
+function swift(spec: Spec) {
+  const T = `${pascal(spec.name)}Spec`
+  const len = (l: Length) =>
+    l.token ? `shape.${l.token}${l.px ? ` ${l.px > 0 ? "+" : "-"} ${Math.abs(l.px)}` : ""}` : String(l.px)
+  const rgbaOf = (c: Color, scheme: "light" | "dark") => {
+    const base = c.token ? `t.colors.${c.token}.${scheme}` : `rgba(${c.rgba!.join(", ")})`
+    return c.alpha === 1 ? base : `${base}.opacity(${round(c.alpha)})`
+  }
+  const pair = (light: Color, dark: Color) =>
+    same(light, dark)
+      ? `t.colors.${light.token}${light.alpha === 1 ? "" : `.opacity(${round(light.alpha)})`}`
+      : `SBColor(light: ${rgbaOf(light, "light")}, dark: ${rgbaOf(dark, "dark")})`
+  const shadows = (list: Shadow[], scheme: "light" | "dark") =>
+    `[${list.map((s) => `SBShadow(x: ${s.x}, y: ${s.y}, blur: ${s.blur}, spread: ${s.spread}, color: ${rgbaOf(s.color, scheme)})`).join(", ")}]`
+
+  const metricNames = Object.keys(spec.sizes[0].metrics)
+  const lines = [header("//", spec.file), "import SwiftUI", "", `public enum ${T} {`]
+  for (const e of spec.enums) {
+    if (e.doc) lines.push(`  /// ${e.doc}`)
+    lines.push(`  public enum ${pascal(e.prop)}: String, CaseIterable, Sendable {`, `    case ${e.values.map(camel).join(", ")}`, "  }", "")
+  }
+  lines.push("  /// The sizes on a touch screen, at the default text size", "  public struct Metrics: Sendable, Equatable {")
+  for (const m of metricNames) lines.push(`    public var ${m}: ${m === "text" ? "SBText" : "CGFloat"}`)
+  lines.push("  }", "")
+  const sizeEnum = spec.enums.some((e) => e.prop === "size")
+  lines.push(`  public static func metrics(_ size: ${sizeEnum ? "Size" : "String"}, shape: StylebaseShape) -> Metrics {`, "    switch size {")
+  for (const s of spec.sizes) {
+    const args = metricNames.map((m) => {
+      const v = s.metrics[m]
+      return `${m}: ${typeof v === "string" ? `.${v}` : len(v)}`
+    })
+    lines.push(`    case .${s.size}: Metrics(${args.join(", ")})`)
+  }
+  lines.push("    }", "  }", "")
+  for (const c of spec.colors)
+    lines.push(`  public static func ${c.name}(_ t: StylebaseTheme) -> SBColor { ${pair(c.light, c.dark)} }`)
+  for (const s of spec.shadows)
+    lines.push(`  public static func ${s.name}(_ t: StylebaseTheme) -> SBShadowSet {`, `    SBShadowSet(light: ${shadows(s.light, "light")}, dark: ${shadows(s.dark, "dark")})`, "  }")
+  for (const e of spec.easings)
+    lines.push(`  public static func ${e.name}(_ duration: Double) -> Animation { .timingCurve(${e.curve.join(", ")}, duration: duration) }`)
+  for (const d of spec.durations) lines.push(`  public static let ${d.name}: Double = ${d.ms / 1000}`)
+  lines.push("}", "")
+  return lines.join("\n")
+}
+
+function kotlin(spec: Spec) {
+  const T = `${pascal(spec.name)}Spec`
+  const len = (l: Length) =>
+    l.token ? `shape.${l.token}${l.px ? ` ${l.px > 0 ? "+" : "-"} ${Math.abs(l.px)}.dp` : ""}` : `${l.px}.dp`
+  const rgbaOf = (c: Color, scheme: "light" | "dark") => {
+    const base = c.token ? `t.colors.${c.token}.${scheme}` : `rgba(${c.rgba!.slice(0, 3).join(", ")}, ${c.rgba![3]}f)`
+    return c.alpha === 1 ? base : `${base}.opacity(${round(c.alpha)}f)`
+  }
+  const pair = (light: Color, dark: Color) =>
+    same(light, dark)
+      ? `t.colors.${light.token}${light.alpha === 1 ? "" : `.opacity(${round(light.alpha)}f)`}`
+      : `SBColor(${rgbaOf(light, "light")}, ${rgbaOf(dark, "dark")})`
+  const shadows = (list: Shadow[], scheme: "light" | "dark") =>
+    `listOf(${list.map((s) => `SBShadow(${s.x}f, ${s.y}f, ${s.blur}f, ${s.spread}f, ${rgbaOf(s.color, scheme)})`).join(", ")})`
+
+  const metricNames = Object.keys(spec.sizes[0].metrics)
+  const lines = [
+    header("//", spec.file),
+    "package dev.stylebase",
+    "",
+    "import androidx.compose.animation.core.CubicBezierEasing",
+    "import androidx.compose.ui.unit.Dp",
+    "import androidx.compose.ui.unit.dp",
+    "",
+    `object ${T} {`,
+  ]
+  for (const e of spec.enums) {
+    if (e.doc) lines.push(`  /** ${e.doc} */`)
+    lines.push(`  enum class ${pascal(e.prop)} { ${e.values.map(pascal).join(", ")} }`, "")
+  }
+  lines.push("  /** The sizes on a touch screen, at the default font scale */", "  data class Metrics(")
+  for (const m of metricNames) lines.push(`    val ${m}: ${m === "text" ? "SBText" : "Dp"},`)
+  lines.push("  )", "", "  fun metrics(size: Size, shape: StylebaseShape): Metrics = when (size) {")
+  for (const s of spec.sizes) {
+    const args = metricNames.map((m) => {
+      const v = s.metrics[m]
+      return typeof v === "string" ? `SBText.${pascal(v)}` : len(v)
+    })
+    lines.push(`    Size.${pascal(s.size)} -> Metrics(${args.join(", ")})`)
+  }
+  lines.push("  }", "")
+  for (const c of spec.colors) lines.push(`  fun ${c.name}(t: StylebaseTheme): SBColor = ${pair(c.light, c.dark)}`)
+  for (const s of spec.shadows)
+    lines.push(`  fun ${s.name}(t: StylebaseTheme): SBShadowSet =`, `    SBShadowSet(${shadows(s.light, "light")}, ${shadows(s.dark, "dark")})`)
+  for (const e of spec.easings) lines.push(`  val ${pascal(e.name)} = CubicBezierEasing(${e.curve.map((x) => `${x}f`).join(", ")})`)
+  for (const d of spec.durations) lines.push(`  const val ${pascal(d.name)}: Int = ${d.ms}`)
+  lines.push("}", "")
+  return lines.join("\n")
+}
+
+let stale = 0
+for (const [name, component] of Object.entries(components)) {
+  const spec = read(name, component)
+  const T = `${pascal(name)}Spec`
+  for (const [file, text] of [
+    [`native/ios/Sources/Stylebase/Generated/${T}.swift`, swift(spec)],
+    [`native/android/stylebase/src/main/kotlin/dev/stylebase/generated/${T}.kt`, kotlin(spec)],
+  ]) {
+    let current = ""
+    try {
+      current = readFileSync(file, "utf8")
+    } catch {
+      // A new spec
+    }
+    if (current === text) continue
+    if (check) {
+      console.error(`${file} differs from ${spec.file} – run pnpm native-spec`)
+      stale++
+    } else {
+      mkdirSync(dirname(file), { recursive: true })
+      writeFileSync(file, text)
+      console.log(`wrote ${file}`)
+    }
+  }
+}
+if (stale) process.exit(1)

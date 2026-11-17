@@ -1,0 +1,11 @@
+{
+  "$description": "The states every platform renders for Switch: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size.",
+  "states": [
+    { "name": "off", "props": { "label": "Notifications", "checked": false } },
+    { "name": "on", "props": { "label": "Notifications", "checked": true } },
+    { "name": "description", "props": { "label": "Weekly digest", "description": "A summary every Monday", "checked": true } },
+    { "name": "end", "props": { "label": "Dark mode", "placement": "end", "checked": false } },
+    { "name": "small", "props": { "label": "Compact", "size": "sm", "checked": true } },
+    { "name": "disabled", "props": { "label": "Locked", "checked": true, "disabled": true } }
+  ]
+}

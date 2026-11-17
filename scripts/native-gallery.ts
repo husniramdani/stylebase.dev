@@ -1,0 +1,116 @@
+// Writes native/gallery.html: each state in specs/<name>.states.json as the web renders it (the React file, server
+// rendered, with its touch-screen css), next to the iOS and Android snapshots of the same state, in light and dark.
+// It is the parity check for looks: review it by eye in each PR that changes a component. Pixel equality isn't the
+// bar, since each platform renders text its own way and native uses the mobile type scale.
+//
+//   node scripts/native-gallery.ts && open native/gallery.html
+import { readFileSync, writeFileSync } from "node:fs"
+import { createElement, type ComponentType } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { createServer } from "vite"
+
+import { cssOf } from "./css-of.ts"
+
+type Props = Record<string, string | number | boolean | undefined>
+type State = { name: string; props: Props }
+
+const components = ["button", "text-field", "switch"]
+const pascal = (name: string) => name.replace(/(^|-)(\w)/g, (_, __, c: string) => c.toUpperCase())
+
+/** The React props for a platform-neutral state */
+function reactProps(component: string, props: Props, icons: Record<string, unknown>): Record<string, unknown> {
+  const { label, value, checked, icon, accessibilityLabel, ...rest } = props
+  if (component === "button")
+    return {
+      ...rest,
+      children: label,
+      "aria-label": accessibilityLabel,
+      icon: icon ? createElement(icons[icon as string] as never) : undefined,
+    }
+  if (component === "text-field") return { ...rest, label, defaultValue: value }
+  return { ...rest, label, defaultChecked: checked }
+}
+
+const vite = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" })
+const lucide = (await vite.ssrLoadModule("lucide-react")) as Record<string, unknown>
+const icons = { plus: lucide.Plus, ellipsis: lucide.Ellipsis }
+
+const tokens = JSON.parse(readFileSync("tokens/stylebase.tokens.json", "utf8"))
+/** The theme as --sb-* variables, which the components read */
+const themeVars = (dark: boolean) =>
+  Object.entries(tokens.color)
+    .filter(([name]) => !name.startsWith("$"))
+    .map(([name, token]) => {
+      const t = token as { $value: string; $extensions?: Record<string, string> }
+      return `--sb-${name}: ${dark ? (t.$extensions?.["dev.stylebase.dark"] ?? t.$value) : t.$value};`
+    })
+    .concat(
+      Object.entries(tokens.radius)
+        .filter(([name]) => !name.startsWith("$"))
+        .map(([name, token]) => `--sb-${name}: ${(token as { $value: string }).$value};`)
+    )
+    .join(" ")
+
+let css = ""
+const sections: string[] = []
+for (const component of components) {
+  const file = `registry/stylebase/ui/${component}.tsx`
+  const module = await vite.ssrLoadModule(`/${file}`)
+  const Component = module[pascal(component)] as ComponentType<Record<string, unknown>>
+  // The touch-screen rules always apply, as on a phone
+  css += cssOf(file).replace(/@media \(pointer: coarse\)/g, "@media all")
+  const states: State[] = JSON.parse(readFileSync(`specs/${component}.states.json`, "utf8")).states
+  const rows: string[] = []
+  for (const state of states) {
+    const html = renderToStaticMarkup(createElement(Component, reactProps(component, state.props, icons)))
+      // React 19 hoists the <style> into <head> in a real page; the gallery has the css once
+      .replace(/<style[^>]*>[\s\S]*?<\/style>/g, "")
+    for (const scheme of ["light", "dark"]) {
+      const shot = (platform: string) =>
+        platform === "ios"
+          ? `ios/Catalog/CatalogTests/__Snapshots__/StateSnapshotTests/${component}.${state.name}-${scheme}-default.png`
+          : `android/stylebase/src/test/snapshots/${component}/${state.name}-${scheme}-default.png`
+      rows.push(`<tr class="${scheme}">
+  <th>${state.name}<small>${scheme}</small></th>
+  <td><div class="stage ${scheme === "dark" ? "dark" : ""}" data-component="${component}" data-state="${state.name}" data-scheme="${scheme}">${html}</div></td>
+  <td><img src="${shot("ios")}" alt="iOS ${state.name} ${scheme}"></td>
+  <td><img src="${shot("android")}" alt="Android ${state.name} ${scheme}"></td>
+</tr>`)
+    }
+  }
+  sections.push(`<h2 id="${component}">${pascal(component).replace(/(\w)([A-Z])/g, "$1 $2")}</h2>
+<table><thead><tr><th></th><th>Web (touch)</th><th>iOS · SwiftUI</th><th>Android · Compose</th></tr></thead>
+<tbody>${rows.join("\n")}</tbody></table>`)
+}
+await vite.close()
+
+const font = (weight: number, file: string) =>
+  `@font-face { font-family: "Inter"; font-weight: ${weight}; src: url("ios/Sources/Stylebase/Resources/Fonts/${file}.ttf"); }`
+
+writeFileSync(
+  "native/gallery.html",
+  `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Stylebase: web, iOS and Android side by side</title>
+<style>
+${font(400, "Inter-Regular")} ${font(500, "Inter-Medium")} ${font(600, "Inter-SemiBold")}
+body { margin: 32px; font: 14px/1.4 Inter, system-ui, sans-serif; color: #222; background: #f3f3f3; }
+h1 { font-size: 20px; } h2 { margin-top: 40px; font-size: 16px; }
+p { max-width: 70ch; color: #555; }
+table { border-collapse: collapse; }
+th, td { padding: 0; border: 1px solid #ddd; vertical-align: top; }
+thead th { padding: 8px 12px; text-align: left; font-weight: 600; background: #fff; }
+tbody th { width: 120px; padding: 12px; text-align: left; font-weight: 500; background: #fff; }
+tbody th small { display: block; color: #888; font-weight: 400; }
+td img { display: block; width: 390px; }
+.stage { box-sizing: border-box; width: 390px; height: 100%; min-height: 90px; padding: 20px; ${themeVars(false)} background: ${tokens.color.background.$value}; }
+.stage.dark { ${themeVars(true)} background: ${tokens.color.background.$extensions["dev.stylebase.dark"]}; }
+${css}
+</style></head><body>
+<h1>Stylebase: web, iOS and Android side by side</h1>
+<p>Each row is one state from specs/&lt;name&gt;.states.json at the default text size. The native snapshots at the
+largest text size are next to these in the snapshot folders. Generated by scripts/native-gallery.ts.</p>
+${sections.join("\n")}
+</body></html>
+`
+)
+console.log("wrote native/gallery.html")
