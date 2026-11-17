@@ -406,12 +406,9 @@ function DocsApp({ pathname }: { pathname: string }) {
 }
 
 // Docs pages used to live at the root (/components/button); send old links to /docs. The iOS and Android sites have
-// no home page or introduction yet, so they open on Installation.
+// no home page, so they open on the Introduction.
 function legacyPath(pathname: string) {
-  if (platform !== "web")
-    return pathname === "/" || pathname.replace(/\/$/, "") === "/docs"
-      ? routes[0].path
-      : undefined
+  if (platform !== "web") return pathname === "/" ? "/docs" : undefined
   if (pathname === "/surfaces") return "/docs/radius"
   const moved = `/docs${pathname.replace(/\/$/, "")}`
   return routes.some((r) => r.path === moved) ? moved : undefined

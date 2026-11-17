@@ -9,9 +9,9 @@ import {
 import { cn } from "@/lib/utils"
 
 // text: "Aa" in the color. on: "Aa" in the color on --primary. border: an outlined box. fill: a solid box.
-type Kind = "text" | "on" | "border" | "fill"
+export type Kind = "text" | "on" | "border" | "fill"
 
-const groups: [string, [string, string, Kind][]][] = [
+export const colorGroups: [string, [string, string, Kind][]][] = [
   [
     "Text",
     [
@@ -106,7 +106,7 @@ export default function ColorsPage() {
   return (
     <Page title="Colors">
       <div className="flex flex-col gap-6">
-        {groups.map(([title, colors]) => (
+        {colorGroups.map(([title, colors]) => (
           <TokenList key={title} title={title}>
             {colors.map(([label, name, kind]) => (
               <TokenRow

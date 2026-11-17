@@ -1,5 +1,12 @@
 import type { ComponentType } from "react"
 import { ports } from "@/frameworks"
+import NativeIntroductionPage from "@/pages/native-introduction"
+import {
+  NativeColorsPage,
+  NativeRadiusPage,
+  NativeShadowsPage,
+  NativeTypographyPage,
+} from "@/pages/native-tokens"
 import { platform, type Platform } from "@/platform"
 import AccessibilityPage from "@/pages/accessibility"
 import AgentTeamPage from "@/pages/agent-team"
@@ -630,18 +637,34 @@ const nativeItems: Record<Exclude<Platform, "web">, string[]> = {
   android: ports.compose!.items,
 }
 
-/** The pages a platform's site has. iOS and Android have Installation and the components their port has so far */
+/** The iOS and Android sites' own versions of web pages: the same paths, with Swift and Kotlin in place of CSS */
+const nativePages: Record<string, ComponentType> = {
+  "/docs": NativeIntroductionPage,
+  "/docs/colors": NativeColorsPage,
+  "/docs/typography": NativeTypographyPage,
+  "/docs/radius": NativeRadiusPage,
+  "/docs/shadows": NativeShadowsPage,
+}
+
+/** The pages a platform's site has. iOS and Android have Introduction, Installation, the Design System pages and the
+ * components their port has so far */
 export const routesFor = (target: Platform) =>
   target === "web"
     ? allRoutes
-    : allRoutes.filter(
-        (route) =>
-          route.path === "/docs/installation" ||
-          (route.group === "Components" &&
-            nativeItems[target].some(
-              (name) => route.path === `/docs/components/${name}`
-            ))
-      )
+    : allRoutes
+        .filter(
+          (route) =>
+            route.path === "/docs/installation" ||
+            route.path in nativePages ||
+            (route.group === "Components" &&
+              nativeItems[target].some(
+                (name) => route.path === `/docs/components/${name}`
+              ))
+        )
+        .map((route) => ({
+          ...route,
+          page: nativePages[route.path] ?? route.page,
+        }))
 
 /** This site's pages, in sidebar order */
 export const routes = routesFor(platform)
