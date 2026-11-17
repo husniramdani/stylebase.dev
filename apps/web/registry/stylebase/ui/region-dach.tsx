@@ -9,6 +9,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from "react"
+import { Listbox, ListboxItem } from "@ui-sdk/react/listbox"
 
 /*
  * Region DACH – a map illustration of Germany, Austria and Switzerland, in a single self-contained file.
@@ -321,6 +322,19 @@ function MapLayer({
 
 /* ---------- Region menu: a pill that morphs open into a listbox ---------- */
 
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+const bare = <T extends object>(props: T) =>
+  Object.fromEntries(
+    Object.entries(props).filter(([key]) => !key.startsWith("data-"))
+  ) as T
+/** Hands an element to UI SDK's ref on a part, next to Stylebase's own */
+const pass = (part: unknown, el: Element | null) => {
+  const own = (part as { ref?: unknown }).ref
+  if (typeof own === "function") own(el)
+  else if (own && typeof own === "object")
+    (own as { current: unknown }).current = el
+}
+
 function Switcher({
   value,
   onChange,
@@ -330,7 +344,7 @@ function Switcher({
 }) {
   const id = "ui-rd-menu" + useId().replace(/[^a-zA-Z0-9_-]/g, "")
   const trigger = useRef<HTMLButtonElement>(null)
-  const panel = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement | null>(null)
   const rows = useRef<(HTMLDivElement | null)[]>([])
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -364,6 +378,7 @@ function Switcher({
     close(true)
   }
 
+  // Focusing the list makes UI SDK highlight the chosen region
   useEffect(() => {
     if (open) panel.current?.focus({ preventScroll: true })
   }, [open])
@@ -393,19 +408,9 @@ function Switcher({
     return () => document.removeEventListener("pointerdown", away)
   }, [open])
 
+  // UI SDK's listbox moves the highlight (arrows, Home, End, typing, the pointer); these keys stay the menu's
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const last = OPTIONS.length - 1
-    const moves: Record<string, number> = {
-      ArrowDown: Math.min(last, active + 1),
-      ArrowUp: Math.max(0, active - 1),
-      Home: 0,
-      End: last,
-    }
-    if (event.key in moves) {
-      event.preventDefault()
-      setActive(moves[event.key])
-      setShown(true)
-    } else if (event.key === "Enter" || event.key === " ") {
+    if (event.key === "Enter" || event.key === " ") {
       event.preventDefault()
       pick(active)
     } else if (event.key === "Escape") {
@@ -449,16 +454,33 @@ function Switcher({
         }
         inert={!open}
       >
-        <div
-          ref={panel}
-          id={`${id}-list`}
-          className="ui-rd-panel"
-          role="listbox"
-          tabIndex={-1}
+        <Listbox
+          value={value}
+          virtualFocus
+          activation="manual"
+          loop={false}
           aria-label="Select a region"
-          aria-activedescendant={`${id}-${active}`}
+          // A key or the pointer shows the fill; the highlight that comes with opening doesn't
+          onHighlight={(next, details) => {
+            if (next === null || details.index < 0) return
+            setActive(details.index)
+            if (details.event) setShown(true)
+          }}
           onKeyDown={onKeyDown}
           onPointerLeave={() => setShown(false)}
+          render={(part) => (
+            <div
+              {...bare(part)}
+              ref={(el) => {
+                panel.current = el
+                pass(part, el)
+              }}
+              id={`${id}-list`}
+              className="ui-rd-panel"
+              tabIndex={-1}
+              aria-orientation={undefined}
+            />
+          )}
         >
           <span
             className="ui-rd-fill"
@@ -471,28 +493,30 @@ function Switcher({
             }}
           />
           {OPTIONS.map((o, i) => (
-            <div
+            <ListboxItem
               key={o.value}
-              ref={(el) => {
-                rows.current[i] = el
-              }}
-              id={`${id}-${i}`}
-              role="option"
-              aria-selected={i === selected}
-              className="ui-rd-option"
-              onPointerEnter={() => {
-                setActive(i)
-                setShown(true)
-              }}
+              value={o.value}
+              label={o.name}
               onClick={() => pick(i)}
+              render={(part) => (
+                <div
+                  {...bare(part)}
+                  ref={(el) => {
+                    rows.current[i] = el
+                    pass(part, el)
+                  }}
+                  id={`${id}-${i}`}
+                  className="ui-rd-option"
+                />
+              )}
             >
               <span className="ui-rd-option-name">{o.name}</span>
               <span className="ui-rd-check" aria-hidden="true">
                 <TickIcon />
               </span>
-            </div>
+            </ListboxItem>
           ))}
-        </div>
+        </Listbox>
       </div>
     </div>
   )

@@ -1006,6 +1006,10 @@
           "path": "registry/stylebase-vue/ui/region-dach/regions.ts",
           "type": "registry:ui"
         }
+      ],
+      "dependencies": [
+        "@ui-sdk/vue@npm:@spindyzel/ui-sdk-vue@0.1.0-beta.7.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
       ]
     },
     {

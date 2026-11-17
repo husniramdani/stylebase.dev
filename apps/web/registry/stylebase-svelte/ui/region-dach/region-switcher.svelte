@@ -4,6 +4,17 @@
 -->
 <script lang="ts">
   import type { Region } from "./region-dach.svelte";
+  import { Listbox, ListboxItem } from "@ui-sdk/svelte/listbox";
+  import type { ListHighlightDetails } from "@ui-sdk/core/listbox";
+
+  /** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use (symbol keys, its
+   * attachments, stay) */
+  const bare = <T extends object>(props: T): T => {
+    const out: Record<PropertyKey, unknown> = {};
+    for (const key of Reflect.ownKeys(props))
+      if (typeof key !== "string" || !key.startsWith("data-")) out[key] = (props as Record<PropertyKey, unknown>)[key];
+    return out as T;
+  };
 
   type Props = {
     value: Region;
@@ -63,6 +74,7 @@
     close(true);
   };
 
+  // Focusing the list makes UI SDK highlight the chosen region
   $effect(() => {
     if (open) panel?.focus({ preventScroll: true });
   });
@@ -93,19 +105,10 @@
     return () => document.removeEventListener("pointerdown", away);
   });
 
-  const onKeyDown = (event: KeyboardEvent) => {
-    const last = options.length - 1;
-    const moves: Record<string, number> = {
-      ArrowDown: Math.min(last, active + 1),
-      ArrowUp: Math.max(0, active - 1),
-      Home: 0,
-      End: last,
-    };
-    if (event.key in moves) {
-      event.preventDefault();
-      active = moves[event.key];
-      shown = true;
-    } else if (event.key === "Enter" || event.key === " ") {
+  // UI SDK's listbox moves the highlight (arrows, Home, End, typing, the pointer); these keys stay the menu's,
+  // and run first
+  const onKeyDown = (event: KeyboardEvent, own: unknown) => {
+    if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       pick(active);
     } else if (event.key === "Escape") {
@@ -115,6 +118,14 @@
     } else if (event.key === "Tab") {
       close(false);
     }
+    if (!event.defaultPrevented && typeof own === "function") own(event);
+  };
+
+  // A key or the pointer shows the fill; the highlight that comes with opening doesn't
+  const onHighlight = (next: unknown, details: ListHighlightDetails) => {
+    if (next === null || details.index < 0) return;
+    active = details.index;
+    if (details.event) shown = true;
   };
 </script>
 
@@ -145,46 +156,45 @@
       /></svg
     ></button
   ><div class="ui-rd-menu" data-open={open} style:--from-w={`${from.w}px`} style:--from-h={`${from.h}px`} inert={!open}
-    ><div
-      bind:this={panel}
-      id={`${id}-list`}
-      class="ui-rd-panel"
-      role="listbox"
-      tabindex="-1"
+    ><!-- Bound, not passed one way, so UI SDK reads the chosen region back (see the Dropdown Menu) --><Listbox
+      bind:value={() => value, () => {}}
+      virtualFocus
+      activation="manual"
+      loop={false}
       aria-label="Select a region"
-      aria-activedescendant={`${id}-${active}`}
-      onkeydown={onKeyDown}
+      {onHighlight}
       onpointerleave={() => (shown = false)}
-      ><span
-        class="ui-rd-fill"
-        aria-hidden="true"
-        data-glide={fill.glide}
-        style:transform={`translateY(${fill.y}px)`}
-        style:height={`${fill.h}px`}
-        style:opacity={shown ? 1 : 0}
-      ></span
-      ><!-- The listbox handles the keys for its options (aria-activedescendant) -->{#each options as o, i (o.value)}<!-- svelte-ignore a11y_click_events_have_key_events, a11y_interactive_supports_focus --><div
-          {@attach ref(rows, i)}
-          id={`${id}-${i}`}
-          role="option"
-          aria-selected={i === selected}
-          class="ui-rd-option"
-          onpointerenter={() => {
-            active = i;
-            shown = true;
-          }}
-          onclick={() => pick(i)}
-          ><span class="ui-rd-option-name">{o.name}</span><span class="ui-rd-check" aria-hidden="true"
-            ><svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width={1.75}
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"><path d="M5 14L8.5 17.5L19 6.5" /></svg
-            ></span
-          ></div
-        >{/each}</div
-    ></div
+      >{#snippet render({ props: part })}<div
+          {...bare(part)}
+          bind:this={panel}
+          id={`${id}-list`}
+          class="ui-rd-panel"
+          tabindex="-1"
+          aria-orientation={undefined}
+          onkeydown={(e) => onKeyDown(e, part.onkeydown)}
+          ><span
+            class="ui-rd-fill"
+            aria-hidden="true"
+            data-glide={fill.glide}
+            style:transform={`translateY(${fill.y}px)`}
+            style:height={`${fill.h}px`}
+            style:opacity={shown ? 1 : 0}
+          ></span
+          >{#each options as o, i (o.value)}<ListboxItem value={o.value} label={o.name} onclick={() => pick(i)}
+              >{#snippet render({ props: row })}<div {...bare(row)} {@attach ref(rows, i)} id={`${id}-${i}`} class="ui-rd-option"
+                  ><span class="ui-rd-option-name">{o.name}</span><span class="ui-rd-check" aria-hidden="true"
+                    ><svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width={1.75}
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"><path d="M5 14L8.5 17.5L19 6.5" /></svg
+                    ></span
+                  ></div
+                >{/snippet}</ListboxItem
+            >{/each}</div
+        >{/snippet}</Listbox
+        ></div
   ></div>

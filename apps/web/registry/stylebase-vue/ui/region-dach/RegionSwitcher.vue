@@ -4,6 +4,8 @@
  * Styled by the <style> block of RegionDach.vue.
  */
 import { computed, onMounted, ref, useId, watch } from "vue"
+import { Listbox, ListboxItem } from "@ui-sdk/vue/listbox"
+import type { ListHighlightDetails } from "@ui-sdk/core/listbox"
 
 import { OPTIONS, type Region } from "./regions"
 
@@ -69,6 +71,7 @@ watch(
   open,
   (isOpen, _, onCleanup) => {
     if (!isOpen) return
+    // Focusing the list makes UI SDK highlight the chosen region
     panel.value?.focus({ preventScroll: true })
     // Click outside closes
     const away = (event: PointerEvent) => {
@@ -83,19 +86,14 @@ watch(
   { flush: "post" }
 )
 
+// UI SDK's listbox moves the highlight (arrows, Home, End, typing, the pointer); these keys stay the menu's,
+// and run first
+function keydown(event: KeyboardEvent, own: unknown) {
+  onKeydown(event)
+  if (!event.defaultPrevented && typeof own === "function") own(event)
+}
 function onKeydown(event: KeyboardEvent) {
-  const last = OPTIONS.length - 1
-  const moves: Record<string, number> = {
-    ArrowDown: Math.min(last, active.value + 1),
-    ArrowUp: Math.max(0, active.value - 1),
-    Home: 0,
-    End: last,
-  }
-  if (event.key in moves) {
-    event.preventDefault()
-    active.value = moves[event.key]
-    shown.value = true
-  } else if (event.key === "Enter" || event.key === " ") {
+  if (event.key === "Enter" || event.key === " ") {
     event.preventDefault()
     pick(active.value)
   } else if (event.key === "Escape") {
@@ -105,6 +103,25 @@ function onKeydown(event: KeyboardEvent) {
   } else if (event.key === "Tab") {
     close(false)
   }
+}
+
+// A key or the pointer shows the fill; the highlight that comes with opening doesn't
+function onHighlight(next: unknown, details: ListHighlightDetails) {
+  if (next === null || details.index < 0) return
+  active.value = details.index
+  if (details.event) shown.value = true
+}
+
+/** UI SDK's props for a part without its data-* attributes, with its ref next to Stylebase's own */
+function bind(attrs: Record<string, any>, own: (el: Element | null) => void) {
+  const out: Record<string, any> = {}
+  for (const [key, value] of Object.entries(attrs))
+    if (key !== "ref" && !key.startsWith("data-")) out[key] = value
+  out.ref = (el: Element | null) => {
+    own(el)
+    if (typeof attrs.ref === "function") attrs.ref(el)
+  }
+  return out
 }
 
 function onTriggerKeydown(event: KeyboardEvent) {
@@ -146,59 +163,69 @@ function onTriggerKeydown(event: KeyboardEvent) {
       :style="{ '--from-w': `${from.w}px`, '--from-h': `${from.h}px` }"
       :inert="!open"
     >
-      <div
-        :id="`${id}-list`"
-        ref="panel"
-        class="ui-rd-panel"
-        role="listbox"
-        tabindex="-1"
+      <Listbox
+        :value="value"
+        virtual-focus
+        activation="manual"
+        :loop="false"
         aria-label="Select a region"
-        :aria-activedescendant="`${id}-${active}`"
-        @keydown="onKeydown"
+        @highlight="onHighlight"
         @pointerleave="shown = false"
       >
-        <span
-          class="ui-rd-fill"
-          aria-hidden="true"
-          :data-glide="fill.glide"
-          :style="{
-            transform: `translateY(${fill.y}px)`,
-            height: `${fill.h}px`,
-            opacity: shown ? 1 : 0,
-          }"
-        />
-        <div
-          v-for="(o, i) in OPTIONS"
-          :id="`${id}-${i}`"
-          :key="o.value"
-          :ref="(el) => (rows[i] = el as HTMLDivElement | null)"
-          role="option"
-          :aria-selected="i === selected"
-          class="ui-rd-option"
-          @pointerenter="
-            () => {
-              active = i
-              shown = true
-            }
-          "
-          @click="pick(i)"
-        >
-          <span class="ui-rd-option-name">{{ o.name }}</span>
-          <span class="ui-rd-check" aria-hidden="true">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              :stroke-width="1.75"
-              stroke-linecap="round"
-              stroke-linejoin="round"
+        <template #render="{ props: part }">
+          <div
+            v-bind="{
+              ...bind(part, (el) => (panel = (el as HTMLDivElement | null) ?? undefined)),
+              onKeydown: (e: KeyboardEvent) => keydown(e, part.onKeydown),
+            }"
+            :id="`${id}-list`"
+            class="ui-rd-panel"
+            tabindex="-1"
+            :aria-orientation="undefined"
+          >
+            <span
+              class="ui-rd-fill"
               aria-hidden="true"
+              :data-glide="fill.glide"
+              :style="{
+                transform: `translateY(${fill.y}px)`,
+                height: `${fill.h}px`,
+                opacity: shown ? 1 : 0,
+              }"
+            />
+            <ListboxItem
+              v-for="(o, i) in OPTIONS"
+              :key="o.value"
+              :value="o.value"
+              :label="o.name"
+              @click="pick(i)"
             >
-              <path d="M5 14L8.5 17.5L19 6.5" />
-            </svg>
-          </span>
-        </div>
-      </div>
+              <template #render="{ props: row }">
+                <div
+                  v-bind="bind(row, (el) => (rows[i] = el as HTMLDivElement | null))"
+                  :id="`${id}-${i}`"
+                  class="ui-rd-option"
+                >
+                  <span class="ui-rd-option-name">{{ o.name }}</span>
+                  <span class="ui-rd-check" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      :stroke-width="1.75"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 14L8.5 17.5L19 6.5" />
+                    </svg>
+                  </span>
+                </div>
+              </template>
+            </ListboxItem>
+          </div>
+        </template>
+      </Listbox>
     </div>
   </div>
 </template>
