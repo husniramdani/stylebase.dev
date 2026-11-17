@@ -1,5 +1,5 @@
 # The catalog app and the snapshot tests. StylebaseCatalog.xcodeproj is generated from this file:
-#   brew install xcodegen && cd native/ios/Catalog && xcodegen
+#   brew install xcodegen && cd apps/ios/Catalog && xcodegen
 name: StylebaseCatalog
 options:
   bundleIdPrefix: dev.stylebase
@@ -23,7 +23,7 @@ targets:
     sources:
       - Catalog
       # The shared state lists, as a specs folder in the app bundle
-      - path: ../../../specs
+      - path: ../../../packages/design/specs
         type: folder
         buildPhase: resources
     dependencies:

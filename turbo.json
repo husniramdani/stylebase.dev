@@ -1,0 +1,42 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "check": {
+      "dependsOn": [
+        "^check"
+      ]
+    },
+    "build": {
+      "dependsOn": [
+        "^check",
+        "check"
+      ],
+      "outputs": [
+        "dist/**",
+        "public/r/**"
+      ],
+      "env": [
+        "VITE_*"
+      ]
+    },
+    "lint": {},
+    "typecheck": {},
+    "test": {
+      "dependsOn": [
+        "^check"
+      ],
+      "cache": false,
+      "passThroughEnv": [
+        "JAVA_HOME",
+        "ANDROID_HOME",
+        "ANDROID_SDK_ROOT",
+        "DEVELOPER_DIR",
+        "TEST_RUNNER_SNAPSHOT_RECORD"
+      ]
+    }
+  }
+}

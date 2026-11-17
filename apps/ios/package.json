@@ -1,0 +1,18 @@
+{
+  "name": "@stylebase/ios",
+  "private": true,
+  "type": "module",
+  "description": "ios.stylebase.dev: the SwiftUI components (Swift package Stylebase), their catalog app and snapshot tests, and the iOS docs site.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && rm -rf dist/r",
+    "preview": "vite preview",
+    "test": "xcodebuild test -project Catalog/StylebaseCatalog.xcodeproj -scheme Catalog -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath .build/derived -quiet",
+    "test:record": "TEST_RUNNER_SNAPSHOT_RECORD=1 pnpm test"
+  },
+  "devDependencies": {
+    "@stylebase/design": "workspace:*",
+    "@stylebase/web": "workspace:*",
+    "vite": "^8"
+  }
+}

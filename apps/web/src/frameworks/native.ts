@@ -1,7 +1,7 @@
 import type { Port } from "@/frameworks"
 
-// The native ports: SwiftUI in native/ios/Sources/Stylebase/<Name>.swift and Compose in
-// native/android/stylebase/src/main/kotlin/dev/stylebase/<Name>.kt. An item is ported when its component file exists;
+// The native ports: SwiftUI in apps/ios/Sources/Stylebase/<Name>.swift and Compose in
+// apps/android/stylebase/src/main/kotlin/dev/stylebase/<Name>.kt. An item is ported when its component file exists;
 // the other files there are shared by every component. Their sources and snapshot images are in native-files.ts.
 
 const kebab = (name: string) =>
@@ -15,7 +15,7 @@ const itemsIn = (paths: string[], shared: string[]) =>
 
 export const swiftui: Port = {
   items: itemsIn(
-    Object.keys(import.meta.glob("/native/ios/Sources/Stylebase/*.swift")),
+    Object.keys(import.meta.glob("../../../ios/Sources/Stylebase/*.swift")),
     ["Theme"]
   ),
   load: () =>
@@ -30,7 +30,7 @@ export const compose: Port = {
   items: itemsIn(
     Object.keys(
       import.meta.glob(
-        "/native/android/stylebase/src/main/kotlin/dev/stylebase/*.kt"
+        "../../../android/stylebase/src/main/kotlin/dev/stylebase/*.kt"
       )
     ),
     ["Theme", "Text", "Icons"]
@@ -40,5 +40,5 @@ export const compose: Port = {
   // No Maven Central release yet: the Manual tab is the way in
   dir: () => "src/main/kotlin/dev/stylebase/",
   manualNote:
-    "Copy the Inter font files from native/android/stylebase/src/main/res/font to your module's res/font. The module needs Compose foundation and ui, nothing else.",
+    "Copy the Inter font files from apps/android/stylebase/src/main/res/font to your module's res/font. The module needs Compose foundation and ui, nothing else.",
 }

@@ -1,0 +1,18 @@
+{
+  "name": "@stylebase/android",
+  "private": true,
+  "type": "module",
+  "description": "android.stylebase.dev: the Jetpack Compose components (module stylebase), their catalog app and snapshot tests, and the Android docs site.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && rm -rf dist/r",
+    "preview": "vite preview",
+    "test": "./gradlew :stylebase:verifyRoborazziDebug :catalog:assembleDebug :catalog:testDebugUnitTest",
+    "test:record": "./gradlew :stylebase:recordRoborazziDebug"
+  },
+  "devDependencies": {
+    "@stylebase/design": "workspace:*",
+    "@stylebase/web": "workspace:*",
+    "vite": "^8"
+  }
+}

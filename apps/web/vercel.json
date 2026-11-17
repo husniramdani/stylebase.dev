@@ -1,4 +1,8 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "turbo run build --filter=@stylebase/web",
+  "outputDirectory": "dist",
+  "ignoreCommand": "npx turbo-ignore @stylebase/web",
   "redirects": [
     { "source": "/surfaces", "destination": "/docs/radius", "permanent": true },
     {

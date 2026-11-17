@@ -32,7 +32,7 @@
 		3BDE4AD7AEE45C6F5349C177 /* StateSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StateSnapshotTests.swift; sourceTree = "<group>"; };
 		603E468A673F3E4222BABB65 /* Catalog.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Catalog.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B5B35432DDA0048E06F622D9 /* ios */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ios; path = ..; sourceTree = SOURCE_ROOT; };
-		BECD0FF10EAC4A9B7FA6D1CB /* specs */ = {isa = PBXFileReference; lastKnownFileType = folder; name = specs; path = ../../../specs; sourceTree = SOURCE_ROOT; };
+		BECD0FF10EAC4A9B7FA6D1CB /* specs */ = {isa = PBXFileReference; lastKnownFileType = folder; name = specs; path = ../../../packages/design/specs; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */

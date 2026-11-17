@@ -24,11 +24,13 @@ dist-ssr
 *.sw?
 
 # registry output (built by `pnpm registry:build` / `pnpm build`)
-/public/r/
+/apps/web/public/r/
 
 # native: SwiftPM and Gradle build output, the generated gallery (pnpm native-gallery)
 /.build/
+/apps/ios/.build/
+.turbo
 /.swiftpm/
 Package.resolved
-!/native/ios/Catalog/StylebaseCatalog.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
-/native/gallery.html
+!/apps/ios/Catalog/StylebaseCatalog.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+/packages/design/gallery.html

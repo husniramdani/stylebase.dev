@@ -1,23 +1,16 @@
 {
-  "name": "design-system",
+  "name": "@stylebase/web",
   "private": true,
-  "version": "0.0.1",
-  "author": "husniramdani (https://github.com/husniramdani)",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "pnpm check:ports && pnpm registry:build && pnpm typecheck && vite build",
-    "lint": "eslint . && pnpm check:ports",
-    "check:ports": "node scripts/sync-css.ts --check && node scripts/check-parity.ts && node scripts/tokens.ts --check && node scripts/native-spec.ts --check && node scripts/native-sizes.ts --check",
-    "format": "prettier --write \"**/*.{ts,tsx,vue}\"",
+    "build": "pnpm registry:build && pnpm typecheck && vite build",
+    "check": "node scripts/sync-css.ts --check && node scripts/check-parity.ts",
+    "lint": "eslint .",
     "typecheck": "tsc -b && vue-tsc -p tsconfig.vue.json && svelte-check --tsconfig ./tsconfig.svelte.json --fail-on-warnings --diagnostic-sources js,svelte,css",
     "preview": "vite preview",
     "registry:build": "shadcn build && node scripts/registry-vue.ts && node scripts/registry-svelte.ts",
-    "sync-css": "node scripts/sync-css.ts",
-    "tokens": "node scripts/tokens.ts && node scripts/native-spec.ts",
-    "native-spec": "node scripts/native-spec.ts",
-    "native-gallery": "node scripts/native-gallery.ts",
-    "native-sizes": "node scripts/native-sizes.ts"
+    "sync-css": "node scripts/sync-css.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -46,6 +39,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10",
+    "@stylebase/config": "workspace:*",
+    "@stylebase/design": "workspace:*",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -57,7 +52,6 @@
     "eslint-plugin-svelte": "^3.24.1",
     "eslint-plugin-vue": "^10.12.1",
     "globals": "^17",
-    "playwright-core": "^1.65.1",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "shadcn-svelte": "^1.8.1",
@@ -68,5 +62,9 @@
     "vite": "^8",
     "vue-eslint-parser": "^10.4.2",
     "vue-tsc": "^3.3.14"
+  },
+  "description": "stylebase.dev: the React, Vue and Svelte components, their shadcn registries (/r/, /r/vue/, /r/svelte/) and the docs site.",
+  "exports": {
+    "./site.config": "./site.config.ts"
   }
 }

@@ -8,13 +8,13 @@ import {
 // Compose. An item's files are its component, its generated spec, then the files every component needs.
 
 const glob = {
-  swift: import.meta.glob<string>("/native/ios/Sources/Stylebase/**/*.swift", {
+  swift: import.meta.glob<string>("../../../ios/Sources/Stylebase/**/*.swift", {
     query: "?raw",
     import: "default",
     eager: true,
   }),
   kotlin: import.meta.glob<string>(
-    "/native/android/stylebase/src/main/kotlin/dev/stylebase/**/*.kt",
+    "../../../android/stylebase/src/main/kotlin/dev/stylebase/**/*.kt",
     {
       query: "?raw",
       import: "default",
@@ -23,7 +23,7 @@ const glob = {
   ),
   // The snapshot tests' images: <name>.<state>-<scheme>-<size>.png on iOS, <name>/<state>-<scheme>-<size>.png on Android
   iosShots: import.meta.glob<string>(
-    "/native/ios/Catalog/CatalogTests/__Snapshots__/StateSnapshotTests/*.png",
+    "../../../ios/Catalog/CatalogTests/__Snapshots__/StateSnapshotTests/*.png",
     {
       query: "?url",
       import: "default",
@@ -31,7 +31,7 @@ const glob = {
     }
   ),
   androidShots: import.meta.glob<string>(
-    "/native/android/stylebase/src/test/snapshots/*/*.png",
+    "../../../android/stylebase/src/test/snapshots/*/*.png",
     {
       query: "?url",
       import: "default",
@@ -39,7 +39,7 @@ const glob = {
     }
   ),
   states: import.meta.glob<{ states: { name: string }[] }>(
-    "/specs/*.states.json",
+    "../../../../packages/design/specs/*.states.json",
     {
       import: "default",
       eager: true,
@@ -91,7 +91,7 @@ function shots(
 ) {
   return Object.fromEntries(
     items.map((name) => {
-      const list = glob.states[`/specs/${name}.states.json`]?.states ?? []
+      const list = glob.states[`../../../../packages/design/specs/${name}.states.json`]?.states ?? []
       const shot = ({ name: state }: { name: string }): NativeShot => {
         const url = (key: string) => images[path(name, `${state}-${key}`)]
         return {
@@ -111,7 +111,7 @@ function shots(
 
 export const swiftui: PortFiles = {
   sources: sources(glob.swift, {
-    root: "/native/ios/Sources/Stylebase/",
+    root: "../../../ios/Sources/Stylebase/",
     ext: ".swift",
     generated: "Generated",
     shared: ["Theme.swift", "Generated/Tokens.swift"],
@@ -122,13 +122,13 @@ export const swiftui: PortFiles = {
     glob.iosShots,
     swiftuiPort.items,
     (name, image) =>
-      `/native/ios/Catalog/CatalogTests/__Snapshots__/StateSnapshotTests/${name}.${image}.png`
+      `../../../ios/Catalog/CatalogTests/__Snapshots__/StateSnapshotTests/${name}.${image}.png`
   ),
 }
 
 export const compose: PortFiles = {
   sources: sources(glob.kotlin, {
-    root: "/native/android/stylebase/src/main/kotlin/dev/stylebase/",
+    root: "../../../android/stylebase/src/main/kotlin/dev/stylebase/",
     ext: ".kt",
     generated: "generated",
     shared: ["Theme.kt", "Text.kt", "Icons.kt", "generated/Tokens.kt"],
@@ -139,6 +139,6 @@ export const compose: PortFiles = {
     glob.androidShots,
     composePort.items,
     (name, image) =>
-      `/native/android/stylebase/src/test/snapshots/${name}/${image}.png`
+      `../../../android/stylebase/src/test/snapshots/${name}/${image}.png`
   ),
 }

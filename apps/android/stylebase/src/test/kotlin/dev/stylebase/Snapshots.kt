@@ -38,10 +38,10 @@ data class Case(val state: String, val props: JsonObject, val dark: Boolean, val
   override fun toString() = "$state-${if (dark) "dark" else "light"}-${if (large) "large" else "default"}" + if (rtl) "-rtl" else ""
 }
 
-/** The shared state list: specs/<component>.states.json at the repo root */
+/** The shared state list: packages/design/specs/<component>.states.json */
 fun states(component: String): List<Pair<String, JsonObject>> {
   val root = File(System.getProperty("stylebase.repoRoot") ?: "../../..")
-  val json = Json.parseToJsonElement(root.resolve("specs/$component.states.json").readText()).jsonObject
+  val json = Json.parseToJsonElement(root.resolve("packages/design/specs/$component.states.json").readText()).jsonObject
   return json.getValue("states").jsonArray.map {
     val o = it.jsonObject
     o.getValue("name").jsonPrimitive.content to o.getValue("props").jsonObject
@@ -54,10 +54,10 @@ fun cases(component: String): List<Array<Any>> =
     listOf(false, true).flatMap { dark -> listOf(false, true).map { large -> arrayOf<Any>(Case(name, props, dark, large)) } }
   }
 
-/** The web's size of each state, in CSS px: specs/<component>.web-sizes.json, written by scripts/native-sizes.ts */
+/** The web's size of each state, in CSS px: specs/<component>.web-sizes.json, written by packages/design/scripts/native-sizes.ts */
 fun webSizes(component: String): JsonObject {
   val root = File(System.getProperty("stylebase.repoRoot") ?: "../../..")
-  return Json.parseToJsonElement(root.resolve("specs/$component.web-sizes.json").readText()).jsonObject.getValue("sizes").jsonObject
+  return Json.parseToJsonElement(root.resolve("packages/design/specs/$component.web-sizes.json").readText()).jsonObject.getValue("sizes").jsonObject
 }
 
 /** Fails when the component's width or height (whichever the web sizes list) is more than 1dp from the web's */

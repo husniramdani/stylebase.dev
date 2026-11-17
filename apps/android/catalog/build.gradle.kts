@@ -39,14 +39,14 @@ dependencies {
 }
 
 val copyStateSpecs = tasks.register<CopyStateSpecs>("copyStateSpecs") {
-  specs.set(rootProject.layout.projectDirectory.dir("../../specs"))
+  specs.set(rootProject.layout.projectDirectory.dir("../../packages/design/specs"))
 }
 
 extensions.getByType<ApplicationAndroidComponentsExtension>().onVariants { variant ->
   variant.sources.assets?.addGeneratedSourceDirectory(copyStateSpecs, CopyStateSpecs::output)
 }
 
-/** Copies the shared state lists (specs/<name>.states.json) from the repo root into the app's assets (under specs/), so they aren't duplicated in git */
+/** Copies the shared state lists (specs/<name>.states.json) from packages/design/specs into the app's assets (under specs/), so they aren't duplicated in git */
 abstract class CopyStateSpecs : DefaultTask() {
   @get:InputDirectory
   @get:PathSensitive(PathSensitivity.RELATIVE)

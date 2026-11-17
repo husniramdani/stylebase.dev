@@ -1,15 +1,18 @@
-// Writes native/gallery.html: each state in specs/<name>.states.json as the web renders it (the React file, server
+// Writes packages/design/gallery.html: each state in specs/<name>.states.json as the web renders it (the React file, server
 // rendered, with its touch-screen css), next to the iOS and Android snapshots of the same state, in light and dark.
 // It is the parity check for looks: review it by eye in each PR that changes a component. Pixel equality isn't the
 // bar, since each platform renders text its own way and native uses the mobile type scale.
 //
-//   node scripts/native-gallery.ts && open native/gallery.html
+//   node packages/design/scripts/native-gallery.ts && open packages/design/gallery.html
 import { readFileSync, writeFileSync } from "node:fs"
-import { createElement, type ComponentType } from "react"
-import { renderToStaticMarkup } from "react-dom/server"
+import { createRequire } from "node:module"
+import type { ComponentType } from "react"
 import { createServer } from "vite"
 
 import { cssOf } from "./css-of.ts"
+
+// The scripts run from the repo root, whatever directory pnpm starts them in
+process.chdir(new URL("../../..", import.meta.url).pathname)
 
 type Props = Record<string, string | number | boolean | undefined>
 type State = { name: string; props: Props }
@@ -31,11 +34,21 @@ function reactProps(component: string, props: Props, icons: Record<string, unkno
   return { ...rest, label, defaultChecked: checked }
 }
 
-const vite = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" })
+// The web site's config, so the React files resolve their imports as they do there
+const vite = await createServer({
+  configFile: "apps/web/vite.config.ts",
+  server: { middlewareMode: true },
+  appType: "custom",
+  logLevel: "error",
+})
+// React from the web app's dependencies: the copy its components render with
+const webRequire = createRequire(new URL("../../../apps/web/package.json", import.meta.url))
+const { createElement } = webRequire("react") as typeof import("react")
+const { renderToStaticMarkup } = webRequire("react-dom/server") as typeof import("react-dom/server")
 const lucide = (await vite.ssrLoadModule("lucide-react")) as Record<string, unknown>
 const icons = { plus: lucide.Plus, ellipsis: lucide.Ellipsis }
 
-const tokens = JSON.parse(readFileSync("tokens/stylebase.tokens.json", "utf8"))
+const tokens = JSON.parse(readFileSync("packages/design/tokens/stylebase.tokens.json", "utf8"))
 /** The theme as --sb-* variables, which the components read */
 const themeVars = (dark: boolean) =>
   Object.entries(tokens.color)
@@ -54,12 +67,12 @@ const themeVars = (dark: boolean) =>
 let css = ""
 const sections: string[] = []
 for (const component of components) {
-  const file = `registry/stylebase/ui/${component}.tsx`
-  const module = await vite.ssrLoadModule(`/${file}`)
+  const file = `apps/web/registry/stylebase/ui/${component}.tsx`
+  const module = await vite.ssrLoadModule(`/${file.replace("apps/web/", "")}`)
   const Component = module[pascal(component)] as ComponentType<Record<string, unknown>>
   // The touch-screen rules always apply, as on a phone
   css += cssOf(file).replace(/@media \(pointer: coarse\)/g, "@media all")
-  const states: State[] = JSON.parse(readFileSync(`specs/${component}.states.json`, "utf8")).states
+  const states: State[] = JSON.parse(readFileSync(`packages/design/specs/${component}.states.json`, "utf8")).states
   const rows: string[] = []
   for (const state of states) {
     const html = renderToStaticMarkup(createElement(Component, reactProps(component, state.props, icons)))
@@ -68,8 +81,8 @@ for (const component of components) {
     for (const scheme of ["light", "dark"]) {
       const shot = (platform: string) =>
         platform === "ios"
-          ? `ios/Catalog/CatalogTests/__Snapshots__/StateSnapshotTests/${component}.${state.name}-${scheme}-default.png`
-          : `android/stylebase/src/test/snapshots/${component}/${state.name}-${scheme}-default.png`
+          ? `../../apps/ios/Catalog/CatalogTests/__Snapshots__/StateSnapshotTests/${component}.${state.name}-${scheme}-default.png`
+          : `../../apps/android/stylebase/src/test/snapshots/${component}/${state.name}-${scheme}-default.png`
       rows.push(`<tr class="${scheme}">
   <th>${state.name}<small>${scheme}</small></th>
   <td><div class="stage ${scheme === "dark" ? "dark" : ""}" data-component="${component}" data-state="${state.name}" data-scheme="${scheme}">${html}</div></td>
@@ -85,10 +98,10 @@ for (const component of components) {
 await vite.close()
 
 const font = (weight: number, file: string) =>
-  `@font-face { font-family: "Inter"; font-weight: ${weight}; src: url("ios/Sources/Stylebase/Resources/Fonts/${file}.ttf"); }`
+  `@font-face { font-family: "Inter"; font-weight: ${weight}; src: url("../../apps/ios/Sources/Stylebase/Resources/Fonts/${file}.ttf"); }`
 
 writeFileSync(
-  "native/gallery.html",
+  "packages/design/gallery.html",
   `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Stylebase: web, iOS and Android side by side</title>
 <style>
@@ -108,9 +121,9 @@ ${css}
 </style></head><body>
 <h1>Stylebase: web, iOS and Android side by side</h1>
 <p>Each row is one state from specs/&lt;name&gt;.states.json at the default text size. The native snapshots at the
-largest text size are next to these in the snapshot folders. Generated by scripts/native-gallery.ts.</p>
+largest text size are next to these in the snapshot folders. Generated by packages/design/scripts/native-gallery.ts.</p>
 ${sections.join("\n")}
 </body></html>
 `
 )
-console.log("wrote native/gallery.html")
+console.log("wrote packages/design/gallery.html")

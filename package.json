@@ -1,0 +1,32 @@
+{
+  "name": "stylebase",
+  "private": true,
+  "type": "module",
+  "author": "husniramdani (https://github.com/husniramdani)",
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "turbo run dev --filter=@stylebase/web",
+    "dev:ios": "turbo run dev --filter=@stylebase/ios",
+    "dev:android": "turbo run dev --filter=@stylebase/android",
+    "build": "turbo run build",
+    "build:web": "turbo run build --filter=@stylebase/web",
+    "build:ios": "turbo run build --filter=@stylebase/ios",
+    "build:android": "turbo run build --filter=@stylebase/android",
+    "check": "turbo run check",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test:ios": "turbo run test --filter=@stylebase/ios",
+    "test:android": "turbo run test --filter=@stylebase/android",
+    "tokens": "pnpm --filter=@stylebase/design tokens",
+    "native-sizes": "pnpm --filter=@stylebase/design native-sizes",
+    "native-gallery": "pnpm --filter=@stylebase/design native-gallery",
+    "format": "prettier --write \"**/*.{ts,tsx,vue}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,vue}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.9.10",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "turbo": "^2.5.0"
+  },
+  "packageManager": "pnpm@10.20.0"
+}

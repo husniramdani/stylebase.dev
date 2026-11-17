@@ -1,0 +1,8 @@
+{
+  "name": "@stylebase/config",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./*"
+  }
+}

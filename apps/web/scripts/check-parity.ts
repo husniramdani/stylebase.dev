@@ -100,13 +100,13 @@ for (const port of ports) {
 const nativePorts = [
   {
     id: "swiftui",
-    dir: "native/ios/Sources/Stylebase",
+    dir: "../ios/Sources/Stylebase",
     ext: ".swift",
     shared: ["Theme"],
   },
   {
     id: "compose",
-    dir: "native/android/stylebase/src/main/kotlin/dev/stylebase",
+    dir: "../android/stylebase/src/main/kotlin/dev/stylebase",
     ext: ".kt",
     shared: ["Theme", "Text", "Icons"],
   },

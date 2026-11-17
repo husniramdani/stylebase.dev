@@ -5,15 +5,18 @@
 //   pnpm native-sizes   (after changing a React file, its states or the tokens; needs Chromium:
 //                        npx playwright-core install chromium-headless-shell)
 //
-// It measures the components in native/gallery.html: the React file rendered with its touch-screen css, 350px wide.
-// Each sizes file keeps a hash of what it was measured from; `node scripts/native-sizes.ts --check` (in
-// check:ports) fails when that changed, without a browser.
+// It measures the components in packages/design/gallery.html: the React file rendered with its touch-screen css, 350px wide.
+// Each sizes file keeps a hash of what it was measured from; `node packages/design/scripts/native-sizes.ts --check` (in
+// pnpm check) fails when that changed, without a browser.
 import { createHash } from "node:crypto"
 import { execFileSync } from "node:child_process"
 import { readFileSync, writeFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
 
 import { cssOf } from "./css-of.ts"
+
+// The scripts run from the repo root, whatever directory pnpm starts them in
+process.chdir(new URL("../../..", import.meta.url).pathname)
 
 /** The sizes each component is checked on: a text field and a switch fill their row, so only their height counts */
 const dimensions: Record<string, ("width" | "height")[]> = {
@@ -22,14 +25,14 @@ const dimensions: Record<string, ("width" | "height")[]> = {
   switch: ["height"],
 }
 
-const sizesFile = (component: string) => `specs/${component}.web-sizes.json`
+const sizesFile = (component: string) => `packages/design/specs/${component}.web-sizes.json`
 
 /** A hash of everything the sizes come from */
 const sourceOf = (component: string) =>
   createHash("sha256")
-    .update(cssOf(`registry/stylebase/ui/${component}.tsx`))
-    .update(readFileSync(`specs/${component}.states.json`))
-    .update(readFileSync("tokens/stylebase.tokens.json"))
+    .update(cssOf(`apps/web/registry/stylebase/ui/${component}.tsx`))
+    .update(readFileSync(`packages/design/specs/${component}.states.json`))
+    .update(readFileSync("packages/design/tokens/stylebase.tokens.json"))
     .digest("hex")
     .slice(0, 16)
 
@@ -48,11 +51,11 @@ if (process.argv.includes("--check")) {
   process.exit(0)
 }
 
-execFileSync("node", ["scripts/native-gallery.ts"], { stdio: "inherit" })
+execFileSync("node", ["packages/design/scripts/native-gallery.ts"], { stdio: "inherit" })
 const { chromium } = await import("playwright-core")
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 })
-await page.goto(pathToFileURL("native/gallery.html").href)
+await page.goto(pathToFileURL("packages/design/gallery.html").href)
 await page.evaluate(() => document.fonts.ready)
 
 for (const [component, dims] of Object.entries(dimensions)) {

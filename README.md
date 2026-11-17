@@ -1,106 +1,42 @@
-# design-system
+# Stylebase
 
-The Stylebase shadcn/ui registry: shadcn/ui on Base UI with its own tokens, with Vue (shadcn-vue, reka-ui) and Svelte 5 (shadcn-svelte, bits-ui) versions of every item. The preview site is Vite + React and shows each framework's version.
+One design system, built natively for each platform: React, Vue and Svelte on the web, SwiftUI on iOS and Jetpack Compose on Android. Every platform takes its tokens, component states and sizes from one shared design package, and each one has its own components, docs site and deploy.
 
-## Items
+| Project | What it is | Site |
+|---|---|---|
+| [`apps/web`](apps/web) `@stylebase/web` | The React, Vue and Svelte components, their shadcn registries (`/r/`, `/r/vue/`, `/r/svelte/`) and the docs site | stylebase.dev |
+| [`apps/ios`](apps/ios) `@stylebase/ios` | The SwiftUI components (Swift package `Stylebase`), their catalog app and snapshot tests | ios.stylebase.dev |
+| [`apps/android`](apps/android) `@stylebase/android` | The Compose components (module `stylebase`), their catalog app and snapshot tests | android.stylebase.dev |
+| [`packages/design`](packages/design) `@stylebase/design` | The tokens, each component's states and web sizes, and the generators that write them into the apps | – |
+| [`packages/config`](packages/config) `@stylebase/config` | Shared TypeScript config | – |
 
-| Item | What it installs |
-|---|---|
-| `style` | The whole design system (`registry:base`): Base UI (`base-nova`), Inter as the main font, Geist Mono for code, colors, radius, shadows, status colors. |
-| `fonts` | Plus Jakarta Sans and Geist Pixel as `--sui-font-jakarta` and `--sui-font-pixel`, used with `font-jakarta` and `font-pixel`. Works in any framework. |
-| `button` | Primary, secondary, ghost and destructive buttons with icons, sizes and a loading state. |
-| `text-field`, `text-area` | Text fields with label, hint, error and a character count. |
-| `select` | Pick one option. |
-| `checkbox`, `switch`, `segmented-control` | Choices and toggles. |
-| `tag-input`, `otp-input` | Several values as chips, and one-time codes. |
-| `field`, `input`, `combobox` | Base UI pieces: a label, description and error around any control, a plain input, and a searchable multi-select. |
-| `skill` | A SKILL.md that teaches coding agents the tokens, components and rules. Installs to `.agents/skills/stylebase/`. |
-
-Each item in the `button` to `tag-input` rows is one file with its CSS inside and needs only React 19.
-
-## Theming
-
-Every value is a `--sui-*` token (short for Stylebase UI), and each one drives the Tailwind class with the same name: `--sui-surface` → `bg-surface`, plus `--sui-font` and `--sui-radius-sm`, `--sui-radius`, `--sui-radius-lg`. shadcn's variables (`--background`, `--primary`, …) read from them. Override tokens in your CSS to theme a project; see stylebase.dev/docs/theming.
-
-The tokens are defined in `registry.json` (the `style` item) and mirrored in `src/index.css` for the docs site.
+The three docs sites show the same pages from `apps/web/src`; `apps/web/site.config.ts` builds them, and each site picks its own pages and framework. A Web · iOS · Android switcher links them, and the light or dark choice is a cookie on `.stylebase.dev`, so it follows the reader between them.
 
 ## Develop
 
+pnpm workspaces and Turborepo, as in construct-x.
+
 ```bash
 pnpm install
-pnpm dev               # site at http://localhost:5173: home page at /, docs under /docs
-pnpm registry:build    # writes public/r/*.json (React), public/r/vue/*.json (Vue) and public/r/svelte/*.json (Svelte)
-pnpm build             # check:ports + registry:build + typecheck + vite build into dist/ (what deploys run)
-pnpm lint              # eslint + check:ports
-pnpm check:ports       # fails when a Vue or Svelte version differs from React (see below)
-pnpm preview           # serve dist/
+pnpm dev                 # all three sites: web :5173, iOS :5174, Android :5175
+pnpm dev:web             # one site (dev:ios, dev:android)
+pnpm build               # every site; build:web, build:ios, build:android for one
+pnpm check               # the design and parity checks every build runs first
+pnpm lint
+pnpm typecheck
+pnpm tokens              # after changing packages/design/tokens or a React component's css: writes the CSS, Swift and Kotlin
+pnpm native-sizes        # after changing a component's states or touch sizes: measures the web sizes (needs Chromium)
+pnpm test:ios            # snapshot and 1pt size tests on the iPhone 17 Pro simulator (Xcode)
+pnpm test:android        # snapshot and 1dp size tests on the JVM, the catalog build and its tests (Android SDK, JDK 21)
 ```
 
-### Where each framework lives
+`pnpm test:android` needs `JAVA_HOME`, such as Android Studio's: `export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`. To re-record snapshots, run `pnpm test:record` in `apps/ios` or `apps/android`.
 
-The React file is the source of truth; Vue and Svelte are ports of it, kept in this repo so one change covers all three.
+## Deploy
 
-| | React | Vue | Svelte |
-|---|---|---|---|
-| Component | `registry/stylebase/ui/<name>.tsx` | `registry/stylebase-vue/ui/<name>/` (`<Name>.vue` + `index.ts`) | `registry/stylebase-svelte/ui/<name>/` (`<name>.svelte` + `index.ts`) |
-| Registry list | `registry.json` | `registry-vue.json` | `registry-svelte.json` |
-| Demo | `src/demos/<name>.tsx` | `src/demos/vue/<name>.vue` | `src/demos/svelte/<name>.svelte` |
+Each site is its own Vercel project with its app folder as the Root Directory. Its `vercel.json` builds it with `turbo run build --filter=…` and skips the deploy with `turbo-ignore` when nothing it depends on changed.
 
-The `style`, `fonts` and `skill` items are defined once in `registry.json`; `scripts/registry-vue.ts` and `scripts/registry-svelte.ts` copy them into the Vue and Svelte registries. Each item's docs are in `src/docs/<name>.json`: a block with `"framework": "react"`, `"vue"` or `"svelte"` shows only for that framework, a block without one for all three. Combobox and Field have hand-written pages in `src/pages/` with an entry per framework.
-
-### Change a component
-
-Make the whole change in one PR, for all three frameworks:
-
-1. Change the React file.
-2. Run `pnpm sync-css`. It copies the React file's `const css` into the `<style>` block of each Vue and Svelte version; never edit those blocks by hand.
-3. Make the same change to props, behaviour, keyboard and ARIA in the Vue and Svelte versions and their demos.
-4. Update `src/docs/<name>.json`: shared text once, and the install and props blocks for each framework.
-5. Run `pnpm lint && pnpm build`, then check the page with `?framework=vue` and `?framework=svelte`.
-6. Add an entry to `src/changelog.ts` when users would notice the change.
-
-### Add a component
-
-Put its file in `registry/stylebase/ui/<name>.tsx` and add it to `registry.json`. Its docs page reads the copy from `src/docs/<name>.json` and the preview from `src/demos/<name>.tsx`; add a page in `src/pages/` and list it in `src/routes.ts` with a path under `/docs`, such as `/docs/components/<name>`. Old root paths such as `/components/<name>` redirect to `/docs` in `vercel.json` and in the app.
-
-Then add the Vue and Svelte versions in the folders above, list them in `registry-vue.json` and `registry-svelte.json`, add their demos, and run `pnpm sync-css` with their `<style>` blocks empty. To ship an item in React first, list it in `notPorted` in `scripts/check-parity.ts` with the frameworks it lacks; the docs show the React version on those frameworks until the port lands.
-
-### What the checks catch
-
-`pnpm check:ports` runs in `pnpm lint` and `pnpm build`, so a deploy fails when a port has drifted:
-
-- `scripts/sync-css.ts --check`: a Vue or Svelte `<style>` block differs from the React file's CSS.
-- `scripts/check-parity.ts`: an item is missing from a port's registry, folder or demos; a port has an item React doesn't; or a docs section has a different number of code, example, props, keys or install blocks for a port than for React.
-- `tsc`: the Combobox and Field pages lack an entry for a framework.
-
-They don't compare props, behaviour or the contents of the props tables: review those against the React file in each PR.
-
-## Use in a project
-
-```bash
-# 1. Start a project: Base UI, Inter, colors, radius and shadows
-pnpm dlx shadcn@latest init https://stylebase.dev/r/style.json
-
-# 2. Add the registry once. Keep {name} as written: the CLI fills it in per item
-pnpm dlx shadcn@latest registry add @stylebase=https://stylebase.dev/r/{name}.json
-
-# 3. Add components
-pnpm dlx shadcn@latest add @stylebase/button @stylebase/text-field @stylebase/fonts
-```
-
-In a Vue project, add `"@stylebase": "https://stylebase.dev/r/vue/{name}.json"` under `registries` in `components.json`, then:
-
-```bash
-pnpm dlx shadcn-vue@latest add @stylebase/style
-pnpm dlx shadcn-vue@latest add @stylebase/button @stylebase/badge
-```
-
-In a Svelte 5 project with Tailwind CSS v4, run `pnpm dlx shadcn-svelte@latest init`, then add each item by its URL (shadcn-svelte has no registry namespaces), `style` first:
-
-```bash
-pnpm dlx shadcn-svelte@latest add https://stylebase.dev/r/svelte/style.json
-pnpm dlx shadcn-svelte@latest add https://stylebase.dev/r/svelte/button.json
-```
+The Swift package is read from `Package.swift` at the repo root, which SwiftPM needs; its sources are in `apps/ios/Sources/Stylebase`.
 
 ## Author
 

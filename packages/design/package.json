@@ -1,0 +1,23 @@
+{
+  "name": "@stylebase/design",
+  "private": true,
+  "type": "module",
+  "description": "The design every platform shares: the tokens, each component's states and web sizes, and the generators that write them into the web, iOS and Android apps.",
+  "scripts": {
+    "check": "node scripts/tokens.ts --check && node scripts/native-spec.ts --check && node scripts/native-sizes.ts --check",
+    "tokens": "node scripts/tokens.ts && node scripts/native-spec.ts",
+    "native-spec": "node scripts/native-spec.ts",
+    "native-sizes": "node scripts/native-sizes.ts",
+    "native-gallery": "node scripts/native-gallery.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@stylebase/config": "workspace:*",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "playwright-core": "^1.65.1",
+    "typescript": "~6.0.2",
+    "vite": "^8"
+  }
+}

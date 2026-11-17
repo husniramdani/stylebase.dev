@@ -21,9 +21,9 @@ android {
       // Robolectric needs the merged resources (the Inter fonts)
       isIncludeAndroidResources = true
       all {
-        // The tests read ../../specs/<name>.states.json; tell them where the repo root is
+        // The tests read packages/design/specs/<name>.states.json; tell them where the repo root is
         it.systemProperty("stylebase.repoRoot", rootDir.resolve("../..").canonicalPath)
-        it.inputs.dir(rootDir.resolve("../../specs")).withPropertyName("stateSpecs").withPathSensitivity(PathSensitivity.RELATIVE)
+        it.inputs.dir(rootDir.resolve("../../packages/design/specs")).withPropertyName("stateSpecs").withPathSensitivity(PathSensitivity.RELATIVE)
         it.maxHeapSize = "2g"
       }
     }

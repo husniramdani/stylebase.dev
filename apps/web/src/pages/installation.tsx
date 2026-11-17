@@ -293,7 +293,7 @@ implementation("androidx.compose.ui:ui")`,
           </>
         ),
         command:
-          "https://github.com/husniramdani/design-system/tree/main/native/android/stylebase/src/main",
+          "https://github.com/husniramdani/design-system/tree/main/apps/android/stylebase/src/main",
       },
     ],
     use: (

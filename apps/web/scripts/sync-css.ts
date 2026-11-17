@@ -6,7 +6,7 @@
 //   src/demos/<name>.tsx              →  <demos>/<name><ext>
 import { readdirSync, readFileSync, writeFileSync } from "node:fs"
 
-import { cssOf } from "./css-of.ts"
+import { cssOf } from "../../../packages/design/scripts/css-of.ts"
 
 const check = process.argv.includes("--check")
 
