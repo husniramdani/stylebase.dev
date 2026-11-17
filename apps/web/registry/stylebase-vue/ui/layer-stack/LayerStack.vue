@@ -29,6 +29,7 @@ const defaultItems: LayerStackItem[] = [
  * The styles are in the <style> block below, so no extra files are needed.
  */
 import { computed, ref, useId, watch } from "vue"
+import { Tabs, TabsList, TabsTab } from "@ui-sdk/vue/tabs"
 
 const props = withDefaults(
   defineProps<{
@@ -88,19 +89,9 @@ function pick(i: number) {
   emit("change", i)
 }
 
-function onKeydown(e: KeyboardEvent, i: number) {
-  const next =
-    e.key === "ArrowDown" ? i + 1 : e.key === "ArrowUp" ? i - 1 : null
-  if (next === null) return
-  e.preventDefault()
-  const n = (next + list.value.length) % list.value.length
-  pick(n)
-  ;(
-    (e.currentTarget as HTMLElement).parentElement?.children[n + 1] as
-      | HTMLElement
-      | undefined
-  )?.focus()
-}
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+const bare = (attrs: Record<string, any>) =>
+  Object.fromEntries(Object.entries(attrs).filter(([key]) => !key.startsWith("data-")))
 
 // Resting y of each layer: gaps open below and above the chosen one. The bottom layer has nothing
 // below it, so when it's chosen it stays put and only the layers above it rise
@@ -115,7 +106,15 @@ const yOf = (i: number) =>
 </script>
 
 <template>
+  <!-- UI SDK's tabs run the list: the arrow keys (with wrap), Home, End and the one tab stop -->
+  <Tabs
+    :value="String(active)"
+    orientation="vertical"
+    @value-change="(next: string | null) => next !== null && pick(Number(next))"
+  >
+    <template #render="{ props: root }">
   <div
+    v-bind="bare(root)"
     class="ui-lyr"
     @mouseenter="paused = true"
     @mouseleave="paused = false"
@@ -162,24 +161,24 @@ const yOf = (i: number) =>
       </g>
     </svg>
 
-    <div class="ui-lyr-menu" role="tablist" aria-label="Layers" aria-orientation="vertical">
-      <span class="ui-lyr-pill" aria-hidden="true" :style="{ transform: `translateY(calc(${active} * var(--ui-lyr-row)))` }" />
-      <button
-        v-for="(item, i) in list"
-        :key="i"
-        type="button"
-        role="tab"
-        :aria-selected="i === active"
-        :tabindex="i === active ? 0 : -1"
-        class="ui-lyr-row"
-        @click="pick(i)"
-        @keydown="onKeydown($event, i)"
-      >
-        <span class="ui-lyr-title">{{ item.title }}</span>
-        <span v-if="item.hint" class="ui-lyr-hint">{{ item.hint }}</span>
-      </button>
-    </div>
+    <TabsList aria-label="Layers">
+      <template #render="{ props: part }">
+        <div v-bind="bare(part)" class="ui-lyr-menu">
+          <span class="ui-lyr-pill" aria-hidden="true" :style="{ transform: `translateY(calc(${active} * var(--ui-lyr-row)))` }" />
+          <TabsTab v-for="(item, i) in list" :key="i" :value="String(i)">
+            <template #render="{ props: tab }">
+              <button v-bind="bare(tab)" type="button" class="ui-lyr-row">
+                <span class="ui-lyr-title">{{ item.title }}</span>
+                <span v-if="item.hint" class="ui-lyr-hint">{{ item.hint }}</span>
+              </button>
+            </template>
+          </TabsTab>
+        </div>
+      </template>
+    </TabsList>
   </div>
+    </template>
+  </Tabs>
 </template>
 
 <style>

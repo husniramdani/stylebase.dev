@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Tabs, TabsList, TabsTab } from "@ui-sdk/react/tabs";
 
 /*
  * Layer Stack – an interactive card illustration, in a single self-contained file.
@@ -77,13 +78,22 @@ export function LayerStack({ items = defaultItems, defaultIndex = 0, interval = 
   const last = list.length - 1;
   const yOf = (i: number) => TOP + i * STEP - (i < active ? GAP + ABOVE : i === active && active < last ? GAP : 0);
 
+  // UI SDK's tabs run the list: the arrow keys (with wrap), Home, End and the one tab stop
   return (
-    <div
-      className={["ui-lyr", className].filter(Boolean).join(" ")}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+    <Tabs
+      value={String(active)}
+      onValueChange={(next) => next !== null && pick(Number(next))}
+      orientation="vertical"
+      render={(part) => (
+        <div
+          {...bare(part)}
+          className={["ui-lyr", className].filter(Boolean).join(" ")}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
+        />
+      )}
     >
       {/* React 19 hoists this into <head> once, no matter how many instances render */}
       <style href="ui-layer-stack" precedence="default">
@@ -126,34 +136,29 @@ export function LayerStack({ items = defaultItems, defaultIndex = 0, interval = 
           .reverse()}
       </svg>
 
-      <div className="ui-lyr-menu" role="tablist" aria-label="Layers" aria-orientation="vertical">
+      <TabsList
+        aria-label="Layers"
+        render={(part) => <div {...bare(part)} className="ui-lyr-menu" />}
+      >
         <span className="ui-lyr-pill" aria-hidden="true" style={{ transform: `translateY(calc(${active} * var(--ui-lyr-row)))` }} />
         {list.map((item, i) => (
-          <button
+          <TabsTab
             key={i}
-            type="button"
-            role="tab"
-            aria-selected={i === active}
-            tabIndex={i === active ? 0 : -1}
-            className="ui-lyr-row"
-            onClick={() => pick(i)}
-            onKeyDown={(e) => {
-              const next = e.key === "ArrowDown" ? i + 1 : e.key === "ArrowUp" ? i - 1 : null;
-              if (next === null) return;
-              e.preventDefault();
-              const n = (next + list.length) % list.length;
-              pick(n);
-              (e.currentTarget.parentElement?.children[n + 1] as HTMLElement | undefined)?.focus();
-            }}
+            value={String(i)}
+            render={(part) => <button {...bare(part)} type="button" className="ui-lyr-row" />}
           >
             <span className="ui-lyr-title">{item.title}</span>
             {item.hint && <span className="ui-lyr-hint">{item.hint}</span>}
-          </button>
+          </TabsTab>
         ))}
-      </div>
-    </div>
+      </TabsList>
+    </Tabs>
   );
 }
+
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+const bare = <T extends object>(props: T) =>
+  Object.fromEntries(Object.entries(props).filter(([key]) => !key.startsWith("data-"))) as T;
 
 /* ---------- Icons, drawn on a 24 grid and laid onto the layer ---------- */
 

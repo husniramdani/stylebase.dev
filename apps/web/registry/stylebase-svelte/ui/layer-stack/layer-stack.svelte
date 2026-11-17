@@ -50,6 +50,7 @@
 
 <script lang="ts">
   import { untrack } from "svelte";
+  import { Tabs, TabsList, TabsTab } from "@ui-sdk/svelte/tabs";
 
   let { items = defaultItems, defaultIndex = 0, interval = 2600, onChange, class: className }: LayerStackProps = $props();
 
@@ -83,19 +84,25 @@
   const last = $derived(list.length - 1);
   const yOf = (i: number) => TOP + i * STEP - (i < active ? GAP + ABOVE : i === active && active < last ? GAP : 0);
 
-  const onkeydown = (e: KeyboardEvent & { currentTarget: HTMLButtonElement }, i: number) => {
-    const next = e.key === "ArrowDown" ? i + 1 : e.key === "ArrowUp" ? i - 1 : null;
-    if (next === null) return;
-    e.preventDefault();
-    const n = (next + list.length) % list.length;
-    pick(n);
-    (e.currentTarget.parentElement?.children[n + 1] as HTMLElement | undefined)?.focus();
+  /** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+  const bare = <T extends object>(props: T): T => {
+    const out: Record<PropertyKey, unknown> = {};
+    for (const key of Reflect.ownKeys(props))
+      if (typeof key !== "string" || !key.startsWith("data-")) out[key] = (props as Record<PropertyKey, unknown>)[key];
+    return out as T;
   };
 </script>
 
 <!-- Hover or focus anywhere inside pauses the tour; the entries themselves are the interactive parts -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
+<!-- UI SDK's tabs run the list: the arrow keys (with wrap), Home, End and the one tab stop -->
+<Tabs
+  bind:value={() => String(active), () => {}}
+  onValueChange={(next: string | null) => next !== null && pick(Number(next))}
+  orientation="vertical"
+>
+{#snippet render({ props: root })}
 <div
+  {...bare(root)}
   class={["ui-lyr", className].filter(Boolean).join(" ")}
   onmouseenter={() => (paused = true)}
   onmouseleave={() => (paused = false)}
@@ -135,21 +142,25 @@
     {/each}
   </svg>
 
-  <div class="ui-lyr-menu" role="tablist" aria-label="Layers" aria-orientation="vertical">
-    <span class="ui-lyr-pill" aria-hidden="true" style:transform={`translateY(calc(${active} * var(--ui-lyr-row)))`}></span>
-    {#each list as item, i (i)}
-      <button
-        type="button"
-        role="tab"
-        aria-selected={i === active}
-        tabindex={i === active ? 0 : -1}
-        class="ui-lyr-row"
-        onclick={() => pick(i)}
-        onkeydown={(e) => onkeydown(e, i)}
-      ><span class="ui-lyr-title">{item.title}</span>{#if item.hint}<span class="ui-lyr-hint">{item.hint}</span>{/if}</button>
-    {/each}
-  </div>
+  <TabsList aria-label="Layers">
+    {#snippet render({ props: part })}
+      <div {...bare(part)} class="ui-lyr-menu">
+        <span class="ui-lyr-pill" aria-hidden="true" style:transform={`translateY(calc(${active} * var(--ui-lyr-row)))`}></span>
+        {#each list as item, i (i)}
+          <TabsTab value={String(i)}>
+            {#snippet render({ props: tab })}
+              <button {...bare(tab)} type="button" class="ui-lyr-row"
+                ><span class="ui-lyr-title">{item.title}</span>{#if item.hint}<span class="ui-lyr-hint">{item.hint}</span>{/if}</button
+              >
+            {/snippet}
+          </TabsTab>
+        {/each}
+      </div>
+    {/snippet}
+  </TabsList>
 </div>
+{/snippet}
+</Tabs>
 
 <!-- Icons, drawn on a 24 grid and laid onto the layer -->
 {#snippet icon(name: LayerIcon)}
