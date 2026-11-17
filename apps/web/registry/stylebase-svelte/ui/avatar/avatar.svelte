@@ -8,6 +8,18 @@
 <script lang="ts" module>
   import { getContext, onDestroy, untrack } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
+  import { avatar } from "@ui-sdk/core/avatar";
+  import { usePart, usePrimitive } from "@ui-sdk/svelte/primitive";
+
+  /** UI SDK's attributes for a part, without its data-* and the ones Stylebase leaves off; the attachment that binds the element stays */
+  const bare = (attrs: Record<string | symbol, unknown>, drop: string[] = []) => {
+    const out: Record<string | symbol, unknown> = {};
+    for (const key of Object.keys(attrs)) {
+      if (!key.startsWith("data-") && !drop.includes(key)) out[key] = attrs[key];
+    }
+    for (const key of Object.getOwnPropertySymbols(attrs)) out[key] = attrs[key];
+    return out;
+  };
 
   export type AvatarSize = 20 | 24 | 32 | 40;
 
@@ -150,16 +162,24 @@
   if (group) onDestroy(untrack(() => group.add(item)));
   const hidden = $derived(group ? !group.shows(item) : false);
 
-  // The picture that failed or finished loading – kept per src, so a new src tries again
+  // The picture that failed – kept per src, so a new src tries again. UI SDK follows the loading
   let failed = $state<string | null>(null);
-  let loaded = $state<string | null>(null);
+  const uid = $props.id();
+  const av = usePrimitive(avatar, () => ({
+    id: uid,
+    onLoadingStatusChange: (next: string) => {
+      if (next === "error" && src) failed = src;
+    },
+  }));
+  const root = usePart(av, "root");
+  const image = usePart(av, "image");
 
   const agent = $derived(kind === "agent");
   const scale = $derived(group ? group.size : SIZES.includes(size) ? size : 32);
   const form = $derived(shape === "circle" || shape === "square" ? shape : agent ? "square" : "circle");
   const key = $derived((seed ?? name ?? "").trim());
   const showImage = $derived(!!src && failed !== src);
-  const ready = $derived(showImage && loaded === src);
+  const ready = $derived(showImage && root.state.loadingStatus === "loaded");
   const who = $derived(name?.trim());
   // "Mara Lindqvist, online" – an aria-label of your own wins (an empty one doesn't); with no name at all it is left to the text beside it
   const label = $derived(
@@ -171,6 +191,7 @@
 
 {#if !hidden}
   <span
+    {...bare(root.slot())}
     bind:this={ref}
     class={["ui-avtc", className]}
     data-size={scale}
@@ -217,18 +238,13 @@
       {/if}
       {#if showImage}
         <img
+          {...bare(image.slot(), ["aria-hidden", "style"])}
           class="ui-avtc__img"
           {src}
           alt=""
           loading="lazy"
           decoding="async"
           draggable="false"
-          onload={() => (loaded = src!)}
-          onerror={() => (failed = src!)}
-          {@attach (el: HTMLImageElement) => {
-            // A cached picture can finish before Svelte listens – take it as loaded right away
-            if (el.complete && el.naturalWidth > 0) loaded = src!;
-          }}
         />
       {/if}
     </span>

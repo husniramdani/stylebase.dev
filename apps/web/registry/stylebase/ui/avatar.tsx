@@ -8,7 +8,10 @@ import {
   type ComponentPropsWithRef,
   type CSSProperties,
   type ReactElement,
+  type Ref,
 } from "react"
+import { avatar, type AvatarState } from "@ui-sdk/core/avatar"
+import { createParts } from "@ui-sdk/react/primitive"
 
 /*
  * Avatar – a single self-contained file, clean style.
@@ -41,6 +44,24 @@ export type AvatarProps = Omit<ComponentPropsWithRef<"span">, "children"> & {
   working?: boolean
 }
 
+/** UI SDK's parts: the root follows the picture's loading, the image is the picture */
+const Parts = createParts(avatar, { root: "span", image: "img" })
+
+/** A part's props without UI SDK's data-* and the ones Stylebase leaves off the element */
+const without = <T extends object>(props: T, keys: string[] = []) =>
+  Object.fromEntries(
+    Object.entries(props).filter(
+      ([key]) => !key.startsWith("data-") && !keys.includes(key)
+    )
+  ) as T
+
+/** Hands an element to a ref, a function or an object */
+const assign = (ref: unknown, el: Element | null) => {
+  if (typeof ref === "function") ref(el)
+  else if (ref && typeof ref === "object")
+    (ref as { current: unknown }).current = el
+}
+
 export function Avatar({
   name,
   src,
@@ -53,11 +74,11 @@ export function Avatar({
   working,
   className,
   style,
+  ref,
   ...rest
 }: AvatarProps) {
-  // The picture that failed or finished loading – kept per src, so a new src tries again
+  // The picture that failed – kept per src, so a new src tries again. UI SDK follows the loading
   const [failed, setFailed] = useState<string | null>(null)
-  const [loaded, setLoaded] = useState<string | null>(null)
 
   const agent = kind === "agent"
   const scale = SIZES.includes(size) ? size : 32
@@ -69,7 +90,6 @@ export function Avatar({
         : "circle"
   const key = (seed ?? name ?? "").trim()
   const showImage = !!src && failed !== src
-  const ready = showImage && loaded === src
   const who = name?.trim()
   // "Mara Lindqvist, online" – an aria-label of your own wins (an empty one doesn't); with no name at all it is left to the text beside it
   const label =
@@ -86,55 +106,70 @@ export function Avatar({
       <style href="ui-avatar-clean" precedence="default">
         {css}
       </style>
-      <span
-        className={["ui-avtc", className].filter(Boolean).join(" ")}
-        data-size={scale}
-        data-shape={form}
-        data-kind={agent ? "agent" : "person"}
-        data-hue={agent || !key ? undefined : hueOf(key)}
-        data-ready={ready ? "" : undefined}
-        data-working={agent && working ? "" : undefined}
-        role={label ? "img" : undefined}
-        aria-hidden={label ? undefined : true}
-        style={
-          agent && color
-            ? ({ "--ui-avtc-mark": color, ...style } as CSSProperties)
-            : style
-        }
-        {...rest}
-        aria-label={label}
-      >
-        <span className="ui-avtc__face">
-          {agent ? (
-            <Mark cells={pattern(key || "agent")} />
-          ) : (
-            <Initials name={name ?? ""} />
-          )}
-          {showImage && (
-            <img
-              className="ui-avtc__img"
-              src={src}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-              onLoad={() => setLoaded(src)}
-              onError={() => setFailed(src)}
-              // A cached picture can finish before React listens – take it as loaded right away
-              ref={(el) => {
-                if (el?.complete && el.naturalWidth > 0) setLoaded(src)
-              }}
-            />
-          )}
-        </span>
-        {status && STATUS_LABEL[status] && (
+      <Parts.Root
+        onLoadingStatusChange={(next) => {
+          if (next === "error" && src) setFailed(src)
+        }}
+        render={(part, state) => (
           <span
-            className="ui-avtc__status"
-            data-status={status}
-            aria-hidden="true"
-          />
+            {...without(part)}
+            ref={(el) => {
+              assign((part as { ref?: Ref<HTMLSpanElement> }).ref, el)
+              assign(ref, el)
+            }}
+            className={["ui-avtc", className].filter(Boolean).join(" ")}
+            data-size={scale}
+            data-shape={form}
+            data-kind={agent ? "agent" : "person"}
+            data-hue={agent || !key ? undefined : hueOf(key)}
+            data-ready={
+              showImage && (state as AvatarState).loadingStatus === "loaded"
+                ? ""
+                : undefined
+            }
+            data-working={agent && working ? "" : undefined}
+            role={label ? "img" : undefined}
+            aria-hidden={label ? undefined : true}
+            style={
+              agent && color
+                ? ({ "--ui-avtc-mark": color, ...style } as CSSProperties)
+                : style
+            }
+            {...rest}
+            aria-label={label}
+          >
+            <span className="ui-avtc__face">
+              {agent ? (
+                <Mark cells={pattern(key || "agent")} />
+              ) : (
+                <Initials name={name ?? ""} />
+              )}
+              {showImage && (
+                <Parts.Image
+                  render={(image) => (
+                    <img
+                      {...without(image, ["aria-hidden", "style"])}
+                      className="ui-avtc__img"
+                      src={src}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                    />
+                  )}
+                />
+              )}
+            </span>
+            {status && STATUS_LABEL[status] && (
+              <span
+                className="ui-avtc__status"
+                data-status={status}
+                aria-hidden="true"
+              />
+            )}
+          </span>
         )}
-      </span>
+      />
     </>
   )
 }

@@ -90,6 +90,8 @@ const pattern = (id: string) => {
  * The styles are in the <style> block below (for AvatarGroup too), so no extra files are needed.
  */
 import { computed, ref, useAttrs } from "vue"
+import { avatar } from "@ui-sdk/core/avatar"
+import { usePrimitive } from "@ui-sdk/vue/primitive"
 
 const props = withDefaults(
   defineProps<{
@@ -128,9 +130,13 @@ const props = withDefaults(
 defineOptions({ inheritAttrs: false })
 const attrs = useAttrs()
 
-// The picture that failed or finished loading – kept per src, so a new src tries again
+// The picture that failed – kept per src, so a new src tries again. UI SDK follows the loading
 const failed = ref<string | null>(null)
-const loaded = ref<string | null>(null)
+const av = usePrimitive(avatar, () => ({
+  onLoadingStatusChange: (next: string) => {
+    if (next === "error" && props.src) failed.value = props.src
+  },
+}))
 
 const agent = computed(() => props.kind === "agent")
 const scale = computed(() => (SIZES.includes(props.size) ? props.size : 32))
@@ -143,7 +149,7 @@ const form = computed(() =>
 )
 const key = computed(() => (props.seed ?? props.name ?? "").trim())
 const showImage = computed(() => !!props.src && failed.value !== props.src)
-const ready = computed(() => showImage.value && loaded.value === props.src)
+const ready = computed(() => showImage.value && av.state.loadingStatus === "loaded")
 // "Mara Lindqvist, online" – an aria-label of your own wins (an empty one doesn't); with no name at all it is left to the text beside it
 const label = computed(() => {
   const who = props.name?.trim()
@@ -159,10 +165,11 @@ const label = computed(() => {
 const initials = computed(() => initialsOf(props.name ?? ""))
 const cells = computed(() => pattern(key.value || "agent"))
 
-// A cached picture can finish before Vue listens – take it as loaded right away
-function checkCached(el: unknown) {
-  const img = el as HTMLImageElement | null
-  if (img?.complete && img.naturalWidth > 0) loaded.value = props.src ?? null
+/** UI SDK's attributes for a part, without its data-* and the ones Stylebase leaves off */
+function bare(part: Record<string, unknown>, drop: string[] = []) {
+  return Object.fromEntries(
+    Object.entries(part).filter(([key]) => !key.startsWith("data-") && !drop.includes(key))
+  )
 }
 </script>
 
@@ -178,7 +185,7 @@ function checkCached(el: unknown) {
     :role="label ? 'img' : undefined"
     :aria-hidden="label ? undefined : true"
     :style="agent && color ? { '--ui-avtc-mark': color } : undefined"
-    v-bind="attrs"
+    v-bind="{ ...bare(av.slot('root')), ...attrs }"
     :aria-label="label"
   >
     <span class="ui-avtc__face">
@@ -211,15 +218,13 @@ function checkCached(el: unknown) {
       </span>
       <img
         v-if="showImage"
-        :ref="checkCached"
+        v-bind="bare(av.slot('image'), ['aria-hidden', 'style'])"
         class="ui-avtc__img"
         :src="src"
         alt=""
         loading="lazy"
         decoding="async"
         draggable="false"
-        @load="loaded = src ?? null"
-        @error="failed = src ?? null"
       />
     </span>
     <span
