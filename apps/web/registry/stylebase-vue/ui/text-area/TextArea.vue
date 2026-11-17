@@ -18,8 +18,13 @@ import {
   watch,
   type VNode,
 } from "vue"
+import { Toggle } from "@ui-sdk/vue/toggle"
 
 defineOptions({ inheritAttrs: false })
+
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+const bare = (part: Record<string, any>) =>
+  Object.fromEntries(Object.entries(part).filter(([key]) => !key.startsWith("data-")))
 
 const props = withDefaults(
   defineProps<{
@@ -285,25 +290,28 @@ defineExpose({
         @input="onInput"
         @keydown="onKeydown"
       />
-      <button
-        v-if="expandable && !disabled"
-        type="button"
-        class="ui-tac__expand"
-        :aria-label="expanded ? 'Less room' : 'More room'"
-        :aria-pressed="expanded"
-        :aria-controls="inputId"
-        @click="toggle"
-      >
-        <span :key="expanded ? 'less' : 'more'" class="ui-tac__swap">
-          <!-- Icons: Hugeicons Free (MIT), drawn at 16px -->
-          <svg v-if="expanded" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14.5 5v4.5H19M14.5 9.5 20 4M9.5 19v-4.5H5M9.5 14.5 4 20" />
-          </svg>
-          <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M16.5 3h4.5v4.5M21 3l-6 6M7.5 21H3v-4.5M3 21l6-6" />
-          </svg>
-        </span>
-      </button>
+      <!-- UI SDK's toggle keeps the pressed state -->
+      <Toggle v-if="expandable && !disabled" :pressed="expanded" @pressed-change="toggle">
+        <template #render="{ props: part }">
+          <button
+            v-bind="bare(part)"
+            type="button"
+            class="ui-tac__expand"
+            :aria-label="expanded ? 'Less room' : 'More room'"
+            :aria-controls="inputId"
+          >
+            <span :key="expanded ? 'less' : 'more'" class="ui-tac__swap">
+              <!-- Icons: Hugeicons Free (MIT), drawn at 16px -->
+              <svg v-if="expanded" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.5 5v4.5H19M14.5 9.5 20 4M9.5 19v-4.5H5M9.5 14.5 4 20" />
+              </svg>
+              <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16.5 3h4.5v4.5M21 3l-6 6M7.5 21H3v-4.5M3 21l6-6" />
+              </svg>
+            </span>
+          </button>
+        </template>
+      </Toggle>
     </div>
     <div v-if="message || showCount" class="ui-tac__foot">
       <!-- The error swaps in where the hint was, so the form below doesn't move -->

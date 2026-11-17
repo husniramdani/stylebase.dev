@@ -53,6 +53,15 @@
 
 <script lang="ts">
   import { untrack } from "svelte";
+  import { Toggle } from "@ui-sdk/svelte/toggle";
+
+  /** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+  const bare = <T extends object>(props: T): T => {
+    const out: Record<PropertyKey, unknown> = {};
+    for (const key of Reflect.ownKeys(props))
+      if (typeof key !== "string" || !key.startsWith("data-")) out[key] = (props as Record<PropertyKey, unknown>)[key];
+    return out as T;
+  };
 
   let {
     label,
@@ -219,37 +228,40 @@
       }}
     ></textarea>
     {#if expandable && !disabled}
-      <button
-        type="button"
-        class="ui-tac__expand"
-        aria-label={open ? "Less room" : "More room"}
-        aria-pressed={open}
-        aria-controls={inputId}
-        onclick={toggle}
+      <!-- UI SDK's toggle keeps the pressed state -->
+      <Toggle bind:pressed={() => open, () => {}} onPressedChange={toggle}
+        >{#snippet render({ props: part })}<button
+            {...bare(part)}
+            type="button"
+            class="ui-tac__expand"
+            aria-label={open ? "Less room" : "More room"}
+            aria-controls={inputId}
+          >
+            {#key open}
+              <span class="ui-tac__swap">
+                <!-- Icons: Hugeicons Free (MIT), drawn at 16px -->
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  {#if open}
+                    <path d="M14.5 5v4.5H19M14.5 9.5 20 4M9.5 19v-4.5H5M9.5 14.5 4 20" />
+                  {:else}
+                    <path d="M16.5 3h4.5v4.5M21 3l-6 6M7.5 21H3v-4.5M3 21l6-6" />
+                  {/if}
+                </svg>
+              </span>
+            {/key}
+          </button
+        >{/snippet}</Toggle
       >
-        {#key open}
-          <span class="ui-tac__swap">
-            <!-- Icons: Hugeicons Free (MIT), drawn at 16px -->
-            <svg
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              {#if open}
-                <path d="M14.5 5v4.5H19M14.5 9.5 20 4M9.5 19v-4.5H5M9.5 14.5 4 20" />
-              {:else}
-                <path d="M16.5 3h4.5v4.5M21 3l-6 6M7.5 21H3v-4.5M3 21l6-6" />
-              {/if}
-            </svg>
-          </span>
-        {/key}
-      </button>
     {/if}
   </div>
   {#if message || showCount}

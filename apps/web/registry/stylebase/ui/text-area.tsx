@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentPropsWithRef, type ReactNode } from "react";
+import { Toggle } from "@ui-sdk/react/toggle";
 
 /*
  * Text Area – a single self-contained file, clean style.
@@ -9,6 +10,10 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProp
  * ⌘/Ctrl+Enter to send. White with a hairline shadow; focus only firms up the edge – no ring.
  * The styles are injected below, so no extra files are needed.
  */
+
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+const bare = <T extends object>(props: T) =>
+  Object.fromEntries(Object.entries(props).filter(([key]) => !key.startsWith("data-"))) as T;
 
 export type TextAreaProps = Omit<ComponentPropsWithRef<"textarea">, "rows"> & {
   /** Shown above the field and tied to it */
@@ -209,18 +214,24 @@ export function TextArea({
           }}
         />
         {expandable && !disabled && (
-          <button
-            type="button"
-            className="ui-tac__expand"
-            aria-label={expanded ? "Less room" : "More room"}
-            aria-pressed={expanded}
-            aria-controls={inputId}
-            onClick={toggle}
+          // UI SDK's toggle keeps the pressed state
+          <Toggle
+            pressed={expanded}
+            onPressedChange={toggle}
+            render={(part) => (
+              <button
+                {...bare(part)}
+                type="button"
+                className="ui-tac__expand"
+                aria-label={expanded ? "Less room" : "More room"}
+                aria-controls={inputId}
+              />
+            )}
           >
             <span className="ui-tac__swap" key={expanded ? "less" : "more"}>
               {expanded ? <CollapseIcon /> : <ExpandIcon />}
             </span>
-          </button>
+          </Toggle>
         )}
       </div>
       {(message || showCount) && (
