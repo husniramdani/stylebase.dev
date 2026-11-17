@@ -55,6 +55,7 @@
 
 <script lang="ts">
   import { tick, untrack } from "svelte";
+  import { Select, SelectContent, SelectItem, SelectTrigger } from "@ui-sdk/svelte/select";
 
   let {
     options,
@@ -81,60 +82,36 @@
   const listId = `${autoId}-list`;
   const labelId = `${autoId}-label`;
   const messageId = `${autoId}-message`;
-  const optionId = (i: number) => `${autoId}-option-${i}`;
 
   const own = untrack(() => defaultValue);
   const current = $derived(value !== undefined ? value : own);
   const chosen = $derived(options.find((o) => o.value === current) ?? null);
 
+  type Place = { top: number; left: number; width: number; maxHeight: number; up: boolean };
   let open = $state(false);
-  let active = $state(-1);
-  let place = $state<{ top: number; left: number; width: number; maxHeight: number; up: boolean } | null>(null);
+  let active = $state<string | null>(null);
+  let place = $state<Place | null>(null);
   let glow = $state<{ top: number; height: number } | null>(null);
 
   let list: HTMLDivElement | null = $state(null);
-  const typed = { text: "", at: 0 };
 
   const invalid = $derived(Boolean(error));
   const message = $derived(shows(error) ? (error as string | Snippet) : shows(hint) ? (hint as string | Snippet) : null);
   const scale = $derived(SIZES.includes(size) ? size : "md");
-  const enabled = (i: number) => i >= 0 && i < options.length && !options[i].disabled;
 
-  const first = () => options.findIndex((o) => !o.disabled);
-  const last = () => {
-    for (let i = options.length - 1; i >= 0; i--) if (!options[i].disabled) return i;
-    return -1;
-  };
-  const step = (from: number, dir: 1 | -1) => {
-    for (let i = from + dir; i >= 0 && i < options.length; i += dir) if (!options[i].disabled) return i;
-    return from;
-  };
-
-  const show = (at?: number) => {
-    if (disabled || !options.length) return;
-    const chosenAt = options.findIndex((o) => o.value === current);
-    active = at ?? (enabled(chosenAt) ? chosenAt : first());
-    open = true;
-  };
-  const hide = (focusBack = true) => {
-    open = false;
-    glow = null;
-    place = null;
-    if (focusBack) ref?.focus({ preventScroll: true });
-  };
-  const pick = (i: number) => {
-    if (!enabled(i)) return;
-    const o = options[i];
+  // UI SDK opens, closes, moves the highlight (focus stays on the field), types ahead and chooses.
+  const change = (next: string | null) => {
+    const o = options.find((x) => x.value === next);
+    if (!o || o.disabled) return;
     const before = current;
     value = o.value;
     if (o.value !== before) onValueChange?.(o.value, o);
-    hide();
   };
 
   // Where the list goes: under the field, or above it when there is more room there; as wide as the field
-  const measure = () => {
+  const measure = (): Place | null => {
     const t = ref;
-    if (!t) return;
+    if (!t) return null;
     const r = t.getBoundingClientRect();
     const gap = 4;
     const edge = 8;
@@ -144,49 +121,45 @@
     const up = below < Math.min(want, 160) && above > below;
     const width = Math.max(r.width, 180);
     const left = Math.min(Math.max(edge, r.left), window.innerWidth - width - edge);
-    place = { top: up ? r.top - gap : r.bottom + gap, left, width, maxHeight: Math.max(120, Math.min(288, up ? above : below)), up };
+    return { top: up ? r.top - gap : r.bottom + gap, left, width, maxHeight: Math.max(120, Math.min(288, up ? above : below)), up };
+  };
+  // The list lands on the spot measure() picks: UI SDK places it against this point
+  const at = {
+    getBoundingClientRect: () => {
+      const p = measure();
+      return p ? new DOMRect(p.left, p.top, 0, 0) : new DOMRect();
+    },
   };
 
   $effect(() => {
-    const el = list;
-    if (!open || !el) return;
-    untrack(() => {
-      // The top layer, so no overflow cuts it and no z-index fights it
-      if ("showPopover" in el && !el.matches(":popover-open")) el.showPopover();
-      measure();
-    });
-    const update = () => measure();
+    if (!open) return;
+    const update = () => (place = measure());
+    untrack(update);
     window.addEventListener("resize", update);
     window.addEventListener("scroll", update, true);
     return () => {
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update, true);
-      if ("hidePopover" in el && el.matches(":popover-open")) el.hidePopover();
+      place = null;
+      glow = null;
     };
   });
 
-  // A press anywhere else closes it, without taking the focus back
-  $effect(() => {
-    if (!open) return;
-    const down = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (ref?.contains(target) || list?.contains(target)) return;
-      hide(false);
-    };
-    document.addEventListener("pointerdown", down, true);
-    return () => document.removeEventListener("pointerdown", down, true);
-  });
+  // Until UI SDK highlights one (a touch open highlights none), the chosen option shows as active, else the first
+  const shown = $derived(
+    active ?? (chosen && !chosen.disabled ? chosen.value : (options.find((o) => !o.disabled)?.value ?? null)),
+  );
 
   // The highlight glides to the active option, and the list scrolls it into view – once the list has its new
   // place and height in the DOM (`place` may have changed earlier in this same update)
   $effect(() => {
     void place;
     const el = list;
-    const at = active;
-    if (!open || at < 0 || !el) return;
+    const i = options.findIndex((o) => o.value === shown);
+    if (!open || i < 0 || !el) return;
     let live = true;
     tick().then(() => {
-      const row = live ? el.querySelector<HTMLElement>(`[data-index="${at}"]`) : null;
+      const row = live ? el.querySelector<HTMLElement>(`[data-index="${i}"]`) : null;
       if (!row) return;
       glow = { top: row.offsetTop, height: row.offsetHeight };
       row.scrollIntoView({ block: "nearest" });
@@ -196,64 +169,9 @@
     };
   });
 
-  // Typing letters jumps to the next option that starts with them, like a native select
-  const typeahead = (key: string) => {
-    const now = Date.now();
-    typed.text = now - typed.at > 700 ? key : typed.text + key;
-    typed.at = now;
-    const q = typed.text.toLowerCase();
-    const start = open ? active : options.findIndex((o) => o.value === current);
-    const order = [...options.keys()].map((k) => (k + start + (q.length === 1 ? 1 : 0) + options.length) % options.length);
-    const hit = order.find((i) => enabled(i) && options[i].label.toLowerCase().startsWith(q));
-    if (hit === undefined) return;
-    if (open) active = hit;
-    else pick(hit);
-  };
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (disabled) return;
-    if (!open) {
-      if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        show();
-      } else if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) typeahead(e.key);
-      return;
-    }
-    switch (e.key) {
-      case "ArrowDown":
-        e.preventDefault();
-        active = step(active, 1);
-        break;
-      case "ArrowUp":
-        e.preventDefault();
-        active = step(active, -1);
-        break;
-      case "Home":
-      case "PageUp":
-        e.preventDefault();
-        active = first();
-        break;
-      case "End":
-      case "PageDown":
-        e.preventDefault();
-        active = last();
-        break;
-      case "Enter":
-      case " ":
-        e.preventDefault();
-        if (e.key === " " && Date.now() - typed.at < 700) typeahead(" ");
-        else pick(active);
-        break;
-      case "Escape":
-        e.preventDefault();
-        hide();
-        break;
-      case "Tab":
-        hide(false);
-        break;
-      default:
-        if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) typeahead(e.key);
-    }
+  // Closed, Home and End do nothing, as before: UI SDK's own listener on the field never hears them
+  const triggerKeydown = (e: KeyboardEvent) => {
+    if (!open && (e.key === "Home" || e.key === "End")) e.stopImmediatePropagation();
   };
 </script>
 
@@ -272,118 +190,118 @@
       {#if optional}<span class="ui-selc__optional">Optional</span>{/if}
     </div>
   {/if}
-  <button
-    bind:this={ref}
-    id={triggerId}
-    type="button"
-    class="ui-selc__trigger"
-    role="combobox"
-    aria-haspopup="listbox"
-    aria-expanded={open}
-    aria-controls={listId}
-    aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
-    aria-label={ariaLabel}
-    aria-labelledby={ariaLabel ? undefined : label != null ? `${labelId} ${triggerId}` : undefined}
-    aria-describedby={message ? messageId : undefined}
-    aria-invalid={invalid || undefined}
-    aria-required={required || undefined}
+  <Select
+    bind:value={() => current, () => {}}
+    bind:open={() => open, () => {}}
+    onValueChange={change}
+    onOpenChange={(next: boolean) => (open = next && options.length > 0)}
+    onHighlight={(next: string | null) => (active = next)}
     {disabled}
-    onclick={() => (open ? hide() : show())}
-    onkeydown={onKeyDown}
+    loop={false}
+    modal={false}
+    virtualFocus
   >
-    {#if chosen?.icon}
-      <span class="ui-selc__icon" aria-hidden="true">{@render chosen.icon()}</span>
-    {/if}
-    <span class="ui-selc__value" data-empty={chosen ? undefined : ""} title={chosen?.label}>
-      {chosen ? chosen.label : placeholder}
-    </span>
-    <span class="ui-selc__chevron" aria-hidden="true">
-      <!-- Icons: Hugeicons Free (MIT) -->
-      <svg
-        viewBox="0 0 24 24"
-        width="14"
-        height="14"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m7 10 5 5 5-5" />
-      </svg>
-    </span>
-  </button>
-  {#if name}<input type="hidden" {name} value={current ?? ""} />{/if}
-  {#if open}
-    <!-- Focus stays on the field, which points at the highlighted option with aria-activedescendant -->
-    <!-- svelte-ignore a11y_interactive_supports_focus -->
-    <div
-      bind:this={list}
-      id={listId}
-      class="ui-selc__list"
-      role="listbox"
-      aria-labelledby={label != null ? labelId : undefined}
-      aria-label={label == null ? (ariaLabel ?? placeholder) : undefined}
-      popover="manual"
-      data-up={place?.up || undefined}
-      style:top={place && !place.up ? `${place.top}px` : undefined}
-      style:bottom={place?.up ? `${window.innerHeight - place.top}px` : undefined}
-      style:left={place ? `${place.left}px` : undefined}
-      style:width={place ? `${place.width}px` : undefined}
-      style:max-height={place ? `${place.maxHeight}px` : undefined}
-      onpointerleave={() => (active = -1)}
-    >
-      {#if glow}
-        <span
-          class="ui-selc__glow"
-          aria-hidden="true"
-          style:transform={`translateY(${glow.top}px)`}
-          style:height={`${glow.height}px`}
-        ></span>
-      {/if}
-      {#each options as o, i (o.value)}
-        <!-- svelte-ignore a11y_interactive_supports_focus, a11y_click_events_have_key_events -->
-        <div
-          id={optionId(i)}
-          class="ui-selc__option"
-          role="option"
-          data-index={i}
-          aria-selected={o.value === current}
-          aria-disabled={o.disabled || undefined}
-          data-active={i === active || undefined}
-          onpointermove={() => o.disabled || i === active || (active = i)}
-          onpointerdown={(e) => e.preventDefault()}
-          onclick={() => pick(i)}
+    <SelectTrigger>
+      {#snippet render({ props: part })}
+        <button
+          {...part}
+          bind:this={ref}
+          id={triggerId}
+          type="button"
+          class="ui-selc__trigger"
+          role="combobox"
+          aria-controls={listId}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabel ? undefined : label != null ? `${labelId} ${triggerId}` : undefined}
+          aria-describedby={message ? messageId : undefined}
+          aria-invalid={invalid || undefined}
+          aria-required={required || undefined}
+          onkeydowncapture={triggerKeydown}
         >
-          {#if o.icon}
-            <span class="ui-selc__icon" aria-hidden="true">{@render o.icon()}</span>
+          {#if chosen?.icon}
+            <span class="ui-selc__icon" aria-hidden="true">{@render chosen.icon()}</span>
           {/if}
-          <span class="ui-selc__text">
-            <span class="ui-selc__option-label">{o.label}</span>
-            {#if o.description}<span class="ui-selc__option-hint">{o.description}</span>{/if}
+          <span class="ui-selc__value" data-empty={chosen ? undefined : ""} title={chosen?.label}>
+            {chosen ? chosen.label : placeholder}
           </span>
-          <span class="ui-selc__check" aria-hidden="true">
-            {#if o.value === current}
-              <svg
-                viewBox="0 0 24 24"
-                width="14"
-                height="14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path class="ui-selc__tick" d="M5 12.5 9.5 17 19 7" pathLength="1" />
-              </svg>
-            {/if}
+          <span class="ui-selc__chevron" aria-hidden="true">
+            <!-- Icons: Hugeicons Free (MIT) -->
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m7 10 5 5 5-5" />
+            </svg>
           </span>
+        </button>
+      {/snippet}
+    </SelectTrigger>
+    {#if name}<input type="hidden" {name} value={current ?? ""} />{/if}
+    <SelectContent anchor={at} side={place?.up ? "top" : "bottom"} align="start" sideOffset={0} alignOffset={0}>
+      {#snippet render({ props: part })}
+        <div
+          {...part}
+          bind:this={list}
+          id={listId}
+          class="ui-selc__list"
+          aria-labelledby={label != null ? labelId : undefined}
+          aria-label={label == null ? (ariaLabel ?? placeholder) : undefined}
+          data-up={place?.up || undefined}
+          style={part.style as string | undefined}
+          style:width={place ? `${place.width}px` : undefined}
+          style:max-height={place ? `${place.maxHeight}px` : undefined}
+        >
+          {#if glow}
+            <span
+              class="ui-selc__glow"
+              aria-hidden="true"
+              style:transform={`translateY(${glow.top}px)`}
+              style:height={`${glow.height}px`}
+            ></span>
+          {/if}
+          {#each options as o, i (o.value)}
+            <SelectItem value={o.value} label={o.label} disabled={o.disabled}>
+              {#snippet render({ props: row })}
+                <div {...row} class="ui-selc__option" data-index={i} data-active={o.value === shown || undefined}>
+                  {#if o.icon}
+                    <span class="ui-selc__icon" aria-hidden="true">{@render o.icon()}</span>
+                  {/if}
+                  <span class="ui-selc__text">
+                    <span class="ui-selc__option-label">{o.label}</span>
+                    {#if o.description}<span class="ui-selc__option-hint">{o.description}</span>{/if}
+                  </span>
+                  <span class="ui-selc__check" aria-hidden="true">
+                    {#if o.value === current}
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="14"
+                        height="14"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path class="ui-selc__tick" d="M5 12.5 9.5 17 19 7" pathLength="1" />
+                      </svg>
+                    {/if}
+                  </span>
+                </div>
+              {/snippet}
+            </SelectItem>
+          {/each}
         </div>
-      {/each}
-    </div>
-  {/if}
+      {/snippet}
+    </SelectContent>
+  </Select>
   {#if message}
     {#key shows(error) ? "error" : "hint"}
       <p class="ui-selc__message" id={messageId} aria-live={shows(error) ? "polite" : undefined}>

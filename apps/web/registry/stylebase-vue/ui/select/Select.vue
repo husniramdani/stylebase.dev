@@ -20,7 +20,13 @@ export type SelectOption = {
  * to where the pointer or the arrow keys are. Typing a letter jumps to the option. The list sits in the top layer,
  * so a card's overflow never cuts it. The styles are in the <style> block below, so no extra files are needed.
  */
-import { computed, ref, useId, watch, type VNode } from "vue"
+import { computed, nextTick, ref, useId, watch, type VNode } from "vue"
+import {
+  Select as SdkSelect,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+} from "@ui-sdk/vue/select"
 
 const props = withDefaults(
   defineProps<{
@@ -61,21 +67,16 @@ const props = withDefaults(
     ariaLabel: undefined,
   }
 )
-
 const emit = defineEmits<{
   "update:modelValue": [value: string]
   change: [value: string, option: SelectOption]
 }>()
-
 const slots = defineSlots<{ label?: () => VNode[] }>()
-
 const autoId = useId()
 const triggerId = computed(() => props.id ?? `${autoId}-trigger`)
 const listId = `${autoId}-list`
 const labelId = `${autoId}-label`
 const messageId = `${autoId}-message`
-const optionId = (i: number) => `${autoId}-option-${i}`
-
 const own = ref<string | null>(props.defaultValue)
 const value = computed(() =>
   props.modelValue !== undefined ? props.modelValue : own.value
@@ -83,22 +84,19 @@ const value = computed(() =>
 const chosen = computed(
   () => props.options.find((o) => o.value === value.value) ?? null
 )
-
 const open = ref(false)
-const active = ref(-1)
-const place = ref<{
+const active = ref<string | null>(null)
+type Place = {
   top: number
   left: number
   width: number
   maxHeight: number
   up: boolean
-} | null>(null)
+}
+const place = ref<Place | null>(null)
 const glow = ref<{ top: number; height: number } | null>(null)
-
 const trigger = ref<HTMLButtonElement | null>(null)
 const list = ref<HTMLDivElement | null>(null)
-const typed = { text: "", at: 0 }
-
 const hasLabel = () => props.label != null || Boolean(slots.label)
 /** Text – not true, false, null or an empty string */
 const shows = (v: unknown) => v != null && typeof v !== "boolean" && v !== ""
@@ -109,48 +107,20 @@ const message = computed(() =>
 const scale = computed(() =>
   SIZES.includes(props.size) ? props.size : "md"
 )
-const enabled = (i: number) =>
-  i >= 0 && i < props.options.length && !props.options[i].disabled
-
-const first = () => props.options.findIndex((o) => !o.disabled)
-const last = () => {
-  for (let i = props.options.length - 1; i >= 0; i--)
-    if (!props.options[i].disabled) return i
-  return -1
-}
-const step = (from: number, dir: 1 | -1) => {
-  for (let i = from + dir; i >= 0 && i < props.options.length; i += dir)
-    if (!props.options[i].disabled) return i
-  return from
-}
-
-function show(at?: number) {
-  if (props.disabled || !props.options.length) return
-  const chosenAt = props.options.findIndex((o) => o.value === value.value)
-  active.value = at ?? (enabled(chosenAt) ? chosenAt : first())
-  open.value = true
-}
-function hide(focusBack = true) {
-  open.value = false
-  glow.value = null
-  place.value = null
-  if (focusBack) trigger.value?.focus({ preventScroll: true })
-}
-function pick(i: number) {
-  if (!enabled(i)) return
-  const o = props.options[i]
+// UI SDK opens, closes, moves the highlight (focus stays on the field), types ahead and chooses.
+function change(next: string | null) {
+  const o = props.options.find((x) => x.value === next)
+  if (!o || o.disabled) return
   if (props.modelValue === undefined) own.value = o.value
   if (o.value !== value.value) {
     emit("update:modelValue", o.value)
     emit("change", o.value, o)
   }
-  hide()
 }
-
 // Where the list goes: under the field, or above it when there is more room there; as wide as the field
-function measure() {
+function measure(): Place | null {
   const t = trigger.value
-  if (!t) return
+  if (!t) return null
   const r = t.getBoundingClientRect()
   const gap = 4
   const edge = 8
@@ -163,7 +133,7 @@ function measure() {
     Math.max(edge, r.left),
     window.innerWidth - width - edge
   )
-  place.value = {
+  return {
     top: up ? r.top - gap : r.bottom + gap,
     left,
     width,
@@ -171,137 +141,68 @@ function measure() {
     up,
   }
 }
-
-const px = (n: number | undefined) => (n === undefined ? undefined : `${n}px`)
-const listStyle = () => {
-  const p = place.value
-  if (!p) return undefined
-  return {
-    top: px(p.up ? undefined : p.top),
-    bottom: px(p.up ? window.innerHeight - p.top : undefined),
-    left: px(p.left),
-    width: px(p.width),
-    maxHeight: px(p.maxHeight),
-  }
+// The list lands on the spot measure() picks: UI SDK places it against this point
+const at = {
+  getBoundingClientRect: () => {
+    const p = measure()
+    return p ? new DOMRect(p.left, p.top, 0, 0) : new DOMRect()
+  },
 }
-
+const px = (n: number) => `${n}px`
+const setTrigger = (own: unknown) => (el: unknown) => {
+  trigger.value = el as HTMLButtonElement | null
+  if (typeof own === "function") own(el)
+}
+const setList = (own: unknown) => (el: unknown) => {
+  list.value = el as HTMLDivElement | null
+  if (typeof own === "function") own(el)
+}
 watch(
   open,
   (isOpen, _, onCleanup) => {
     if (!isOpen) return
-    const el = list.value
-    // The top layer, so no overflow cuts it and no z-index fights it
-    if (el && "showPopover" in el && !el.matches(":popover-open"))
-      el.showPopover()
-    measure()
-    const update = () => measure()
-    // A press anywhere else closes it, without taking the focus back
-    const down = (e: PointerEvent) => {
-      const target = e.target as Node
-      if (trigger.value?.contains(target) || list.value?.contains(target)) return
-      hide(false)
-    }
+    const update = () => (place.value = measure())
+    update()
     window.addEventListener("resize", update)
     window.addEventListener("scroll", update, true)
-    document.addEventListener("pointerdown", down, true)
     onCleanup(() => {
       window.removeEventListener("resize", update)
       window.removeEventListener("scroll", update, true)
-      document.removeEventListener("pointerdown", down, true)
-      if (el && "hidePopover" in el && el.matches(":popover-open"))
-        el.hidePopover()
+      place.value = null
+      glow.value = null
     })
   },
   { flush: "post" }
 )
-
+// Until UI SDK highlights one (a touch open highlights none), the chosen option shows as active, else the first
+const shown = computed(
+  () =>
+    active.value ??
+    (chosen.value && !chosen.value.disabled
+      ? chosen.value.value
+      : (props.options.find((o) => !o.disabled)?.value ?? null))
+)
 // The highlight glides to the active option, and the list scrolls it into view
 watch(
-  [active, open, place],
+  [shown, open, place],
   () => {
-    if (!open.value || active.value < 0) return
-    const row = list.value?.querySelector<HTMLElement>(
-      `[data-index="${active.value}"]`
-    )
-    if (!row) return
-    glow.value = { top: row.offsetTop, height: row.offsetHeight }
-    row.scrollIntoView({ block: "nearest" })
+    if (!open.value || shown.value == null) return
+    const i = props.options.findIndex((o) => o.value === shown.value)
+    // After UI SDK's parts have rendered too, so the list has its height
+    void nextTick(() => {
+      const row = list.value?.querySelector<HTMLElement>(`[data-index="${i}"]`)
+      if (!row || !open.value) return
+      glow.value = { top: row.offsetTop, height: row.offsetHeight }
+      row.scrollIntoView({ block: "nearest" })
+    })
   },
   { flush: "post" }
 )
-
-// Typing letters jumps to the next option that starts with them, like a native select
-function typeahead(key: string) {
-  const now = Date.now()
-  typed.text = now - typed.at > 700 ? key : typed.text + key
-  typed.at = now
-  const q = typed.text.toLowerCase()
-  const n = props.options.length
-  const start = open.value
-    ? active.value
-    : props.options.findIndex((o) => o.value === value.value)
-  const order = [...props.options.keys()].map(
-    (k) => (k + start + (q.length === 1 ? 1 : 0) + n) % n
-  )
-  const hit = order.find(
-    (i) => enabled(i) && props.options[i].label.toLowerCase().startsWith(q)
-  )
-  if (hit === undefined) return
-  if (open.value) active.value = hit
-  else pick(hit)
+// Closed, Home and End do nothing, as before
+function triggerKeydown(e: KeyboardEvent, own: unknown) {
+  if (!open.value && (e.key === "Home" || e.key === "End")) return
+  if (typeof own === "function") own(e)
 }
-
-function onKeydown(e: KeyboardEvent) {
-  if (props.disabled) return
-  const typing = e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey
-  if (!open.value) {
-    if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) {
-      e.preventDefault()
-      show()
-    } else if (typing) typeahead(e.key)
-    return
-  }
-  switch (e.key) {
-    case "ArrowDown":
-      e.preventDefault()
-      active.value = step(active.value, 1)
-      break
-    case "ArrowUp":
-      e.preventDefault()
-      active.value = step(active.value, -1)
-      break
-    case "Home":
-    case "PageUp":
-      e.preventDefault()
-      active.value = first()
-      break
-    case "End":
-    case "PageDown":
-      e.preventDefault()
-      active.value = last()
-      break
-    case "Enter":
-    case " ":
-      e.preventDefault()
-      if (e.key === " " && Date.now() - typed.at < 700) typeahead(" ")
-      else pick(active.value)
-      break
-    case "Escape":
-      e.preventDefault()
-      hide()
-      break
-    case "Tab":
-      hide(false)
-      break
-    default:
-      if (typing) typeahead(e.key)
-  }
-}
-
-function hover(i: number) {
-  if (!props.options[i].disabled && i !== active.value) active.value = i
-}
-
 const SIZES: string[] = ["sm", "md", "lg"]
 
 defineExpose({
@@ -323,75 +224,80 @@ defineExpose({
       <label :id="labelId" class="ui-selc__label" :for="triggerId"><slot name="label">{{ label }}</slot></label>
       <span v-if="optional" class="ui-selc__optional">Optional</span>
     </div>
-    <button
-      :id="triggerId"
-      ref="trigger"
-      type="button"
-      class="ui-selc__trigger"
-      role="combobox"
-      aria-haspopup="listbox"
-      :aria-expanded="open"
-      :aria-controls="listId"
-      :aria-activedescendant="open && active >= 0 ? optionId(active) : undefined"
-      :aria-label="ariaLabel"
-      :aria-labelledby="ariaLabel ? undefined : hasLabel() ? `${labelId} ${triggerId}` : undefined"
-      :aria-describedby="message ? messageId : undefined"
-      :aria-invalid="invalid || undefined"
-      :aria-required="required || undefined"
+    <SdkSelect
+      :value="value"
+      :open="open"
       :disabled="disabled"
-      @click="open ? hide() : show()"
-      @keydown="onKeydown"
+      :loop="false"
+      :modal="false"
+      virtual-focus
+      @value-change="change"
+      @open-change="(next: boolean) => (open = next && options.length > 0)"
+      @highlight="(next: string | null) => (active = next)"
     >
-      <span v-if="chosen?.icon" class="ui-selc__icon" aria-hidden="true"><component :is="chosen.icon" /></span>
-      <span class="ui-selc__value" :data-empty="chosen ? undefined : ''" :title="chosen?.label">{{ chosen ? chosen.label : placeholder }}</span>
-      <span class="ui-selc__chevron" aria-hidden="true">
-        <!-- Icons: Hugeicons Free (MIT) -->
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="m7 10 5 5 5-5" />
-        </svg>
-      </span>
-    </button>
-    <input v-if="name" type="hidden" :name="name" :value="value ?? ''" />
-    <div
-      v-if="open"
-      :id="listId"
-      ref="list"
-      class="ui-selc__list"
-      role="listbox"
-      :aria-labelledby="hasLabel() ? labelId : undefined"
-      :aria-label="hasLabel() ? undefined : (ariaLabel ?? placeholder)"
-      popover="manual"
-      :data-up="place?.up || undefined"
-      :style="listStyle()"
-      @pointerleave="active = -1"
-    >
-      <span v-if="glow" class="ui-selc__glow" aria-hidden="true" :style="{ transform: `translateY(${glow.top}px)`, height: `${glow.height}px` }" />
-      <div
-        v-for="(o, i) in options"
-        :id="optionId(i)"
-        :key="o.value"
-        class="ui-selc__option"
-        role="option"
-        :data-index="i"
-        :aria-selected="o.value === value"
-        :aria-disabled="o.disabled || undefined"
-        :data-active="i === active || undefined"
-        @pointermove="hover(i)"
-        @pointerdown.prevent
-        @click="pick(i)"
-      >
-        <span v-if="o.icon" class="ui-selc__icon" aria-hidden="true"><component :is="o.icon" /></span>
-        <span class="ui-selc__text">
-          <span class="ui-selc__option-label">{{ o.label }}</span>
-          <span v-if="o.description" class="ui-selc__option-hint">{{ o.description }}</span>
-        </span>
-        <span class="ui-selc__check" aria-hidden="true">
-          <svg v-if="o.value === value" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path class="ui-selc__tick" d="M5 12.5 9.5 17 19 7" pathLength="1" />
-          </svg>
-        </span>
-      </div>
-    </div>
+      <SelectTrigger>
+        <template #render="{ props: part }">
+          <button
+            v-bind="{
+              ...part,
+              onKeydown: (e: KeyboardEvent) => triggerKeydown(e, part.onKeydown),
+            }"
+            :id="triggerId"
+            :ref="setTrigger(part.ref)"
+            type="button"
+            class="ui-selc__trigger"
+            :aria-controls="listId"
+            :aria-label="ariaLabel"
+            :aria-labelledby="ariaLabel ? undefined : hasLabel() ? `${labelId} ${triggerId}` : undefined"
+            :aria-describedby="message ? messageId : undefined"
+            :aria-invalid="invalid || undefined"
+            :aria-required="required || undefined"
+          >
+            <span v-if="chosen?.icon" class="ui-selc__icon" aria-hidden="true"><component :is="chosen.icon" /></span>
+            <span class="ui-selc__value" :data-empty="chosen ? undefined : ''" :title="chosen?.label">{{ chosen ? chosen.label : placeholder }}</span>
+            <span class="ui-selc__chevron" aria-hidden="true">
+              <!-- Icons: Hugeicons Free (MIT) -->
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m7 10 5 5 5-5" />
+              </svg>
+            </span>
+          </button>
+        </template>
+      </SelectTrigger>
+      <input v-if="name" type="hidden" :name="name" :value="value ?? ''" />
+      <SelectContent :anchor="at" :side="place?.up ? 'top' : 'bottom'" align="start" :side-offset="0" :align-offset="0">
+        <template #render="{ props: part }">
+          <div
+            v-bind="part"
+            :id="listId"
+            :ref="setList(part.ref)"
+            class="ui-selc__list"
+            :aria-labelledby="hasLabel() ? labelId : undefined"
+            :aria-label="hasLabel() ? undefined : (ariaLabel ?? placeholder)"
+            :data-up="place?.up || undefined"
+            :style="[part.style as any, place ? { width: px(place.width), maxHeight: px(place.maxHeight) } : undefined]"
+          >
+            <span v-if="glow" class="ui-selc__glow" aria-hidden="true" :style="{ transform: `translateY(${glow.top}px)`, height: `${glow.height}px` }" />
+            <SelectItem v-for="(o, i) in options" :key="o.value" :value="o.value" :label="o.label" :disabled="o.disabled">
+              <template #render="{ props: row }">
+                <div v-bind="row" class="ui-selc__option" :data-index="i" :data-active="o.value === shown || undefined">
+                  <span v-if="o.icon" class="ui-selc__icon" aria-hidden="true"><component :is="o.icon" /></span>
+                  <span class="ui-selc__text">
+                    <span class="ui-selc__option-label">{{ o.label }}</span>
+                    <span v-if="o.description" class="ui-selc__option-hint">{{ o.description }}</span>
+                  </span>
+                  <span class="ui-selc__check" aria-hidden="true">
+                    <svg v-if="o.value === value" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path class="ui-selc__tick" d="M5 12.5 9.5 17 19 7" pathLength="1" />
+                    </svg>
+                  </span>
+                </div>
+              </template>
+            </SelectItem>
+          </div>
+        </template>
+      </SelectContent>
+    </SdkSelect>
     <p v-if="message" :id="messageId" :key="shows(error) ? 'error' : 'hint'" class="ui-selc__message" :aria-live="shows(error) ? 'polite' : undefined">{{ message }}</p>
   </div>
 </template>
