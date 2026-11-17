@@ -42,6 +42,8 @@
 </script>
 
 <script lang="ts">
+  import { Progress } from "@ui-sdk/svelte/progress";
+  import { Toolbar, ToolbarButton } from "@ui-sdk/svelte/toolbar";
   import AppsIcon from "./apps-icon.svelte";
   import DocsIcon from "./docs-icon.svelte";
   import LogoutIcon from "./logout-icon.svelte";
@@ -56,7 +58,6 @@
     { id: "logout", label: "Logout", icon: logoutIcon },
   ];
 
-  let listRef: HTMLDivElement | null = $state(null);
   // Gaps in the list are skipped, an image that fails to load falls back to the default avatar
   const list = $derived.by(() => {
     const given = items === undefined ? defaultItems : items;
@@ -76,25 +77,6 @@
     io.observe(el);
     return () => io.disconnect();
   });
-
-  // One Tab stop for the menu: the action focused last, the first one to start with
-  let active = $state(0);
-  const tabStop = $derived(Math.min(active, list.length - 1));
-
-  // Arrow keys move between the actions, like in a native menu
-  const onKey = (e: KeyboardEvent) => {
-    const buttons = [...(listRef?.querySelectorAll<HTMLButtonElement>("button") ?? [])];
-    const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    const next =
-      e.key === "ArrowDown" ? (i + 1) % buttons.length
-      : e.key === "ArrowUp" ? (i - 1 + buttons.length) % buttons.length
-      : e.key === "Home" ? 0
-      : e.key === "End" ? buttons.length - 1
-      : null;
-    if (next === null) return;
-    e.preventDefault();
-    buttons[next]?.focus();
-  };
 </script>
 
 <!-- Written without whitespace between tags, so no stray text nodes end up in the parts – the DOM matches React's -->
@@ -131,13 +113,10 @@
       ><!-- Three text nodes, as React renders {done}/{total}: the font shapes the slash between digits per node --><span
         class="ui-pmc__setup-count">{#each [count.format(done), "/", count.format(total)] as part, i (i)}{part}{/each}</span
       ></div
-    ><span
-      class="ui-pmc__track"
-      role="progressbar"
-      aria-label="Profile setup"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={percent}><span class="ui-pmc__fill" style:transform={`scaleX(${ratio})`}></span></span
+    ><Progress value={percent}
+      >{#snippet render({ props: bar })}<span {...bar} class="ui-pmc__track" aria-label="Profile setup"
+          ><span class="ui-pmc__fill" style:transform={`scaleX(${ratio})`}></span></span
+        >{/snippet}</Progress
     >{#if open}<button type="button" class="ui-pmc__next" onclick={onContinue}
         ><span class="ui-pmc__next-label" dir="auto" title={next}
           ><!-- The space and the step are two text nodes, as React renders them, so the step is shaped the same --><span
@@ -168,25 +147,24 @@
           title={email}>{email}</span
         ></span
       ></header
-    ><!-- svelte-ignore a11y_interactive_supports_focus --><div
-      bind:this={listRef}
-      class="ui-pmc__items"
-      role="menu"
-      aria-label="Account"
-      onkeydown={onKey}
-      >{#each list as item, i (`${item.id}-${i}`)}<button
-          type="button"
-          role="menuitem"
-          class="ui-pmc__item"
-          tabindex={i === tabStop ? 0 : -1}
-          onfocus={() => (active = i)}
-          onclick={item.onSelect}
-          ><span class="ui-pmc__icon">{@render item.icon?.()}</span><span
-            class="ui-pmc__label"
-            dir="auto"
-            title={item.label}>{item.label}</span
-          >{#if item.badge}<span class="ui-pmc__badge" dir="auto" title={item.badge}>{item.badge}</span>{/if}</button
-        >{/each}</div
+    ><!-- UI SDK's toolbar gives the one Tab stop (the action focused last, the first to start with) and the arrow keys,
+         Home and End, wrapping like a native menu; it stays a menu of menu items --><Toolbar orientation="vertical"
+      >{#snippet render({ props: part })}<div
+          {...part}
+          aria-orientation={undefined}
+          class="ui-pmc__items"
+          role="menu"
+          aria-label="Account"
+          >{#each list as item, i (`${item.id}-${i}`)}<ToolbarButton onclick={item.onSelect}
+              >{#snippet render({ props: row })}<button {...row} role="menuitem" class="ui-pmc__item"
+                  ><span class="ui-pmc__icon">{@render item.icon?.()}</span><span
+                    class="ui-pmc__label"
+                    dir="auto"
+                    title={item.label}>{item.label}</span
+                  >{#if item.badge}<span class="ui-pmc__badge" dir="auto" title={item.badge}>{item.badge}</span>{/if}</button
+                >{/snippet}</ToolbarButton
+            >{/each}</div
+        >{/snippet}</Toolbar
     >{#if setup}{@render setupProgress(setup)}{/if}</div
   ></section
 >

@@ -37,6 +37,9 @@ import {
   type VNode,
 } from "vue"
 
+import { Progress } from "@ui-sdk/vue/progress"
+import { Toolbar, ToolbarButton } from "@ui-sdk/vue/toolbar"
+
 import { AppsIcon, DocsIcon, LogoutIcon, SettingsIcon } from "./icons"
 
 const props = withDefaults(
@@ -68,7 +71,6 @@ const count = new Intl.NumberFormat("en")
 const finite = (n: unknown) =>
   typeof n === "number" && Number.isFinite(n) ? n : 0
 
-const listRef = ref<HTMLDivElement | null>(null)
 // Gaps in the list are skipped, an image that fails to load falls back to the default avatar
 const list = computed(() =>
   (Array.isArray(props.items) ? props.items : []).filter(
@@ -100,30 +102,6 @@ onMounted(() => {
 })
 onBeforeUnmount(() => io?.disconnect())
 
-// One Tab stop for the menu: the action focused last, the first one to start with
-const active = ref(0)
-const tabStop = computed(() => Math.min(active.value, list.value.length - 1))
-
-// Arrow keys move between the actions, like in a native menu
-function onKey(e: KeyboardEvent) {
-  const buttons = [
-    ...(listRef.value?.querySelectorAll<HTMLButtonElement>("button") ?? []),
-  ]
-  const i = buttons.indexOf(document.activeElement as HTMLButtonElement)
-  const next =
-    e.key === "ArrowDown"
-      ? (i + 1) % buttons.length
-      : e.key === "ArrowUp"
-        ? (i - 1 + buttons.length) % buttons.length
-        : e.key === "Home"
-          ? 0
-          : e.key === "End"
-            ? buttons.length - 1
-            : null
-  if (next === null) return
-  e.preventDefault()
-  buttons[next]?.focus()
-}
 
 // The count and the next step as separate text nodes, the way React writes them, so the text is shaped the same
 const SetupCount: FunctionalComponent<{ done: number; total: number }> = (p) =>
@@ -187,23 +165,23 @@ const progress = computed(() => {
         </span>
       </header>
 
-      <div
-        ref="listRef"
-        class="ui-pmc__items"
-        role="menu"
-        aria-label="Account"
-        @keydown="onKey"
-      >
-        <button
-          v-for="(item, i) in list"
-          :key="`${item.id}-${i}`"
-          type="button"
-          role="menuitem"
-          class="ui-pmc__item"
-          :tabindex="i === tabStop ? 0 : -1"
-          @focus="active = i"
-          @click="item.onSelect?.()"
-        >
+      <!-- UI SDK's toolbar gives the one Tab stop (the action focused last, the first to start with) and the arrow keys,
+           Home and End, wrapping like a native menu; it stays a menu of menu items -->
+      <Toolbar orientation="vertical">
+        <template #render="{ props: part }">
+          <div
+            v-bind="{ ...part, 'aria-orientation': undefined }"
+            class="ui-pmc__items"
+            role="menu"
+            aria-label="Account"
+          >
+            <ToolbarButton
+              v-for="(item, i) in list"
+              :key="`${item.id}-${i}`"
+              @click="item.onSelect?.()"
+            >
+              <template #render="{ props: row }">
+                <button v-bind="row" role="menuitem" class="ui-pmc__item">
           <span class="ui-pmc__icon"
             ><component :is="item.icon" v-if="item.icon"
           /></span>
@@ -217,27 +195,28 @@ const progress = computed(() => {
             :title="item.badge"
             >{{ item.badge }}</span
           >
-        </button>
-      </div>
+                </button>
+              </template>
+            </ToolbarButton>
+          </div>
+        </template>
+      </Toolbar>
 
       <div v-if="setup && progress" class="ui-pmc__setup">
         <div class="ui-pmc__setup-head">
           <span class="ui-pmc__setup-title">Profile setup</span>
           <SetupCount :done="progress.done" :total="progress.total" />
         </div>
-        <span
-          class="ui-pmc__track"
-          role="progressbar"
-          aria-label="Profile setup"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          :aria-valuenow="progress.percent"
-        >
-          <span
-            class="ui-pmc__fill"
-            :style="{ transform: `scaleX(${progress.ratio})` }"
-          />
-        </span>
+        <Progress :value="progress.percent">
+          <template #render="{ props: bar }">
+            <span v-bind="bar" class="ui-pmc__track" aria-label="Profile setup">
+              <span
+                class="ui-pmc__fill"
+                :style="{ transform: `scaleX(${progress.ratio})` }"
+              />
+            </span>
+          </template>
+        </Progress>
         <button
           v-if="progress.open"
           type="button"

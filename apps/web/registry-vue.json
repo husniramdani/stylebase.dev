@@ -501,6 +501,10 @@
       "type": "registry:ui",
       "title": "Profile Menu",
       "description": "Account card with the signed-in user, menu actions and profile setup progress.",
+      "dependencies": [
+        "@ui-sdk/vue@npm:@spindyzel/ui-sdk-vue@0.1.0-beta.5.stylebase.2",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2"
+      ],
       "files": [
         {
           "path": "registry/stylebase-vue/ui/profile-menu/ProfileMenu.vue",

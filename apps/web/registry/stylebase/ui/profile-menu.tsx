@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Progress } from "@ui-sdk/react/progress";
+import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar";
 
 /*
  * Profile Menu (Clean) – an account card with the signed-in user, menu actions and profile setup progress, in a single self-contained file.
@@ -49,7 +51,6 @@ export function ProfileMenu({
   setup,
   className,
 }: ProfileMenuProps) {
-  const listRef = useRef<HTMLDivElement>(null);
   // Gaps in the list are skipped, an image that fails to load falls back to the default avatar
   const list = (Array.isArray(items) ? items : []).filter((item): item is ProfileMenuItem => !!item && typeof item === "object");
   const [broken, setBroken] = useState(false);
@@ -66,25 +67,6 @@ export function ProfileMenu({
     io.observe(el);
     return () => io.disconnect();
   }, []);
-
-  // One Tab stop for the menu: the action focused last, the first one to start with
-  const [active, setActive] = useState(0);
-  const tabStop = Math.min(active, list.length - 1);
-
-  // Arrow keys move between the actions, like in a native menu
-  const onKey = (e: KeyboardEvent) => {
-    const buttons = [...(listRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? [])];
-    const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    const next =
-      e.key === "ArrowDown" ? (i + 1) % buttons.length
-      : e.key === "ArrowUp" ? (i - 1 + buttons.length) % buttons.length
-      : e.key === "Home" ? 0
-      : e.key === "End" ? buttons.length - 1
-      : null;
-    if (next === null) return;
-    e.preventDefault();
-    buttons[next]?.focus();
-  };
 
   return (
     <>
@@ -109,9 +91,16 @@ export function ProfileMenu({
           </span>
         </header>
 
-        <div ref={listRef} className="ui-pmc__items" role="menu" aria-label="Account" onKeyDown={onKey}>
+        {/* UI SDK's toolbar gives the one Tab stop (the action focused last, the first to start with) and the arrow keys,
+            Home and End, wrapping like a native menu; it stays a menu of menu items */}
+        <Toolbar
+          orientation="vertical"
+          className="ui-pmc__items"
+          aria-label="Account"
+          render={(props) => <div {...props} role="menu" aria-orientation={undefined} />}
+        >
           {list.map((item, i) => (
-            <button key={`${item.id}-${i}`} type="button" role="menuitem" className="ui-pmc__item" tabIndex={i === tabStop ? 0 : -1} onFocus={() => setActive(i)} onClick={item.onSelect}>
+            <ToolbarButton key={`${item.id}-${i}`} className="ui-pmc__item" onClick={item.onSelect} render={(props) => <button {...props} role="menuitem" />}>
               <span className="ui-pmc__icon">{item.icon}</span>
               <span className="ui-pmc__label" dir="auto" title={item.label}>
                 {item.label}
@@ -121,9 +110,9 @@ export function ProfileMenu({
                   {item.badge}
                 </span>
               )}
-            </button>
+            </ToolbarButton>
           ))}
-        </div>
+        </Toolbar>
 
         {setup && <SetupProgress {...setup} />}
         </div>
@@ -147,16 +136,9 @@ function SetupProgress({ done: rawDone, total: rawTotal, next, onContinue }: Pro
           {count.format(done)}/{count.format(total)}
         </span>
       </div>
-      <span
-        className="ui-pmc__track"
-        role="progressbar"
-        aria-label="Profile setup"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
-      >
+      <Progress className="ui-pmc__track" value={percent} aria-label="Profile setup" render={<span />}>
         <span className="ui-pmc__fill" style={{ transform: `scaleX(${ratio})` }} />
-      </span>
+      </Progress>
       {open && (
         <button type="button" className="ui-pmc__next" onClick={onContinue}>
           <span className="ui-pmc__next-label" dir="auto" title={next}>
