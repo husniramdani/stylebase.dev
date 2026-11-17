@@ -7,14 +7,17 @@
 //   - in src/docs/<name>.json, each section has as many code, example, props, keys and install blocks for the port as
 //     for React. Prose may differ: a port can add a note about its own files
 //
-// Pages written by hand (combobox, field) type their framework docs as Record<Framework, …>, so tsc checks those.
-import { existsSync, readFileSync } from "node:fs"
+// Pages written by hand (combobox, field) type their framework docs as Record<WebFramework, …>, so tsc checks those.
+//
+// The native ports (SwiftUI, Compose) have a few items and no examples, so for each item they have, the doc needs
+// what their page shows in place of the web's: an install note, a usage sample and a props table.
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 
 /** Items that ship in React first, with the frameworks they still lack, e.g. { "date-picker": ["svelte"] } */
 const notPorted: Record<string, string[]> = {}
 
 type Item = { name: string; type: string }
-type Block = { framework?: string; [kind: string]: unknown }
+type Block = { framework?: string | string[]; [kind: string]: unknown }
 type Doc = {
   looks: Record<string, { sections: { h2: string; blocks: Block[] }[] }>
 }
@@ -49,7 +52,7 @@ const STRUCTURAL = ["code", "example", "props", "keys", "install"]
 function countFor(blocks: Block[], framework: string) {
   const counts: Record<string, number> = {}
   for (const block of blocks) {
-    if (block.framework !== framework) continue
+    if (![block.framework].flat().includes(framework)) continue
     for (const kind of STRUCTURAL)
       if (kind in block) counts[kind] = (counts[kind] ?? 0) + 1
   }
@@ -91,6 +94,61 @@ for (const port of ports) {
               `${docFile} (${look}, "${h2}"): ${have[kind] ?? 0} ${kind} block(s) for ${port.id}, ${want[kind] ?? 0} for react`
             )
       }
+  }
+}
+
+const nativePorts = [
+  {
+    id: "swiftui",
+    dir: "native/ios/Sources/Stylebase",
+    ext: ".swift",
+    shared: ["Theme"],
+  },
+  {
+    id: "compose",
+    dir: "native/android/stylebase/src/main/kotlin/dev/stylebase",
+    ext: ".kt",
+    shared: ["Theme", "Text", "Icons"],
+  },
+]
+const kebab = (name: string) =>
+  name.replace(/(?<!^)([A-Z])/g, "-$1").toLowerCase()
+
+for (const port of nativePorts) {
+  const items = readdirSync(port.dir)
+    .filter((file) => file.endsWith(port.ext))
+    .map((file) => file.slice(0, -port.ext.length))
+    .filter((name) => !port.shared.includes(name))
+    .map(kebab)
+  for (const name of items) {
+    const docFile = `src/docs/${name}.json`
+    if (!react.includes(name) || !existsSync(docFile)) {
+      problems.push(`${port.dir}: "${name}" has no React item with a doc`)
+      continue
+    }
+    for (const [look, { sections }] of Object.entries(
+      json<Doc>(docFile).looks
+    )) {
+      const have = countFor(
+        sections.flatMap((section) => section.blocks),
+        port.id
+      )
+      const said = sections.some(
+        ({ h2, blocks }) =>
+          h2 === "Installation" &&
+          blocks.some(
+            (block) =>
+              "p" in block && [block.framework].flat().includes(port.id)
+          )
+      )
+      if (!said)
+        problems.push(
+          `${docFile} (${look}): no Installation note for ${port.id}`
+        )
+      for (const kind of ["code", "props"])
+        if (!have[kind])
+          problems.push(`${docFile} (${look}): no ${kind} block for ${port.id}`)
+    }
   }
 }
 

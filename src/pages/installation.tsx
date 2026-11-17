@@ -1,6 +1,6 @@
 import { CodeBlock, Page, Prose, Section } from "@/components/docs"
 import { FrameworkPicker } from "@/components/framework-picker"
-import { ports, useFramework, type Framework } from "@/frameworks"
+import { isNative, ports, useFramework, type Framework } from "@/frameworks"
 
 type Step = { title: string; description: React.ReactNode; command: string }
 
@@ -14,12 +14,25 @@ type Guide = {
   importLine: string
   /** Shown under the import line */
   importNote?: React.ReactNode
-  fontsCommand: string
-  /** The first entry of "If something goes wrong" */
-  firstProblem: React.ReactNode
-  /** The step that writes the style, as named in "Components look unstyled" */
-  styleStep: string
+  /** The command that adds the optional fonts; native ports have none yet */
+  fontsCommand?: string
+  /** The entries of "If something goes wrong" */
+  problems: React.ReactNode[]
 }
+
+/** The problems every shadcn-style CLI shares; styleStep names the step that writes the style */
+const cliProblems = (first: React.ReactNode, styleStep: string) => [
+  first,
+  <>
+    <strong>Components look unstyled.</strong> The style didn't reach your CSS.
+    Run the {styleStep} step again, or check that your main CSS file is the one
+    named in <code>components.json</code>.
+  </>,
+  <>
+    <strong>Files would be overwritten.</strong> The CLI asks before replacing a
+    file you already have. Answer no to keep your version.
+  </>,
+]
 
 const unknownRegistry = (
   <>
@@ -76,8 +89,7 @@ const guides: Record<Framework, Guide> = {
     ),
     importLine: `import { Button } from "@/components/ui/button"`,
     fontsCommand: "pnpm dlx shadcn@latest add @stylebase/fonts",
-    firstProblem: unknownRegistry,
-    styleStep: "first",
+    problems: cliProblems(unknownRegistry, "first"),
   },
   vue: {
     description:
@@ -125,8 +137,7 @@ const guides: Record<Framework, Guide> = {
     ),
     importLine: `import { Button } from "@/components/ui/button"`,
     fontsCommand: "pnpm dlx shadcn-vue@latest add @stylebase/fonts",
-    firstProblem: unknownRegistry,
-    styleStep: "style",
+    problems: cliProblems(unknownRegistry, "style"),
   },
   svelte: {
     description:
@@ -178,14 +189,138 @@ const guides: Record<Framework, Guide> = {
     ),
     fontsCommand:
       "pnpm dlx shadcn-svelte@latest add https://stylebase.dev/r/svelte/fonts.json",
-    firstProblem: (
+    problems: cliProblems(
       <>
         <strong>Cannot find module $lib/….</strong> The project is on SvelteKit
         3, which has no <code>$lib</code>. Change the import to{" "}
         <code>#lib/…</code>.
+      </>,
+      "style"
+    ),
+  },
+  swiftui: {
+    description:
+      "Two steps take an iOS app to its first Stylebase component. Stylebase is a Swift package; Inter comes with it.",
+    before: (
+      <>
+        You need Xcode 16 or later and an app that targets iOS 17 or macOS 14.
+        Stylebase uses SwiftUI only, with no other dependencies. Only Button,
+        Text Field and Switch are ported so far.
       </>
     ),
-    styleStep: "style",
+    steps: [
+      {
+        title: "Add the package",
+        description: (
+          <>
+            In Xcode, choose <strong>File → Add Package Dependencies</strong>,
+            paste this URL and pick the <code>main</code> branch. There are no
+            version tags yet.
+          </>
+        ),
+        command: "https://github.com/husniramdani/design-system",
+      },
+      {
+        title: "Add the library to your app",
+        description: (
+          <>
+            Tick <strong>Stylebase</strong> for your app target. In a{" "}
+            <code>Package.swift</code>, add the package and this product to the
+            target instead.
+          </>
+        ),
+        command: `.product(name: "Stylebase", package: "design-system")`,
+      },
+    ],
+    use: (
+      <>
+        Import the module. Components follow the system light or dark mode and
+        Dynamic Type, and <code>.stylebaseTheme(_:)</code> changes colors,
+        radius or shadows for a whole view tree:
+      </>
+    ),
+    importLine: `import Stylebase
+
+Button("Save") { save() }
+  .buttonStyle(.stylebase(.primary))`,
+    problems: [
+      <>
+        <strong>No such module Stylebase.</strong> The package was added but not
+        linked. Tick Stylebase under your target's{" "}
+        <strong>Frameworks, Libraries, and Embedded Content</strong>.
+      </>,
+      <>
+        <strong>Text shows in San Francisco.</strong> Inter registers the first
+        time a component draws. Use the components, or the{" "}
+        <code>.sbText(_:)</code> modifier, rather than <code>Font.custom</code>.
+      </>,
+    ],
+  },
+  compose: {
+    description:
+      "Two steps take an Android app to its first Stylebase component. There's no Maven release yet, so you copy the sources into a module of your own.",
+    before: (
+      <>
+        You need an Android project with Jetpack Compose and minSdk 24 or later.
+        Stylebase uses Compose foundation and ui only, not Material. Only
+        Button, Text Field and Switch are ported so far.
+      </>
+    ),
+    steps: [
+      {
+        title: "Create a stylebase module",
+        description: (
+          <>
+            Add an Android library module named <code>stylebase</code> with the
+            Compose compiler plugin and namespace <code>dev.stylebase</code>, so
+            the copied files find their fonts. Its <code>build.gradle.kts</code>{" "}
+            needs these dependencies:
+          </>
+        ),
+        command: `implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+implementation("androidx.compose.foundation:foundation")
+implementation("androidx.compose.ui:ui")`,
+      },
+      {
+        title: "Copy the sources",
+        description: (
+          <>
+            Copy <code>Theme.kt</code>, <code>Text.kt</code>,{" "}
+            <code>Icons.kt</code>, the <code>generated</code> folder and the
+            components you want into <code>src/main/kotlin/dev/stylebase/</code>
+            , and the Inter files into <code>src/main/res/font/</code>. Each
+            component page lists its files under Manual.
+          </>
+        ),
+        command:
+          "https://github.com/husniramdani/design-system/tree/main/native/android/stylebase/src/main",
+      },
+    ],
+    use: (
+      <>
+        Depend on the module from your app, wrap your screens in{" "}
+        <code>StylebaseTheme</code> once, and use the components inside it. The
+        theme follows the system light or dark mode:
+      </>
+    ),
+    importLine: `import dev.stylebase.Button
+import dev.stylebase.StylebaseTheme
+
+StylebaseTheme {
+  Button(onClick = { save() }, label = "Save")
+}`,
+    problems: [
+      <>
+        <strong>Unresolved reference: R.</strong> The module's namespace isn't{" "}
+        <code>dev.stylebase</code>. Change it, or import your module's{" "}
+        <code>R</code> in <code>Theme.kt</code>.
+      </>,
+      <>
+        <strong>Components stay light in dark mode.</strong> They're drawn
+        outside <code>StylebaseTheme</code>, so they get its light defaults.
+        Wrap the screen, or the preview, in it.
+      </>,
+    ],
   },
 }
 
@@ -235,40 +370,38 @@ export default function InstallationPage() {
         )}
       </Section>
 
-      <Section title="Optional fonts">
-        <Prose>
-          <p>
-            Inter and Geist Mono come with the style. The <strong>fonts</strong>{" "}
-            item adds Plus Jakarta Sans as <code>font-jakarta</code> and Geist
-            Pixel as <code>font-pixel</code>.
-          </p>
-        </Prose>
-        <CodeBlock>{guide.fontsCommand}</CodeBlock>
-      </Section>
+      {guide.fontsCommand && (
+        <Section title="Optional fonts">
+          <Prose>
+            <p>
+              Inter and Geist Mono come with the style. The{" "}
+              <strong>fonts</strong> item adds Plus Jakarta Sans as{" "}
+              <code>font-jakarta</code> and Geist Pixel as{" "}
+              <code>font-pixel</code>.
+            </p>
+          </Prose>
+          <CodeBlock>{guide.fontsCommand}</CodeBlock>
+        </Section>
+      )}
 
-      <Section title="Other package managers">
-        <Prose>
-          <p>
-            Every command works with npm, yarn and bun too. Swap{" "}
-            <code>pnpm dlx</code> for <code>npx</code>, <code>yarn dlx</code> or{" "}
-            <code>bunx --bun</code>.
-          </p>
-        </Prose>
-      </Section>
+      {!isNative(framework) && (
+        <Section title="Other package managers">
+          <Prose>
+            <p>
+              Every command works with npm, yarn and bun too. Swap{" "}
+              <code>pnpm dlx</code> for <code>npx</code>, <code>yarn dlx</code>{" "}
+              or <code>bunx --bun</code>.
+            </p>
+          </Prose>
+        </Section>
+      )}
 
       <Section title="If something goes wrong">
         <Prose>
           <ul>
-            <li>{guide.firstProblem}</li>
-            <li>
-              <strong>Components look unstyled.</strong> The style didn't reach
-              your CSS. Run the {guide.styleStep} step again, or check that your
-              main CSS file is the one named in <code>components.json</code>.
-            </li>
-            <li>
-              <strong>Files would be overwritten.</strong> The CLI asks before
-              replacing a file you already have. Answer no to keep your version.
-            </li>
+            {guide.problems.map((problem, index) => (
+              <li key={index}>{problem}</li>
+            ))}
           </ul>
         </Prose>
       </Section>

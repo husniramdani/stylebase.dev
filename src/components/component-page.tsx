@@ -17,6 +17,7 @@ import { Link, useThemeClass } from "@/components/docs"
 import { FrameworkPicker } from "@/components/framework-picker"
 import { useTheme } from "@/components/theme-provider"
 import {
+  isNative,
   labelOf,
   ports,
   shownFor,
@@ -24,6 +25,7 @@ import {
   usePortFiles,
   type Framework,
   type Mount,
+  type NativeShot,
   type PortFiles,
   type SourceFile,
 } from "@/frameworks"
@@ -40,7 +42,7 @@ type Run =
   | { kbd: string; square?: boolean }
   | { muted: string }
 
-// A block with `framework` shows only for that framework; without it, for all of them
+// A block with `framework` shows only for that framework (or those frameworks); without it, for all of them
 type Block = (
   | { list: Run[][] }
   | { p: Run[] }
@@ -51,7 +53,10 @@ type Block = (
   | { keys: Run[][][] }
   | { related: string[] }
   | { install: true }
-) & { framework?: Framework }
+) & { framework?: Framework | Framework[] }
+
+const showsFor = (block: Block, framework: Framework) =>
+  block.framework === undefined || [block.framework].flat().includes(framework)
 
 type LookDoc = { lead: string; sections: { h2: string; blocks: Block[] }[] }
 
@@ -84,10 +89,11 @@ const routeFor = (name: string) =>
 const addCommand = (name: string, run = "pnpm dlx") =>
   `${run} shadcn@latest add @stylebase/${name}`
 
+/** The command or package line that adds the item; none for a port that only installs by copying */
 const commandFor = (framework: Framework, name: string, run = "pnpm dlx") =>
   framework === "react"
     ? addCommand(name, run)
-    : ports[framework]!.addCommand(name, run)
+    : ports[framework]!.addCommand?.(name, run)
 
 // A port's files are empty until its chunk loads
 const filesFor = (
@@ -195,43 +201,63 @@ function Install({
   framework: Framework
   files: SourceFile[]
 }) {
-  const [tab, setTab] = React.useState<"cli" | "manual">("cli")
-  const [pm, setPm] = React.useState<keyof typeof managers>("pnpm")
-  const command = commandFor(framework, name, managers[pm])
-  const copy = useCopy(command)
   const port = ports[framework]
+  const native = isNative(framework)
+  const hasCommand = commandFor(framework, name) !== undefined
+  const [tab, setTab] = React.useState<"cli" | "manual">(
+    hasCommand ? "cli" : "manual"
+  )
+  const [pm, setPm] = React.useState<keyof typeof managers>("pnpm")
+  // A native package line is the same for every package manager
+  const command = commandFor(framework, name, managers[pm]) ?? ""
+  const copy = useCopy(command)
 
   return (
     <>
       <div className="doc-tabs" role="tablist" aria-label="Installation method">
-        {(["cli", "manual"] as const).map((value) => (
-          <button
-            key={value}
-            role="tab"
-            aria-selected={tab === value}
-            onClick={() => setTab(value)}
-          >
-            {value === "cli" ? "CLI" : "Manual"}
-          </button>
-        ))}
+        {(["cli", "manual"] as const)
+          // A Swift package can't be copied in by hand: its fonts load from the package's own bundle
+          .filter((value) =>
+            value === "manual" ? !(native && hasCommand) : hasCommand
+          )
+          .map((value) => (
+            <button
+              key={value}
+              role="tab"
+              aria-selected={tab === value}
+              onClick={() => setTab(value)}
+            >
+              {value === "manual" ? "Manual" : native ? "Package" : "CLI"}
+            </button>
+          ))}
       </div>
       {tab === "cli" ? (
         <div className="doc-install">
           <div className="doc-install__head">
-            <div className="doc-pm" role="tablist" aria-label="Package manager">
-              {(Object.keys(managers) as (keyof typeof managers)[]).map(
-                (value) => (
-                  <button
-                    key={value}
-                    role="tab"
-                    aria-selected={pm === value}
-                    onClick={() => setPm(value)}
-                  >
-                    {value}
-                  </button>
-                )
-              )}
-            </div>
+            {native ? (
+              <span className="doc-install__label">
+                {framework === "swiftui" ? "Package.swift" : "build.gradle.kts"}
+              </span>
+            ) : (
+              <div
+                className="doc-pm"
+                role="tablist"
+                aria-label="Package manager"
+              >
+                {(Object.keys(managers) as (keyof typeof managers)[]).map(
+                  (value) => (
+                    <button
+                      key={value}
+                      role="tab"
+                      aria-selected={pm === value}
+                      onClick={() => setPm(value)}
+                    >
+                      {value}
+                    </button>
+                  )
+                )}
+              </div>
+            )}
             <button className="doc-btn-xs" onClick={copy}>
               <CopyIcon />
               Copy
@@ -248,6 +274,12 @@ function Install({
             <code className="doc-token">
               {port ? port.dir(name) : `components/ui/${files[0].file}`}
             </code>
+            {port?.manualNote && (
+              <>
+                <br />
+                2. {port.manualNote}
+              </>
+            )}
           </p>
           {files.map((f) => (
             <CodeBlock
@@ -309,7 +341,7 @@ export function ItemCard({
   const lead =
     docFor(name)?.looks.clean.lead ??
     registry.items.find((item) => item.name === name)?.description
-  const copy = useCopy(commandFor(shownFor(useFramework(), name), name))
+  const copy = useCopy(commandFor(shownFor(useFramework(), name), name) ?? "")
   if (!route) return null
   return (
     <article className="doc-card">
@@ -353,11 +385,13 @@ function Section({
   files: SourceFile[]
   blocks: Block[]
 }) {
+  // A section with nothing for this framework, such as keyboard keys on iOS, doesn't show
+  if (!blocks.some((block) => showsFor(block, framework))) return null
   return (
     <section className="doc__section">
       <h2 className="doc__h2">{title}</h2>
       {blocks.map((block, i) => {
-        if (block.framework && block.framework !== framework) return null
+        if (!showsFor(block, framework)) return null
         if ("list" in block)
           return (
             <ul key={i} className="doc__list">
@@ -595,6 +629,65 @@ function PreviewTools({
   )
 }
 
+/**
+ * A native component's states, as its snapshot tests render them on the simulator (iOS) or the JVM (Android), in the
+ * page's light or dark theme, at the default or the largest text size
+ */
+function NativeShots({
+  shots,
+  framework,
+}: {
+  shots: NativeShot[]
+  framework: Framework
+}) {
+  const dark = useThemeClass().includes("dark")
+  const [large, setLarge] = React.useState(false)
+  const label = framework === "swiftui" ? "iOS" : "Android"
+  return (
+    <div className="native-shots">
+      <div className="native-shots__bar">
+        <p className="native-shots__note">
+          {label} snapshot tests,{" "}
+          {large ? "largest text size" : "default text size"}, actual size
+        </p>
+        <div className="doc-pm" role="tablist" aria-label="Text size">
+          {(
+            [
+              [false, "Default text"],
+              [true, "Largest text"],
+            ] as const
+          ).map(([value, text]) => (
+            <button
+              key={text}
+              role="tab"
+              aria-selected={large === value}
+              onClick={() => setLarge(value)}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="native-shots__grid">
+        {shots.map((shot) => (
+          <figure key={shot.state} className="native-shots__item">
+            <img
+              src={
+                shot.images[
+                  `${dark ? "dark" : "light"}-${large ? "large" : "default"}`
+                ]
+              }
+              alt={`${shot.state}, ${dark ? "dark" : "light"}`}
+              loading="lazy"
+            />
+            <figcaption>{shot.state}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 /** A demo written in another framework, mounted into the React page */
 export function ForeignDemo({ mount }: { mount: Mount }) {
   const ref = React.useRef<HTMLDivElement>(null)
@@ -620,8 +713,9 @@ export function ComponentPage({
   const files = filesFor(framework, name, sources, portFiles)
   const loading = framework !== "react" && !portFiles
   const mount = portFiles?.demos[name]
+  const shots = portFiles?.shots?.[name]
   const command = commandFor(framework, name)
-  const copyCommand = useCopy(command)
+  const copyCommand = useCopy(command ?? "")
 
   return (
     <article className="doc__article">
@@ -640,20 +734,25 @@ export function ComponentPage({
         <div>
           <h1 className="doc__title">{doc.title}</h1>
           <p className="doc__lead">{page.lead}</p>
-          <div className="doc__install">
-            <div className="doc-command">
-              <code>
-                <span className="doc-command__prompt">$</span> {command}
-              </code>
-              <button
-                className="doc-icon-btn"
-                aria-label="Copy to clipboard"
-                onClick={copyCommand}
-              >
-                <CopyIcon />
-              </button>
+          {command && (
+            <div className="doc__install">
+              <div className="doc-command">
+                <code>
+                  {!isNative(framework) && (
+                    <span className="doc-command__prompt">$ </span>
+                  )}
+                  {command}
+                </code>
+                <button
+                  className="doc-icon-btn"
+                  aria-label="Copy to clipboard"
+                  onClick={copyCommand}
+                >
+                  <CopyIcon />
+                </button>
+              </div>
             </div>
-          </div>
+          )}
           <FrameworkPicker has={(id) => shownFor(id, name) === id} />
         </div>
       </header>
@@ -688,7 +787,7 @@ export function ComponentPage({
                 ? doc.title
                 : `${doc.title} (${labelOf(framework)})`
             }
-            command={command}
+            command={command ?? ""}
             source={joined(files)}
             preview={tab === "preview"}
             reset={() => setRun(run + 1)}
@@ -696,10 +795,16 @@ export function ComponentPage({
         </div>
         {tab === "preview" ? (
           <div
-            className={cn("stage", doc.section === "Blocks" && "stage--block")}
+            className={cn(
+              "stage",
+              doc.section === "Blocks" && "stage--block",
+              shots && "stage--native"
+            )}
           >
             <div className="stage__look" key={`${framework}-${run}`}>
-              {loading ? null : mount ? (
+              {loading ? null : shots ? (
+                <NativeShots shots={shots} framework={framework} />
+              ) : mount ? (
                 <ForeignDemo mount={mount} />
               ) : (
                 Demo && <Demo />

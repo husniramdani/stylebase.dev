@@ -28,14 +28,21 @@ export function useItemFramework(item: string): Framework {
   return shownFor(useFramework(), item)
 }
 
-/** The example file name for a framework: example.tsx, example.vue, example.svelte */
+/** The example file name for a framework: example.tsx, example.vue, example.svelte, Example.swift, Example.kt */
 export const exampleFile = (framework: Framework) =>
-  `example.${framework === "react" ? "tsx" : framework}`
+  ({
+    react: "example.tsx",
+    vue: "example.vue",
+    svelte: "example.svelte",
+    swiftui: "Example.swift",
+    compose: "Example.kt",
+  })[framework]
 
+/** The line that adds an item; undefined while a port only installs by copying */
 const addCommand = (framework: Framework, item: string, run: string) =>
   framework === "react"
     ? `${run} shadcn@latest add @stylebase/${item}`
-    : ports[framework]!.addCommand(item, run)
+    : ports[framework]?.addCommand?.(item, run)
 
 const muted = "text-ink/[0.62] dark:text-ink/[0.57]"
 const frame =
@@ -215,15 +222,17 @@ export function ComponentHeader({ item }: { item: string }) {
       <p className={cn("max-w-[756px] pt-2 text-base leading-6", muted)}>
         {meta?.description}
       </p>
-      <div className="pt-4">
-        <div className="inline-flex h-[34px] max-w-full items-center gap-2 rounded-[10px] bg-black/[0.04] pr-1 pl-3 shadow-[inset_0_0_0_1px_rgba(10,10,10,0.1)] dark:bg-white/[0.04] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
-          <code className="min-w-0 [scrollbar-width:none] overflow-x-auto font-sans text-[12.5px] whitespace-nowrap">
-            <span className="mr-1 text-ink/40 select-none">$</span>
-            {command}
-          </code>
-          <CopyButton text={command} />
+      {command && (
+        <div className="pt-4">
+          <div className="inline-flex h-[34px] max-w-full items-center gap-2 rounded-[10px] bg-black/[0.04] pr-1 pl-3 shadow-[inset_0_0_0_1px_rgba(10,10,10,0.1)] dark:bg-white/[0.04] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
+            <code className="min-w-0 [scrollbar-width:none] overflow-x-auto font-sans text-[12.5px] whitespace-nowrap">
+              <span className="mr-1 text-ink/40 select-none">$</span>
+              {command}
+            </code>
+            <CopyButton text={command} />
+          </div>
         </div>
-      </div>
+      )}
       <FrameworkPicker has={(id) => shownFor(id, item) === id} />
     </header>
   )
@@ -398,7 +407,7 @@ export function Install({
   const [pm, setPm] = React.useState<keyof typeof managers>("pnpm")
   const command =
     tab === "cli"
-      ? addCommand(framework, item, managers[pm])
+      ? (addCommand(framework, item, managers[pm]) ?? "")
       : `${pm === "npm" ? "npm install" : `${pm} add`} ${dependencies.join(" ")}`
 
   return (

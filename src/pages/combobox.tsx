@@ -28,7 +28,7 @@ import {
   Related,
   useItemFramework,
 } from "@/components/component-doc"
-import type { Framework } from "@/frameworks"
+import type { WebFramework } from "@/frameworks"
 
 const frameworks = ["Next.js", "Vite", "Remix", "Astro", "SvelteKit", "Nuxt"]
 
@@ -558,7 +558,7 @@ const vueRootRows: Row[] = [
 
 // The page's code samples, text and props rows for each framework. Every framework needs an entry, so tsc fails when
 // a port's docs are missing
-const docs: Record<Framework, Doc> = {
+const docs: Record<WebFramework, Doc> = {
   react: {
     cli: "shadcn",
     preview: previewCode,
@@ -775,7 +775,8 @@ const docs: Record<Framework, Doc> = {
 }
 
 export default function ComboboxPage() {
-  const framework = useItemFramework("combobox")
+  // No native port has this item, so the page shows a web framework
+  const framework = useItemFramework("combobox") as WebFramework
   const doc = docs[framework]
   const file = exampleFile(framework)
   return (

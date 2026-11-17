@@ -52,8 +52,16 @@ export function CodeBlock({ children }: { children: string }) {
   const [copied, setCopied] = React.useState(false)
 
   return (
-    <div className="flex max-w-full items-center gap-2 rounded-lg bg-subtle py-1 pr-1 pl-3 shadow-[inset_0_0_0_0.5px_var(--sui-border)]">
-      <code className="min-w-0 flex-1 [scrollbar-width:none] overflow-x-auto font-mono text-xs whitespace-nowrap">
+    <div
+      className={cn(
+        "flex max-w-full gap-2 rounded-lg bg-subtle pr-1 pl-3 shadow-[inset_0_0_0_0.5px_var(--sui-border)]",
+        // A sample of several lines, such as a native import, keeps its lines and the copy button at the top
+        children.includes("\n")
+          ? "items-start py-2 leading-5"
+          : "items-center py-1"
+      )}
+    >
+      <code className="min-w-0 flex-1 [scrollbar-width:none] overflow-x-auto font-mono text-xs whitespace-pre">
         {children}
       </code>
       <IconButton
@@ -86,9 +94,9 @@ export function Page({
   // A port that ships this item as it is (the agent skill) installs it with its own CLI
   const port = ports[useFramework()]
   const command =
-    item && port?.shared?.includes(item)
-      ? port.addCommand(item, "pnpm dlx")
-      : `pnpm dlx shadcn@latest add @stylebase/${item}`
+    (item && port?.shared?.includes(item)
+      ? port.addCommand?.(item, "pnpm dlx")
+      : undefined) ?? `pnpm dlx shadcn@latest add @stylebase/${item}`
 
   return (
     <article className="flex flex-col gap-10">

@@ -75,6 +75,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view and a toggle style for the system Toggle, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -102,6 +114,20 @@
         "code": "<script lang=\"ts\">\n  import { Switch } from \"$lib/components/ui/switch/index.js\";\n\n  let { onSave }: { onSave: (on: boolean) => void } = $props();\n  let on = $state(true);\n</script>\n\n<Switch\n  placement=\"end\"\n  label=\"Daily digest\"\n  description=\"Approvals waiting, runs that finished or failed\"\n  bind:checked={on}\n  onCheckedChange={onSave}\n/>"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct Settings: View {\n  @State private var digest = true\n  @State private var dark = false\n\n  var body: some View {\n    StylebaseSwitch(\"Weekly digest\", description: \"A summary every Monday\", isOn: $digest)\n    Toggle(\"Dark mode\", isOn: $dark)\n      .toggleStyle(.stylebase(placement: .end))\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.*\nimport dev.stylebase.Switch\n\n@Composable\nfun Settings() {\n  var digest by remember { mutableStateOf(true) }\n  Switch(\n    checked = digest,\n    onCheckedChange = { digest = it },\n    label = \"Weekly digest\",\n    description = \"A summary every Monday\",\n  )\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -551,6 +577,284 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first, unnamed argument: the label, also its VoiceOver name"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "description"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "A quieter line under the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "isOn"
+           }
+          ],
+          [
+           {
+            "code": "Binding<Bool>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "On or off"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "SwitchSpec.Size",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".md",
+            "muted": true
+           }
+          ],
+          [
+           ".sm or .md: a 34 × 20 or 40 × 24pt track"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "placement"
+           }
+          ],
+          [
+           {
+            "code": "SwitchSpec.Placement",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".start",
+            "muted": true
+           }
+          ],
+          [
+           ".start: the switch before the text · .end: after it, across the row"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "checked"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "On or off"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onCheckedChange"
+           }
+          ],
+          [
+           {
+            "code": "((Boolean) -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called with the new value; null shows it read-only"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The text, also its TalkBack name"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "description"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "A quieter line under the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "placement"
+           }
+          ],
+          [
+           {
+            "code": "SwitchSpec.Placement",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Start",
+            "muted": true
+           }
+          ],
+          [
+           "Start: the switch before the text · End: after it, across the row"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "SwitchSpec.Size",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Md",
+            "muted": true
+           }
+          ],
+          [
+           "Sm or Md: a 34 × 20 or 40 × 24dp track"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "enabled"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Dims the switch and blocks toggling"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -579,6 +883,11 @@
           "Moves to the next control"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -600,7 +909,34 @@
         [
          "The ring shows only under keyboard focus (:focus-visible), never after a click"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "A system Toggle underneath: VoiceOver reads it as a switch with its label and on or off"
+        ],
+        [
+         "The whole row toggles, and the description is read with the label"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The whole row is one TalkBack node with role switch, the label and description merged"
+        ],
+        [
+         "The touch area is at least 48dp high"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -618,7 +954,40 @@
         [
          "With prefers-reduced-motion everything switches instantly"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "The thumb slides across; while it's pressed it stretches toward where it's going"
+        ],
+        [
+         "The track fades between its off and on colors"
+        ],
+        [
+         "With Reduce Motion everything switches instantly"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The thumb slides across; while it's pressed it stretches toward where it's going"
+        ],
+        [
+         "The track fades between its off and on colors"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -636,7 +1005,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Long labels wrap; the switch stays on the first line. Text follows Dynamic Type"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Long labels wrap; the switch stays on the first line. Text follows the font size setting"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme; the thumb mirrors in right-to-left layouts"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

@@ -75,6 +75,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A button style for the system Button, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -102,6 +114,20 @@
         "code": "<script lang=\"ts\">\n  import { Button } from \"$lib/components/ui/button/index.js\";\n</script>\n\n<Button variant=\"ghost\">Cancel</Button>\n<Button>Save changes</Button>"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct Actions: View {\n  var body: some View {\n    HStack {\n      Button(\"Cancel\") { dismiss() }\n        .buttonStyle(.stylebase(.ghost))\n      Button(\"Save changes\") { save() }\n        .buttonStyle(.stylebase(.primary))\n    }\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.foundation.layout.Row\nimport androidx.compose.runtime.Composable\nimport dev.stylebase.Button\nimport dev.stylebase.ButtonSpec\n\n@Composable\nfun Actions() {\n  Row {\n    Button(onClick = { dismiss() }, label = \"Cancel\", variant = ButtonSpec.Variant.Ghost)\n    Button(onClick = { save() }, label = \"Save changes\")\n  }\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -678,6 +704,315 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "variant"
+           }
+          ],
+          [
+           {
+            "code": "ButtonSpec.Variant",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".primary",
+            "muted": true
+           }
+          ],
+          [
+           "The first, unnamed argument: .primary, .secondary, .ghost or .destructive"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "ButtonSpec.Size",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".md",
+            "muted": true
+           }
+          ],
+          [
+           ".sm, .md or .lg: 32, 34 or 36pt high, the web's touch sizes"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "loading"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Swaps the icon for a spinner, sweeps a band across the label, reads \"Loading\" and ignores taps"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "iconOnly"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Shows only the Label's icon in a square button; VoiceOver still reads the Label's title"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "onClick"
+           }
+          ],
+          [
+           {
+            "code": "() -> Unit",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called on tap"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The text; leave it out for an icon-only button"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "variant"
+           }
+          ],
+          [
+           {
+            "code": "ButtonSpec.Variant",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Primary",
+            "muted": true
+           }
+          ],
+          [
+           "Primary, Secondary, Ghost or Destructive"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "ButtonSpec.Size",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Md",
+            "muted": true
+           }
+          ],
+          [
+           "Sm, Md or Lg: 32, 34 or 36dp high, the web's touch sizes"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "icon"
+           }
+          ],
+          [
+           {
+            "code": "ImageVector?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Icon before the label; without a label the button becomes square"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "contentDescription"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "What TalkBack reads; required when there's no label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "loading"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Swaps the icon for a spinner, sweeps a band across the label, reads \"Loading\" and ignores taps"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "enabled"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Dims the button and ignores taps"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "modifier"
+           }
+          ],
+          [
+           {
+            "code": "Modifier",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Modifier",
+            "muted": true
+           }
+          ],
+          [
+           "Applied to the button"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -702,6 +1037,11 @@
           "Activate the button"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -720,7 +1060,46 @@
         [
          "Icon-only buttons need an aria-label – the icon itself is hidden from screen readers"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "A system Button underneath, so VoiceOver, Full Keyboard Access and Dynamic Type work as on any button"
+        ],
+        [
+         "While loading VoiceOver reads \"Loading\" as the button's value and taps do nothing"
+        ],
+        [
+         "Icon-only buttons take a Label, whose title VoiceOver reads; the icon alone is never the name"
+        ],
+        [
+         "The touch area grows to at least 44pt; the button keeps its own size"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Role button for TalkBack, with the label as its name"
+        ],
+        [
+         "An icon-only button must have a contentDescription; it throws without one"
+        ],
+        [
+         "While loading TalkBack reads \"Loading\" and the button isn't clickable"
+        ],
+        [
+         "The touch area grows to at least 48dp; the button keeps its own size"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -741,7 +1120,46 @@
         [
          "With prefers-reduced-motion the sweep stops and changes are instant"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Pressing scales the button to 97%"
+        ],
+        [
+         "Loading swaps the icon for a spinner and sweeps a band across the label"
+        ],
+        [
+         "When the label or icon change, the width glides to the new size"
+        ],
+        [
+         "With Reduce Motion the sweep stops and changes are instant"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Pressing scales the button to 97%"
+        ],
+        [
+         "Loading swaps the icon for a spinner and sweeps a band across the label"
+        ],
+        [
+         "When the label or icon change, the width glides to the new size"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -756,7 +1174,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Text follows Dynamic Type; the button grows taller with it and long labels wrap"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Text follows the font size setting; the button grows taller with it and long labels wrap"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme; mirrors in right-to-left layouts"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     }

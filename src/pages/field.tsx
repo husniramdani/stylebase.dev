@@ -24,7 +24,7 @@ import {
   exampleFile,
   useItemFramework,
 } from "@/components/component-doc"
-import type { Framework } from "@/frameworks"
+import type { WebFramework } from "@/frameworks"
 
 function checkEmail(value: unknown) {
   return String(value).includes("@") ? null : "Enter a full email address."
@@ -275,7 +275,7 @@ type Rows = ComponentProps<typeof PropsTable>["rows"]
 // What differs between frameworks: code samples, the install line, and the framework-specific props. Every framework
 // needs an entry, so tsc fails when a port's docs are missing
 const docs: Record<
-  Framework,
+  WebFramework,
   {
     preview: string
     usage: string
@@ -474,7 +474,8 @@ const docs: Record<
 }
 
 export default function FieldPage() {
-  const framework = useItemFramework("field")
+  // No native port has this item, so the page shows a web framework
+  const framework = useItemFramework("field") as WebFramework
   const doc = docs[framework]
   const file = exampleFile(framework)
   return (

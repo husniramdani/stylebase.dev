@@ -78,6 +78,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view in the Stylebase Swift package that wraps the system TextField. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable in the Stylebase module, built on BasicTextField, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -105,6 +117,20 @@
         "code": "<script lang=\"ts\">\n  import { TextField } from \"$lib/components/ui/text-field/index.js\";\n\n  let { apiKey }: { apiKey: string } = $props();\n  let slug = $state(\"\");\n  const valid = $derived(/^[a-z0-9-]*$/.test(slug));\n</script>\n\n<form class=\"grid gap-4\">\n  <TextField label=\"Workspace name\" name=\"name\" maxlength={32} counter clearable required />\n  <TextField\n    label=\"Workspace URL\"\n    prefix=\"acme.app/\"\n    bind:value={slug}\n    hint=\"Lowercase letters, numbers and dashes.\"\n    error={valid ? undefined : \"Only lowercase letters, numbers and dashes.\"}\n  />\n  <TextField label=\"Password\" type=\"password\" name=\"password\" autocomplete=\"new-password\" />\n  <TextField label=\"API key\" value={apiKey} readonly copyable />\n</form>"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct SignUp: View {\n  @State private var email = \"\"\n\n  var body: some View {\n    StylebaseTextField(\"Email\", text: $email, prompt: \"you@example.com\", hint: \"We never share it\")\n      .textContentType(.emailAddress)\n      .keyboardType(.emailAddress)\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.foundation.text.KeyboardOptions\nimport androidx.compose.runtime.*\nimport androidx.compose.ui.text.input.KeyboardType\nimport dev.stylebase.TextField\n\n@Composable\nfun SignUp() {\n  var email by remember { mutableStateOf(\"\") }\n  TextField(\n    value = email,\n    onValueChange = { email = it },\n    label = \"Email\",\n    placeholder = \"you@example.com\",\n    hint = \"We never share it\",\n    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),\n  )\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -1179,6 +1205,479 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first, unnamed argument: the label above the field, also its VoiceOver name"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "text"
+           }
+          ],
+          [
+           {
+            "code": "Binding<String>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The value"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "prompt"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Placeholder text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hint"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "A quiet line under the field"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Marks the field invalid and shows this in place of the hint"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "TextFieldSpec.Size",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".md",
+            "muted": true
+           }
+          ],
+          [
+           ".sm, .md or .lg: 34, 38 or 40pt high"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "optional"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Shows \"Optional\" next to the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "maxLength"
+           }
+          ],
+          [
+           {
+            "code": "Int?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Shows \"12/40\" under the field and stops typing at the limit"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "value"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The value"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onValueChange"
+           }
+          ],
+          [
+           {
+            "code": "(String) -> Unit",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called with the new value"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The label above the field, also its TalkBack name"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "placeholder"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Shown while the field is empty"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hint"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "A quiet line under the field"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Marks the field invalid and shows this in place of the hint"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "optional"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Shows \"Optional\" next to the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "maxLength"
+           }
+          ],
+          [
+           {
+            "code": "Int?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Stops typing at the limit"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "counter"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "With maxLength, shows \"12/40\" under the field"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "TextFieldSpec.Size",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Md",
+            "muted": true
+           }
+          ],
+          [
+           "Sm, Md or Lg: 34, 38 or 40dp high"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "enabled"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Dims the field and blocks editing"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "keyboardOptions"
+           }
+          ],
+          [
+           {
+            "code": "KeyboardOptions",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Default",
+            "muted": true
+           }
+          ],
+          [
+           "Keyboard type, capitalization and IME action"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "keyboardActions"
+           }
+          ],
+          [
+           {
+            "code": "KeyboardActions",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Default",
+            "muted": true
+           }
+          ],
+          [
+           "What the IME action does"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -1223,6 +1722,11 @@
           "On a button: shows or hides the password, or copies"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -1250,7 +1754,40 @@
         [
          "dir=\"auto\" on the value and the message, so Arabic or Hebrew text reads the right way in any form; prefix, suffix and buttons follow the page direction"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "A system TextField underneath, so the keyboard, autofill and VoiceOver editing work as usual, and its modifiers pass through"
+        ],
+        [
+         "The label names the field; the hint, error and counter are read with it"
+        ],
+        [
+         "Focus firms the edge a step; there's no ring, the caret shows where you are"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The label, hint and counter belong to the field's own TalkBack node, so the label names it and tapping the label focuses it"
+        ],
+        [
+         "The error is exposed as the field's error and isn't read twice"
+        ],
+        [
+         "The counter reads \"17 of 40 characters\""
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -1271,7 +1808,40 @@
         [
          "With prefers-reduced-motion everything switches instantly"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "The hairline edge firms up on focus; there's no focus ring"
+        ],
+        [
+         "An error nudges the field once and its message replaces the hint"
+        ],
+        [
+         "With Reduce Motion everything switches instantly"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The hairline edge firms up on focus; there's no focus ring"
+        ],
+        [
+         "An error nudges the field once and its message replaces the hint"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -1289,7 +1859,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Fills its container; text follows Dynamic Type and the field grows taller with it"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Fills its container; text follows the font size setting and the field grows taller with it"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme; mirrors in right-to-left layouts"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

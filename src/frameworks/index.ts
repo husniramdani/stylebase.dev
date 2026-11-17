@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from "react"
 
 import { vue } from "@/frameworks/vue"
 import { svelte } from "@/frameworks/svelte"
+import { compose, swiftui } from "@/frameworks/native"
 
 // The frameworks the docs show. React is the original: its sources and demos come from each page as before.
 // Every other framework is a port: its own files, demos and install command, for the items it has.
@@ -10,9 +11,24 @@ export const frameworks = [
   { id: "react", label: "React" },
   { id: "vue", label: "Vue" },
   { id: "svelte", label: "Svelte" },
+  { id: "swiftui", label: "SwiftUI" },
+  { id: "compose", label: "Compose" },
 ] as const
 
 export type Framework = (typeof frameworks)[number]["id"]
+
+/** iOS and Android: their pages show the snapshot images of each state in place of a live demo */
+export type NativeFramework = "swiftui" | "compose"
+export type WebFramework = Exclude<Framework, NativeFramework>
+export const isNative = (framework: Framework): framework is NativeFramework =>
+  framework === "swiftui" || framework === "compose"
+
+/** One state of a native component, from specs/<name>.states.json, as its snapshot images */
+export type NativeShot = {
+  state: string
+  /** Image URLs by scheme and text size, e.g. "dark-large" */
+  images: Record<`${"light" | "dark"}-${"default" | "large"}`, string>
+}
 
 /** One file of an item, as shown in the Code and Manual tabs */
 export type SourceFile = { file: string; code: string }
@@ -26,23 +42,32 @@ export type PortFiles = {
   sources: Record<string, SourceFile[]>
   /** Each ported item's demo */
   demos: Record<string, Mount>
+  /** A native port's snapshot images of each item, in place of a demo */
+  shots?: Record<string, NativeShot[]>
 }
 
 export type Port = {
   /** The items the port has, from its registry manifest */
   items: string[]
   load: () => Promise<PortFiles>
-  /** The CLI command that adds an item, e.g. run = "pnpm dlx" */
-  addCommand: (name: string, run: string) => string
+  /** The command or package line that adds an item, e.g. run = "pnpm dlx"; none while a port only installs by copying */
+  addCommand?: (name: string, run: string) => string
   /** Where the Manual tab puts an item's files */
   dir: (name: string) => string
+  /** What else the Manual tab says, e.g. the fonts a native port needs */
+  manualNote?: string
   /** npm packages an item needs, for the Manual tab of pages that list them */
   dependencies?: Record<string, string[]>
   /** Items the port's registry takes from registry.json as they are, such as the style and the agent skill */
   shared?: string[]
 }
 
-export const ports: Partial<Record<Framework, Port>> = { vue, svelte }
+export const ports: Partial<Record<Framework, Port>> = {
+  vue,
+  svelte,
+  swiftui,
+  compose,
+}
 
 /** The framework an item shows in: the chosen one when the item has it, else React */
 export const shownFor = (framework: Framework, name: string): Framework =>
