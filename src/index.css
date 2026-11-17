@@ -303,6 +303,10 @@ body {
 .docs-shell[data-collapsed] .docs-sidebar { visibility: hidden; pointer-events: none; }
 .docs-sidebar__head { display: flex; align-items: center; justify-content: space-between; height: 38px; flex: none; padding-left: 3.5px; }
 .docs-sidebar__head > a { font-weight: 500; }
+.docs-platforms { display: flex; flex: none; gap: 2px; margin-top: 6px; padding: 3px; border-radius: 999px; background: var(--doc-muted-bg); }
+.docs-platforms a { display: grid; flex: 1; place-items: center; height: 24px; border-radius: 999px; font-size: 12.5px; color: var(--doc-muted); transition: color 0.18s ease; }
+.docs-platforms a:hover { color: var(--doc-text); }
+.docs-platforms a[aria-current="page"] { background: var(--doc-card); color: var(--doc-text); box-shadow: rgba(0, 0, 0, 0.08) 0 1px 2px, rgba(0, 0, 0, 0.06) 0 0 0 0.5px; }
 .docs-sidebar__search {
   display: flex; align-items: center; gap: 8px; height: 32px; flex: none; margin-top: 6px; padding: 0 8px 0 11px;
   border-radius: 8px; background: var(--doc-card); box-shadow: 0 0 0 1px var(--doc-card-stroke), 0 1px 1.5px #0000000a;
@@ -579,6 +583,8 @@ body {
 /* The React · Vue · Svelte pills under a page's header */
 .doc-framework { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-top: 12px; }
 .doc-framework__note { margin: 0; font-size: 12.5px; color: var(--doc-muted); }
+.doc-framework__link { color: var(--doc-text); text-decoration: underline; text-decoration-color: var(--doc-border-soft); text-underline-offset: 3px; }
+.doc-framework__link:hover { text-decoration-color: currentColor; }
 .doc-install__label { padding-left: 4px; font-size: 12.5px; color: var(--doc-muted); }
 .doc-install__cmd { margin: 0; padding: 14px 16px; overflow-x: auto; border-radius: 9px; background: var(--doc-row-stripe); font-size: 12.5px; }
 

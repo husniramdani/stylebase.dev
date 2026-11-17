@@ -56,6 +56,23 @@ function isEditableTarget(target: EventTarget | null) {
 
 const STORAGE_KEY = "theme"
 
+// The pick lives in a cookie on .stylebase.dev, so it follows the reader between the web, iOS and Android sites.
+// Picks saved in localStorage before then still count.
+const savedTheme = (): Theme =>
+  /(?:^|; )theme=light(?:;|$)/.test(document.cookie) ||
+  (!/(?:^|; )theme=/.test(document.cookie) &&
+    localStorage.getItem(STORAGE_KEY) === "light")
+    ? "light"
+    : "dark"
+
+function saveTheme(theme: Theme) {
+  const domain = /(^|\.)stylebase\.dev$/.test(location.hostname)
+    ? "; domain=stylebase.dev"
+    : ""
+  document.cookie = `${STORAGE_KEY}=${theme}; path=/; max-age=31536000; samesite=lax${domain}`
+  localStorage.setItem(STORAGE_KEY, theme)
+}
+
 // Dark by default, whatever the system setting; a light pick is remembered.
 // index.html applies the saved pick before paint so there is no flash.
 export function ThemeProvider({
@@ -63,12 +80,10 @@ export function ThemeProvider({
   disableTransitionOnChange = true,
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = React.useState<Theme>(() =>
-    localStorage.getItem(STORAGE_KEY) === "light" ? "light" : "dark"
-  )
+  const [theme, setTheme] = React.useState<Theme>(savedTheme)
 
   React.useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, theme)
+    saveTheme(theme)
     const root = document.documentElement
     const restoreTransitions = disableTransitionOnChange
       ? disableTransitionsTemporarily()

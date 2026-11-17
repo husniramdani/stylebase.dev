@@ -55,8 +55,11 @@ type Block = (
   | { install: true }
 ) & { framework?: Framework | Framework[] }
 
+// Related cards show only items this site has, so the iOS and Android sites skip web-only ones
 const showsFor = (block: Block, framework: Framework) =>
-  block.framework === undefined || [block.framework].flat().includes(framework)
+  (block.framework === undefined ||
+    [block.framework].flat().includes(framework)) &&
+  !("related" in block && !block.related.some(routeFor))
 
 type LookDoc = { lead: string; sections: { h2: string; blocks: Block[] }[] }
 
@@ -436,7 +439,7 @@ function Section({
           )
         return (
           <div key={i} className="doc-cards">
-            {block.related.map((r) => (
+            {block.related.filter(routeFor).map((r) => (
               <ItemCard key={r} name={r} />
             ))}
           </div>
@@ -487,16 +490,20 @@ function PreviewTools({
   source,
   preview,
   reset,
+  native,
 }: {
   title: string
   command: string
   source: string
   preview: boolean
   reset: () => void
+  /** iOS and Android: snapshot images don't replay, and their sites have no MCP page */
+  native: boolean
 }) {
   const [open, setOpen] = React.useState<"view" | "prompt" | null>(null)
   const ref = React.useRef<HTMLDivElement>(null)
-  const prompt = `Use the Stylebase ${title} component. Install it with:\n${command}\n\nComponent source:\n${source}`
+  const install = command ? ` Install it with:\n${command}\n` : "\n"
+  const prompt = `Use the Stylebase ${title} component.${install}\nComponent source:\n${source}`
   const copyPrompt = useCopy(prompt)
   const copySource = useCopy(source)
 
@@ -562,15 +569,19 @@ function PreviewTools({
               </div>
             </div>
           </div>
-          <span className="stage-sep" aria-hidden="true" />
-          <button
-            className="stage-btn"
-            aria-label="Reset preview"
-            data-tip="Reset preview"
-            onClick={reset}
-          >
-            <ResetIcon />
-          </button>
+          {!native && (
+            <>
+              <span className="stage-sep" aria-hidden="true" />
+              <button
+                className="stage-btn"
+                aria-label="Reset preview"
+                data-tip="Reset preview"
+                onClick={reset}
+              >
+                <ResetIcon />
+              </button>
+            </>
+          )}
         </div>
       )}
       <div className="doc-ai">
@@ -580,14 +591,16 @@ function PreviewTools({
           aria-label="Copy prompt and open in an AI tool"
         >
           {tools}
-          <Link
-            href="/docs/using-with-ai"
-            className="doc-ai__tool doc-ai__mcp"
-            data-tip="Connect the MCP server"
-            aria-label="Connect the shadcn MCP server"
-          >
-            MCP
-          </Link>
+          {!native && (
+            <Link
+              href="/docs/using-with-ai"
+              className="doc-ai__tool doc-ai__mcp"
+              data-tip="Connect the MCP server"
+              aria-label="Connect the shadcn MCP server"
+            >
+              MCP
+            </Link>
+          )}
         </div>
         <div className="doc-ai__split">
           <button
@@ -613,14 +626,16 @@ function PreviewTools({
                 Copy prompt and open in
               </span>
               {tools}
-              <Link
-                href="/docs/using-with-ai"
-                className="doc-ai__tool"
-                onClick={() => setOpen(null)}
-              >
-                <span className="doc-ai__menu-mcp">MCP</span>Connect the MCP
-                server
-              </Link>
+              {!native && (
+                <Link
+                  href="/docs/using-with-ai"
+                  className="doc-ai__tool"
+                  onClick={() => setOpen(null)}
+                >
+                  <span className="doc-ai__menu-mcp">MCP</span>Connect the MCP
+                  server
+                </Link>
+              )}
             </div>
           )}
         </div>
@@ -753,7 +768,10 @@ export function ComponentPage({
               </div>
             </div>
           )}
-          <FrameworkPicker has={(id) => shownFor(id, name) === id} />
+          <FrameworkPicker
+            has={(id) => shownFor(id, name) === id}
+            item={name}
+          />
         </div>
       </header>
 
@@ -791,6 +809,7 @@ export function ComponentPage({
             source={joined(files)}
             preview={tab === "preview"}
             reset={() => setRun(run + 1)}
+            native={isNative(framework)}
           />
         </div>
         {tab === "preview" ? (

@@ -14,7 +14,8 @@ import { IconButton, Link, Logo, subtle, ThemeSwitch } from "@/components/docs"
 import { navigate, usePathname } from "@/lib/router"
 import { cn } from "@/lib/utils"
 import HomePage from "@/pages/home"
-import { routes } from "@/routes"
+import { platform, platformLabel, platforms, platformUrl } from "@/platform"
+import { routes, routesFor } from "@/routes"
 
 const sections = [
   { group: "Docs", icon: DocsIcon },
@@ -46,6 +47,30 @@ function SidebarIcon() {
       <path d="M6.125 2.625v10.75" />
       <path d="M3.875 5.375h0M3.875 7.375h0" strokeWidth={1.5} />
     </svg>
+  )
+}
+
+// Web · iOS · Android: each is its own site. The link keeps the page when the other site has it, else opens its first
+// page.
+function PlatformSwitch({ pathname }: { pathname: string }) {
+  return (
+    <nav className="docs-platforms" aria-label="Platform">
+      {platforms.map(({ id, label }) => {
+        const pages = routesFor(id)
+        const path = pages.some((r) => r.path === pathname)
+          ? pathname
+          : pages[0].path
+        return (
+          <a
+            key={id}
+            href={platformUrl(id, path)}
+            aria-current={id === platform ? "page" : undefined}
+          >
+            {label}
+          </a>
+        )
+      })}
+    </nav>
   )
 }
 
@@ -91,6 +116,7 @@ function Sidebar({
           <SidebarIcon />
         </IconButton>
       </div>
+      <PlatformSwitch pathname={pathname} />
       <label className="docs-sidebar__search">
         <SearchIcon className="size-3.5 shrink-0 text-muted" />
         <input
@@ -241,9 +267,12 @@ function DocsApp({ pathname }: { pathname: string }) {
   const searchRef = React.useRef<HTMLInputElement>(null)
 
   React.useEffect(() => {
-    document.title = route
-      ? `${route.title === "Overview" ? `${route.group} overview` : route.title} · Stylebase Design System`
+    const site = platformLabel
+      ? `Stylebase for ${platformLabel}`
       : "Stylebase Design System"
+    document.title = route
+      ? `${route.title === "Overview" ? `${route.group} overview` : route.title} · ${site}`
+      : site
   }, [route])
 
   React.useEffect(() => {
@@ -376,8 +405,13 @@ function DocsApp({ pathname }: { pathname: string }) {
   )
 }
 
-// Docs pages used to live at the root (/components/button); send old links to /docs.
+// Docs pages used to live at the root (/components/button); send old links to /docs. The iOS and Android sites have
+// no home page or introduction yet, so they open on Installation.
 function legacyPath(pathname: string) {
+  if (platform !== "web")
+    return pathname === "/" || pathname.replace(/\/$/, "") === "/docs"
+      ? routes[0].path
+      : undefined
   if (pathname === "/surfaces") return "/docs/radius"
   const moved = `/docs${pathname.replace(/\/$/, "")}`
   return routes.some((r) => r.path === moved) ? moved : undefined
@@ -386,7 +420,7 @@ function legacyPath(pathname: string) {
 export default function App() {
   const pathname = usePathname()
   const legacy =
-    pathname === "/" || pathname.startsWith("/docs")
+    platform === "web" && (pathname === "/" || pathname.startsWith("/docs"))
       ? undefined
       : legacyPath(pathname)
 

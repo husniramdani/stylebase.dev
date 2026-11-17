@@ -1,4 +1,6 @@
 import type { ComponentType } from "react"
+import { ports } from "@/frameworks"
+import { platform, type Platform } from "@/platform"
 import AccessibilityPage from "@/pages/accessibility"
 import AgentTeamPage from "@/pages/agent-team"
 import AgentSkillsPage from "@/pages/agent-skills"
@@ -90,7 +92,7 @@ type Route = {
   ported?: boolean
 }
 
-export const routes: Route[] = [
+const allRoutes: Route[] = [
   {
     path: "/docs",
     title: "Introduction",
@@ -621,3 +623,25 @@ export const routes: Route[] = [
     ported: true,
   },
 ]
+
+/** The items a native site has: the components its port has, by name */
+const nativeItems: Record<Exclude<Platform, "web">, string[]> = {
+  ios: ports.swiftui!.items,
+  android: ports.compose!.items,
+}
+
+/** The pages a platform's site has. iOS and Android have Installation and the components their port has so far */
+export const routesFor = (target: Platform) =>
+  target === "web"
+    ? allRoutes
+    : allRoutes.filter(
+        (route) =>
+          route.path === "/docs/installation" ||
+          (route.group === "Components" &&
+            nativeItems[target].some(
+              (name) => route.path === `/docs/components/${name}`
+            ))
+      )
+
+/** This site's pages, in sidebar order */
+export const routes = routesFor(platform)

@@ -13,8 +13,10 @@
       content="A calm design system for frontend teams: components, blocks, illustrations and motion you copy into your project and own."
     />
     <script>
-      // Dark unless the visitor picked light here before; runs before paint.
-      if (localStorage.getItem("theme") === "light")
+      // Dark unless the visitor picked light before, on any Stylebase site (a cookie on .stylebase.dev) or in this
+      // browser's storage from before the cookie; runs before paint. theme-provider.tsx reads it the same way.
+      var cookie = document.cookie.match(/(?:^|; )theme=(\w+)/)
+      if ((cookie ? cookie[1] : localStorage.getItem("theme")) === "light")
         document.documentElement.className = "light"
     </script>
   </head>

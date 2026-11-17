@@ -233,7 +233,7 @@ export function ComponentHeader({ item }: { item: string }) {
           </div>
         </div>
       )}
-      <FrameworkPicker has={(id) => shownFor(id, item) === id} />
+      <FrameworkPicker has={(id) => shownFor(id, item) === id} item={item} />
     </header>
   )
 }

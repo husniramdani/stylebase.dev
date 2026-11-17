@@ -3,6 +3,7 @@ import { useEffect, useSyncExternalStore } from "react"
 import { vue } from "@/frameworks/vue"
 import { svelte } from "@/frameworks/svelte"
 import { compose, swiftui } from "@/frameworks/native"
+import { platform } from "@/platform"
 
 // The frameworks the docs show. React is the original: its sources and demos come from each page as before.
 // Every other framework is a port: its own files, demos and install command, for the items it has.
@@ -22,6 +23,19 @@ export type NativeFramework = "swiftui" | "compose"
 export type WebFramework = Exclude<Framework, NativeFramework>
 export const isNative = (framework: Framework): framework is NativeFramework =>
   framework === "swiftui" || framework === "compose"
+
+/** The frameworks this site switches between: React · Vue · Svelte on the web, none on ios. and android. */
+export const switchable = frameworks.filter(
+  (entry) => platform === "web" && !isNative(entry.id)
+)
+
+/** The one framework an iOS or Android site shows */
+const fixed: Framework | undefined =
+  platform === "ios"
+    ? "swiftui"
+    : platform === "android"
+      ? "compose"
+      : undefined
 
 /** One state of a native component, from specs/<name>.states.json, as its snapshot images */
 export type NativeShot = {
@@ -102,13 +116,14 @@ export function usePortFiles(framework: Framework) {
 export const labelOf = (framework: Framework) =>
   frameworks.find((entry) => entry.id === framework)!.label
 
-// The choice: ?framework= in the URL (a link someone shares), else the reader's last choice, else React
+// The choice: on ios. and android. their framework; on the web ?framework= in the URL (a link someone shares), else
+// the reader's last choice, else React
 
 const KEY = "stylebase-framework"
 const listeners = new Set<() => void>()
 
 const isFramework = (value: unknown): value is Framework =>
-  frameworks.some((entry) => entry.id === value)
+  switchable.some((entry) => entry.id === value)
 
 function saved() {
   try {
@@ -127,6 +142,7 @@ function save(framework: Framework) {
 }
 
 function read(): Framework {
+  if (fixed) return fixed
   const param = new URLSearchParams(window.location.search).get("framework")
   if (isFramework(param)) {
     // A shared link's choice carries on to the next page the reader opens
