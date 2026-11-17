@@ -34,12 +34,40 @@
     const n = Math.round(Number(s));
     return (Number.isFinite(n) ? Math.min(3, Math.max(0, n)) : 0) as 0 | 1 | 2 | 3;
   };
+  /** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use (symbol keys, its
+   * attachments, stay) */
+  const bare = <T extends object>(props: T): T => {
+    const out: Record<PropertyKey, unknown> = {};
+    for (const key of Reflect.ownKeys(props))
+      if (typeof key !== "string" || !key.startsWith("data-")) out[key] = (props as Record<PropertyKey, unknown>)[key];
+    return out as T;
+  };
+  /** UI SDK keeps a menu on screen by flipping and shifting it; the alternatives stay where the CSS puts them, as before */
+  const NO_COLLISION = -1e6;
+  /** After its entrance animation Chromium leaves the rows painted on the pixel grid the animation used, a pixel off
+   * where the CSS puts them (the menu sits on a half pixel). Laying the rows out again once puts them back; it happens in
+   * one task, so nothing flickers and the focus and the scroll stay. */
+  const settle = (e: { target: EventTarget | null; currentTarget: EventTarget | null }) => {
+    const menu = e.currentTarget as HTMLElement;
+    if (e.target !== menu) return;
+    const rows = [...menu.children] as HTMLElement[];
+    const styles = rows.map((row) => row.getAttribute("style"));
+    const top = menu.scrollTop;
+    for (const row of rows) row.setAttribute("style", "display: none");
+    void menu.offsetWidth;
+    rows.forEach((row, i) => (styles[i] === null ? row.removeAttribute("style") : row.setAttribute("style", styles[i]!)));
+    menu.scrollTop = top;
+  };
   /** "Incremental sync" → "incremental sync", but "AWS backup" and "S3 sync" keep their capitals */
   const lowerFirst = (s: string) => (/^\p{Lu}\p{Ll}/u.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 </script>
 
 <script lang="ts">
   import { untrack } from "svelte";
+  import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/svelte/collapsible";
+  import { Menu, MenuContent, MenuItem, createMenuController } from "@ui-sdk/svelte/menu";
+  import type { ChangeDetails } from "@ui-sdk/core";
+  import type { MenuOpenChangeReason } from "@ui-sdk/core/menu";
 
   let {
     title = "Smart recommendation",
@@ -56,6 +84,7 @@
   let open = $state(untrack(() => defaultOpen));
   let menu = $state(false);
   let menuRef: HTMLDivElement | null = $state(null);
+  const controller = createMenuController();
   // When the button sits at the start of its row (long labels push the actions onto their own row), the menu opens
   // to the right instead of past the card's left edge
   let flip = $state(false);
@@ -72,16 +101,39 @@
     flip = alt.getBoundingClientRect().right - pop.offsetWidth < card.getBoundingClientRect().left - 24;
   });
 
-  // Opening moves the focus to the checked option; a press outside closes the menu
+  // Where the CSS puts the menu: above the button's box (or the actions' row when narrow), at its right edge or,
+  // flipped, its left. UI SDK places the menu's corner on this point.
+  const corner = {
+    getBoundingClientRect: () => {
+      const alt = menuRef;
+      const box = alt && getComputedStyle(alt).position === "static" ? alt.closest<HTMLElement>(".ui-src__actions") : alt;
+      if (!box) return new DOMRect();
+      const r = box.getBoundingClientRect();
+      return new DOMRect(untrack(() => flip) ? r.left : r.right, r.top - 6, 0, 0);
+    },
+  };
+  const altButton = () => menuRef?.querySelector("button") ?? null;
+
+  // Opening moves the focus to the checked option; UI SDK closes the menu on a press outside
   $effect(() => {
     if (!menu) return;
     untrack(() => menuRef)?.querySelector<HTMLElement>('.ui-src__option[aria-checked="true"]')?.focus();
-    const away = (e: PointerEvent) => {
-      if (!menuRef?.contains(e.target as Node)) menu = false;
-    };
-    window.addEventListener("pointerdown", away);
-    return () => window.removeEventListener("pointerdown", away);
   });
+  function onMenuChange(next: boolean, details: ChangeDetails<MenuOpenChangeReason>) {
+    // A press on the button toggles it itself
+    if (!next && details.reason === "outside-press" && altButton()?.contains(details.event?.target as Node))
+      return details.cancel();
+    menu = next;
+  }
+  // The first and last rows bring the menu's padding into view too, as the browser's own focus scroll did
+  function scrollEnds(e: FocusEvent) {
+    const list = e.currentTarget as HTMLElement;
+    const row = e.target;
+    queueMicrotask(() => {
+      if (row === list.firstElementChild) list.scrollTop = 0;
+      else if (row === list.lastElementChild) list.scrollTop = list.scrollHeight;
+    });
+  }
 
   const at = $derived(chosen < options.length ? chosen : 0);
   const current = $derived(options[at]);
@@ -89,25 +141,6 @@
   const done = $derived(accepted === at);
   const signal = $derived(level(current?.signal));
   const acceptText = $derived(`Accept ${lowerFirst(String(current?.label))}`);
-
-  /** Keys in the alternatives: the arrows, Home and End move between the options; Escape closes and goes back to the button */
-  function menuKey(e: { key: string; preventDefault: () => void }, alt: HTMLElement, close: () => void) {
-    const items = [...alt.querySelectorAll<HTMLElement>(".ui-src__option")];
-    const n = items.length;
-    if (!n) return;
-    if (e.key === "Escape") {
-      e.preventDefault();
-      close();
-      alt.querySelector("button")?.focus();
-      return;
-    }
-    const i = items.indexOf(document.activeElement as HTMLElement);
-    const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
-    const to = step ? (i < 0 ? (step > 0 ? 0 : n - 1) : (i + step + n) % n) : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
-    if (to < 0) return;
-    e.preventDefault();
-    items[to].focus();
-  }
 
   /** After Accept or Undo the other one takes the focus: the last button in the actions */
   const lastAction = (actions: HTMLElement | null) => actions?.querySelector<HTMLElement>(":scope > button:last-of-type");
@@ -149,62 +182,98 @@
 <!-- Nothing to recommend – render nothing rather than crash -->
 {#if current}
   <!-- Accept and Undo replace each other, so the focus goes from one to the other -->
-  <section
+  <!-- Bound, not passed one way: onOpenChange already keeps `open` in step, and UI SDK reads a bound value back -->
+  <Collapsible bind:open={() => open, () => {}} onOpenChange={(next) => (open = next)}
+    >{#snippet render({ props: part })}<section
+    {...bare(part)}
     class={["ui-src", className]}
     aria-label={title}
     data-accepted={done || undefined}
     onfocusout={(e) => keepFocus(e, lastAction)}
-    ><button type="button" class="ui-src__head" aria-expanded={open} onclick={() => (open = !open)}
+    ><CollapsibleTrigger
+      >{#snippet render({ props: trigger })}<button {...bare(trigger)} type="button" class="ui-src__head"
       >{@render sparkMark()}<span class="ui-src__title" dir="auto" {title}>{title}</span
       >{#if !isRecommended}<span class="ui-src__pill">Alternative</span>{/if}<span class="ui-src__chevron"
         >{@render icon("m4.5 6.25 3.5 3.5 3.5-3.5")}</span
       ></button
-    ><div class="ui-src__body" data-open={open || undefined} inert={!open}
+    >{/snippet}</CollapsibleTrigger
+    ><CollapsiblePanel keepMounted
+      >{#snippet render({ props: panel })}<div {...bare(panel)} hidden={undefined} class="ui-src__body" data-open={open || undefined} inert={!open}
       >{#key at}<p class="ui-src__reason" dir="auto"
           >{#if typeof current.reason === "function"}{@render current.reason()}{:else}{current.reason}{/if}</p
         >{/key}</div
+    >{/snippet}</CollapsiblePanel
     ><footer class="ui-src__foot"
       ><span class="ui-src__signal" data-level={signal} title={signalText[signal]}
         ><span class="ui-src__bars" aria-hidden="true"
           >{#each [1, 2, 3] as n (n)}<span data-on={signal >= n || undefined}></span>{/each}</span
         >{signalText[signal]}</span
       ><div class="ui-src__actions"
-        >{#if options.length > 1 && !done}<!-- svelte-ignore a11y_no_static_element_interactions --><div
+        >{#if options.length > 1 && !done}<div
             class="ui-src__alt"
             bind:this={menuRef}
-            onkeydown={(e) => menuKey(e, e.currentTarget, () => (menu = false))}
             onfocusout={(e) => {
               // Tabbing away closes it
               if (menu && !e.currentTarget.contains(e.relatedTarget as Node | null)) menu = false;
             }}
-            ><button
+            ><!-- Bound, not passed one way, so it opens again each time (see the Dropdown Menu) --><Menu
+              {controller}
+              bind:open={() => menu, () => {}}
+              modal={false}
+              onOpenChange={onMenuChange}
+              ><button
               type="button"
               class="ui-src__btn ui-src__btn--icon"
               aria-haspopup="menu"
               aria-expanded={menu}
-              onclick={() => (menu = !menu)}
+              onclick={() => (menu ? controller.close() : void controller.open({ focus: "none" }))}
               >{@render icon("M5 12.5v-9M2.75 5.75 5 3.5l2.25 2.25M11 3.5v9M8.75 10.25 11 12.5l2.25-2.25")}Alternatives</button
-            >{#if menu}<div class="ui-src__menu" role="menu" data-flip={flip || undefined}
-                >{#each options as o, i (`${o.id}-${i}`)}<button
+            >{#if menu}<MenuContent
+                anchor={corner}
+                side="top"
+                align={flip ? "start" : "end"}
+                sideOffset={0}
+                alignOffset={0}
+                collisionPadding={NO_COLLISION}
+                finalFocus={altButton}
+                onpointerleave={(e) => e.preventDefault()}
+                onanimationend={settle}
+                >{#snippet render({ props: part })}<!-- The pointer only tints a row (CSS :hover); the focus stays where the keys put it, as before --><div
+                  {...bare(part)}
+                  class="ui-src__menu"
+                  data-flip={flip || undefined}
+                  aria-orientation={undefined}
+                  style={part.style as string | undefined}
+                  style:outline="none"
+                  onfocusin={(e) => {
+                    (part.onfocusin as ((e: FocusEvent) => void) | undefined)?.(e);
+                    scrollEnds(e);
+                  }}
+                >{#each options as o, i (`${o.id}-${i}`)}<MenuItem
+                    label={String(o.label)}
+                    onSelect={() => {
+                      chosen = i;
+                      open = true;
+                    }}
+                    onpointermove={(e) => e.preventDefault()}
+                    >{#snippet render({ props: row })}<button
+                    {...bare(row)}
                     type="button"
                     role="menuitemradio"
                     aria-checked={i === at}
                     class="ui-src__option"
                     tabindex="-1"
-                    onclick={(e) => {
-                      chosen = i;
-                      menu = false;
-                      open = true;
-                      e.currentTarget.closest(".ui-src__alt")?.querySelector("button")?.focus();
-                    }}
                     ><span class="ui-src__option-label"
                       ><span class="ui-src__option-name" dir="auto" title={o.label}>{o.label}</span
                       >{#if i === 0}<span class="ui-src__tag">Recommended</span>{/if}</span
                     ><span class="ui-src__mini" data-level={level(o.signal)} aria-label={signalText[level(o.signal)]}
                       >{#each [1, 2, 3] as n (n)}<span data-on={level(o.signal) >= n || undefined}></span>{/each}</span
                     ></button
+                  >{/snippet}</MenuItem
                   >{/each}</div
-              >{/if}</div
+              >{/snippet}</MenuContent
+              >{/if}</Menu
+            ></div
           >{/if}{#if done}<span class="ui-src__done" role="status"
             >{@render icon("m3.5 8.5 3 3 6-7")}<span class="ui-src__done-text" title={`${current.label} accepted`}
               ><bdi>{current.label}</bdi> accepted</span
@@ -228,6 +297,7 @@
           >{/if}</div
       ></footer
     ></section
+  >{/snippet}</Collapsible
   >
 {/if}
 

@@ -15,6 +15,28 @@ const level = (s: unknown): 0 | 1 | 2 | 3 => {
   const n = Math.round(Number(s))
   return (Number.isFinite(n) ? Math.min(3, Math.max(0, n)) : 0) as 0 | 1 | 2 | 3
 }
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use, with its ref kept */
+function bare(attrs: Record<string, any>) {
+  const out: Record<string, any> = {}
+  for (const [key, value] of Object.entries(attrs)) if (!key.startsWith("data-")) out[key] = value
+  return out
+}
+/** UI SDK keeps a menu on screen by flipping and shifting it; the alternatives stay where the CSS puts them, as before */
+const NO_COLLISION = -1e6
+/** After its entrance animation Chromium leaves the rows painted on the pixel grid the animation used, a pixel off
+ * where the CSS puts them (the menu sits on a half pixel). Laying the rows out again once puts them back; it happens in
+ * one task, so nothing flickers and the focus and the scroll stay. */
+const settle = (e: { target: EventTarget | null; currentTarget: EventTarget | null }) => {
+  const menu = e.currentTarget as HTMLElement
+  if (e.target !== menu) return
+  const rows = [...menu.children] as HTMLElement[]
+  const styles = rows.map((row) => row.getAttribute("style"))
+  const top = menu.scrollTop
+  for (const row of rows) row.setAttribute("style", "display: none")
+  void menu.offsetWidth
+  rows.forEach((row, i) => (styles[i] === null ? row.removeAttribute("style") : row.setAttribute("style", styles[i]!)))
+  menu.scrollTop = top
+}
 /** "Incremental sync" → "incremental sync", but "AWS backup" and "S3 sync" keep their capitals */
 const lowerFirst = (s: string) =>
   /^\p{Lu}\p{Ll}/u.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s
@@ -28,7 +50,11 @@ const lowerFirst = (s: string) =>
  * the last row of the card. Fold it away, pick an alternative instead, accept and undo.
  * The styles are in the <style> block below, so no extra files are needed.
  */
-import { computed, nextTick, onBeforeUnmount, ref, watch, type VNode } from "vue"
+import { computed, nextTick, ref, watch, type VNode } from "vue"
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible"
+import { Menu, MenuContent, MenuItem, createMenuController } from "@ui-sdk/vue/menu"
+import type { ChangeDetails } from "@ui-sdk/core"
+import type { MenuOpenChangeReason } from "@ui-sdk/core/menu"
 
 const props = withDefaults(
   defineProps<{
@@ -56,6 +82,7 @@ const accepted = ref<number | null>(null)
 const open = ref(props.defaultOpen)
 const menu = ref(false)
 const menuRef = ref<HTMLDivElement | null>(null)
+const controller = createMenuController()
 
 // When the button sits at the start of its row (long labels push the actions onto their own row), the menu opens
 // to the right instead of past the card's left edge
@@ -76,26 +103,50 @@ watch(
   { flush: "post" }
 )
 
-const away = (e: PointerEvent) => {
-  if (!menuRef.value?.contains(e.target as Node)) menu.value = false
+// Where the CSS puts the menu: above the button's box (or the actions' row when narrow), at its right edge or,
+// flipped, its left. UI SDK places the menu's corner on this point.
+const corner = {
+  getBoundingClientRect: () => {
+    const alt = menuRef.value
+    const box = alt && getComputedStyle(alt).position === "static" ? alt.closest<HTMLElement>(".ui-src__actions") : alt
+    if (!box) return new DOMRect()
+    const r = box.getBoundingClientRect()
+    return new DOMRect(flip.value ? r.left : r.right, r.top - 6, 0, 0)
+  },
 }
-const unlisten = () => window.removeEventListener("pointerdown", away)
-// Opening moves the focus to the checked option; a press outside closes the menu
+const altButton = () => menuRef.value?.querySelector("button") ?? null
+
+// Opening moves the focus to the checked option; UI SDK closes the menu on a press outside
 watch(
   menu,
   (on) => {
-    unlisten()
-    if (!on) return
-    menuRef.value?.querySelector<HTMLElement>('.ui-src__option[aria-checked="true"]')?.focus()
-    window.addEventListener("pointerdown", away)
+    if (on) menuRef.value?.querySelector<HTMLElement>('.ui-src__option[aria-checked="true"]')?.focus()
   },
   { flush: "post" }
 )
+function onMenuChange(next: boolean, details: ChangeDetails<MenuOpenChangeReason>) {
+  // A press on the button toggles it itself
+  if (!next && details.reason === "outside-press" && altButton()?.contains(details.event?.target as Node))
+    return details.cancel()
+  menu.value = next
+}
+function toggleMenu() {
+  if (menu.value) controller.close()
+  else void controller.open({ focus: "none" })
+}
+// The first and last rows bring the menu's padding into view too, as the browser's own focus scroll did
+function scrollEnds(e: FocusEvent) {
+  const list = e.currentTarget as HTMLElement
+  const row = e.target
+  queueMicrotask(() => {
+    if (row === list.firstElementChild) list.scrollTop = 0
+    else if (row === list.lastElementChild) list.scrollTop = list.scrollHeight
+  })
+}
 // Tabbing away closes it
 function leave(e: FocusEvent) {
   if (menu.value && !menuRef.value?.contains(e.relatedTarget as Node | null)) menu.value = false
 }
-onBeforeUnmount(unlisten)
 
 const at = computed(() => (chosen.value < props.options.length ? chosen.value : 0))
 const current = computed(() => props.options[at.value] as Recommendation | undefined)
@@ -105,9 +156,7 @@ const acceptText = computed(() => `Accept ${lowerFirst(String(current.value?.lab
 
 function pick(i: number) {
   chosen.value = i
-  menu.value = false
   open.value = true
-  menuRef.value?.querySelector("button")?.focus()
 }
 function accept() {
   accepted.value = at.value
@@ -117,25 +166,6 @@ function accept() {
 function undo() {
   accepted.value = null
   emit("undo", current.value!)
-}
-
-/** Keys in the alternatives: the arrows, Home and End move between the options; Escape closes and goes back to the button */
-function menuKey(e: { key: string; preventDefault: () => void }, alt: HTMLElement, close: () => void) {
-  const items = [...alt.querySelectorAll<HTMLElement>(".ui-src__option")]
-  const n = items.length
-  if (!n) return
-  if (e.key === "Escape") {
-    e.preventDefault()
-    close()
-    alt.querySelector("button")?.focus()
-    return
-  }
-  const i = items.indexOf(document.activeElement as HTMLElement)
-  const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0
-  const to = step ? (i < 0 ? (step > 0 ? 0 : n - 1) : (i + step + n) % n) : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1
-  if (to < 0) return
-  e.preventDefault()
-  items[to].focus()
 }
 
 /** After Accept or Undo the other one takes the focus: the last button in the actions */
@@ -156,14 +186,17 @@ function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget |
 
 <template>
   <!-- Nothing to recommend – render nothing rather than crash. Accept and Undo replace each other, so the focus goes from one to the other -->
+  <Collapsible v-if="current" :open="open" @open-change="(next: boolean) => (open = next)">
+    <template #render="{ props: part }">
   <section
-    v-if="current"
+    v-bind="bare(part)"
     class="ui-src"
     :aria-label="title"
     :data-accepted="done || undefined"
-  
     @focusout="keepFocus($event, lastAction)">
-    <button type="button" class="ui-src__head" :aria-expanded="open" @click="open = !open">
+    <CollapsibleTrigger>
+      <template #render="{ props: trigger }">
+    <button v-bind="bare(trigger)" type="button" class="ui-src__head">
       <!-- The assistant mark: a solid blue sparkle with a small one beside it -->
       <svg viewBox="0 0 16 16" class="ui-src__mark" aria-hidden="true">
         <path
@@ -181,11 +214,17 @@ function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget |
         </svg>
       </span>
     </button>
-    <div class="ui-src__body" :data-open="open || undefined" :inert="!open">
+      </template>
+    </CollapsibleTrigger>
+    <CollapsiblePanel keep-mounted>
+      <template #render="{ props: panel }">
+    <div v-bind="bare(panel)" :hidden="undefined" class="ui-src__body" :data-open="open || undefined" :inert="!open">
       <p :key="at" class="ui-src__reason" dir="auto">
         <slot name="reason" :option="current" :index="at">{{ current.reason }}</slot>
       </p>
     </div>
+      </template>
+    </CollapsiblePanel>
 
     <footer class="ui-src__foot">
       <span class="ui-src__signal" :data-level="signal" :title="signalText[signal]">
@@ -200,31 +239,58 @@ function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget |
           v-if="options.length > 1 && !done"
           ref="menuRef"
           class="ui-src__alt"
-          @keydown="menuKey($event, $event.currentTarget as HTMLElement, () => (menu = false))"
           @focusout="leave"
         >
+          <Menu :controller="controller" :open="menu" :modal="false" @open-change="onMenuChange">
           <button
             type="button"
             class="ui-src__btn ui-src__btn--icon"
             aria-haspopup="menu"
             :aria-expanded="menu"
-            @click="menu = !menu"
+            @click="toggleMenu"
           >
             <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12.5v-9M2.75 5.75 5 3.5l2.25 2.25M11 3.5v9M8.75 10.25 11 12.5l2.25-2.25" />
             </svg>
             Alternatives
           </button>
-          <div v-if="menu" class="ui-src__menu" role="menu" :data-flip="flip || undefined">
-            <button
+          <!-- The pointer only tints a row (CSS :hover); the focus stays where the keys put it, as before -->
+          <MenuContent
+            v-if="menu"
+            :anchor="corner"
+            side="top"
+            :align="flip ? 'start' : 'end'"
+            :side-offset="0"
+            :align-offset="0"
+            :collision-padding="NO_COLLISION"
+            :final-focus="altButton"
+            @pointerleave.prevent
+            @animationend="settle"
+          >
+            <template #render="{ props: pop }">
+          <div
+            v-bind="bare(pop)"
+            class="ui-src__menu"
+            :data-flip="flip || undefined"
+            :aria-orientation="undefined"
+            :style="[pop.style as any, { outline: 'none' }]"
+            @focusin="scrollEnds"
+          >
+            <MenuItem
               v-for="(o, i) in options"
               :key="`${o.id}-${i}`"
+              :label="String(o.label)"
+              :on-select="() => pick(i)"
+              @pointermove.prevent
+            >
+              <template #render="{ props: row }">
+            <button
+              v-bind="bare(row)"
               type="button"
               role="menuitemradio"
               :aria-checked="i === at"
               class="ui-src__option"
               tabindex="-1"
-              @click="pick(i)"
             >
               <span class="ui-src__option-label">
                 <span class="ui-src__option-name" dir="auto" :title="o.label">{{ o.label }}</span>
@@ -238,7 +304,12 @@ function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget |
                 <span v-for="n in [1, 2, 3]" :key="n" :data-on="level(o.signal) >= n || undefined" />
               </span>
             </button>
+              </template>
+            </MenuItem>
           </div>
+            </template>
+          </MenuContent>
+          </Menu>
         </div>
         <template v-if="done">
           <span class="ui-src__done" role="status">
@@ -266,6 +337,8 @@ function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget |
       </div>
     </footer>
   </section>
+    </template>
+  </Collapsible>
 </template>
 
 <style>

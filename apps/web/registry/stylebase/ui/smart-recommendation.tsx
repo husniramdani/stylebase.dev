@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/react/collapsible";
+import * as M from "@ui-sdk/react/menu";
 
 /*
  * Smart Recommendation (Clean) – a suggestion card with a confidence signal, alternatives and one-click accept, in a
@@ -36,6 +38,32 @@ const level = (s: unknown): 0 | 1 | 2 | 3 => {
   const n = Math.round(Number(s));
   return (Number.isFinite(n) ? Math.min(3, Math.max(0, n)) : 0) as 0 | 1 | 2 | 3;
 };
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+const bare = <T extends object>(props: T) =>
+  Object.fromEntries(Object.entries(props).filter(([key]) => !key.startsWith("data-"))) as T;
+/** Hands an element to UI SDK's ref on a part, next to Stylebase's own */
+const pass = (part: unknown, el: Element | null) => {
+  const own = (part as { ref?: unknown }).ref;
+  if (typeof own === "function") own(el);
+  else if (own && typeof own === "object") (own as { current: unknown }).current = el;
+};
+/** UI SDK keeps a menu on screen by flipping and shifting it; the alternatives stay where the CSS puts them, as before */
+const NO_COLLISION = -1e6;
+/** After its entrance animation Chromium leaves the rows painted on the pixel grid the animation used, a pixel off
+ * where the CSS puts them (the menu sits on a half pixel). Laying the rows out again once puts them back; it happens in
+ * one task, so nothing flickers and the focus and the scroll stay. */
+const settle = (e: { target: EventTarget | null; currentTarget: EventTarget | null }) => {
+  const menu = e.currentTarget as HTMLElement;
+  if (e.target !== menu) return;
+  const rows = [...menu.children] as HTMLElement[];
+  const styles = rows.map((row) => row.getAttribute("style"));
+  const top = menu.scrollTop;
+  for (const row of rows) row.setAttribute("style", "display: none");
+  void menu.offsetWidth;
+  rows.forEach((row, i) => (styles[i] === null ? row.removeAttribute("style") : row.setAttribute("style", styles[i]!)));
+  menu.scrollTop = top;
+};
+
 /** "Incremental sync" → "incremental sync", but "AWS backup" and "S3 sync" keep their capitals */
 const lowerFirst = (s: string) => (/^\p{Lu}\p{Ll}/u.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 
@@ -53,9 +81,23 @@ export function SmartRecommendation({
   const [open, setOpen] = useState(defaultOpen);
   const [menu, setMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const [controller] = useState(() => M.createMenuController());
+  // Where the CSS puts the menu: above the button's box (or the actions' row when narrow), at its right edge or,
+  // flipped, its left. UI SDK places the menu's corner on this point.
+  const flipRef = useRef(false);
+  const [corner] = useState(() => ({
+    getBoundingClientRect: () => {
+      const alt = menuRef.current;
+      const box = alt && getComputedStyle(alt).position === "static" ? alt.closest<HTMLElement>(".ui-src__actions") : alt;
+      if (!box) return new DOMRect();
+      const r = box.getBoundingClientRect();
+      return new DOMRect(flipRef.current ? r.left : r.right, r.top - 6, 0, 0);
+    },
+  }));
   // When the button sits at the start of its row (long labels push the actions onto their own row), the menu opens
   // to the right instead of past the card's left edge
   const [flip, setFlip] = useState(false);
+  flipRef.current = flip;
   useLayoutEffect(() => {
     const alt = menuRef.current;
     const pop = alt?.querySelector<HTMLElement>(".ui-src__menu");
@@ -65,13 +107,10 @@ export function SmartRecommendation({
     setFlip(alt.getBoundingClientRect().right - pop.offsetWidth < card.getBoundingClientRect().left - 24);
   }, [menu]);
 
-  // Opening moves the focus to the checked option; a press outside closes the menu
+  // Opening moves the focus to the checked option; UI SDK closes the menu on a press outside
   useEffect(() => {
     if (!menu) return;
     menuRef.current?.querySelector<HTMLElement>('.ui-src__option[aria-checked="true"]')?.focus();
-    const away = (e: PointerEvent) => !menuRef.current?.contains(e.target as Node) && setMenu(false);
-    window.addEventListener("pointerdown", away);
-    return () => window.removeEventListener("pointerdown", away);
   }, [menu]);
   const root = useRef<HTMLElement>(null);
   // Accept and Undo replace each other, so the focus goes from one to the other
@@ -98,8 +137,23 @@ export function SmartRecommendation({
       <style href="ui-smart-recommendation-clean" precedence="default">
         {css}
       </style>
-      <section ref={root} className={["ui-src", className].filter(Boolean).join(" ")} aria-label={title} data-accepted={done || undefined}>
-        <button type="button" className="ui-src__head" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <Collapsible
+        open={open}
+        onOpenChange={setOpen}
+        render={(part) => (
+          <section
+            {...bare(part)}
+            ref={(el) => {
+              root.current = el;
+              pass(part, el);
+            }}
+            className={["ui-src", className].filter(Boolean).join(" ")}
+            aria-label={title}
+            data-accepted={done || undefined}
+          />
+        )}
+      >
+        <CollapsibleTrigger render={(part) => <button {...bare(part)} type="button" className="ui-src__head" />}>
           <SparkMark />
           <span className="ui-src__title" dir="auto" title={title}>
             {title}
@@ -108,12 +162,17 @@ export function SmartRecommendation({
           <span className="ui-src__chevron">
             <Icon d="m4.5 6.25 3.5 3.5 3.5-3.5" />
           </span>
-        </button>
-        <div className="ui-src__body" data-open={open || undefined} inert={!open}>
+        </CollapsibleTrigger>
+        <CollapsiblePanel
+          keepMounted
+          render={(part) => (
+            <div {...bare(part)} hidden={undefined} className="ui-src__body" data-open={open || undefined} inert={!open} />
+          )}
+        >
           <p className="ui-src__reason" key={at} dir="auto">
             {current.reason}
           </p>
-        </div>
+        </CollapsiblePanel>
 
         <footer className="ui-src__foot">
           <span className="ui-src__signal" data-level={signal} title={signalText[signal]}>
@@ -130,35 +189,73 @@ export function SmartRecommendation({
               <div
                 className="ui-src__alt"
                 ref={menuRef}
-                onKeyDown={(e) => menuKey(e, e.currentTarget, () => setMenu(false))}
                 // Tabbing away closes it
                 onBlur={(e) => menu && !e.currentTarget.contains(e.relatedTarget) && setMenu(false)}
               >
+                <M.Menu
+                  controller={controller}
+                  open={menu}
+                  modal={false}
+                  onOpenChange={(next, details) => {
+                    // A press on the button toggles it itself
+                    if (!next && details.reason === "outside-press" && menuRef.current?.querySelector("button")?.contains(details.event?.target as Node))
+                      return details.cancel();
+                    setMenu(next);
+                  }}
+                >
                 <button
                   type="button"
                   className="ui-src__btn ui-src__btn--icon"
                   aria-haspopup="menu"
                   aria-expanded={menu}
-                  onClick={() => setMenu((m) => !m)}
+                  onClick={() => (menu ? controller.close() : void controller.open({ focus: "none" }))}
                 >
                   <Icon d="M5 12.5v-9M2.75 5.75 5 3.5l2.25 2.25M11 3.5v9M8.75 10.25 11 12.5l2.25-2.25" />
                   Alternatives
                 </button>
                 {menu && (
-                  <div className="ui-src__menu" role="menu" data-flip={flip || undefined}>
+                  <M.MenuContent
+                    anchor={corner}
+                    side="top"
+                    align={flip ? "start" : "end"}
+                    sideOffset={0}
+                    alignOffset={0}
+                    collisionPadding={NO_COLLISION}
+                    finalFocus={() => menuRef.current?.querySelector("button") ?? null}
+                    // The pointer only tints a row (CSS :hover); the focus stays where the keys put it, as before
+                    onPointerLeave={(e) => e.preventDefault()}
+                    onAnimationEnd={settle}
+                    // The first and last rows bring the menu's padding into view too, as the browser's own focus scroll did
+                    onFocus={(e) => {
+                      const menu = e.currentTarget;
+                      const row = e.target;
+                      queueMicrotask(() => {
+                        if (row === menu.firstElementChild) menu.scrollTop = 0;
+                        else if (row === menu.lastElementChild) menu.scrollTop = menu.scrollHeight;
+                      });
+                    }}
+                    render={(part) => (
+                      <div
+                        {...bare(part)}
+                        ref={(el) => pass(part, el)}
+                        className="ui-src__menu"
+                        data-flip={flip || undefined}
+                        aria-orientation={undefined}
+                        style={{ ...part.style, outline: "none" }}
+                      />
+                    )}
+                  >
                     {options.map((o, i) => (
-                      <button
+                      <M.MenuItem
                         key={`${o.id}-${i}`}
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={i === at}
-                        className="ui-src__option"
-                        tabIndex={-1}
-                        onClick={(e) => {
+                        label={String(o.label)}
+                        render={(part) => (
+                          <button {...bare(part)} type="button" role="menuitemradio" aria-checked={i === at} className="ui-src__option" tabIndex={-1} />
+                        )}
+                        onPointerMove={(e) => e.preventDefault()}
+                        onSelect={() => {
                           setChosen(i);
-                          setMenu(false);
                           setOpen(true);
-                          e.currentTarget.closest(".ui-src__alt")?.querySelector("button")?.focus();
                         }}
                       >
                         <span className="ui-src__option-label">
@@ -172,10 +269,11 @@ export function SmartRecommendation({
                             <span key={n} data-on={level(o.signal) >= n || undefined} />
                           ))}
                         </span>
-                      </button>
+                      </M.MenuItem>
                     ))}
-                  </div>
+                  </M.MenuContent>
                 )}
+                </M.Menu>
               </div>
             )}
             {done ? (
@@ -214,28 +312,9 @@ export function SmartRecommendation({
             )}
           </div>
         </footer>
-      </section>
+      </Collapsible>
     </>
   );
-}
-
-/** Keys in the alternatives: the arrows, Home and End move between the options; Escape closes and goes back to the button */
-function menuKey(e: { key: string; preventDefault: () => void }, alt: HTMLElement, close: () => void) {
-  const items = [...alt.querySelectorAll<HTMLElement>(".ui-src__option")];
-  const n = items.length;
-  if (!n) return;
-  if (e.key === "Escape") {
-    e.preventDefault();
-    close();
-    alt.querySelector("button")?.focus();
-    return;
-  }
-  const i = items.indexOf(document.activeElement as HTMLElement);
-  const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
-  const to = step ? (i < 0 ? (step > 0 ? 0 : n - 1) : (i + step + n) % n) : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
-  if (to < 0) return;
-  e.preventDefault();
-  items[to].focus();
 }
 
 /** After Accept or Undo the other one takes the focus: the last button in the actions */
