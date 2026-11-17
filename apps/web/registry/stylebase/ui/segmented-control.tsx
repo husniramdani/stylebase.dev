@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -8,8 +9,11 @@ import {
   useState,
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
+  type ReactElement,
   type ReactNode,
 } from "react";
+import * as S from "@ui-sdk/react/segmented-control";
+import * as Tb from "@ui-sdk/react/tabs";
 
 /*
  * Segmented Control (Clean) – switch between two to six options, in a single self-contained file.
@@ -100,7 +104,6 @@ export function SegmentedControl<T extends string = string>({
 
   const buttons = () => Array.from(track.current?.querySelectorAll<HTMLElement>(":scope > .ui-segc__opt") ?? []);
   const activeIndex = options.findIndex((o) => o.value === current);
-  const tabbable = activeIndex >= 0 ? activeIndex : options.findIndex((o) => !o.disabled);
 
   const select = (v: T) => {
     const opt = options.find((o) => o.value === v);
@@ -229,18 +232,12 @@ export function SegmentedControl<T extends string = string>({
 
   /* ---------- Keyboard ---------- */
 
+  // UI SDK moves and checks with the arrow keys (and, as tabs, Home and End). A radio group has no Home or End, so they stay here
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (kind === "tabs" || (e.key !== "Home" && e.key !== "End")) return;
     const enabled = options.filter((o) => !o.disabled);
     if (!enabled.length || disabled) return;
-    const prevKeys = kind === "radio" ? ["ArrowLeft", "ArrowUp"] : ["ArrowLeft"];
-    const nextKeys = kind === "radio" ? ["ArrowRight", "ArrowDown"] : ["ArrowRight"];
-    const at = enabled.findIndex((o) => o.value === latest.current);
-    let target: SegmentOption<T> | undefined;
-    if (prevKeys.includes(e.key)) target = enabled[(at - 1 + enabled.length) % enabled.length];
-    else if (nextKeys.includes(e.key)) target = enabled[(at + 1) % enabled.length];
-    else if (e.key === "Home") target = enabled[0];
-    else if (e.key === "End") target = enabled[enabled.length - 1];
-    if (!target) return;
+    const target = e.key === "Home" ? enabled[0] : enabled[enabled.length - 1];
     e.preventDefault();
     select(target.value);
     buttons()[options.indexOf(target)]?.focus();
@@ -309,6 +306,82 @@ export function SegmentedControl<T extends string = string>({
 
   const isTabs = kind === "tabs";
 
+  // The track: UI SDK's radio group (or tab list), with the pill and Stylebase's own pointer handling
+  const renderTrack = (props: TrackProps) => (
+    <div
+      {...props}
+      ref={(el) => {
+        track.current = el;
+        const r = props.ref;
+        if (typeof r === "function") r(el);
+        else if (r) (r as { current: unknown }).current = el;
+      }}
+      className="ui-segc__track"
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledby}
+      aria-disabled={disabled || undefined}
+      aria-orientation={isTabs ? "horizontal" : undefined}
+      onKeyDown={(e) => {
+        props.onKeyDown?.(e);
+        onKeyDown(e);
+      }}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={endPress}
+      onLostPointerCapture={endPress}
+    >
+      <span ref={pill} className="ui-segc__pill" aria-hidden="true" />
+      {options.map((o, i) => {
+        const active = i === activeIndex;
+        const button = (part: Record<string, unknown>) => {
+          // Without a label or icon the value names the option; NaN counts show nothing
+          const label = o.label ?? (o.icon ? null : String(o.value));
+          const count = countText(o.count);
+          return (
+            <button
+              {...part}
+              type="button"
+              className="ui-segc__opt"
+              aria-controls={isTabs ? o.controls : undefined}
+              aria-label={o.ariaLabel}
+              data-active={active || undefined}
+              disabled={o.disabled || disabled}
+            >
+              <span className="ui-segc__content">
+                {o.icon && (
+                  <span className="ui-segc__icon" onErrorCapture={(e) => ((e.target as HTMLElement).style.visibility = "hidden")}>
+                    {o.icon}
+                  </span>
+                )}
+                {/* One weight for both states – only the color changes, so nothing shifts */}
+                {label != null && (
+                  <span className="ui-segc__label" dir="auto">
+                    {label}
+                  </span>
+                )}
+                {count != null && count !== "" && (
+                  <span key={String(count)} className="ui-segc__count">
+                    {count}
+                  </span>
+                )}
+                {o.badge != null && <span className="ui-segc__badge">{o.badge}</span>}
+              </span>
+            </button>
+          );
+        };
+        // A disabled tab stays out of UI SDK's tabs, so the arrow keys skip it as before
+        return isTabs && (o.disabled || disabled) ? (
+          <Fragment key={String(o.value)}>{button({ role: "tab", "aria-selected": active, tabIndex: -1 })}</Fragment>
+        ) : isTabs ? (
+          <Tb.TabsTab key={String(o.value)} value={String(o.value)} render={button} />
+        ) : (
+          <S.SegmentedControlItem key={String(o.value)} value={String(o.value)} disabled={o.disabled || disabled} render={button} />
+        );
+      })}
+    </div>
+  );
+
   return (
     <div
       ref={root}
@@ -323,74 +396,34 @@ export function SegmentedControl<T extends string = string>({
         {css}
       </style>
 
-      <div ref={scroller} className="ui-segc__scroller" onScroll={fades}>
-        <div
-          ref={track}
-          className="ui-segc__track"
-          role={isTabs ? "tablist" : "radiogroup"}
-          aria-label={ariaLabel}
-          aria-labelledby={ariaLabelledby}
-          aria-disabled={disabled || undefined}
-          aria-orientation={isTabs ? "horizontal" : undefined}
-          onKeyDown={onKeyDown}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={endPress}
-          onLostPointerCapture={endPress}
-        >
-          <span ref={pill} className="ui-segc__pill" aria-hidden="true" />
-          {options.map((o, i) => {
-            const active = i === activeIndex;
-            // Without a label or icon the value names the option; NaN counts show nothing
-            const label = o.label ?? (o.icon ? null : String(o.value));
-            const count = countText(o.count);
-            return (
-              <button
-                key={String(o.value)}
-                type="button"
-                className="ui-segc__opt"
-                role={isTabs ? "tab" : "radio"}
-                aria-checked={isTabs ? undefined : active}
-                aria-selected={isTabs ? active : undefined}
-                aria-controls={isTabs ? o.controls : undefined}
-                aria-label={o.ariaLabel}
-                data-active={active || undefined}
-                disabled={o.disabled || disabled}
-                tabIndex={i === tabbable ? 0 : -1}
-                // Keyboard (Enter / Space) and screen readers – pointers are handled on the track
-                onClick={() => select(o.value)}
-              >
-                <span className="ui-segc__content">
-                  {o.icon && (
-                    <span className="ui-segc__icon" onErrorCapture={(e) => ((e.target as HTMLElement).style.visibility = "hidden")}>
-                      {o.icon}
-                    </span>
-                  )}
-                  {/* One weight for both states – only the color changes, so nothing shifts */}
-                  {label != null && (
-                    <span className="ui-segc__label" dir="auto">
-                      {label}
-                    </span>
-                  )}
-                  {count != null && count !== "" && (
-                    <span key={String(count)} className="ui-segc__count">
-                      {count}
-                    </span>
-                  )}
-                  {o.badge != null && <span className="ui-segc__badge">{o.badge}</span>}
-                </span>
-              </button>
-            );
-          })}
+      {isTabs ? (
+        <Tb.Tabs
+          value={current ?? null}
+          onValueChange={(v) => v != null && select(v as T)}
+          render={(props) => (
+            <div {...props} data-orientation={undefined} data-activation-direction={undefined} ref={scroller} className="ui-segc__scroller" onScroll={fades}>
+              <Tb.TabsList render={(list) => renderTrack(list as TrackProps)} />
+            </div>
+          )}
+        />
+      ) : (
+        <div ref={scroller} className="ui-segc__scroller" onScroll={fades}>
+          <S.SegmentedControl
+            value={current ?? null}
+            onValueChange={(v) => v != null && select(v as T)}
+            disabled={disabled}
+            render={(props) => renderTrack(props as TrackProps)}
+          />
         </div>
-      </div>
+      )}
     </div>
   );
 }
 
 
 /** 1284 → "1,284"; NaN and Infinity show nothing */
+type TrackProps = Record<string, unknown> & { ref?: unknown; onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void; children?: ReactElement };
+
 const countText = (c: number | string | undefined) => (typeof c === "number" ? (Number.isFinite(c) ? c.toLocaleString("en-US") : null) : c);
 
 const css = /* css */ `

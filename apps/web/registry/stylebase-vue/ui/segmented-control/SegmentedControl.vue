@@ -29,7 +29,19 @@ export type SegmentOption<T extends string = string> = {
  * If it doesn't fit (phones), it scrolls sideways with soft edges and keeps the active option in view.
  * The styles are in the <style> block below, so no extra files are needed.
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+  type FunctionalComponent,
+} from "vue"
+import {
+  SegmentedControl as SdkSegmentedControl,
+  SegmentedControlItem,
+} from "@ui-sdk/vue/segmented-control"
+import { Tabs, TabsList, TabsTab } from "@ui-sdk/vue/tabs"
 
 const props = withDefaults(
   defineProps<{
@@ -116,11 +128,6 @@ const buttons = () =>
   )
 const activeIndex = computed(() =>
   options.value.findIndex((o) => o.value === current.value)
-)
-const tabbable = computed(() =>
-  activeIndex.value >= 0
-    ? activeIndex.value
-    : options.value.findIndex((o) => !o.disabled)
 )
 
 function select(v: T) {
@@ -278,25 +285,33 @@ onBeforeUnmount(() => {
 
 /* ---------- Keyboard ---------- */
 
-function onKeydown(e: KeyboardEvent) {
+// UI SDK moves and checks with the arrow keys (and, as tabs, Home and End). A radio group has no Home or End, so they stay here
+function onKeydown(e: KeyboardEvent, own: unknown) {
+  if (typeof own === "function") own(e)
+  if (props.kind === "tabs" || (e.key !== "Home" && e.key !== "End")) return
   const enabled = options.value.filter((o) => !o.disabled)
   if (!enabled.length || props.disabled) return
-  const prevKeys =
-    props.kind === "radio" ? ["ArrowLeft", "ArrowUp"] : ["ArrowLeft"]
-  const nextKeys =
-    props.kind === "radio" ? ["ArrowRight", "ArrowDown"] : ["ArrowRight"]
-  const at = enabled.findIndex((o) => o.value === latest)
-  let target: SegmentOption<T> | undefined
-  if (prevKeys.includes(e.key))
-    target = enabled[(at - 1 + enabled.length) % enabled.length]
-  else if (nextKeys.includes(e.key)) target = enabled[(at + 1) % enabled.length]
-  else if (e.key === "Home") target = enabled[0]
-  else if (e.key === "End") target = enabled[enabled.length - 1]
-  if (!target) return
+  const target = e.key === "Home" ? enabled[0] : enabled[enabled.length - 1]
   e.preventDefault()
   select(target.value)
   buttons()[options.value.indexOf(target)]?.focus()
 }
+
+// UI SDK's radio group (or tabs) holds the value; a radio group has no root around the scroller, so this stands in
+const isTabs = computed(() => props.kind === "tabs")
+const Plain: FunctionalComponent<{ row?: Record<string, unknown> }> = (
+  p,
+  { slots }
+) => slots.render?.({ props: p.row ?? {} })
+const change = (v: string | null) => {
+  if (v != null) select(v as T)
+}
+const setRef =
+  (target: "scroller" | "track", own: unknown) => (el: unknown) => {
+    if (target === "scroller") scroller.value = el as HTMLDivElement | null
+    else track.value = el as HTMLDivElement | null
+    if (typeof own === "function") own(el)
+  }
 
 /* ---------- Pointer: press feedback and dragging across options ---------- */
 
@@ -386,49 +401,74 @@ const hideBroken = (e: Event) => {
     :data-full="fullWidth || undefined"
     :data-disabled="disabled || undefined"
   >
-    <div ref="scroller" class="ui-segc__scroller" @scroll="fades">
-      <div
-        ref="track"
-        class="ui-segc__track"
-        :role="kind === 'tabs' ? 'tablist' : 'radiogroup'"
-        :aria-label="ariaLabel"
-        :aria-labelledby="ariaLabelledby"
-        :aria-disabled="disabled || undefined"
-        :aria-orientation="kind === 'tabs' ? 'horizontal' : undefined"
-        @keydown="onKeydown"
-        @pointerdown="onPointerdown"
-        @pointermove="onPointermove"
-        @pointerup="onPointerup"
-        @pointercancel="endPress"
-        @lostpointercapture="endPress"
-      >
-        <span ref="pill" class="ui-segc__pill" aria-hidden="true" />
-        <!-- Keyboard (Enter / Space) and screen readers click – pointers are handled on the track -->
-        <button
-          v-for="(o, i) in options"
-          :key="String(o.value)"
-          type="button"
-          class="ui-segc__opt"
-          :role="kind === 'tabs' ? 'tab' : 'radio'"
-          :aria-checked="kind === 'tabs' ? undefined : i === activeIndex"
-          :aria-selected="kind === 'tabs' ? i === activeIndex : undefined"
-          :aria-controls="kind === 'tabs' ? o.controls : undefined"
-          :aria-label="o.ariaLabel"
-          :data-active="i === activeIndex || undefined"
-          :disabled="o.disabled || disabled"
-          :tabindex="i === tabbable ? 0 : -1"
-          @click="select(o.value)"
+    <component
+      :is="isTabs ? Tabs : Plain"
+      v-bind="isTabs ? { value: current ?? null, onValueChange: change } : {}"
+    >
+      <template #render="{ props: outer }">
+        <div
+          v-bind="outer"
+          :ref="setRef('scroller', outer.ref)"
+          class="ui-segc__scroller"
+          :data-orientation="undefined"
+          :data-activation-direction="undefined"
+          @scroll="fades"
         >
-          <span class="ui-segc__content">
-            <span v-if="o.icon" class="ui-segc__icon" @error.capture="hideBroken"><component :is="o.icon" /></span>
-            <!-- One weight for both states – only the color changes, so nothing shifts -->
-            <span v-if="labelOf(o) != null" class="ui-segc__label" dir="auto">{{ labelOf(o) }}</span>
-            <span v-if="countText(o.count) != null && countText(o.count) !== ''" :key="String(countText(o.count))" class="ui-segc__count">{{ countText(o.count) }}</span>
-            <span v-if="o.badge != null" class="ui-segc__badge">{{ o.badge }}</span>
-          </span>
-        </button>
-      </div>
-    </div>
+          <component
+            :is="isTabs ? TabsList : SdkSegmentedControl"
+            v-bind="isTabs ? {} : { value: current ?? null, onValueChange: change, disabled }"
+          >
+            <template #render="{ props: part }">
+              <div
+                v-bind="{ ...part, onKeydown: (e: KeyboardEvent) => onKeydown(e, part.onKeydown) }"
+                :ref="setRef('track', part.ref)"
+                class="ui-segc__track"
+                :aria-label="ariaLabel"
+                :aria-labelledby="ariaLabelledby"
+                :aria-disabled="disabled || undefined"
+                :aria-orientation="isTabs ? 'horizontal' : undefined"
+                @pointerdown="onPointerdown"
+                @pointermove="onPointermove"
+                @pointerup="onPointerup"
+                @pointercancel="endPress"
+                @lostpointercapture="endPress"
+              >
+                <span ref="pill" class="ui-segc__pill" aria-hidden="true" />
+                <!-- A disabled tab stays out of UI SDK's tabs, so the arrow keys skip it as before -->
+                <component
+                  :is="!isTabs ? SegmentedControlItem : o.disabled || disabled ? Plain : TabsTab"
+                  v-for="(o, i) in options"
+                  :key="String(o.value)"
+                  :value="String(o.value)"
+                  :disabled="isTabs ? undefined : o.disabled || disabled"
+                  :row="isTabs && (o.disabled || disabled) ? { role: 'tab', 'aria-selected': i === activeIndex, tabindex: -1 } : undefined"
+                >
+                  <template #render="{ props: row }">
+                    <button
+                      v-bind="row"
+                      type="button"
+                      class="ui-segc__opt"
+                      :aria-controls="isTabs ? o.controls : undefined"
+                      :aria-label="o.ariaLabel"
+                      :data-active="i === activeIndex || undefined"
+                      :disabled="o.disabled || disabled"
+                    >
+                      <span class="ui-segc__content">
+                        <span v-if="o.icon" class="ui-segc__icon" @error.capture="hideBroken"><component :is="o.icon" /></span>
+                        <!-- One weight for both states – only the color changes, so nothing shifts -->
+                        <span v-if="labelOf(o) != null" class="ui-segc__label" dir="auto">{{ labelOf(o) }}</span>
+                        <span v-if="countText(o.count) != null && countText(o.count) !== ''" :key="String(countText(o.count))" class="ui-segc__count">{{ countText(o.count) }}</span>
+                        <span v-if="o.badge != null" class="ui-segc__badge">{{ o.badge }}</span>
+                      </span>
+                    </button>
+                  </template>
+                </component>
+              </div>
+            </template>
+          </component>
+        </div>
+      </template>
+    </component>
   </div>
 </template>
 

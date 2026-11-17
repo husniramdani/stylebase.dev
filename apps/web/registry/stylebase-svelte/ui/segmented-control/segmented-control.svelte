@@ -54,6 +54,8 @@
 
 <script lang="ts" generics="T extends string = string">
   import { untrack } from "svelte";
+  import { SegmentedControl as SdkSegmentedControl, SegmentedControlItem } from "@ui-sdk/svelte/segmented-control";
+  import { Tabs, TabsList, TabsTab } from "@ui-sdk/svelte/tabs";
 
   let {
     options: rawOptions,
@@ -98,7 +100,6 @@
 
   const buttons = () => Array.from(track?.querySelectorAll<HTMLElement>(":scope > .ui-segc__opt") ?? []);
   const activeIndex = $derived(options.findIndex((o) => o.value === current));
-  const tabbable = $derived(activeIndex >= 0 ? activeIndex : options.findIndex((o) => !o.disabled));
   const isTabs = $derived(kind === "tabs");
 
   const select = (v: T) => {
@@ -230,21 +231,18 @@
 
   /* ---------- Keyboard ---------- */
 
+  // UI SDK moves and checks with the arrow keys (and, as tabs, Home and End). A radio group has no Home or End, so they stay here
   const onkeydown = (e: KeyboardEvent) => {
+    if (kind === "tabs" || (e.key !== "Home" && e.key !== "End")) return;
     const enabled = options.filter((o) => !o.disabled);
     if (!enabled.length || disabled) return;
-    const prevKeys = kind === "radio" ? ["ArrowLeft", "ArrowUp"] : ["ArrowLeft"];
-    const nextKeys = kind === "radio" ? ["ArrowRight", "ArrowDown"] : ["ArrowRight"];
-    const at = enabled.findIndex((o) => o.value === current);
-    let target: SegmentOption<T> | undefined;
-    if (prevKeys.includes(e.key)) target = enabled[(at - 1 + enabled.length) % enabled.length];
-    else if (nextKeys.includes(e.key)) target = enabled[(at + 1) % enabled.length];
-    else if (e.key === "Home") target = enabled[0];
-    else if (e.key === "End") target = enabled[enabled.length - 1];
-    if (!target) return;
+    const target = e.key === "Home" ? enabled[0] : enabled[enabled.length - 1];
     e.preventDefault();
     select(target.value);
     buttons()[options.indexOf(target)]?.focus();
+  };
+  const change = (v: string | null) => {
+    if (v != null) select(v as T);
   };
 
   /* ---------- Pointer: press feedback and dragging across options ---------- */
@@ -320,11 +318,11 @@
   data-full={fullWidth || undefined}
   data-disabled={disabled || undefined}
 >
-  <div bind:this={scroller} class="ui-segc__scroller" onscroll={fades}>
+  {#snippet trackEl(part: Record<string, unknown>)}
     <div
+      {...part}
       bind:this={track}
       class="ui-segc__track"
-      role={isTabs ? "tablist" : "radiogroup"}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
       aria-disabled={disabled || undefined}
@@ -338,37 +336,63 @@
     >
       <span bind:this={pill} class="ui-segc__pill" aria-hidden="true"></span
       >{#each options as o, i (String(o.value))}
-        {@const active = i === activeIndex}
-        <!-- Without a label or icon the value names the option; NaN counts show nothing -->
-        {@const label = o.label ?? (o.icon ? null : String(o.value))}
-        {@const count = countText(o.count)}
-        <!-- Keyboard (Enter / Space) and screen readers – pointers are handled on the track -->
-        <button
-          type="button"
-          class="ui-segc__opt"
-          role={isTabs ? "tab" : "radio"}
-          aria-checked={isTabs ? undefined : active}
-          aria-selected={isTabs ? active : undefined}
-          aria-controls={isTabs ? o.controls : undefined}
-          aria-label={o.ariaLabel}
-          data-active={active || undefined}
-          disabled={o.disabled || disabled}
-          tabindex={i === tabbable ? 0 : -1}
-          onclick={() => select(o.value)}
-        >
-          <!-- One weight for both states – only the color changes, so nothing shifts -->
-          <span class="ui-segc__content"
-            >{#if o.icon}<span
-                class="ui-segc__icon"
-                onerrorcapture={(e) => ((e.target as HTMLElement).style.visibility = "hidden")}>{@render o.icon()}</span
-              >{/if}{#if label != null}<span class="ui-segc__label" dir="auto">{@render node(label)}</span>{/if}{#if count != null && count !== ""}{#key String(count)}<span
-                  class="ui-segc__count">{count}</span
-                >{/key}{/if}{#if o.badge != null}<span class="ui-segc__badge">{@render node(o.badge)}</span>{/if}</span
-          >
-        </button>
+        {#if isTabs && (o.disabled || disabled)}
+          <!-- A disabled tab stays out of UI SDK's tabs, so the arrow keys skip it as before -->
+          {@render optionEl({ role: "tab", "aria-selected": i === activeIndex, tabindex: -1 }, o, i)}
+        {:else if isTabs}
+          <TabsTab value={String(o.value)}>
+            {#snippet render({ props: row })}{@render optionEl(row, o, i)}{/snippet}
+          </TabsTab>
+        {:else}
+          <SegmentedControlItem value={String(o.value)} disabled={o.disabled || disabled}>
+            {#snippet render({ props: row })}{@render optionEl(row, o, i)}{/snippet}
+          </SegmentedControlItem>
+        {/if}
       {/each}
     </div>
-  </div>
+  {/snippet}
+  {#snippet optionEl(row: Record<string, unknown>, o: SegmentOption<T>, i: number)}
+    {@const active = i === activeIndex}
+    <!-- Without a label or icon the value names the option; NaN counts show nothing -->
+    {@const label = o.label ?? (o.icon ? null : String(o.value))}
+    {@const count = countText(o.count)}
+    <button
+      {...row}
+      type="button"
+      class="ui-segc__opt"
+      aria-controls={isTabs ? o.controls : undefined}
+      aria-label={o.ariaLabel}
+      data-active={active || undefined}
+      disabled={o.disabled || disabled}
+    >
+      <!-- One weight for both states – only the color changes, so nothing shifts -->
+      <span class="ui-segc__content"
+        >{#if o.icon}<span
+            class="ui-segc__icon"
+            onerrorcapture={(e) => ((e.target as HTMLElement).style.visibility = "hidden")}>{@render o.icon()}</span
+          >{/if}{#if label != null}<span class="ui-segc__label" dir="auto">{@render node(label)}</span>{/if}{#if count != null && count !== ""}{#key String(count)}<span
+              class="ui-segc__count">{count}</span
+            >{/key}{/if}{#if o.badge != null}<span class="ui-segc__badge">{@render node(o.badge)}</span>{/if}</span
+      >
+    </button>
+  {/snippet}
+  {#if isTabs}
+    <Tabs bind:value={() => current ?? null, () => {}} onValueChange={change}>
+      {#snippet render({ props: outer })}
+        <div {...outer} bind:this={scroller} class="ui-segc__scroller" data-orientation={undefined} data-activation-direction={undefined} onscroll={fades}>
+          <TabsList>
+            {#snippet render({ props: part })}{@render trackEl(part)}{/snippet}
+          </TabsList>
+        </div>
+      {/snippet}
+    </Tabs>
+  {:else}
+    <div bind:this={scroller} class="ui-segc__scroller" onscroll={fades}>
+      <SdkSegmentedControl bind:value={() => current ?? null, () => {}} onValueChange={change} {disabled}>
+        {#snippet render({ props: part })}{@render trackEl(part)}{/snippet}
+      </SdkSegmentedControl>
+    </div>
+  {/if}
 </div>
 
 <style>:global {
