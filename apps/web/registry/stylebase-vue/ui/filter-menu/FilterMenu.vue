@@ -23,7 +23,13 @@ export type FilterValue = Record<string, string[]>
  * ← and → fold a group. Heights glide when groups open or chips come and go.
  * The styles are in the <style> block below, so no extra files are needed.
  */
-import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from "vue"
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
+import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@ui-sdk/vue/accordion"
+import { checkbox } from "@ui-sdk/core/checkbox"
+import { createParts } from "@ui-sdk/vue/primitive"
+
+/** UI SDK's checkbox as one button, without the hidden form input its Checkbox adds */
+const Check = createParts(checkbox, { root: "button", indicator: "span" }).Root
 
 type Row =
   | { kind: "group"; group: FilterGroup; gi: number }
@@ -71,7 +77,6 @@ const groups = computed(() =>
         .map((o) => ({ ...o, label: String(o.label ?? "") })),
     }))
 )
-const uid = useId()
 const inner = ref<FilterValue>(props.defaultValue)
 const picked = computed(() => props.modelValue ?? inner.value)
 const open = ref(new Set(props.defaultOpen ?? groups.value.slice(0, 1).map((g) => g.id)))
@@ -214,11 +219,29 @@ function onKeydown(e: KeyboardEvent) {
       moveTo(`g:${row.gi}`)
     }
   } else if (row && (e.key === "Enter" || e.key === " ")) {
+    // Presses the row at once, as the key goes down: UI SDK folds the group or checks the option
     e.preventDefault()
-    if (row.kind === "group") toggleGroup(row.group.id)
-    else toggle(row.group.id, row.option.id)
+    listRef.value?.querySelector<HTMLElement>(`[data-key="${CSS.escape(keyOf(row))}"]`)?.click()
   }
 }
+
+// The accordion knows the groups by position, so groups that share an id still fold together
+const openItems = computed(() =>
+  groups.value.flatMap((g, gi) => (open.value.has(g.id) ? [String(gi)] : []))
+)
+function onOpenItems(next: string[]) {
+  const was = openItems.value
+  groups.value.forEach((g, gi) => {
+    if (next.includes(String(gi)) !== was.includes(String(gi))) toggleGroup(g.id)
+  })
+}
+// The groups' element: the accordion's root, which needs it too
+function setList(el: unknown, own: unknown) {
+  listRef.value = el as HTMLDivElement | null
+  if (typeof own === "function") own(el)
+}
+// Enter checks the option (the menu's own key above), instead of UI SDK's submitting a form around it
+const noSubmit = (e: KeyboardEvent) => e.key === "Enter" && e.preventDefault()
 
 const countOf = (g: FilterGroup) =>
   new Set(pickedIn(g.id).filter((id) => g.options.some((o) => o.id === id))).size
@@ -288,60 +311,80 @@ function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget |
       </div>
     </div>
 
-    <div ref="listRef" class="ui-fmc__groups" @keydown="onKeydown">
-      <section
-        v-for="(g, gi) in groups"
-        :key="`${g.id}#${gi}`"
-        class="ui-fmc__group"
-        :data-open="open.has(g.id) ? '' : undefined"
-      >
-        <button
-          type="button"
-          class="ui-fmc__group-head"
-          :data-key="`g:${gi}`"
-          :tabindex="focus === `g:${gi}` || (focus === null && gi === 0) ? 0 : -1"
-          :aria-expanded="open.has(g.id)"
-          :aria-controls="`${uid}-${gi}`"
-          @focus="focus = `g:${gi}`"
-          @click="toggleGroup(g.id)"
+    <!-- Closed panels stay in the page, shown as zero height, so they fold with the CSS grid animation -->
+    <Accordion multiple keep-mounted :value="openItems" @value-change="onOpenItems">
+      <template #render="{ props: part }">
+        <div
+          v-bind="part"
+          :ref="(el) => setList(el, part.ref)"
+          class="ui-fmc__groups"
+          @keydown="onKeydown"
         >
-          <svg class="ui-fmc__chevron" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M4.5 6.25 8 9.75l3.5-3.5" />
-          </svg>
-          <span class="ui-fmc__group-label" dir="auto" :title="g.label">{{ g.label }}</span>
-          <span class="ui-fmc__group-count">{{ g.options.length.toLocaleString("en-US") }}</span>
-          <span class="ui-fmc__group-picked" aria-live="polite">
-            <span v-if="countOf(g) > 0" :key="countOf(g)" class="ui-fmc__roll">{{
-              `${countOf(g)} filter${countOf(g) === 1 ? "" : "s"}`
-            }}</span>
-          </span>
-        </button>
-        <!-- Opens and closes by animating its grid row from 0 to the content height -->
-        <div :id="`${uid}-${gi}`" class="ui-fmc__panel" role="group" :aria-label="g.label">
-          <div class="ui-fmc__panel-inner">
-            <button
-              v-for="(o, oi) in g.options"
-              :key="`${o.id}#${oi}`"
-              type="button"
-              role="checkbox"
-              :aria-checked="isOn(g.id, o.id)"
-              class="ui-fmc__option"
-              :data-key="`o:${gi}:${oi}`"
-              :tabindex="open.has(g.id) && focus === `o:${gi}:${oi}` ? 0 : -1"
-              @focus="focus = `o:${gi}:${oi}`"
-              @click="toggle(g.id, o.id)"
-            >
-              <span class="ui-fmc__box" aria-hidden="true">
-                <svg viewBox="0 0 16 16">
-                  <path d="m4.25 8.25 2.5 2.5 5-5.5" />
-                </svg>
-              </span>
-              <span class="ui-fmc__option-label" dir="auto" :title="o.label">{{ o.label }}</span>
-            </button>
-          </div>
+          <AccordionItem v-for="(g, gi) in groups" :key="`${g.id}#${gi}`" :value="String(gi)">
+            <template #render="{ props: item }">
+              <section v-bind="item" class="ui-fmc__group">
+                <AccordionTrigger
+                  class="ui-fmc__group-head"
+                  :data-key="`g:${gi}`"
+                  :tabindex="focus === `g:${gi}` || (focus === null && gi === 0) ? 0 : -1"
+                  @focus="focus = `g:${gi}`"
+                >
+                  <svg class="ui-fmc__chevron" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M4.5 6.25 8 9.75l3.5-3.5" />
+                  </svg>
+                  <span class="ui-fmc__group-label" dir="auto" :title="g.label">{{ g.label }}</span>
+                  <span class="ui-fmc__group-count">{{ g.options.length.toLocaleString("en-US") }}</span>
+                  <span class="ui-fmc__group-picked" aria-live="polite">
+                    <span v-if="countOf(g) > 0" :key="countOf(g)" class="ui-fmc__roll">{{
+                      `${countOf(g)} filter${countOf(g) === 1 ? "" : "s"}`
+                    }}</span>
+                  </span>
+                </AccordionTrigger>
+                <!-- Opens and closes by animating its grid row from 0 to the content height. It keeps its own name,
+                     so it isn't hidden or labelled by the whole trigger row -->
+                <AccordionPanel>
+                  <template #render="{ props: panel }">
+                    <div
+                      v-bind="{ ...panel, hidden: undefined, 'aria-labelledby': undefined }"
+                      class="ui-fmc__panel"
+                      role="group"
+                      :aria-label="g.label"
+                    >
+                      <div class="ui-fmc__panel-inner">
+                        <Check
+                          v-for="(o, oi) in g.options"
+                          :key="`${o.id}#${oi}`"
+                          :checked="isOn(g.id, o.id)"
+                          :data-key="`o:${gi}:${oi}`"
+                          @checked-change="toggle(g.id, o.id)"
+                          @focus="focus = `o:${gi}:${oi}`"
+                          @keydown="noSubmit"
+                        >
+                          <template #render="{ props: box }">
+                            <button
+                              v-bind="box"
+                              class="ui-fmc__option"
+                              :tabindex="open.has(g.id) && focus === `o:${gi}:${oi}` ? 0 : -1"
+                            >
+                              <span class="ui-fmc__box" aria-hidden="true">
+                                <svg viewBox="0 0 16 16">
+                                  <path d="m4.25 8.25 2.5 2.5 5-5.5" />
+                                </svg>
+                              </span>
+                              <span class="ui-fmc__option-label" dir="auto" :title="o.label">{{ o.label }}</span>
+                            </button>
+                          </template>
+                        </Check>
+                      </div>
+                    </div>
+                  </template>
+                </AccordionPanel>
+              </section>
+            </template>
+          </AccordionItem>
         </div>
-      </section>
-    </div>
+      </template>
+    </Accordion>
 
     <!-- The last row of the card, under a hairline -->
     <div v-if="hints" class="ui-fmc__hints" aria-hidden="true">

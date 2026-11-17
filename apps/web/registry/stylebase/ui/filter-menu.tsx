@@ -1,6 +1,9 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@ui-sdk/react/accordion";
+import { checkbox } from "@ui-sdk/core/checkbox";
+import { createParts } from "@ui-sdk/react/primitive";
 
 /*
  * Filter Menu (Clean) – grouped filters with chips, in a single self-contained file.
@@ -45,6 +48,9 @@ type Row = { kind: "group"; group: FilterGroup; gi: number } | { kind: "option";
 /** Gap between chips, in px – matches the CSS */
 const CHIP_GAP = 4;
 
+/** UI SDK's checkbox as one button, without the hidden form input its Checkbox adds */
+const Check = createParts(checkbox, { root: "button", indicator: "span" }).Root;
+
 export function FilterMenu({
   groups: rawGroups,
   value,
@@ -63,7 +69,6 @@ export function FilterMenu({
       label: String(g.label ?? ""),
       options: (Array.isArray(g.options) ? g.options : []).filter((o): o is FilterOption => !!o && typeof o === "object").map((o) => ({ ...o, label: String(o.label ?? "") })),
     }));
-  const uid = useId();
   const [inner, setInner] = useState<FilterValue>(defaultValue);
   const picked = value ?? inner;
   const [open, setOpen] = useState<Set<string>>(() => new Set(defaultOpen ?? groups.slice(0, 1).map((g) => g.id)));
@@ -173,11 +178,17 @@ export function FilterMenu({
         moveTo(`g:${row.gi}`);
       }
     } else if (row && (e.key === "Enter" || e.key === " ")) {
+      // Presses the row at once, as the key goes down: UI SDK folds the group or checks the option
       e.preventDefault();
-      if (row.kind === "group") toggleGroup(row.group.id);
-      else toggle(row.group.id, row.option.id);
+      listRef.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(keyOf(row))}"]`)?.click();
     }
   };
+  // The accordion knows the groups by position, so groups that share an id still fold together
+  const openItems = groups.flatMap((g, gi) => (open.has(g.id) ? [String(gi)] : []));
+  const onOpenItems = (next: string[]) =>
+    groups.forEach((g, gi) => {
+      if (next.includes(String(gi)) !== openItems.includes(String(gi))) toggleGroup(g.id);
+    });
 
   return (
     <div ref={root} className={["ui-fmc", className].filter(Boolean).join(" ")}>
@@ -234,22 +245,19 @@ export function FilterMenu({
         </div>
       </div>
 
-      <div className="ui-fmc__groups" ref={listRef} onKeyDown={onKeyDown}>
+      {/* Closed panels stay in the page, shown as zero height, so they fold with the CSS grid animation */}
+      <Accordion multiple keepMounted value={openItems} onValueChange={onOpenItems} className="ui-fmc__groups" ref={listRef} onKeyDown={onKeyDown}>
         {groups.map((g, gi) => {
           const isOpen = open.has(g.id);
           const count = new Set(pickedIn(g.id).filter((id) => g.options.some((o) => o.id === id))).size;
           const gKey = `g:${gi}`;
           return (
-            <section key={`${g.id}#${gi}`} className="ui-fmc__group" data-open={isOpen ? "" : undefined}>
-              <button
-                type="button"
+            <AccordionItem key={`${g.id}#${gi}`} value={String(gi)} className="ui-fmc__group" render={<section />}>
+              <AccordionTrigger
                 className="ui-fmc__group-head"
                 data-key={gKey}
                 tabIndex={focus === gKey || (focus === null && gi === 0) ? 0 : -1}
-                aria-expanded={isOpen}
-                aria-controls={`${uid}-${gi}`}
                 onFocus={() => setFocus(gKey)}
-                onClick={() => toggleGroup(g.id)}
               >
                 <svg className="ui-fmc__chevron" viewBox="0 0 16 16" aria-hidden="true">
                   <path d="M4.5 6.25 8 9.75l3.5-3.5" />
@@ -265,24 +273,28 @@ export function FilterMenu({
                     </span>
                   )}
                 </span>
-              </button>
-              {/* Opens and closes by animating its grid row from 0 to the content height */}
-              <div className="ui-fmc__panel" id={`${uid}-${gi}`} role="group" aria-label={g.label}>
+              </AccordionTrigger>
+              {/* Opens and closes by animating its grid row from 0 to the content height. It keeps its own name, so it isn't hidden
+                  or labelled by the whole trigger row */}
+              <AccordionPanel
+                className="ui-fmc__panel"
+                render={(props) => <div {...props} hidden={undefined} aria-labelledby={undefined} role="group" aria-label={g.label} />}
+              >
                 <div className="ui-fmc__panel-inner">
                   {g.options.map((o, oi) => {
                     const key = `o:${gi}:${oi}`;
                     const on = isOn(g.id, o.id);
                     return (
-                      <button
+                      <Check
                         key={`${o.id}#${oi}`}
-                        type="button"
-                        role="checkbox"
-                        aria-checked={on}
+                        checked={on}
+                        onCheckedChange={() => toggle(g.id, o.id)}
                         className="ui-fmc__option"
                         data-key={key}
-                        tabIndex={isOpen && focus === key ? 0 : -1}
+                        render={(props) => <button {...props} tabIndex={isOpen && focus === key ? 0 : -1} />}
                         onFocus={() => setFocus(key)}
-                        onClick={() => toggle(g.id, o.id)}
+                        // Enter checks the option (the menu's own key above), instead of UI SDK's submitting a form around it
+                        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
                       >
                         <span className="ui-fmc__box" aria-hidden="true">
                           <svg viewBox="0 0 16 16">
@@ -292,15 +304,15 @@ export function FilterMenu({
                         <span className="ui-fmc__option-label" dir="auto" title={o.label}>
                           {o.label}
                         </span>
-                      </button>
+                      </Check>
                     );
                   })}
                 </div>
-              </div>
-            </section>
+              </AccordionPanel>
+            </AccordionItem>
           );
         })}
-      </div>
+      </Accordion>
 
       {/* The last row of the card, under a hairline */}
       {hints && (

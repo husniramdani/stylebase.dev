@@ -8,6 +8,9 @@
   The styles live in the <style> block below, so no extra files are needed.
 -->
 <script lang="ts" module>
+  import { checkbox } from "@ui-sdk/core/checkbox";
+  import { createParts } from "@ui-sdk/svelte/primitive";
+
   export type FilterOption = { id: string; label: string };
 
   export type FilterGroup = {
@@ -45,10 +48,14 @@
   const CHIP_GAP = 4;
 
   const keyOf = (r: Row) => (r.kind === "group" ? `g:${r.gi}` : `o:${r.gi}:${r.oi}`);
+
+  /** UI SDK's checkbox as one button, without the hidden form input its Checkbox adds */
+  const Check = createParts(checkbox, { root: "button", indicator: "span" }).Root;
 </script>
 
 <script lang="ts">
   import { untrack } from "svelte";
+  import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@ui-sdk/svelte/accordion";
 
   let {
     groups: rawGroups,
@@ -73,7 +80,6 @@
           .map((o) => ({ ...o, label: String(o.label ?? "") })),
       })),
   );
-  const uid = $props.id();
   const own = untrack(() => defaultValue);
   const picked = $derived(value ?? own);
   let open = $state.raw(untrack(() => new Set(defaultOpen ?? groups.slice(0, 1).map((g) => g.id))));
@@ -196,11 +202,22 @@
         moveTo(`g:${row.gi}`);
       }
     } else if (row && (e.key === "Enter" || e.key === " ")) {
+      // Presses the row at once, as the key goes down: UI SDK folds the group or checks the option
       e.preventDefault();
-      if (row.kind === "group") toggleGroup(row.group.id);
-      else toggle(row.group.id, row.option.id);
+      listRef?.querySelector<HTMLElement>(`[data-key="${CSS.escape(keyOf(row))}"]`)?.click();
     }
   };
+
+  // The accordion knows the groups by position, so groups that share an id still fold together
+  const openItems = $derived(groups.flatMap((g, gi) => (open.has(g.id) ? [String(gi)] : [])));
+  const onOpenItems = (next: string[]) => {
+    const was = openItems;
+    groups.forEach((g, gi) => {
+      if (next.includes(String(gi)) !== was.includes(String(gi))) toggleGroup(g.id);
+    });
+  };
+  // Enter checks the option (the menu's own key above), instead of UI SDK's submitting a form around it
+  const noSubmit = (e: KeyboardEvent) => e.key === "Enter" && e.preventDefault();
 
   /** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
   function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
@@ -251,51 +268,63 @@
             >{/key}</span
         >{/if}</div
     ></div
-  ><!-- svelte-ignore a11y_no_static_element_interactions --><div
-    class="ui-fmc__groups"
-    bind:this={listRef}
-    onkeydown={onKeyDown}
-    >{#each groups as g, gi (`${g.id}#${gi}`)}{@const isOpen = open.has(g.id)}{@const count = new Set(
-        pickedIn(g.id).filter((id) => g.options.some((o) => o.id === id)),
-      ).size}{@const gKey = `g:${gi}`}<section class="ui-fmc__group" data-open={isOpen ? "" : undefined}
-        ><button
-          type="button"
-          class="ui-fmc__group-head"
-          data-key={gKey}
-          tabindex={focus === gKey || (focus === null && gi === 0) ? 0 : -1}
-          aria-expanded={isOpen}
-          aria-controls={`${uid}-${gi}`}
-          onfocus={() => (focus = gKey)}
-          onclick={() => toggleGroup(g.id)}
-          ><svg class="ui-fmc__chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.25 8 9.75l3.5-3.5" /></svg
-          ><span class="ui-fmc__group-label" dir="auto" title={g.label}>{g.label}</span
-          ><span class="ui-fmc__group-count">{g.options.length.toLocaleString("en-US")}</span
-          ><span class="ui-fmc__group-picked" aria-live="polite"
-            >{#if count > 0}{#key count}<span class="ui-fmc__roll">{`${count} filter${count === 1 ? "" : "s"}`}</span
-                >{/key}{/if}</span
-          ></button
-        ><!-- Opens and closes by animating its grid row from 0 to the content height --><div
-          class="ui-fmc__panel"
-          id={`${uid}-${gi}`}
-          role="group"
-          aria-label={g.label}
-          ><div class="ui-fmc__panel-inner"
-            >{#each g.options as o, oi (`${o.id}#${oi}`)}{@const key = `o:${gi}:${oi}`}{@const on = isOn(g.id, o.id)}<button
-                type="button"
-                role="checkbox"
-                aria-checked={on}
-                class="ui-fmc__option"
-                data-key={key}
-                tabindex={isOpen && focus === key ? 0 : -1}
-                onfocus={() => (focus = key)}
-                onclick={() => toggle(g.id, o.id)}
-                ><span class="ui-fmc__box" aria-hidden="true"
-                  ><svg viewBox="0 0 16 16"><path d="m4.25 8.25 2.5 2.5 5-5.5" /></svg></span
-                ><span class="ui-fmc__option-label" dir="auto" title={o.label}>{o.label}</span></button
-              >{/each}</div
-          ></div
-        ></section
-      >{/each}</div
+  ><!-- Closed panels stay in the page, shown as zero height, so they fold with the CSS grid animation --><Accordion
+    multiple
+    keepMounted
+    bind:value={() => openItems, () => {}}
+    onValueChange={onOpenItems}
+    >{#snippet render({ props: part })}<div
+        {...part}
+        class="ui-fmc__groups"
+        bind:this={listRef}
+        onkeydown={onKeyDown}
+        >{#each groups as g, gi (`${g.id}#${gi}`)}{@const isOpen = open.has(g.id)}{@const count = new Set(
+            pickedIn(g.id).filter((id) => g.options.some((o) => o.id === id)),
+          ).size}{@const gKey = `g:${gi}`}<AccordionItem value={String(gi)}
+            >{#snippet render({ props: item })}<section {...item} class="ui-fmc__group"
+                ><AccordionTrigger
+                  class="ui-fmc__group-head"
+                  data-key={gKey}
+                  tabindex={focus === gKey || (focus === null && gi === 0) ? 0 : -1}
+                  onfocus={() => (focus = gKey)}
+                  ><svg class="ui-fmc__chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.25 8 9.75l3.5-3.5" /></svg
+                  ><span class="ui-fmc__group-label" dir="auto" title={g.label}>{g.label}</span
+                  ><span class="ui-fmc__group-count">{g.options.length.toLocaleString("en-US")}</span
+                  ><span class="ui-fmc__group-picked" aria-live="polite"
+                    >{#if count > 0}{#key count}<span class="ui-fmc__roll">{`${count} filter${count === 1 ? "" : "s"}`}</span
+                        >{/key}{/if}</span
+                  ></AccordionTrigger
+                ><!-- Opens and closes by animating its grid row from 0 to the content height. It keeps its own name,
+                     so it isn't hidden or labelled by the whole trigger row --><AccordionPanel
+                  >{#snippet render({ props: panel })}<div
+                      {...panel}
+                      class="ui-fmc__panel"
+                      hidden={undefined}
+                      aria-labelledby={undefined}
+                      role="group"
+                      aria-label={g.label}
+                      ><div class="ui-fmc__panel-inner"
+                        >{#each g.options as o, oi (`${o.id}#${oi}`)}{@const key = `o:${gi}:${oi}`}<Check
+                            checked={isOn(g.id, o.id)}
+                            onCheckedChange={() => toggle(g.id, o.id)}
+                            data-key={key}
+                            onfocus={() => (focus = key)}
+                            onkeydown={noSubmit}
+                            >{#snippet render({ props: box })}<button
+                                {...box}
+                                class="ui-fmc__option"
+                                tabindex={isOpen && focus === key ? 0 : -1}
+                                ><span class="ui-fmc__box" aria-hidden="true"
+                                  ><svg viewBox="0 0 16 16"><path d="m4.25 8.25 2.5 2.5 5-5.5" /></svg></span
+                                ><span class="ui-fmc__option-label" dir="auto" title={o.label}>{o.label}</span></button
+                              >{/snippet}</Check
+                          >{/each}</div
+                      ></div
+                    >{/snippet}</AccordionPanel
+                ></section
+              >{/snippet}</AccordionItem
+          >{/each}</div
+      >{/snippet}</Accordion
   ><!-- The last row of the card, under a hairline -->{#if hints}<div class="ui-fmc__hints" aria-hidden="true"
       ><span class="ui-fmc__hint"><kbd>↑</kbd><kbd>↓</kbd><span>to navigate</span></span
       ><span class="ui-fmc__hint"><kbd>↵</kbd><span>to select</span></span></div
