@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import { Toggle } from "@ui-sdk/react/toggle";
 
 /*
  * Message Actions (Clean) – the small bar under an AI chat message, in one self-contained file.
@@ -57,6 +58,17 @@ export type MessageActionsProps = {
 /* ---------- Helpers ---------- */
 
 /** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
+
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+const bare = <T extends object>(props: T) =>
+  Object.fromEntries(Object.entries(props).filter(([key]) => !key.startsWith("data-"))) as T;
+/** Hands an element to a ref: UI SDK's on a part, or Stylebase's own */
+const pass = (part: unknown, el: Element | null) => {
+  const own = (part as { ref?: unknown }).ref;
+  if (typeof own === "function") own(el);
+  else if (own && typeof own === "object") (own as { current: unknown }).current = el;
+};
+
 function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
   const from = e.target as HTMLButtonElement;
   const parent = from.parentElement;
@@ -338,19 +350,43 @@ export function MessageActions({
     refEl?: Ref<HTMLButtonElement>;
   }) => (
     <span className="ui-mac__item" key={o.key} data-flash={o.flash ? "" : undefined}>
-      <button
-        ref={o.refEl}
-        type="button"
-        className={`ui-mac__btn ui-mac__btn--${o.key}`}
-        aria-label={o.labelText}
-        aria-pressed={o.pressed}
-        aria-expanded={o.expanded}
-        aria-controls={o.controls}
-        onClick={o.onClick}
-        {...o.extra}
-      >
-        {o.children}
-      </button>
+      {o.pressed === undefined ? (
+        <button
+          ref={o.refEl}
+          type="button"
+          className={`ui-mac__btn ui-mac__btn--${o.key}`}
+          aria-label={o.labelText}
+          aria-expanded={o.expanded}
+          aria-controls={o.controls}
+          onClick={o.onClick}
+          {...o.extra}
+        >
+          {o.children}
+        </button>
+      ) : (
+        // UI SDK's toggle keeps it pressed; the action decides what pressing it means
+        <Toggle
+          pressed={o.pressed}
+          onPressedChange={o.onClick}
+          render={(part) => (
+            <button
+              {...bare(part)}
+              ref={(el) => {
+                pass(part, el);
+                pass({ ref: o.refEl }, el);
+              }}
+              type="button"
+              className={`ui-mac__btn ui-mac__btn--${o.key}`}
+              aria-label={o.labelText}
+              aria-expanded={o.expanded}
+              aria-controls={o.controls}
+              {...o.extra}
+            />
+          )}
+        >
+          {o.children}
+        </Toggle>
+      )}
       <span className="ui-mac__tip" aria-hidden="true">
         <Swap id={o.tip}>{o.tip}</Swap>
       </span>
@@ -517,18 +553,15 @@ export function MessageActions({
               </div>
               <div className="ui-mac__chips">
                 {(Array.isArray(reasons) ? reasons : []).map((r, i) => (
-                  <button
+                  <Toggle
                     key={`${r}-${i}`}
-                    type="button"
-                    className="ui-mac__chip"
-                    aria-pressed={reason === r}
+                    pressed={reason === r}
+                    onPressedChange={(on) => setReason(on ? r : null)}
                     disabled={sent}
-                    onClick={() => setReason(reason === r ? null : r)}
-                    title={r}
-                    dir="auto"
+                    render={(part) => <button {...bare(part)} type="button" className="ui-mac__chip" title={r} dir="auto" />}
                   >
                     {r}
-                  </button>
+                  </Toggle>
                 ))}
                 <button
                   type="button"

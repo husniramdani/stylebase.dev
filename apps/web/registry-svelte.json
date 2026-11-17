@@ -396,6 +396,10 @@
           "path": "registry/stylebase-svelte/ui/message-actions/index.ts",
           "type": "registry:ui"
         }
+      ],
+      "dependencies": [
+        "@ui-sdk/svelte@npm:@spindyzel/ui-sdk-svelte@0.1.0-beta.7.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
       ]
     },
     {

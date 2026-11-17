@@ -45,6 +45,7 @@ const DEFAULT_REASONS = ["Not accurate", "Too long", "Didn't follow instructions
 import { computed, ref, useId, watch, watchEffect } from "vue"
 
 import ActionButton from "./ActionButton.vue"
+import { Toggle } from "@ui-sdk/vue/toggle"
 import Glyph from "./Glyph.vue"
 import Swap from "./Swap"
 
@@ -273,6 +274,9 @@ function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget |
 /** Where the focus goes when the button it was on turns off or folds away */
 const fallback = (parent: HTMLElement | null) =>
   parent?.closest(".ui-mac")?.querySelector<HTMLElement>(parent.closest(".ui-mac__versions") ? ".ui-mac__step:not(:disabled)" : ".ui-mac__btn--down")
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+const bareChip = (part: Record<string, any>) =>
+  Object.fromEntries(Object.entries(part).filter(([key]) => !key.startsWith("data-")))
 </script>
 
 <template>
@@ -425,17 +429,17 @@ const fallback = (parent: HTMLElement | null) =>
             </button>
           </div>
           <div class="ui-mac__chips">
-            <button
+            <Toggle
               v-for="(r, i) in reasonList"
               :key="`${r}-${i}`"
-              type="button"
-              class="ui-mac__chip"
-              :aria-pressed="reason === r"
+              :pressed="reason === r"
               :disabled="sent"
-              :title="r"
-              dir="auto"
-              @click="reason = reason === r ? null : r"
-            >{{ r }}</button>
+              @pressed-change="(on: boolean) => (reason = on ? r : null)"
+            >
+              <template #render="{ props: part }">
+                <button v-bind="bareChip(part)" type="button" class="ui-mac__chip" :title="r" dir="auto">{{ r }}</button>
+              </template>
+            </Toggle>
             <button
               type="button"
               class="ui-mac__send"

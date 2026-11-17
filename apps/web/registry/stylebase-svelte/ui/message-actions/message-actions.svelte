@@ -99,6 +99,15 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import Swap from "./swap.svelte";
+  import { Toggle } from "@ui-sdk/svelte/toggle";
+
+  /** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+  const bare = <T extends object>(props: T): T => {
+    const out: Record<PropertyKey, unknown> = {};
+    for (const key of Reflect.ownKeys(props))
+      if (typeof key !== "string" || !key.startsWith("data-")) out[key] = (props as Record<PropertyKey, unknown>)[key];
+    return out as T;
+  };
 
   let {
     text,
@@ -322,17 +331,29 @@
 
 <!-- One button with its tooltip -->
 {#snippet item(o: Item)}<span class="ui-mac__item" data-flash={o.flash ? "" : undefined}
-    ><button
-      type="button"
-      class={`ui-mac__btn ui-mac__btn--${o.key}`}
-      aria-label={o.labelText}
-      aria-pressed={o.pressed}
-      aria-expanded={o.expanded}
-      aria-controls={o.controls}
-      onclick={o.onClick}
-      {...o.extra}
-      {@attach o.attach}>{@render o.content()}</button
-    ><span class="ui-mac__tip" aria-hidden="true"><Swap id={o.tip}>{o.tip}</Swap></span></span
+    >{#if o.pressed === undefined}<button
+        type="button"
+        class={`ui-mac__btn ui-mac__btn--${o.key}`}
+        aria-label={o.labelText}
+        aria-expanded={o.expanded}
+        aria-controls={o.controls}
+        onclick={o.onClick}
+        {...o.extra}
+        {@attach o.attach}>{@render o.content()}</button
+      >{:else}<!-- UI SDK's toggle keeps it pressed; the action decides what pressing it means --><Toggle
+        bind:pressed={() => o.pressed, () => {}}
+        onPressedChange={o.onClick}
+        >{#snippet render({ props: part })}<button
+            {...bare(part)}
+            type="button"
+            class={`ui-mac__btn ui-mac__btn--${o.key}`}
+            aria-label={o.labelText}
+            aria-expanded={o.expanded}
+            aria-controls={o.controls}
+            {...o.extra}
+            {@attach o.attach}>{@render o.content()}</button
+          >{/snippet}</Toggle
+      >{/if}<span class="ui-mac__tip" aria-hidden="true"><Swap id={o.tip}>{o.tip}</Swap></span></span
   >{/snippet}
 
 <!-- A step arrow that turns off hands the focus to the other one; the feedback row folding away hands it to the thumbs down -->
@@ -425,14 +446,13 @@
               onclick={closePanel}>{@render glyph(icons.close)}</button
             ></div
           ><div class="ui-mac__chips"
-            >{#each Array.isArray(reasons) ? reasons : [] as r, i (`${r}-${i}`)}<button
-                type="button"
-                class="ui-mac__chip"
-                aria-pressed={reason === r}
+            >{#each Array.isArray(reasons) ? reasons : [] as r, i (`${r}-${i}`)}<Toggle
+                bind:pressed={() => reason === r, () => {}}
+                onPressedChange={(on: boolean) => (reason = on ? r : null)}
                 disabled={sent}
-                onclick={() => (reason = reason === r ? null : r)}
-                title={r}
-                dir="auto">{r}</button
+                >{#snippet render({ props: part })}<button {...bare(part)} type="button" class="ui-mac__chip" title={r} dir="auto"
+                    >{r}</button
+                  >{/snippet}</Toggle
               >{/each}<button
               type="button"
               class="ui-mac__send"
