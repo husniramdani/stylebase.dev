@@ -1,5 +1,5 @@
 // swift-tools-version: 6.0
-// Stylebase for SwiftUI. Add https://github.com/husniramdani/design-system in Xcode (File → Add Package
+// Stylebase for SwiftUI. Add https://github.com/husniramdani/stylebase.dev in Xcode (File → Add Package
 // Dependencies) and import Stylebase. The sources live in apps/ios; this file sits at the repo root because
 // SwiftPM reads a package from the root of its git repository. The catalog app and the snapshot tests are in
 // apps/ios/Catalog.

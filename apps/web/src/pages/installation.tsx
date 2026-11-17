@@ -218,7 +218,7 @@ const guides: Record<Framework, Guide> = {
             version tags yet.
           </>
         ),
-        command: "https://github.com/husniramdani/design-system",
+        command: "https://github.com/husniramdani/stylebase.dev",
       },
       {
         title: "Add the library to your app",
@@ -229,7 +229,7 @@ const guides: Record<Framework, Guide> = {
             target instead.
           </>
         ),
-        command: `.product(name: "Stylebase", package: "design-system")`,
+        command: `.product(name: "Stylebase", package: "stylebase.dev")`,
       },
     ],
     use: (
@@ -293,7 +293,7 @@ implementation("androidx.compose.ui:ui")`,
           </>
         ),
         command:
-          "https://github.com/husniramdani/design-system/tree/main/apps/android/stylebase/src/main",
+          "https://github.com/husniramdani/stylebase.dev/tree/main/apps/android/stylebase/src/main",
       },
     ],
     use: (

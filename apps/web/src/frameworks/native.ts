@@ -22,7 +22,7 @@ export const swiftui: Port = {
     import("@/frameworks/native-files").then((files) => files.swiftui),
   // Until the first version tag, the package follows main
   addCommand: () =>
-    `.package(url: "https://github.com/husniramdani/design-system", branch: "main")`,
+    `.package(url: "https://github.com/husniramdani/stylebase.dev", branch: "main")`,
   dir: () => "Sources/Stylebase/",
 }
 
