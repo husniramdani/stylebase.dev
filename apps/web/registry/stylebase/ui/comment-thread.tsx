@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/react/collapsible";
 
 /*
  * Comment Thread (Clean) – one comment with its replies, including an assistant that reports what it did, in a single
@@ -179,13 +180,24 @@ export function CommentThread({
                     </p>
                   )}
                   {m.status && (
-                    <div className="ui-ctc__status">
-                      <button
-                        type="button"
-                        className="ui-ctc__status-btn"
-                        aria-expanded={isOpen}
-                        disabled={!m.details?.length}
-                        onClick={() => toggle(m.id)}
+                    // UI SDK's collapsible folds the details
+                    <Collapsible
+                      open={isOpen}
+                      onOpenChange={() => toggle(m.id)}
+                      disabled={!m.details?.length}
+                      render={(part) => <div {...bare(part)} className="ui-ctc__status" />}
+                    >
+                      <CollapsibleTrigger
+                        // Without details it stays a disabled button, out of the tab order, as before
+                        render={(part) => (
+                          <button
+                            {...bare(part)}
+                            type="button"
+                            className="ui-ctc__status-btn"
+                            disabled={!m.details?.length}
+                            aria-disabled={undefined}
+                          />
+                        )}
                       >
                         <svg viewBox="0 0 16 16" className="ui-ctc__check" aria-hidden="true">
                           <path d="M1.5 8a6.5 6.5 0 1 1 13 0 6.5 6.5 0 0 1-13 0Zm8.9-1.2a.5.5 0 0 0-.8-.6L7.44 9.23 6.35 8.15a.5.5 0 1 0-.7.7l1.5 1.5a.5.5 0 0 0 .76-.06l2.5-3.5Z" />
@@ -198,9 +210,14 @@ export function CommentThread({
                             <Icon d="m5 6.5 3 3 3-3" />
                           </span>
                         )}
-                      </button>
+                      </CollapsibleTrigger>
                       {!!m.details?.length && (
-                        <div className="ui-ctc__details" data-open={isOpen || undefined} inert={!isOpen}>
+                        <CollapsiblePanel
+                          keepMounted
+                          render={(part) => (
+                            <div {...bare(part)} hidden={undefined} className="ui-ctc__details" data-open={isOpen || undefined} inert={!isOpen} />
+                          )}
+                        >
                           <ul>
                             {m.details.map((d, i) => (
                               <li key={i} dir="auto" style={{ "--i": i } as CSSProperties}>
@@ -208,9 +225,9 @@ export function CommentThread({
                               </li>
                             ))}
                           </ul>
-                        </div>
+                        </CollapsiblePanel>
                       )}
-                    </div>
+                    </Collapsible>
                   )}
                 </article>
               );
@@ -640,3 +657,7 @@ img.ui-ctc__avatar { box-shadow: 0 0 0 0.5px var(--ui-ctc-avatar-ring); }
   --ui-ctc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
 }
 `;
+
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+const bare = <T extends object>(props: T) =>
+  Object.fromEntries(Object.entries(props).filter(([key]) => !key.startsWith("data-"))) as T;

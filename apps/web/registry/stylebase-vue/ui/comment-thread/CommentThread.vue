@@ -29,6 +29,7 @@ export type ThreadMessage = {
  */
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue"
 
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible"
 import ThreadAvatar from "./ThreadAvatar.vue"
 
 const props = withDefaults(
@@ -157,6 +158,9 @@ function toggle(id: string) {
   else next.add(id)
   open.value = next
 }
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+const bare = (part: Record<string, any>) =>
+  Object.fromEntries(Object.entries(part).filter(([key]) => !key.startsWith("data-")))
 </script>
 
 <template>
@@ -203,13 +207,23 @@ function toggle(id: string) {
             <template v-if="isCommand(m)"><span class="ui-ctc__command">/edit</span> {{ commandRest(m) }}</template>
             <template v-else>{{ m.text }}</template>
           </p>
-          <div v-if="m.status" class="ui-ctc__status">
+          <!-- UI SDK's collapsible folds the details -->
+          <Collapsible
+            v-if="m.status"
+            :open="open.has(m.id)"
+            :disabled="!m.details?.length"
+            @open-change="toggle(m.id)"
+          >
+            <template #render="{ props: root }">
+          <div v-bind="bare(root)" class="ui-ctc__status">
+            <CollapsibleTrigger>
+              <template #render="{ props: part }">
+            <!-- Without details it stays a disabled button, out of the tab order, as before -->
             <button
+              v-bind="{ ...bare(part), 'aria-disabled': undefined }"
               type="button"
               class="ui-ctc__status-btn"
-              :aria-expanded="open.has(m.id)"
               :disabled="!m.details?.length"
-              @click="toggle(m.id)"
             >
               <svg viewBox="0 0 16 16" class="ui-ctc__check" aria-hidden="true">
                 <path
@@ -225,8 +239,12 @@ function toggle(id: string) {
                 </svg>
               </span>
             </button>
+              </template>
+            </CollapsibleTrigger>
+            <CollapsiblePanel v-if="m.details?.length" keep-mounted>
+              <template #render="{ props: part }">
             <div
-              v-if="m.details?.length"
+              v-bind="{ ...bare(part), hidden: undefined }"
               class="ui-ctc__details"
               :data-open="open.has(m.id) || undefined"
               :inert="!open.has(m.id)"
@@ -240,7 +258,11 @@ function toggle(id: string) {
                 >{{ d }}</li>
               </ul>
             </div>
+              </template>
+            </CollapsiblePanel>
           </div>
+            </template>
+          </Collapsible>
         </article>
         <article
           v-if="thinking && assistant"

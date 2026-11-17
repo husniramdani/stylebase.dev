@@ -593,6 +593,10 @@
           "path": "registry/stylebase/ui/comment-thread.tsx",
           "type": "registry:ui"
         }
+      ],
+      "dependencies": [
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
       ]
     },
     {

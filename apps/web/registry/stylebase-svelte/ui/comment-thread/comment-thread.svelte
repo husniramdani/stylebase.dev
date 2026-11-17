@@ -65,6 +65,15 @@
 
 <script lang="ts">
   import { untrack } from "svelte";
+  import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/svelte/collapsible";
+
+  /** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+  const bare = <T extends object>(props: T): T => {
+    const out: Record<PropertyKey, unknown> = {};
+    for (const key of Reflect.ownKeys(props))
+      if (typeof key !== "string" || !key.startsWith("data-")) out[key] = (props as Record<PropertyKey, unknown>)[key];
+    return out as T;
+  };
 
   let {
     title = "Comment",
@@ -200,13 +209,18 @@
           >{#if m.text}<p class="ui-ctc__text" dir="auto"
               >{#if command}<span class="ui-ctc__command">/edit</span
                 >{#each [" ", m.text.trim().replace(/^\/edit\s*/i, "")] as part, i (i)}{part}{/each}{:else}{m.text}{/if}</p
-            >{/if}{#if m.status}<div class="ui-ctc__status"
-              ><button
+            >{/if}{#if m.status}<!-- UI SDK's collapsible folds the details --><Collapsible
+                bind:open={() => isOpen, () => {}}
+                onOpenChange={() => toggle(m.id)}
+                disabled={!m.details?.length}
+                >{#snippet render({ props: root })}<div {...bare(root)} class="ui-ctc__status"
+              ><CollapsibleTrigger
+                >{#snippet render({ props: part })}<!-- Without details it stays a disabled button, out of the tab order, as before --><button
+                {...bare(part)}
                 type="button"
                 class="ui-ctc__status-btn"
-                aria-expanded={isOpen}
                 disabled={!m.details?.length}
-                onclick={() => toggle(m.id)}
+                aria-disabled={undefined}
                 ><svg viewBox="0 0 16 16" class="ui-ctc__check" aria-hidden="true"
                   ><path
                     d="M1.5 8a6.5 6.5 0 1 1 13 0 6.5 6.5 0 0 1-13 0Zm8.9-1.2a.5.5 0 0 0-.8-.6L7.44 9.23 6.35 8.15a.5.5 0 1 0-.7.7l1.5 1.5a.5.5 0 0 0 .76-.06l2.5-3.5Z"
@@ -214,9 +228,13 @@
                 ><span class="ui-ctc__status-text" title={m.status} dir="auto">{m.status}</span
                 >{#if m.details?.length}<span class="ui-ctc__chevron">{@render icon("m5 6.5 3 3 3-3")}</span
                   >{/if}</button
-              >{#if m.details?.length}<div class="ui-ctc__details" data-open={isOpen || undefined} inert={!isOpen}
+              >{/snippet}</CollapsibleTrigger
+              >{#if m.details?.length}<CollapsiblePanel keepMounted
+                  >{#snippet render({ props: part })}<div {...bare(part)} hidden={undefined} class="ui-ctc__details" data-open={isOpen || undefined} inert={!isOpen}
                   ><ul>{#each m.details as d, i (i)}<li dir="auto" style:--i={i}>{d}</li>{/each}</ul></div
+                >{/snippet}</CollapsiblePanel
                 >{/if}</div
+            >{/snippet}</Collapsible
             >{/if}</article
         >{/each}{#if thinking && assistant}<article class="ui-ctc__msg" aria-label={`${assistant.name} is thinking`}
           ><div class="ui-ctc__meta"
