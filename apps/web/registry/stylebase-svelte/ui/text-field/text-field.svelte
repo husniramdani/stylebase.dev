@@ -51,6 +51,15 @@
 
 <script lang="ts">
   import { untrack } from "svelte";
+  import { Toggle } from "@ui-sdk/svelte/toggle";
+
+  /** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+  const bare = <T extends object>(props: T): T => {
+    const out: Record<PropertyKey, unknown> = {};
+    for (const key of Reflect.ownKeys(props))
+      if (typeof key !== "string" || !key.startsWith("data-")) out[key] = (props as Record<PropertyKey, unknown>)[key];
+    return out as T;
+  };
 
   let {
     label,
@@ -218,53 +227,56 @@
       </button>
     {/if}
     {#if isPassword && !disabled}
-      <button
-        type="button"
-        class="ui-tfc__action"
-        aria-label={revealed ? "Hide password" : "Show password"}
-        aria-pressed={revealed}
-        onclick={() => (revealed = !revealed)}
+      <!-- UI SDK's toggle keeps the pressed state -->
+      <Toggle bind:pressed={() => revealed, (on) => (revealed = on)}
+        >{#snippet render({ props: part })}<button
+            {...bare(part)}
+            type="button"
+            class="ui-tfc__action"
+            aria-label={revealed ? "Hide password" : "Show password"}
+          >
+            {#key revealed}
+              <span class="ui-tfc__swap">
+                {#if revealed}
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M19.439 15.439c.996-.91 1.719-1.82 2.105-2.36.304-.426.456-.64.456-.955 0-.316-.152-.529-.456-.955C20.178 9.253 16.689 5.124 12 5.124c-.908 0-1.77.155-2.582.418M6.74 6.869c-2.09 1.267-3.6 3.083-4.284 4.04-.304.426-.456.64-.456.955 0 .316.152.529.456.955C3.822 14.735 7.311 18.864 12 18.864c2.008 0 3.786-.757 5.26-1.746"
+                    />
+                    <path d="M9.858 10a2.98 2.98 0 0 0-.858 2.124 3 3 0 0 0 5.124 2.12M3 3l18 18" />
+                  </svg>
+                {:else}
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M21.544 11.045C21.848 11.471 22 11.685 22 12c0 .316-.152.529-.456.955C20.178 14.871 16.689 19 12 19c-4.69 0-8.178-4.13-9.544-6.045C2.152 12.529 2 12.315 2 12c0-.316.152-.529.456-.955C3.822 9.129 7.311 5 12 5c4.69 0 8.178 4.13 9.544 6.045Z"
+                    />
+                    <path d="M15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z" />
+                  </svg>
+                {/if}
+              </span>
+            {/key}
+          </button
+        >{/snippet}</Toggle
       >
-        {#key revealed}
-          <span class="ui-tfc__swap">
-            {#if revealed}
-              <svg
-                viewBox="0 0 24 24"
-                width="16"
-                height="16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d="M19.439 15.439c.996-.91 1.719-1.82 2.105-2.36.304-.426.456-.64.456-.955 0-.316-.152-.529-.456-.955C20.178 9.253 16.689 5.124 12 5.124c-.908 0-1.77.155-2.582.418M6.74 6.869c-2.09 1.267-3.6 3.083-4.284 4.04-.304.426-.456.64-.456.955 0 .316.152.529.456.955C3.822 14.735 7.311 18.864 12 18.864c2.008 0 3.786-.757 5.26-1.746"
-                />
-                <path d="M9.858 10a2.98 2.98 0 0 0-.858 2.124 3 3 0 0 0 5.124 2.12M3 3l18 18" />
-              </svg>
-            {:else}
-              <svg
-                viewBox="0 0 24 24"
-                width="16"
-                height="16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d="M21.544 11.045C21.848 11.471 22 11.685 22 12c0 .316-.152.529-.456.955C20.178 14.871 16.689 19 12 19c-4.69 0-8.178-4.13-9.544-6.045C2.152 12.529 2 12.315 2 12c0-.316.152-.529.456-.955C3.822 9.129 7.311 5 12 5c4.69 0 8.178 4.13 9.544 6.045Z"
-                />
-                <path d="M15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z" />
-              </svg>
-            {/if}
-          </span>
-        {/key}
-      </button>
     {/if}
     {#if copyable}
       <button

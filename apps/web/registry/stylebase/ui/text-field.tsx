@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ComponentPropsWithRef, type ReactNode } from "react";
+import { Toggle } from "@ui-sdk/react/toggle";
 
 /*
  * Text Field – a single self-contained file, clean style.
@@ -8,6 +9,10 @@ import { useEffect, useId, useRef, useState, type ComponentPropsWithRef, type Re
  * button, a character count and an error that takes the hint's place. White with a hairline shadow; focus only
  * firms up the edge – no ring. The styles are injected below, so no extra files are needed.
  */
+
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+const bare = <T extends object>(props: T) =>
+  Object.fromEntries(Object.entries(props).filter(([key]) => !key.startsWith("data-"))) as T;
 
 export type TextFieldProps = Omit<ComponentPropsWithRef<"input">, "size" | "prefix"> & {
   /** Shown above the field and tied to it */
@@ -196,17 +201,23 @@ export function TextField({
           </button>
         )}
         {isPassword && !disabled && (
-          <button
-            type="button"
-            className="ui-tfc__action"
-            aria-label={revealed ? "Hide password" : "Show password"}
-            aria-pressed={revealed}
-            onClick={() => setRevealed((r) => !r)}
+          // UI SDK's toggle keeps the pressed state
+          <Toggle
+            pressed={revealed}
+            onPressedChange={setRevealed}
+            render={(part) => (
+              <button
+                {...bare(part)}
+                type="button"
+                className="ui-tfc__action"
+                aria-label={revealed ? "Hide password" : "Show password"}
+              />
+            )}
           >
             <span className="ui-tfc__swap" key={revealed ? "hide" : "show"}>
               {revealed ? <EyeOffIcon /> : <EyeIcon />}
             </span>
-          </button>
+          </Toggle>
         )}
         {copyable && (
           <button

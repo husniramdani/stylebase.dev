@@ -16,8 +16,13 @@ import {
   useId,
   type VNode,
 } from "vue"
+import { Toggle } from "@ui-sdk/vue/toggle"
 
 defineOptions({ inheritAttrs: false })
+
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+const bare = (part: Record<string, any>) =>
+  Object.fromEntries(Object.entries(part).filter(([key]) => !key.startsWith("data-")))
 
 const props = withDefaults(
   defineProps<{
@@ -267,25 +272,28 @@ defineExpose({
           <path d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm3.53 12.22a.75.75 0 1 1-1.06 1.06L12 13.06l-2.47 2.47a.75.75 0 0 1-1.06-1.06L10.94 12 8.47 9.53a.75.75 0 0 1 1.06-1.06L12 10.94l2.47-2.47a.75.75 0 1 1 1.06 1.06L13.06 12l2.47 2.47Z" />
         </svg>
       </button>
-      <button
-        v-if="isPassword && !disabled"
-        type="button"
-        class="ui-tfc__action"
-        :aria-label="revealed ? 'Hide password' : 'Show password'"
-        :aria-pressed="revealed"
-        @click="revealed = !revealed"
-      >
-        <span :key="revealed ? 'hide' : 'show'" class="ui-tfc__swap">
-          <svg v-if="revealed" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M19.439 15.439c.996-.91 1.719-1.82 2.105-2.36.304-.426.456-.64.456-.955 0-.316-.152-.529-.456-.955C20.178 9.253 16.689 5.124 12 5.124c-.908 0-1.77.155-2.582.418M6.74 6.869c-2.09 1.267-3.6 3.083-4.284 4.04-.304.426-.456.64-.456.955 0 .316.152.529.456.955C3.822 14.735 7.311 18.864 12 18.864c2.008 0 3.786-.757 5.26-1.746" />
-            <path d="M9.858 10a2.98 2.98 0 0 0-.858 2.124 3 3 0 0 0 5.124 2.12M3 3l18 18" />
-          </svg>
-          <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21.544 11.045C21.848 11.471 22 11.685 22 12c0 .316-.152.529-.456.955C20.178 14.871 16.689 19 12 19c-4.69 0-8.178-4.13-9.544-6.045C2.152 12.529 2 12.315 2 12c0-.316.152-.529.456-.955C3.822 9.129 7.311 5 12 5c4.69 0 8.178 4.13 9.544 6.045Z" />
-            <path d="M15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z" />
-          </svg>
-        </span>
-      </button>
+      <!-- UI SDK's toggle keeps the pressed state -->
+      <Toggle v-if="isPassword && !disabled" :pressed="revealed" @pressed-change="(on: boolean) => (revealed = on)">
+        <template #render="{ props: part }">
+          <button
+            v-bind="bare(part)"
+            type="button"
+            class="ui-tfc__action"
+            :aria-label="revealed ? 'Hide password' : 'Show password'"
+          >
+            <span :key="revealed ? 'hide' : 'show'" class="ui-tfc__swap">
+              <svg v-if="revealed" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19.439 15.439c.996-.91 1.719-1.82 2.105-2.36.304-.426.456-.64.456-.955 0-.316-.152-.529-.456-.955C20.178 9.253 16.689 5.124 12 5.124c-.908 0-1.77.155-2.582.418M6.74 6.869c-2.09 1.267-3.6 3.083-4.284 4.04-.304.426-.456.64-.456.955 0 .316.152.529.456.955C3.822 14.735 7.311 18.864 12 18.864c2.008 0 3.786-.757 5.26-1.746" />
+                <path d="M9.858 10a2.98 2.98 0 0 0-.858 2.124 3 3 0 0 0 5.124 2.12M3 3l18 18" />
+              </svg>
+              <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21.544 11.045C21.848 11.471 22 11.685 22 12c0 .316-.152.529-.456.955C20.178 14.871 16.689 19 12 19c-4.69 0-8.178-4.13-9.544-6.045C2.152 12.529 2 12.315 2 12c0-.316.152-.529.456-.955C3.822 9.129 7.311 5 12 5c4.69 0 8.178 4.13 9.544 6.045Z" />
+                <path d="M15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z" />
+              </svg>
+            </span>
+          </button>
+        </template>
+      </Toggle>
       <button
         v-if="copyable"
         type="button"
