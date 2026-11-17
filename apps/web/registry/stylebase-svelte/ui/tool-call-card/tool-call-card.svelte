@@ -172,6 +172,16 @@
 
 <script lang="ts">
   import CodeSection from "./tool-call-code.svelte";
+  import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/svelte/collapsible";
+
+  /** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+  const bare = <T extends object>(props: T): T => {
+    const out: Record<PropertyKey, unknown> = {};
+    for (const key of Reflect.ownKeys(props))
+      if (typeof key !== "string" || !key.startsWith("data-")) out[key] = (props as Record<PropertyKey, unknown>)[key];
+    return out as T;
+  };
+
 
   let {
     name,
@@ -276,16 +286,25 @@
   >{/snippet}
 
 <!-- Written without whitespace between tags, so no stray text nodes end up in the parts – the DOM matches React's -->
-<div bind:this={root} class={["ui-tclc", className]} data-status={status} data-open={current || undefined}
-  ><span class="ui-tclc-sr" role="status" aria-live="polite">{announce}</span><button
+<!-- UI SDK's collapsible folds the body; the wrapper keeps the open-on-failure rule and the CSS fold -->
+<Collapsible
+  bind:open={() => current, () => {}}
+  onOpenChange={(next: boolean) => {
+    autoOpened = false;
+    setOpen(next);
+  }}
+  >{#snippet render({ props: rootPart })}<div
+    {...bare(rootPart)}
+    bind:this={root}
+    class={["ui-tclc", className]}
+    data-status={status}
+    data-open={current || undefined}
+  ><span class="ui-tclc-sr" role="status" aria-live="polite">{announce}</span><CollapsibleTrigger
+    >{#snippet render({ props: part })}<button
+    {...bare(part)}
     type="button"
     class="ui-tclc__head"
-    aria-expanded={current}
     aria-controls="{id}-body"
-    onclick={() => {
-      autoOpened = false;
-      setOpen(!current);
-    }}
     ><span class="ui-tclc__icon" aria-hidden="true">{#if icon}{@render icon()}{:else}{@render wrench()}{/if}</span
     ><span class="ui-tclc__main"
       ><code class="ui-tclc__name" title={name}>{name}</code
@@ -304,7 +323,9 @@
           >{status === "error" ? "Failed" : ms != null ? formatMs(ms, status === "running") : null}</span
         ></span
       >{/key}{@render chevron()}</button
-  ><div class="ui-tclc__body" id="{id}-body" inert={!current}
+  >{/snippet}</CollapsibleTrigger
+  ><CollapsiblePanel keepMounted
+    >{#snippet render({ props: part })}<div {...bare(part)} hidden={undefined} class="ui-tclc__body" id="{id}-body" inert={!current}
     ><div class="ui-tclc__clip"
       ><div class="ui-tclc__sections"
         >{#if status === "error"}<div class="ui-tclc__error"
@@ -330,8 +351,9 @@
           >{/if}</div
       ></div
     ></div
+  >{/snippet}</CollapsiblePanel
   ></div
->
+>{/snippet}</Collapsible>
 
 <style>:global {
 /* Colors and motion as variables – override them on .ui-tclc / .ui-tclc-group */

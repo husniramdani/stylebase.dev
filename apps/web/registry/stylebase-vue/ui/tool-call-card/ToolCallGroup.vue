@@ -12,6 +12,7 @@ import {
   type VNode,
 } from "vue"
 
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible"
 import ToolCallCard from "./ToolCallCard.vue"
 import { Chevron, formatMs, useStopwatch, WrenchIcon } from "./lib"
 
@@ -37,6 +38,10 @@ const propsOf = (v: VNode) =>
  * Folds several ToolCallCards into one quiet line: "Used 3 tools · 2.4s", with their icons stacked.
  * Its styles are in ToolCallCard.vue, which loads with it through index.ts.
  */
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+const bare = (part: Record<string, any>) =>
+  Object.fromEntries(Object.entries(part).filter(([key]) => !key.startsWith("data-")))
+
 export default defineComponent({
   name: "ToolCallGroup",
   props: {
@@ -93,9 +98,20 @@ export default defineComponent({
       const title = running ? props.runningLabel : (props.label ?? count)
       const icons = calls.slice(-3)
 
+      const toggle = (next: boolean) => {
+        if (props.open === undefined) openState.value = next
+        emit("update:open", next)
+      }
+      // UI SDK's collapsible folds the list
       return h(
+        Collapsible,
+        { open, onOpenChange: toggle },
+        {
+          render: ({ props: root }: { props: Record<string, any> }) =>
+      h(
         "div",
         {
+          ...bare(root),
           class: "ui-tclc-group",
           "data-running": running || undefined,
           "data-open": open || undefined,
@@ -106,17 +122,15 @@ export default defineComponent({
             { class: "ui-tclc-sr", role: "status", "aria-live": "polite" },
             running ? props.runningLabel : `${count}${failed ? `, ${failed} failed` : ""}`
           ),
+          h(CollapsibleTrigger, null, {
+            render: ({ props: part }: { props: Record<string, any> }) =>
           h(
             "button",
             {
+              ...bare(part),
               type: "button",
               class: "ui-tclc-group__head",
-              "aria-expanded": open,
               "aria-controls": `${id}-list`,
-              onClick: () => {
-                if (props.open === undefined) openState.value = !open
-                emit("update:open", !open)
-              },
             },
             [
               h(
@@ -149,12 +163,18 @@ export default defineComponent({
               h(Chevron),
             ]
           ),
-          h("div", { class: "ui-tclc__body", id: `${id}-list`, inert: !open }, [
+          }),
+          h(CollapsiblePanel, { keepMounted: true }, {
+            render: ({ props: part }: { props: Record<string, any> }) =>
+          h("div", { ...bare(part), hidden: undefined, class: "ui-tclc__body", id: `${id}-list`, inert: !open }, [
             h("div", { class: "ui-tclc__clip" }, [
               h("div", { class: "ui-tclc-group__list" }, children),
             ]),
           ]),
+          }),
         ]
+      ),
+        }
       )
     }
   },

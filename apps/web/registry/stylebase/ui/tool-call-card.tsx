@@ -11,6 +11,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react"
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/react/collapsible"
 
 /*
  * Tool Call Card (Clean) – one tool call of an AI agent, in a single self-contained file.
@@ -126,11 +127,22 @@ export function ToolCallCard({
         ? `${name} finished`
         : `${name} failed${error ? `: ${error}` : ""}`
 
+  // UI SDK's collapsible folds the body; the wrapper keeps the open-on-failure rule and the CSS fold
   return (
-    <div
-      className={["ui-tclc", className].filter(Boolean).join(" ")}
-      data-status={status}
-      data-open={open || undefined}
+    <Collapsible
+      open={open}
+      onOpenChange={(next) => {
+        setAutoOpened(false)
+        setOpen(next)
+      }}
+      render={(part) => (
+        <div
+          {...bare(part)}
+          className={["ui-tclc", className].filter(Boolean).join(" ")}
+          data-status={status}
+          data-open={open || undefined}
+        />
+      )}
     >
       {/* React 19 hoists this into <head> once, no matter how many cards render */}
       <style href="ui-tool-call-clean" precedence="default">
@@ -140,15 +152,10 @@ export function ToolCallCard({
         {announce}
       </span>
 
-      <button
-        type="button"
-        className="ui-tclc__head"
-        aria-expanded={open}
-        aria-controls={`${id}-body`}
-        onClick={() => {
-          setAutoOpened(false)
-          setOpen(!open)
-        }}
+      <CollapsibleTrigger
+        render={(part) => (
+          <button {...bare(part)} type="button" className="ui-tclc__head" aria-controls={`${id}-body`} />
+        )}
       >
         <span className="ui-tclc__icon" aria-hidden="true">
           {icon ?? <WrenchIcon />}
@@ -185,9 +192,14 @@ export function ToolCallCard({
           </span>
         </span>
         <Chevron />
-      </button>
+      </CollapsibleTrigger>
 
-      <div className="ui-tclc__body" id={`${id}-body`} inert={!open}>
+      <CollapsiblePanel
+        keepMounted
+        render={(part) => (
+          <div {...bare(part)} hidden={undefined} className="ui-tclc__body" id={`${id}-body`} inert={!open} />
+        )}
+      >
         <div className="ui-tclc__clip">
           <div className="ui-tclc__sections">
             {status === "error" && (
@@ -231,8 +243,8 @@ export function ToolCallCard({
               )}
           </div>
         </div>
-      </div>
-    </div>
+      </CollapsiblePanel>
+    </Collapsible>
   )
 }
 
@@ -281,11 +293,22 @@ export function ToolCallGroup({
   const title = running ? runningLabel : (label ?? count)
   const icons = calls.slice(-3)
 
+  // UI SDK's collapsible folds the list
   return (
-    <div
-      className={["ui-tclc-group", className].filter(Boolean).join(" ")}
-      data-running={running || undefined}
-      data-open={open || undefined}
+    <Collapsible
+      open={open}
+      onOpenChange={(next) => {
+        if (openProp === undefined) setOpenState(next)
+        onOpenChange?.(next)
+      }}
+      render={(part) => (
+        <div
+          {...bare(part)}
+          className={["ui-tclc-group", className].filter(Boolean).join(" ")}
+          data-running={running || undefined}
+          data-open={open || undefined}
+        />
+      )}
     >
       <style href="ui-tool-call-clean" precedence="default">
         {css}
@@ -296,15 +319,10 @@ export function ToolCallGroup({
           : `${count}${failed ? `, ${failed} failed` : ""}`}
       </span>
 
-      <button
-        type="button"
-        className="ui-tclc-group__head"
-        aria-expanded={open}
-        aria-controls={`${id}-list`}
-        onClick={() => {
-          if (openProp === undefined) setOpenState(!open)
-          onOpenChange?.(!open)
-        }}
+      <CollapsibleTrigger
+        render={(part) => (
+          <button {...bare(part)} type="button" className="ui-tclc-group__head" aria-controls={`${id}-list`} />
+        )}
       >
         <span className="ui-tclc-group__stack" aria-hidden="true">
           {icons.map((c, i) => (
@@ -337,16 +355,25 @@ export function ToolCallGroup({
           )}
         </span>
         <Chevron />
-      </button>
+      </CollapsibleTrigger>
 
-      <div className="ui-tclc__body" id={`${id}-list`} inert={!open}>
+      <CollapsiblePanel
+        keepMounted
+        render={(part) => (
+          <div {...bare(part)} hidden={undefined} className="ui-tclc__body" id={`${id}-list`} inert={!open} />
+        )}
+      >
         <div className="ui-tclc__clip">
           <div className="ui-tclc-group__list">{children}</div>
         </div>
-      </div>
-    </div>
+      </CollapsiblePanel>
+    </Collapsible>
   )
 }
+
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+const bare = <T extends object>(props: T) =>
+  Object.fromEntries(Object.entries(props).filter(([key]) => !key.startsWith("data-"))) as T
 
 /* ---------- Pieces ---------- */
 

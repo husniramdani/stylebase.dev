@@ -15,6 +15,7 @@ export type ToolCallStatus = "running" | "success" | "error"
  */
 import { computed, ref, useId, watch, type Component, type VNode } from "vue"
 
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/vue/collapsible"
 import CodeSection from "./CodeSection.vue"
 import { Chevron, ErrorIcon, formatMs, Spinner, useStopwatch, WrenchIcon } from "./lib"
 
@@ -91,11 +92,6 @@ watch(
   },
   { flush: "sync" }
 )
-function toggle() {
-  autoOpened = false
-  setOpen(!open.value)
-}
-
 const { ms: measured, sync } = useStopwatch(false)
 watch(
   () => [props.status === "running", props.startedAt] as const,
@@ -116,19 +112,26 @@ const announce = computed(() =>
       ? `${props.name} finished`
       : `${props.name} failed${props.error ? `: ${props.error}` : ""}`
 )
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+const bare = (part: Record<string, any>) =>
+  Object.fromEntries(Object.entries(part).filter(([key]) => !key.startsWith("data-")))
+// A press on the head opens or closes it by hand
+function onOpenChange(next: boolean) {
+  autoOpened = false
+  setOpen(next)
+}
 </script>
 
 <template>
-  <div class="ui-tclc" :data-status="status" :data-open="open || undefined">
+  <!-- UI SDK's collapsible folds the body; the wrapper keeps the open-on-failure rule and the CSS fold -->
+  <Collapsible :open="open" @open-change="onOpenChange">
+    <template #render="{ props: root }">
+  <div v-bind="bare(root)" class="ui-tclc" :data-status="status" :data-open="open || undefined">
     <span class="ui-tclc-sr" role="status" aria-live="polite">{{ announce }}</span>
 
-    <button
-      type="button"
-      class="ui-tclc__head"
-      :aria-expanded="open"
-      :aria-controls="`${id}-body`"
-      @click="toggle"
-    >
+    <CollapsibleTrigger>
+      <template #render="{ props: part }">
+    <button v-bind="bare(part)" type="button" class="ui-tclc__head" :aria-controls="`${id}-body`">
       <span class="ui-tclc__icon" aria-hidden="true"><component :is="icon ?? WrenchIcon" /></span>
       <span class="ui-tclc__main">
         <code class="ui-tclc__name" :title="name">{{ name }}</code>
@@ -150,8 +153,12 @@ const announce = computed(() =>
       </span>
       <Chevron />
     </button>
+      </template>
+    </CollapsibleTrigger>
 
-    <div :id="`${id}-body`" class="ui-tclc__body" :inert="!open">
+    <CollapsiblePanel keep-mounted>
+      <template #render="{ props: part }">
+    <div v-bind="{ ...bare(part), hidden: undefined }" :id="`${id}-body`" class="ui-tclc__body" :inert="!open">
       <div class="ui-tclc__clip">
         <div class="ui-tclc__sections">
           <div v-if="status === 'error'" class="ui-tclc__error">
@@ -180,7 +187,11 @@ const announce = computed(() =>
         </div>
       </div>
     </div>
+      </template>
+    </CollapsiblePanel>
   </div>
+    </template>
+  </Collapsible>
 </template>
 
 <style>

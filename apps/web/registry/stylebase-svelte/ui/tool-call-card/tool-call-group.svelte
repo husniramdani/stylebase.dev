@@ -24,6 +24,7 @@
 </script>
 
 <script lang="ts">
+  import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/svelte/collapsible";
   import { setContext, untrack } from "svelte";
   import {
     chevron,
@@ -95,26 +96,35 @@
   );
   const ms = $derived(running ? measured.ms : (duration ?? sum ?? measured.ms));
 
+  /** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+  const bare = <T extends object>(props: T): T => {
+    const out: Record<PropertyKey, unknown> = {};
+    for (const key of Reflect.ownKeys(props))
+      if (typeof key !== "string" || !key.startsWith("data-")) out[key] = (props as Record<PropertyKey, unknown>)[key];
+    return out as T;
+  };
+  const toggle = (next: boolean) => {
+    if (open === undefined) own = next;
+    else open = next;
+    onOpenChange?.(next);
+  };
   const count = $derived(`Used ${calls.length.toLocaleString("en-US")} ${calls.length === 1 ? "tool" : "tools"}`);
   const title = $derived(running ? runningLabel : (label ?? count));
   const icons = $derived(calls.slice(-3));
 </script>
 
 <!-- Written without whitespace between tags, so no stray text nodes end up in the parts – the DOM matches React's -->
-<div class={["ui-tclc-group", className]} data-running={running || undefined} data-open={current || undefined}
+<!-- UI SDK's collapsible folds the list -->
+<Collapsible bind:open={() => current, () => {}} onOpenChange={toggle}
+  >{#snippet render({ props: rootPart })}<div
+    {...bare(rootPart)}
+    class={["ui-tclc-group", className]}
+    data-running={running || undefined}
+    data-open={current || undefined}
   ><span class="ui-tclc-sr" role="status" aria-live="polite"
     >{running ? runningLabel : `${count}${failed ? `, ${failed} failed` : ""}`}</span
-  ><button
-    type="button"
-    class="ui-tclc-group__head"
-    aria-expanded={current}
-    aria-controls="{id}-list"
-    onclick={() => {
-      const next = !current;
-      if (open === undefined) own = next;
-      else open = next;
-      onOpenChange?.(next);
-    }}
+  ><CollapsibleTrigger
+    >{#snippet render({ props: part })}<button {...bare(part)} type="button" class="ui-tclc-group__head" aria-controls="{id}-list"
     ><span class="ui-tclc-group__stack" aria-hidden="true"
       >{#each icons as c, i (calls.length - icons.length + i)}<span class="ui-tclc__icon"
           >{#if c.icon}{@render c.icon()}{:else}{@render wrench()}{/if}</span
@@ -129,7 +139,10 @@
             >{#each ["· ", formatMs(ms, running)] as part, i (i)}{part}{/each}</span
           >{/if}</span
       >{/key}{@render chevron()}</button
-  ><div class="ui-tclc__body" id="{id}-list" inert={!current}
+  >{/snippet}</CollapsibleTrigger
+  ><CollapsiblePanel keepMounted
+    >{#snippet render({ props: part })}<div {...bare(part)} hidden={undefined} class="ui-tclc__body" id="{id}-list" inert={!current}
     ><div class="ui-tclc__clip"><div class="ui-tclc-group__list">{@render children()}</div></div></div
+  >{/snippet}</CollapsiblePanel
   ></div
->
+>{/snippet}</Collapsible>
