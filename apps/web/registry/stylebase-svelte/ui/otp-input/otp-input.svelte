@@ -69,6 +69,22 @@
       .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
       .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0));
 
+  /** What UI SDK takes as it is: the allowed characters, after dropping spaces and dashes */
+  const fits = (text: string, numeric: boolean) => {
+    const code = text.normalize("NFKC").replace(/[\s\u00A0\-\u2010-\u2015]/g, "");
+    return code !== "" && (numeric ? /^[0-9]+$/ : /^[A-Za-z0-9]+$/).test(code);
+  };
+
+  /** UI SDK's attributes for a part, without its data-*, its style and the ones Stylebase leaves off; the attachment that binds the element stays */
+  const bare = (attrs: Record<string | symbol, unknown>, drop: string[] = []) => {
+    const out: Record<string | symbol, unknown> = {};
+    for (const key of Object.keys(attrs)) {
+      if (!key.startsWith("data-") && key !== "style" && !drop.includes(key)) out[key] = attrs[key];
+    }
+    for (const key of Object.getOwnPropertySymbols(attrs)) out[key] = attrs[key];
+    return out;
+  };
+
   const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const icons = {
@@ -79,6 +95,8 @@
 
 <script lang="ts">
   import { untrack } from "svelte";
+  import { otpInput } from "@ui-sdk/core/otp-input";
+  import { usePart, usePrimitive } from "@ui-sdk/svelte/primitive";
 
   let {
     length: lengthProp = 6,
@@ -156,7 +174,7 @@
     return { stamps: [...stamps], delays: [...delays] };
   });
 
-  // An outside change of the value (or a shorter code) keeps the active box in reach
+  // UI SDK's selection picks the box; an outside change of the value (or a shorter code) keeps it in reach
   const active = $derived(Math.min(idx, code.length, length - 1));
 
   const sepAt = $derived(separator === true ? Math.floor(length / 2) : typeof separator === "number" ? separator : 0);
@@ -176,65 +194,52 @@
     if (next.length === length && next !== before) onComplete?.(next);
   };
 
-  /* ---------- Native input ---------- */
+  /* ---------- The real input: UI SDK edits it, the wrapper keeps Stylebase's cleaning ---------- */
 
-  const onInput = (el: HTMLInputElement) => {
-    if (readOnly) {
-      el.value = code;
-      return;
-    }
-    const raw = el.value;
-    const caretRaw = el.selectionStart ?? raw.length;
-    const next = clean(raw);
-    // The caret counts the kept characters in front of it
-    const caret = clean(raw.slice(0, caretRaw)).length;
-    if (next === code) {
-      el.value = code;
-      syncSelection();
-      return;
-    }
-    commit(next, caret);
-  };
+  const otp = usePrimitive(otpInput, () => ({
+    id,
+    value: code,
+    maxLength: length,
+    pattern: numeric ? ("digits" as const) : ("alphanumeric" as const),
+    disabled,
+    readOnly: busy || locked,
+    onValueChange: (next: string) => commit(clean(next), idx),
+  }));
+  const root = usePart(otp, "root");
+  const control = usePart(otp, "control");
+  // UI SDK tells slots apart by an id; one part per box the field can draw
+  const cells = Array.from({ length: MAX_LENGTH }, (_, i) => usePart(otp, "slot", () => ({ index: i, id: String(i) })));
 
-  const onPaste = (e: ClipboardEvent) => {
+  // UI SDK's selection picks the box; without focus the ring stays on the last one
+  const sdkActive = $derived(root.state.slots.findIndex((x) => x.active));
+  $effect(() => {
+    if (sdkActive >= 0) idx = sdkActive;
+  });
+
+  // A pasted or typed text UI SDK would drop – "Code: 482913", Arabic-Indic digits – is cleaned and written here instead
+  const take = (e: Event, text: string) => {
+    if (!text || fits(text, numeric)) return;
     e.preventDefault();
-    if (readOnly) return;
-    const text = clean(e.clipboardData?.getData("text") ?? "");
-    if (!text) return;
+    e.stopImmediatePropagation();
+    const add = clean(text);
+    if (readOnly || !add) return;
     // A whole code replaces everything; a part is written from the active box on
-    if (text.length >= length) return commit(text.slice(0, length), length - 1);
-    const next = (code.slice(0, active) + text + code.slice(active + text.length)).slice(0, length);
-    commit(next, active + text.length);
-  };
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    const last = Math.min(code.length, length - 1);
-    const moves: Record<string, number> = { ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: last, ArrowUp: 0, ArrowDown: last };
-    if (e.key in moves && !e.shiftKey && !e.metaKey) {
-      e.preventDefault();
-      idx = Math.max(0, Math.min(moves[e.key], last));
-    }
-  };
-
-  /** A tap or click picks the box under the pointer – never beyond the first empty one */
-  const pick = (x: number) => {
-    let i = boxes().findIndex((b) => x < b.getBoundingClientRect().right + 4);
-    if (i < 0) i = length - 1;
-    idx = Math.min(i, code.length, length - 1);
-    requestAnimationFrame(syncSelection);
-  };
-
-  // The real input selects the active character, so typing replaces it and Backspace removes it
-  const syncSelection = () => {
-    const el = input;
-    if (!el || document.activeElement !== el) return;
-    const i = Math.min(idx, code.length, length - 1);
-    if (i < code.length) el.setSelectionRange(i, i + 1);
-    else el.setSelectionRange(i, i);
+    if (add.length >= length) return commit(add.slice(0, length), length - 1);
+    commit((code.slice(0, active) + add + code.slice(active + add.length)).slice(0, length), active + add.length);
   };
   $effect(() => {
-    void [idx, code, length];
-    syncSelection();
+    const el = slots;
+    if (!el) return;
+    const onPaste = (e: ClipboardEvent) => take(e, e.clipboardData?.getData("text/plain") ?? "");
+    const onBeforeInput = (e: InputEvent) => {
+      if (e.inputType.startsWith("insert") && e.inputType !== "insertCompositionText" && e.inputType !== "insertFromPaste") take(e, e.data ?? "");
+    };
+    el.addEventListener("paste", onPaste, true);
+    el.addEventListener("beforeinput", onBeforeInput, true);
+    return () => {
+      el.removeEventListener("paste", onPaste, true);
+      el.removeEventListener("beforeinput", onBeforeInput, true);
+    };
   });
 
   $effect(() => {
@@ -366,6 +371,7 @@
 >
   <div class="ui-otpc__field">
     <div
+      {...bare(root.slot())}
       bind:this={slots}
       class="ui-otpc__slots"
       dir="ltr"
@@ -375,7 +381,7 @@
     >
       {#each { length }, i (i)}
         {#if sepAt > 0 && sepAt < length && i === sepAt}<span class="ui-otpc__sep"></span>{/if}
-        <span class="ui-otpc__box" data-filled={code[i] ? "" : undefined} style:--i={i}>
+        <span {...bare(cells[i].slot(), ["aria-hidden"])} class="ui-otpc__box" data-filled={code[i] ? "" : undefined} style:--i={i}>
           {#if code[i]}
             {#key arrivals.stamps[i]}
               <span class="ui-otpc__char" style:animation-delay={`${arrivals.delays[i] ?? 0}ms`}>{code[i]}</span>
@@ -395,11 +401,16 @@
         </span>
       </span>
       <input
+        {...bare(
+          control.slot({
+            onfocus: () => (focused = true),
+            onblur: () => (focused = false),
+          }),
+          ["minlength", "minLength", "maxlength", "maxLength", "pattern"],
+        )}
         bind:this={input}
         class="ui-otpc__input"
         type="text"
-        value={code}
-        defaultValue={code}
         inputmode={numeric ? "numeric" : "text"}
         pattern={numeric ? "[0-9]*" : undefined}
         autocomplete="one-time-code"
@@ -410,23 +421,6 @@
         aria-label={`${label}, ${length} ${numeric ? (length === 1 ? "digit" : "digits") : length === 1 ? "character" : "characters"}`}
         aria-invalid={showError || undefined}
         aria-describedby={showError ? `${id}-msg` : undefined}
-        {disabled}
-        readonly={busy || locked}
-        oninput={(e) => onInput(e.currentTarget)}
-        onpaste={onPaste}
-        onkeydown={onKeyDown}
-        onfocus={() => {
-          focused = true;
-          requestAnimationFrame(syncSelection);
-        }}
-        onblur={() => (focused = false)}
-        onpointerup={(e) => pick(e.clientX)}
-        onselect={(e) => {
-          // A native caret move (long press, mouse drag) snaps back to a single box
-          const el = e.currentTarget;
-          const want = active < code.length ? [active, active + 1] : [active, active];
-          if (el.selectionStart !== want[0] || el.selectionEnd !== want[1]) syncSelection();
-        }}
       />
     </div>
   </div>

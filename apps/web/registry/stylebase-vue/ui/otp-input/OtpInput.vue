@@ -19,6 +19,26 @@ const normalize = (text: string) =>
     .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
     .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0))
 
+/** What UI SDK takes as it is: the allowed characters, after dropping spaces and dashes */
+const fits = (text: string, numeric: boolean) => {
+  const code = text.normalize("NFKC").replace(/[\s\u00A0\-\u2010-\u2015]/g, "")
+  return code !== "" && (numeric ? /^[0-9]+$/ : /^[A-Za-z0-9]+$/).test(code)
+}
+
+/** UI SDK's attributes for a part, without its data-* and the ones Stylebase leaves off, with its ref next to Stylebase's own */
+function bind(attrs: Record<string, any>, own: (el: Element | null) => void, drop: string[] = []) {
+  const out: Record<string, any> = {}
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === "ref" || key.startsWith("data-") || drop.includes(key)) continue
+    out[key] = value
+  }
+  out.ref = (el: Element | null) => {
+    own(el)
+    if (typeof attrs.ref === "function") attrs.ref(el)
+  }
+  return out
+}
+
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 
 const icons = {
@@ -40,7 +60,9 @@ const icons = {
  * Bind the code with v-model, or leave it unbound and set defaultValue.
  * The styles are in the <style> block below, so no extra files are needed.
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useId, watch } from "vue"
+import { computed, onBeforeUnmount, onMounted, onUpdated, ref, useId, watch } from "vue"
+import { otpInput } from "@ui-sdk/core/otp-input"
+import { usePrimitive } from "@ui-sdk/vue/primitive"
 
 const props = withDefaults(
   defineProps<{
@@ -154,7 +176,7 @@ const chars = computed(() => {
   return { stamps: [...stamps], delays: [...delays] }
 })
 
-// An outside change of the value (or a shorter code) keeps the active box in reach
+// UI SDK's selection picks the box; an outside change of the value (or a shorter code) keeps it in reach
 const active = computed(() => Math.min(idx.value, code.value.length, count.value - 1))
 
 const sepAt = computed(() =>
@@ -184,82 +206,57 @@ function commit(next: string, nextIdx: number, user = true) {
   if (next.length === count.value && next !== before) emit("complete", next)
 }
 
-/* ---------- Native input ---------- */
+/* ---------- The real input: UI SDK edits it, the wrapper keeps Stylebase's cleaning ---------- */
 
-function onInput(e: Event) {
-  const el = e.target as HTMLInputElement
-  if (readOnly.value) return
-  const raw = el.value
-  const caretRaw = el.selectionStart ?? raw.length
-  const next = clean(raw)
-  // The caret counts the kept characters in front of it
-  const caret = clean(raw.slice(0, caretRaw)).length
-  if (next === code.value) {
-    el.value = code.value
-    syncSelection()
-    return
-  }
-  commit(next, caret)
-  // The input shows the code: when v-model didn't take the change, put the code back
-  nextTick(() => {
-    if (el.value !== code.value) {
-      el.value = code.value
-      syncSelection()
-    }
-  })
-}
+const otp = usePrimitive(otpInput, () => ({
+  value: code.value,
+  maxLength: count.value,
+  pattern: props.numeric ? ("digits" as const) : ("alphanumeric" as const),
+  disabled: props.disabled,
+  readOnly: busy.value || locked.value,
+  onValueChange: (next: string) => commit(clean(next), idx.value),
+}))
 
-function onPaste(e: ClipboardEvent) {
+// UI SDK's selection picks the box; without focus the ring stays on the last one
+// (the slot at the selection's start, as UI SDK marks it)
+const sdkActive = computed(() => {
+  const { focused, selection, maxLength } = otp.state
+  return focused && selection.start < maxLength ? selection.start : -1
+})
+watch(sdkActive, (i) => {
+  if (i >= 0) idx.value = i
+})
+
+// A pasted or typed text UI SDK would drop – "Code: 482913", Arabic-Indic digits – is cleaned and written here instead
+function take(e: Event, text: string) {
+  if (!text || fits(text, props.numeric)) return
   e.preventDefault()
-  if (readOnly.value) return
-  const text = clean(e.clipboardData?.getData("text") ?? "")
-  if (!text) return
+  e.stopImmediatePropagation()
+  const add = clean(text)
+  if (readOnly.value || !add) return
+  const n = count.value
   // A whole code replaces everything; a part is written from the active box on
-  if (text.length >= count.value) return commit(text.slice(0, count.value), count.value - 1)
+  if (add.length >= n) return commit(add.slice(0, n), n - 1)
   const a = active.value
-  const next = (code.value.slice(0, a) + text + code.value.slice(a + text.length)).slice(0, count.value)
-  commit(next, a + text.length)
+  commit((code.value.slice(0, a) + add + code.value.slice(a + add.length)).slice(0, n), a + add.length)
+}
+const onPaste = (e: ClipboardEvent) => take(e, e.clipboardData?.getData("text/plain") ?? "")
+const onBeforeInput = (e: InputEvent) => {
+  if (e.inputType.startsWith("insert") && e.inputType !== "insertCompositionText" && e.inputType !== "insertFromPaste") take(e, e.data ?? "")
 }
 
-function onKeydown(e: KeyboardEvent) {
-  const a = active.value
-  const last = Math.min(code.value.length, count.value - 1)
-  const moves: Record<string, number> = { ArrowLeft: a - 1, ArrowRight: a + 1, Home: 0, End: last, ArrowUp: 0, ArrowDown: last }
-  if (e.key in moves && !e.shiftKey && !e.metaKey) {
-    e.preventDefault()
-    idx.value = Math.max(0, Math.min(moves[e.key], last))
-  }
-}
-
-/** A tap or click picks the box under the pointer – never beyond the first empty one */
-function pick(x: number) {
-  let i = boxes.slice(0, count.value).findIndex((b) => b && x < b.getBoundingClientRect().right + 4)
-  if (i < 0) i = count.value - 1
-  idx.value = Math.min(i, code.value.length, count.value - 1)
-  requestAnimationFrame(syncSelection)
-}
-
-// The real input selects the active character, so typing replaces it and Backspace removes it
-function syncSelection() {
-  const el = input.value
-  if (!el || document.activeElement !== el) return
-  const i = active.value
-  if (i < code.value.length) el.setSelectionRange(i, i + 1)
-  else el.setSelectionRange(i, i)
-}
-
-function onFocus() {
-  focused.value = true
-  requestAnimationFrame(syncSelection)
-}
-
-// A native caret move (long press, mouse drag) snaps back to a single box
-function onSelect(e: Event) {
-  const el = e.currentTarget as HTMLInputElement
-  const a = active.value
-  const want = a < code.value.length ? [a, a + 1] : [a, a]
-  if (el.selectionStart !== want[0] || el.selectionEnd !== want[1]) syncSelection()
-}
+const rootAttrs = () => bind(otp.slot("root"), (el) => (row.value = el as HTMLDivElement | null), ["style"])
+const slotAttrs = (i: number) =>
+  bind(otp.slot("slot", { index: i, id: String(i) }), (el) => (boxes[i] = el as HTMLElement | null), ["aria-hidden"])
+const controlAttrs = () =>
+  bind(otp.slot("control"), (el) => (input.value = el as HTMLInputElement | null), [
+    "style",
+    "minlength",
+    "minLength",
+    "maxlength",
+    "maxLength",
+    "pattern",
+  ])
 
 /* ---------- The gliding ring and the success pill ---------- */
 
@@ -305,10 +302,11 @@ function layout() {
 let ro: ResizeObserver | undefined
 
 onMounted(() => {
-  syncSelection()
+  const s = row.value
+  s?.addEventListener("paste", onPaste, true)
+  s?.addEventListener("beforeinput", onBeforeInput, true)
   layout()
   if (props.autofocus) input.value?.focus({ preventScroll: true })
-  const s = row.value
   if (!s) return
   ro = new ResizeObserver(() => {
     const r = ring.value
@@ -318,10 +316,7 @@ onMounted(() => {
   })
   ro.observe(s)
 })
-onUpdated(() => {
-  syncSelection()
-  layout()
-})
+onUpdated(layout)
 
 /* ---------- Status ---------- */
 
@@ -374,6 +369,8 @@ watch(
 )
 
 onBeforeUnmount(() => {
+  row.value?.removeEventListener("paste", onPaste, true)
+  row.value?.removeEventListener("beforeinput", onBeforeInput, true)
   ro?.disconnect()
   timers.forEach(clearTimeout)
   window.clearTimeout(tick)
@@ -396,7 +393,7 @@ function resend() {
   >
     <div class="ui-otpc__field">
       <div
-        ref="row"
+        v-bind="rootAttrs()"
         class="ui-otpc__slots"
         dir="ltr"
         :data-clearing="clearing || undefined"
@@ -405,7 +402,7 @@ function resend() {
         <template v-for="i in indices" :key="i">
           <span v-if="hasSep && i === sepAt" class="ui-otpc__sep" />
           <span
-            :ref="(el) => (boxes[i] = el as HTMLElement | null)"
+            v-bind="slotAttrs(i)"
             class="ui-otpc__box"
             :data-filled="code[i] ? '' : undefined"
             :style="{ '--i': i }"
@@ -430,10 +427,9 @@ function resend() {
           </span>
         </span>
         <input
-          ref="input"
+          v-bind="controlAttrs()"
           class="ui-otpc__input"
           type="text"
-          :value="code"
           :inputmode="numeric ? 'numeric' : 'text'"
           :pattern="numeric ? '[0-9]*' : undefined"
           autocomplete="one-time-code"
@@ -444,15 +440,8 @@ function resend() {
           :aria-label="ariaLabel"
           :aria-invalid="showError || undefined"
           :aria-describedby="showError ? `${id}-msg` : undefined"
-          :disabled="disabled"
-          :readonly="busy || locked"
-          @input="onInput"
-          @paste="onPaste"
-          @keydown="onKeydown"
-          @focus="onFocus"
+          @focus="focused = true"
           @blur="focused = false"
-          @pointerup="pick($event.clientX)"
-          @select="onSelect"
         />
       </div>
     </div>

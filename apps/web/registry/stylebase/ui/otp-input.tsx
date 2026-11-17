@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { otpInput } from "@ui-sdk/core/otp-input";
+import { createParts, usePart } from "@ui-sdk/react/primitive";
 
 /*
  * OTP Input (Clean) – the verification code field, in a single self-contained file.
@@ -69,6 +71,40 @@ const normalize = (text: string) =>
     .normalize("NFKC")
     .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x660))
     .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x6f0));
+
+/** UI SDK's parts: the root holds the code and the control is the one real input */
+const Otp = createParts(otpInput, { root: "div", control: "input" });
+
+/** One box. UI SDK tells slots apart by an id, so each index gets its own, as its OTPInputSlot does */
+function Slot({ index, render }: { index: number; render: (part: Record<string, unknown>) => ReactNode }) {
+  return usePart(otpInput, "slot", { index, id: String(index) }, { render: render as never }, "span");
+}
+
+/** What UI SDK takes as it is: the allowed characters, after dropping spaces and dashes */
+const fits = (text: string, numeric: boolean) => {
+  const code = text.normalize("NFKC").replace(/[\s\u00A0\-\u2010-\u2015]/g, "");
+  return code !== "" && (numeric ? /^[0-9]+$/ : /^[A-Za-z0-9]+$/).test(code);
+};
+
+/** A part's props without the ones Stylebase leaves off the element */
+const without = <T extends object>(props: T, keys: string[]) =>
+  Object.fromEntries(Object.entries(props).filter(([key]) => !keys.includes(key))) as T;
+
+/** Hands an element to UI SDK's ref on a part, which registers it, next to Stylebase's own ref */
+const pass = (part: unknown, el: Element | null) => {
+  const own = (part as { ref?: unknown }).ref;
+  if (typeof own === "function") own(el);
+  else if (own && typeof own === "object") (own as { current: unknown }).current = el;
+};
+
+/** Tells the parent which box UI SDK's selection is on, after the render that changed it */
+function Active({ index, onChange }: { index: number; onChange: (i: number) => void }) {
+  // Every render: a change the wrapper made (a paste) must not leave its own box behind
+  useLayoutEffect(() => {
+    if (index >= 0) onChange(index);
+  });
+  return null;
+}
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -148,7 +184,7 @@ export function OtpInput({
     prevCode.current = code;
   }
 
-  // An outside change of the value (or a shorter code) keeps the active box in reach
+  // UI SDK's selection picks the box; an outside change of the value (or a shorter code) keeps it in reach
   const active = Math.min(idx, code.length, length - 1);
 
   const sepAt = separator === true ? Math.floor(length / 2) : typeof separator === "number" ? separator : 0;
@@ -167,66 +203,36 @@ export function OtpInput({
     if (next.length === length && next !== code) onComplete?.(next);
   };
 
-  /* ---------- Native input ---------- */
+  /* ---------- The real input: UI SDK edits it, the wrapper keeps Stylebase's cleaning ---------- */
 
-  const onInput = (el: HTMLInputElement) => {
-    if (readOnly) return;
-    const raw = el.value;
-    const caretRaw = el.selectionStart ?? raw.length;
-    const next = clean(raw);
-    // The caret counts the kept characters in front of it
-    const caret = clean(raw.slice(0, caretRaw)).length;
-    if (next === code) {
-      el.value = code;
-      syncSelection();
-      return;
-    }
-    commit(next, caret);
-  };
-
-  const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
-    e.preventDefault();
-    if (readOnly) return;
-    const text = clean(e.clipboardData.getData("text"));
-    if (!text) return;
-    // A whole code replaces everything; a part is written from the active box on
-    if (text.length >= length) return commit(text.slice(0, length), length - 1);
-    const next = (code.slice(0, active) + text + code.slice(active + text.length)).slice(0, length);
-    commit(next, active + text.length);
-  };
-
-  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    const last = Math.min(code.length, length - 1);
-    const moves: Record<string, number> = { ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: last, ArrowUp: 0, ArrowDown: last };
-    if (e.key in moves && !e.shiftKey && !e.metaKey) {
+  // A pasted or typed text UI SDK would drop – "Code: 482913", Arabic-Indic digits – is cleaned and written here instead
+  const latestCode = useRef({ code, active, readOnly, commit, clean });
+  latestCode.current = { code, active, readOnly, commit, clean };
+  useEffect(() => {
+    const el = slots.current;
+    if (!el) return;
+    const take = (e: Event, text: string) => {
+      const { code, active, readOnly, commit, clean } = latestCode.current;
+      if (!text || fits(text, numeric)) return;
       e.preventDefault();
-      setIdx(Math.max(0, Math.min(moves[e.key], last)));
-    }
-  };
-
-  /** A tap or click picks the box under the pointer – never beyond the first empty one */
-  const pick = (x: number) => {
-    let i = boxes.current.findIndex((b) => b && x < b.getBoundingClientRect().right + 4);
-    if (i < 0) i = length - 1;
-    setIdx(Math.min(i, code.length, length - 1));
-    syncLater();
-  };
-
-  // The real input selects the active character, so typing replaces it and Backspace removes it
-  const syncSelection = () => {
-    const el = input.current;
-    if (!el || document.activeElement !== el) return;
-    const i = Math.min(idx, code.length, length - 1);
-    if (i < code.length) el.setSelectionRange(i, i + 1);
-    else el.setSelectionRange(i, i);
-  };
-  // A frame later, after the browser placed its own caret – with this render's box, not the one before the click
-  const latestSync = useRef(syncSelection);
-  useLayoutEffect(() => {
-    latestSync.current = syncSelection;
-    syncSelection();
-  });
-  const syncLater = () => requestAnimationFrame(() => latestSync.current());
+      e.stopImmediatePropagation();
+      const add = clean(text);
+      if (readOnly || !add) return;
+      // A whole code replaces everything; a part is written from the active box on
+      if (add.length >= length) return commit(add.slice(0, length), length - 1);
+      commit((code.slice(0, active) + add + code.slice(active + add.length)).slice(0, length), active + add.length);
+    };
+    const onPaste = (e: ClipboardEvent) => take(e, e.clipboardData?.getData("text/plain") ?? "");
+    const onBeforeInput = (e: InputEvent) => {
+      if (e.inputType.startsWith("insert") && e.inputType !== "insertCompositionText" && e.inputType !== "insertFromPaste") take(e, e.data ?? "");
+    };
+    el.addEventListener("paste", onPaste, true);
+    el.addEventListener("beforeinput", onBeforeInput, true);
+    return () => {
+      el.removeEventListener("paste", onPaste, true);
+      el.removeEventListener("beforeinput", onBeforeInput, true);
+    };
+  }, [numeric, length]);
 
   useEffect(() => {
     if (autoFocus) input.current?.focus({ preventScroll: true });
@@ -346,21 +352,33 @@ export function OtpInput({
     if (sepAt > 0 && sepAt < length && i === sepAt) cells.push(<span key="sep" className="ui-otpc__sep" />);
     const ch = code[i];
     cells.push(
-      <span
+      <Slot
         key={i}
-        ref={(el) => {
-          boxes.current[i] = el;
-        }}
-        className="ui-otpc__box"
-        data-filled={ch ? "" : undefined}
-        style={{ "--i": i } as CSSProperties}
-      >
-        {ch && (
-          <span key={stamps.current[i]} className="ui-otpc__char" style={{ animationDelay: `${delays.current[i] ?? 0}ms` }}>
-            {ch}
+        index={i}
+        render={(part) => (
+          <span
+            {...part}
+            ref={(el) => {
+              boxes.current[i] = el;
+              pass(part, el);
+            }}
+            className="ui-otpc__box"
+            aria-hidden={undefined}
+            data-slot={undefined}
+            data-active={undefined}
+            data-fake-caret={undefined}
+            data-disabled={undefined}
+            data-filled={ch ? "" : undefined}
+            style={{ "--i": i } as CSSProperties}
+          >
+            {ch && (
+              <span key={stamps.current[i]} className="ui-otpc__char" style={{ animationDelay: `${delays.current[i] ?? 0}ms` }}>
+                {ch}
+              </span>
+            )}
           </span>
         )}
-      </span>,
+      />,
     );
   }
 
@@ -378,61 +396,74 @@ export function OtpInput({
       </style>
 
       <div className="ui-otpc__field">
-        <div
-          ref={slots}
-          className="ui-otpc__slots"
-          dir="ltr"
-          data-clearing={clearing || undefined}
-          style={{ "--n": length, "--sep-w": sepAt > 0 && sepAt < length ? "calc(var(--ui-otpc-gap) + 8px)" : "0px" } as CSSProperties}
-        >
-          {cells}
-          <span ref={ring} className="ui-otpc__ring" data-show={showRing || undefined} aria-hidden="true">
-            <span className="ui-otpc__caret" data-show={(focused && !code[active] && !readOnly) || undefined} />
-          </span>
-          <span ref={pill} className="ui-otpc__pill" aria-hidden="true">
-            <span ref={pillInner} className="ui-otpc__pill-inner">
-              <svg viewBox="0 0 24 24" className="ui-otpc__check" aria-hidden="true">
-                <path d={icons.check} pathLength={1} />
-              </svg>
-              <span className="ui-otpc__pill-text" title={successLabel}>
-                {successLabel}
+        <Otp.Root
+          value={code}
+          onValueChange={(next: string) => commit(clean(next), idx)}
+          maxLength={length}
+          pattern={numeric ? "digits" : "alphanumeric"}
+          disabled={disabled}
+          readOnly={busy || locked}
+          render={(part, state) => (
+            <div
+              {...part}
+              ref={(el) => {
+                slots.current = el;
+                pass(part, el);
+              }}
+              className="ui-otpc__slots"
+              dir="ltr"
+              data-slot={undefined}
+              data-clearing={clearing || undefined}
+              data-focused={undefined}
+              data-complete={undefined}
+              data-filled={undefined}
+              data-disabled={undefined}
+              style={{ "--n": length, "--sep-w": sepAt > 0 && sepAt < length ? "calc(var(--ui-otpc-gap) + 8px)" : "0px" } as CSSProperties}
+            >
+              <Active index={(state as { slots: { active: boolean }[] }).slots.findIndex((x) => x.active)} onChange={setIdx} />
+              {cells}
+              <span ref={ring} className="ui-otpc__ring" data-show={showRing || undefined} aria-hidden="true">
+                <span className="ui-otpc__caret" data-show={(focused && !code[active] && !readOnly) || undefined} />
               </span>
-            </span>
-          </span>
-          <input
-            ref={input}
-            className="ui-otpc__input"
-            type="text"
-            value={code}
-            inputMode={numeric ? "numeric" : "text"}
-            pattern={numeric ? "[0-9]*" : undefined}
-            autoComplete="one-time-code"
-            autoCapitalize={numeric ? "off" : "characters"}
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="done"
-            aria-label={`${label}, ${length} ${numeric ? (length === 1 ? "digit" : "digits") : length === 1 ? "character" : "characters"}`}
-            aria-invalid={showError || undefined}
-            aria-describedby={showError ? `${id}-msg` : undefined}
-            disabled={disabled}
-            readOnly={busy || locked}
-            onChange={(e) => onInput(e.currentTarget)}
-            onPaste={onPaste}
-            onKeyDown={onKeyDown}
-            onFocus={() => {
-              setFocused(true);
-              syncLater();
-            }}
-            onBlur={() => setFocused(false)}
-            onPointerUp={(e) => pick(e.clientX)}
-            onSelect={(e) => {
-              // A native caret move (long press, mouse drag) snaps back to a single box
-              const el = e.currentTarget;
-              const want = active < code.length ? [active, active + 1] : [active, active];
-              if (el.selectionStart !== want[0] || el.selectionEnd !== want[1]) syncSelection();
-            }}
-          />
-        </div>
+              <span ref={pill} className="ui-otpc__pill" aria-hidden="true">
+                <span ref={pillInner} className="ui-otpc__pill-inner">
+                  <svg viewBox="0 0 24 24" className="ui-otpc__check" aria-hidden="true">
+                    <path d={icons.check} pathLength={1} />
+                  </svg>
+                  <span className="ui-otpc__pill-text" title={successLabel}>
+                    {successLabel}
+                  </span>
+                </span>
+              </span>
+              <Otp.Control
+                render={(control) => (
+                  <input
+                    {...without(control, ["value", "style", "minLength", "maxLength", "pattern"])}
+                    ref={(el) => {
+                      input.current = el;
+                      pass(control, el);
+                    }}
+                    className="ui-otpc__input"
+                    defaultValue={code}
+                    pattern={numeric ? "[0-9]*" : undefined}
+                    autoCapitalize={numeric ? "off" : "characters"}
+                    enterKeyHint="done"
+                    data-slot={undefined}
+                    data-focused={undefined}
+                    data-complete={undefined}
+                    data-filled={undefined}
+                    data-disabled={undefined}
+                    aria-label={`${label}, ${length} ${numeric ? (length === 1 ? "digit" : "digits") : length === 1 ? "character" : "characters"}`}
+                    aria-invalid={showError || undefined}
+                    aria-describedby={showError ? `${id}-msg` : undefined}
+                    onFocus={() => setFocused(true)}
+                    onBlur={() => setFocused(false)}
+                  />
+                )}
+              />
+            </div>
+          )}
+        />
       </div>
 
       {/* The error message slides in below and folds away once retyping starts */}
