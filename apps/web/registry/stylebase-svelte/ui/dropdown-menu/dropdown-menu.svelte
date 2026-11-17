@@ -113,23 +113,10 @@
       if (trigger?.isConnected && (!at || at === document.body)) trigger.focus({ preventScroll: true });
     });
 
-  /** The top layer, so no overflow cuts it and no z-index fights it */
-  export function showLayer(el: HTMLElement) {
-    if ("showPopover" in el && !el.matches(":popover-open")) el.showPopover();
-  }
-  export function hideLayer(el: HTMLElement) {
-    if ("hidePopover" in el && el.isConnected && el.matches(":popover-open")) el.hidePopover();
-  }
-
-  /** Menus placed once already – a later placing is a move, not an opening */
-  const placed = new WeakSet<HTMLElement>();
-
   /**
-   * Puts a fixed panel next to a rectangle: on the preferred side, or the other one when that has more room; the
-   * edge it lines up with switches when it would stick out, and it is pushed inside the window as a last resort.
-   * Too tall for the room it gets: it scrolls.
+   * The old collision policy and whole-pixel origin. UI SDK owns the positioning and top layer.
    */
-  export function place(
+  export function spotOf(
     el: HTMLElement,
     r: DOMRect,
     side: "top" | "bottom" | "left" | "right",
@@ -183,13 +170,7 @@
       if (top < pad) top = pad;
       if (h > vh - 2 * pad) el.style.maxHeight = `${vh - 2 * pad}px`;
     }
-    el.style.top = `${Math.round(top)}px`;
-    el.style.left = `${Math.round(left)}px`;
-    // A side that flips once it is open (on scroll) moves the menu without playing its entrance again
-    if (placed.has(el) && el.dataset.side !== s) el.style.animation = "none";
-    placed.add(el);
-    el.dataset.side = s;
-    el.dataset.align = a;
+    return { top: Math.round(top), left: Math.round(left), side: s, align: a };
   }
 
   export const isHugeIcon = (icon: unknown): icon is HugeIcon =>
@@ -208,6 +189,9 @@
 
 <script lang="ts">
   import { untrack } from "svelte";
+  import { Menu, createMenuController } from "@ui-sdk/svelte/menu";
+  import type { ChangeDetails } from "@ui-sdk/core";
+  import type { MenuOpenChangeReason } from "@ui-sdk/core/menu";
   import MenuLevel from "./dropdown-menu-level.svelte";
 
   let {
@@ -216,7 +200,7 @@
     align = "start",
     side = "bottom",
     title,
-    header,
+    header: headerContent,
     open = $bindable(),
     defaultOpen = false,
     onOpenChange,
@@ -236,6 +220,7 @@
   const current = $derived(open ?? own);
   let anchor: HTMLSpanElement | null = $state(null);
   let panel: HTMLDivElement | null = $state(null);
+  const controller = createMenuController();
   // Where the focus goes when it opens; open from the start (a demo, a restored view) leaves the focus alone
   let start: Start = "first";
   let wasClosed = untrack(() => !current);
@@ -258,7 +243,15 @@
   const toggle = (event?: { detail?: number }) => {
     // A pointer click opens it with the focus on the menu itself; Enter, Space or a call from code on the first item
     start = event?.detail ? "menu" : "first";
-    setOpen(!current);
+    if (current) controller.close();
+    else void controller.open({ focus: "none" });
+  };
+
+  const change = (next: boolean, details: ChangeDetails<MenuOpenChangeReason>) => {
+    if (!next && details.reason === "outside-press" && anchor?.contains(details.event?.target as Node)) return details.cancel();
+    if (!next && details.reason === "escape-key") trig()?.focus({ preventScroll: true });
+    if (!next && details.reason === "item-press") refocus(trig());
+    setOpen(next);
   };
 
   // A trigger that doesn't spread triggerProps still gets a name to point at and says it opens a menu
@@ -270,29 +263,6 @@
       if (!t.id) t.id = triggerId;
       if (!t.hasAttribute("aria-haspopup")) t.setAttribute("aria-haspopup", "menu");
       label = t.id;
-    });
-  });
-
-  // Into the top layer and next to the trigger, before paint; it follows on scroll and resize
-  $effect(() => {
-    const el = panel;
-    const s = side;
-    const a = align;
-    if (!current || !el) return;
-    return untrack(() => {
-      showLayer(el);
-      const update = () => anchor && place(el, anchor.getBoundingClientRect(), s, a, 6);
-      update();
-      window.addEventListener("resize", update);
-      window.addEventListener("scroll", update, true);
-      const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-      ro?.observe(el);
-      return () => {
-        window.removeEventListener("resize", update);
-        window.removeEventListener("scroll", update, true);
-        ro?.disconnect();
-        hideLayer(el);
-      };
     });
   });
 
@@ -308,21 +278,11 @@
       const menu = el.querySelector<HTMLElement>(":scope > .ui-dmc__list");
       const how = start;
       if (!menu || !wasClosed) return;
-      if (how === "menu") return menu.focus({ preventScroll: true });
+      if (how === "menu") return el.focus({ preventScroll: true });
       const rows = itemsOf(menu);
       const checked = rows.find((r) => r.getAttribute("aria-checked") === "true");
-      focusRow((how === "last" ? rows[rows.length - 1] : (checked ?? rows[0])) ?? menu);
+      focusRow((how === "last" ? rows[rows.length - 1] : (checked ?? rows[0])) ?? el);
     });
-  });
-
-  // A press anywhere else closes it, without taking the focus back
-  $effect(() => {
-    if (!current) return;
-    const down = (e: PointerEvent) => {
-      if (!anchor?.contains(e.target as Node)) close(false);
-    };
-    document.addEventListener("pointerdown", down, true);
-    return () => document.removeEventListener("pointerdown", down, true);
   });
 
   // ↓ or ↑ on the closed trigger opens it, like Enter and Space do
@@ -330,7 +290,7 @@
     if (current || (e.key !== "ArrowDown" && e.key !== "ArrowUp") || panel?.contains(e.target as Node)) return;
     e.preventDefault();
     start = e.key === "ArrowUp" ? "last" : "first";
-    setOpen(true);
+    void controller.open({ focus: "none" });
   };
   // Tabbing away from the trigger and its menu closes it
   const onBlur = (e: FocusEvent) => {
@@ -349,32 +309,33 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <span bind:this={anchor} class={["ui-dmc", className]} onkeydown={onKeyDown} onfocusout={onBlur}>
-  {@render trigger({ open: current, toggle, triggerProps })}
-  {#if current}
-    <div
-      bind:this={panel}
-      class={["ui-dmc__panel", menuClass]}
-      popover="manual"
-      data-side={side}
-      data-align={align}
-      style:width={width != null ? (typeof width === "number" ? `${width}px` : width) : undefined}
-      style:max-width={width != null ? "calc(100vw - 16px)" : undefined}
-    >
-      {@render header?.()}
-      {#if title}
-        <span class="ui-dmc__title" id={titleId}>{title}</span>
-      {/if}
+  <!-- Bound, not passed one way: change() already keeps `current` in step, and UI SDK reads a bound value back -->
+  <Menu {controller} bind:open={() => current, () => {}} modal={false} delay={90} onOpenChange={change}>
+    {@render trigger({ open: current, toggle, triggerProps })}
+    {#if current}
       <MenuLevel
         id={menuId}
+        {controller}
+        bind:panel
+        anchor={() => anchor?.getBoundingClientRect()}
+        {side}
+        {align}
         items={list}
         {empty}
         labelledBy={title ? titleId : ariaLabel ? undefined : label}
         label={title ? undefined : ariaLabel}
-        onPick={() => close(true)}
-        onClose={close}
-      />
-    </div>
-  {/if}
+        finalFocus={trig}
+        onTab={() => close("now")}
+        {menuClass}
+        {width}
+      >
+        {#snippet header()}
+          {@render headerContent?.()}
+          {#if title}<span class="ui-dmc__title" id={titleId} aria-hidden="true">{title}</span>{/if}
+        {/snippet}
+      </MenuLevel>
+    {/if}
+  </Menu>
 </span>
 
 <style>:global {

@@ -8,15 +8,15 @@
  * The trigger goes in the #trigger slot. The styles are in the <style> block below, so no extra files are needed.
  */
 import { onBeforeUnmount, onMounted, ref, useId, watch, type VNode } from "vue"
+import { Menu, createMenuController } from "@ui-sdk/vue/menu"
+import type { ChangeDetails } from "@ui-sdk/core"
+import type { MenuOpenChangeReason } from "@ui-sdk/core/menu"
 
 import MenuLevel from "./MenuLevel.vue"
 import {
   focusRow,
-  hideLayer,
   itemsOf,
-  place,
   refocus,
-  showLayer,
   triggerOf,
   type DropdownMenuItem,
   type DropdownMenuTriggerProps,
@@ -81,11 +81,13 @@ const own = ref(props.defaultOpen)
 const isOpen = () => props.open ?? own.value
 const anchor = ref<HTMLSpanElement | null>(null)
 const panel = ref<HTMLDivElement | null>(null)
+const controller = createMenuController()
 // Where the focus goes when it opens; open from the start (a demo, a restored view) leaves the focus alone
 let start: Start = "first"
 let wasClosed = !isOpen()
 let labelId: string | undefined = triggerId
-const list = () => (Array.isArray(props.items) ? props.items.filter(Boolean) : [])
+const list = () =>
+  Array.isArray(props.items) ? props.items.filter(Boolean) : []
 
 function setOpen(next: boolean) {
   if (next === isOpen()) return
@@ -102,7 +104,24 @@ function close(focusBack: boolean | "now") {
 function toggle(event?: { detail?: number }) {
   // A pointer click opens it with the focus on the menu itself; Enter, Space or a call from code on the first item
   start = event?.detail ? "menu" : "first"
-  setOpen(!isOpen())
+  if (isOpen()) controller.close()
+  else void controller.open({ focus: "none" })
+}
+
+function onOpenChange(
+  next: boolean,
+  details: ChangeDetails<MenuOpenChangeReason>
+) {
+  if (
+    !next &&
+    details.reason === "outside-press" &&
+    anchor.value?.contains(details.event?.target as Node)
+  )
+    return details.cancel()
+  if (!next && details.reason === "escape-key")
+    trig()?.focus({ preventScroll: true })
+  if (!next && details.reason === "item-press") refocus(trig())
+  setOpen(next)
 }
 
 // A trigger that doesn't bind triggerProps still gets a name to point at and says it opens a menu
@@ -126,31 +145,7 @@ function effect<T>(source: () => T, run: (value: T) => (() => void) | void) {
   onBeforeUnmount(() => stop?.())
 }
 
-// Into the top layer and next to the trigger, before paint; it follows on scroll and resize
-effect(
-  () => [isOpen(), props.side, props.align] as const,
-  ([open, side, align]) => {
-    const el = panel.value
-    if (!open || !el) return
-    showLayer(el)
-    const update = () =>
-      anchor.value && place(el, anchor.value.getBoundingClientRect(), side, align, 6)
-    update()
-    window.addEventListener("resize", update)
-    window.addEventListener("scroll", update, true)
-    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update)
-    ro?.observe(el)
-    return () => {
-      window.removeEventListener("resize", update)
-      window.removeEventListener("scroll", update, true)
-      ro?.disconnect()
-      hideLayer(el)
-    }
-  }
-)
-
 // The focus moves in: onto the checked item (or the first, or the last after ↑), or onto the menu after a click.
-// A press anywhere else closes it, without taking the focus back.
 effect(isOpen, (open) => {
   if (!open) {
     wasClosed = true
@@ -158,18 +153,18 @@ effect(isOpen, (open) => {
   }
   const menu = panel.value?.querySelector<HTMLElement>(":scope > .ui-dmc__list")
   if (menu && wasClosed) {
-    if (start === "menu") menu.focus({ preventScroll: true })
+    if (start === "menu") panel.value?.focus({ preventScroll: true })
     else {
       const rows = itemsOf(menu)
-      const checked = rows.find((r) => r.getAttribute("aria-checked") === "true")
-      focusRow((start === "last" ? rows[rows.length - 1] : (checked ?? rows[0])) ?? menu)
+      const checked = rows.find(
+        (r) => r.getAttribute("aria-checked") === "true"
+      )
+      focusRow(
+        (start === "last" ? rows[rows.length - 1] : (checked ?? rows[0])) ??
+          panel.value
+      )
     }
   }
-  const down = (e: PointerEvent) => {
-    if (!anchor.value?.contains(e.target as Node)) close(false)
-  }
-  document.addEventListener("pointerdown", down, true)
-  return () => document.removeEventListener("pointerdown", down, true)
 })
 
 // ↓ or ↑ on the closed trigger opens it, like Enter and Space do
@@ -182,7 +177,7 @@ function onKeydown(e: KeyboardEvent) {
     return
   e.preventDefault()
   start = e.key === "ArrowUp" ? "last" : "first"
-  setOpen(true)
+  void controller.open({ focus: "none" })
 }
 // Tabbing away from the trigger and its menu closes it
 function onFocusout(e: FocusEvent) {
@@ -197,35 +192,51 @@ const triggerProps = (): DropdownMenuTriggerProps => ({
   "aria-controls": isOpen() ? menuId : undefined,
   onClick: toggle,
 })
-const px = (v: number | string) => (typeof v === "number" ? `${v}px` : v)
 </script>
 
 <template>
   <span ref="anchor" class="ui-dmc" @keydown="onKeydown" @focusout="onFocusout">
-    <slot name="trigger" v-bind="{ open: isOpen(), toggle, triggerProps: triggerProps() }" />
-    <div
-      v-if="isOpen()"
-      ref="panel"
-      :class="['ui-dmc__panel', menuClass]"
-      popover="manual"
-      :data-side="side"
-      :data-align="align"
-      :style="width != null ? { width: px(width), maxWidth: 'calc(100vw - 16px)' } : undefined"
+    <Menu
+      :controller="controller"
+      :open="isOpen()"
+      :modal="false"
+      :delay="90"
+      @open-change="onOpenChange"
     >
-      <slot name="header" />
-      <span v-if="title" :id="titleId" class="ui-dmc__title">{{ title }}</span>
+      <slot
+        name="trigger"
+        v-bind="{ open: isOpen(), toggle, triggerProps: triggerProps() }"
+      />
       <MenuLevel
+        v-if="isOpen()"
         :id="menuId"
+        :controller="controller"
+        :panel-ref="(el) => (panel = el)"
+        :anchor="() => anchor?.getBoundingClientRect()"
+        :side="side"
+        :align="align"
         :items="list()"
         :empty="empty"
         :labelled-by="title ? titleId : ariaLabel ? undefined : labelId"
         :label="title ? undefined : ariaLabel"
-        :on-pick="() => close(true)"
-        :on-close="close"
+        :final-focus="trig"
+        :on-tab="() => close('now')"
+        :menu-class="menuClass"
+        :width="width"
       >
+        <template #header>
+          <slot name="header" />
+          <span
+            v-if="title"
+            :id="titleId"
+            class="ui-dmc__title"
+            aria-hidden="true"
+            >{{ title }}</span
+          >
+        </template>
         <template v-if="slots.empty" #empty><slot name="empty" /></template>
       </MenuLevel>
-    </div>
+    </Menu>
   </span>
 </template>
 

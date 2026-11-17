@@ -1599,7 +1599,7 @@
       {
        "list": [
         [
-         "The menu button pattern: the trigger has aria-haspopup=\"menu\", aria-expanded and aria-controls; the list is role=\"menu\" named by the title or the trigger"
+         "The menu button pattern: the trigger has aria-haspopup=\"menu\", aria-expanded and aria-controls; the menu is role=\"menu\", named by the title or the trigger"
         ],
         [
          "Items are menuitem, menuitemradio or menuitemcheckbox with aria-checked; an item with a submenu has aria-haspopup and aria-expanded; dividers are separators"

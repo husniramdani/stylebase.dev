@@ -11,7 +11,9 @@ import {
   type FocusEvent as ReactFocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
+  type Ref,
 } from "react"
+import * as M from "@ui-sdk/react/menu"
 
 /*
  * Dropdown Menu – a single self-contained file, clean style.
@@ -123,6 +125,7 @@ export function DropdownMenu({
   const open = openProp ?? own
   const anchor = useRef<HTMLSpanElement>(null)
   const panel = useRef<HTMLDivElement>(null)
+  const [controller] = useState(() => M.createMenuController())
   // Where the focus goes when it opens; open from the start (a demo, a restored view) leaves the focus alone
   const start = useRef<Start>("first")
   const wasClosed = useRef(!open)
@@ -145,7 +148,8 @@ export function DropdownMenu({
   const toggle = (event?: { detail?: number }) => {
     // A pointer click opens it with the focus on the menu itself; Enter, Space or a call from code on the first item
     start.current = event?.detail ? "menu" : "first"
-    setOpen(!open)
+    if (open) controller.close()
+    else void controller.open({ focus: "none" })
   }
 
   // A trigger that doesn't spread triggerProps still gets a name to point at and says it opens a menu
@@ -158,28 +162,6 @@ export function DropdownMenu({
     label.current = t.id
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Into the top layer and next to the trigger, before paint; it follows on scroll and resize
-  useLayoutEffect(() => {
-    const el = panel.current
-    if (!open || !el) return
-    showLayer(el)
-    const update = () =>
-      anchor.current &&
-      place(el, anchor.current.getBoundingClientRect(), side, align, 6)
-    update()
-    window.addEventListener("resize", update)
-    window.addEventListener("scroll", update, true)
-    const ro =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update)
-    ro?.observe(el)
-    return () => {
-      window.removeEventListener("resize", update)
-      window.removeEventListener("scroll", update, true)
-      ro?.disconnect()
-      hideLayer(el)
-    }
-  }, [open, side, align])
-
   // The focus moves in: onto the checked item (or the first, or the last after ↑), or onto the menu after a click
   useEffect(() => {
     if (!open) return
@@ -188,23 +170,14 @@ export function DropdownMenu({
     )
     const how = start.current
     if (!menu || !wasClosed.current) return
-    if (how === "menu") return menu.focus({ preventScroll: true })
+    if (how === "menu") return panel.current?.focus({ preventScroll: true })
     const rows = itemsOf(menu)
     const checked = rows.find((r) => r.getAttribute("aria-checked") === "true")
     focusRow(
-      (how === "last" ? rows[rows.length - 1] : (checked ?? rows[0])) ?? menu
+      (how === "last" ? rows[rows.length - 1] : (checked ?? rows[0])) ??
+        panel.current
     )
   }, [open])
-
-  // A press anywhere else closes it, without taking the focus back
-  useEffect(() => {
-    if (!open) return
-    const down = (e: PointerEvent) => {
-      if (!anchor.current?.contains(e.target as Node)) close(false)
-    }
-    document.addEventListener("pointerdown", down, true)
-    return () => document.removeEventListener("pointerdown", down, true)
-  }) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ↓ or ↑ on the closed trigger opens it, like Enter and Space do
   const onKeyDown = (e: ReactKeyboardEvent<HTMLSpanElement>) => {
@@ -216,7 +189,7 @@ export function DropdownMenu({
       return
     e.preventDefault()
     start.current = e.key === "ArrowUp" ? "last" : "first"
-    setOpen(true)
+    void controller.open({ focus: "none" })
   }
   // Tabbing away from the trigger and its menu closes it
   const onBlur = (e: ReactFocusEvent<HTMLSpanElement>) => {
@@ -243,37 +216,58 @@ export function DropdownMenu({
       <style href="ui-dropdown-menu-clean" precedence="default">
         {css}
       </style>
-      {trigger({ open, toggle, triggerProps })}
-      {open && (
-        <div
-          ref={panel}
-          className={["ui-dmc__panel", menuClassName].filter(Boolean).join(" ")}
-          popover="manual"
-          data-side={side}
-          data-align={align}
-          style={
-            width != null
-              ? { width, maxWidth: "calc(100vw - 16px)" }
-              : undefined
-          }
-        >
-          {header}
-          {title && (
-            <span className="ui-dmc__title" id={titleId}>
-              {title}
-            </span>
-          )}
+      <M.Menu
+        controller={controller}
+        open={open}
+        modal={false}
+        delay={90}
+        onOpenChange={(next, details) => {
+          if (
+            !next &&
+            details.reason === "outside-press" &&
+            anchor.current?.contains(details.event?.target as Node)
+          )
+            return details.cancel()
+          if (!next && details.reason === "escape-key")
+            trig()?.focus({ preventScroll: true })
+          if (!next && details.reason === "item-press") refocus(trig())
+          setOpen(next)
+        }}
+      >
+        {trigger({ open, toggle, triggerProps })}
+        {open && (
           <MenuLevel
             id={menuId}
+            controller={controller}
+            panelRef={panel}
+            anchor={() => anchor.current?.getBoundingClientRect()}
+            side={side}
+            align={align}
             items={list}
             empty={empty}
             labelledBy={title ? titleId : ariaLabel ? undefined : label.current}
             label={title ? undefined : ariaLabel}
-            onPick={() => close(true)}
-            onClose={close}
+            finalFocus={trig}
+            onTab={() => close("now")}
+            className={menuClassName}
+            width={width}
+            header={
+              <>
+                {header}
+                {title && (
+                  <span
+                    className="ui-dmc__title"
+                    id={titleId}
+                    aria-hidden="true"
+                  >
+                    {title}
+                  </span>
+                )}
+              </>
+            }
           />
-        </div>
-      )}
+        )}
+      </M.Menu>
     </span>
   )
 }
@@ -282,169 +276,112 @@ export function DropdownMenu({
 
 type LevelProps = {
   id: string
+  controller: M.MenuController
   items: DropdownMenuItem[]
   empty?: ReactNode
   labelledBy?: string
   label?: string
-  /** A pick that closes the whole menu */
-  onPick: () => void
-  /** Escape at the root, Tab anywhere – the trigger takes the focus */
-  onClose: (focusBack: boolean | "now") => void
-  /** ← or Escape in a submenu: back to the item that opened it */
-  onBack?: () => void
+  panelRef?: Ref<HTMLDivElement>
+  anchor: () => DOMRect | undefined
+  side: Side
+  align?: "start" | "end"
+  nested?: boolean
+  finalFocus?: M.MenuContentProps["finalFocus"]
+  onTab: () => void
+  header?: ReactNode
+  className?: string
+  width?: number | string
 }
 
 function MenuLevel({
   id,
+  controller,
   items,
   empty,
   labelledBy,
   label,
-  onPick,
-  onClose,
-  onBack,
+  panelRef,
+  anchor,
+  side,
+  align = "start",
+  nested,
+  finalFocus,
+  onTab,
+  header,
+  className,
+  width,
 }: LevelProps) {
-  const uid = useId()
+  const panel = useRef<HTMLDivElement | null>(null)
   const list = useRef<HTMLDivElement>(null)
   const [glow, setGlow] = useState<{
     top: number
     height: number
     danger: boolean
   } | null>(null)
-  const [sub, setSub] = useState<{ index: number; focus: boolean } | null>(null)
-  const timer = useRef(0)
-  /** What the timer will do: open the submenu of this index, or -1 to close the open one */
-  const pending = useRef<number | null>(null)
-  const typed = useRef({ text: "", at: 0 })
-
-  useEffect(() => () => window.clearTimeout(timer.current), [])
-  const stopTimer = () => {
-    window.clearTimeout(timer.current)
-    pending.current = null
-  }
-  const later = (fn: () => void, ms: number, what: number) => {
-    window.clearTimeout(timer.current)
-    pending.current = what
-    timer.current = window.setTimeout(() => {
-      pending.current = null
-      fn()
-    }, ms)
-  }
-
-  const rowAt = (i: number) =>
-    list.current?.querySelector<HTMLElement>(`:scope > [data-index="${i}"]`) ??
-    null
-  const openSub = (index: number, focus: boolean) => {
-    stopTimer()
-    setSub((s) =>
-      s?.index === index ? (focus ? { index, focus } : s) : { index, focus }
-    )
-    // Already open from a hover: the keyboard steps into it right away
-    if (focus && sub?.index === index)
-      focusRow(
-        itemsOf(
-          document
-            .getElementById(`${uid}-sub`)
-            ?.querySelector(".ui-dmc__list") ?? null
-        )[0]
+  const [fit, setFit] = useState({ side, align })
+  const previousSide = useRef<Side | undefined>(undefined)
+  const latest = useRef({ anchor, side, align, fit })
+  latest.current = { anchor, side, align, fit }
+  // Preserve the old collision policy and whole-pixel origin. UI SDK owns the positioning and top layer.
+  const [at] = useState(() => ({
+    getBoundingClientRect: () => {
+      const el = panel.current
+      const { anchor, side, align, fit } = latest.current
+      const r = anchor() ?? new DOMRect()
+      if (!el) return r
+      const spot = spotOf(el, r, side, align, nested ? 4 : 6)
+      const style = getComputedStyle(el)
+      const w = parseFloat(style.width)
+      const h = parseFloat(style.height)
+      const vertical = fit.side === "top" || fit.side === "bottom"
+      return new DOMRect(
+        spot.left +
+          (vertical
+            ? fit.align === "end"
+              ? w
+              : 0
+            : fit.side === "left"
+              ? w
+              : 0),
+        spot.top +
+          (vertical
+            ? fit.side === "top"
+              ? h
+              : 0
+            : fit.align === "end"
+              ? h
+              : 0),
+        0,
+        0
       )
-  }
-  const back = () => {
-    const at = sub?.index
-    setSub(null)
-    if (at != null) focusRow(rowAt(at))
-  }
-
-  const activate = (i: number, keyboard: boolean) => {
-    const item = items[i]
-    if (!item || item.disabled) return
-    if (item.submenu) {
-      if (!keyboard && sub?.index === i && !sub.focus) setSub(null)
-      else openSub(i, keyboard)
-      return
-    }
-    item.onSelect?.()
-    if (!item.keepOpen) onPick()
-  }
-
-  // Typing letters jumps to the next item that starts with them
-  const typeahead = (key: string) => {
-    const now = Date.now()
-    typed.current.text =
-      now - typed.current.at > 700 ? key : typed.current.text + key
-    typed.current.at = now
-    const q = typed.current.text.toLowerCase()
-    const rows = itemsOf(list.current)
-    const at = rows.indexOf(document.activeElement as HTMLElement)
-    const from = q.length === 1 ? at + 1 : Math.max(at, 0)
-    for (let k = 0; k < rows.length; k++) {
-      const row = rows[(from + k) % rows.length]
-      if (
-        (items[Number(row.dataset.index)]?.label ?? "")
-          .toLowerCase()
-          .startsWith(q)
+    },
+  }))
+  useLayoutEffect(() => {
+    const update = () => {
+      const el = panel.current
+      const { anchor, side, align } = latest.current
+      const r = anchor()
+      if (!el || !r) return
+      const next = spotOf(el, r, side, align, nested ? 4 : 6)
+      if (previousSide.current && previousSide.current !== next.side) el.style.animation = "none"
+      previousSide.current = next.side
+      setFit((f) =>
+        f.side === next.side && f.align === next.align
+          ? f
+          : { side: next.side, align: next.align }
       )
-        return focusRow(row)
     }
-  }
-
-  const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-    const rows = itemsOf(list.current)
-    const at = rows.indexOf(document.activeElement as HTMLElement)
-    const index = at >= 0 ? Number(rows[at].dataset.index) : -1
-    const item = index >= 0 ? items[index] : undefined
-    const stop = () => {
-      e.preventDefault()
-      e.stopPropagation()
+    update()
+    window.addEventListener("resize", update)
+    window.addEventListener("scroll", update, true)
+    const ro = new ResizeObserver(update)
+    if (panel.current) ro.observe(panel.current)
+    return () => {
+      window.removeEventListener("resize", update)
+      window.removeEventListener("scroll", update, true)
+      ro.disconnect()
     }
-    const go = (i: number) => {
-      stop()
-      // Moving on from an item closes a submenu the pointer had opened
-      if (sub) setSub(null)
-      if (rows.length) focusRow(rows[(i + rows.length) % rows.length])
-    }
-    switch (e.key) {
-      case "ArrowDown":
-        return go(at + 1)
-      case "ArrowUp":
-        return go(at < 0 ? -1 : at - 1)
-      case "Home":
-      case "PageUp":
-        return go(0)
-      case "End":
-      case "PageDown":
-        return go(-1)
-      case "ArrowRight":
-        if (item?.submenu) {
-          stop()
-          openSub(index, true)
-        }
-        return
-      case "ArrowLeft":
-        if (onBack) {
-          stop()
-          onBack()
-        }
-        return
-      case "Escape":
-        stop()
-        return onBack ? onBack() : onClose("now")
-      case "Enter":
-      case " ":
-        stop()
-        if (e.key === " " && Date.now() - typed.current.at < 700)
-          return typeahead(" ")
-        return activate(index, true)
-      case "Tab":
-        // The focus goes to the trigger first, so Tab moves on from there
-        return onClose("now")
-      default:
-        if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) {
-          stop()
-          typeahead(e.key)
-        }
-    }
-  }
+  }, [side, align, nested])
 
   // The highlight follows the focused row – the pointer focuses the row it is on
   const onFocus = (e: ReactFocusEvent<HTMLDivElement>) => {
@@ -462,225 +399,254 @@ function MenuLevel({
     if (!to || to.parentElement !== list.current) setGlow(null)
   }
 
-  const subItems = sub ? items[sub.index]?.submenu : undefined
-
   return (
-    <>
-      <div
-        ref={list}
-        id={id}
-        className="ui-dmc__list"
-        role="menu"
-        aria-orientation="vertical"
-        aria-labelledby={labelledBy}
-        aria-label={label}
-        tabIndex={-1}
-        onKeyDown={onKeyDown}
-        onFocus={onFocus}
-        onBlur={onBlur}
-        onPointerLeave={() => {
-          stopTimer()
-          // The pointer left: the highlight goes, the keys start again from the menu
-          if (
-            list.current?.contains(document.activeElement) &&
-            document.activeElement !== list.current
-          )
-            list.current?.focus({ preventScroll: true })
-        }}
-      >
-        {glow && (
-          <span
-            className="ui-dmc__glow"
-            aria-hidden="true"
-            data-danger={glow.danger || undefined}
-            style={{
-              transform: `translateY(${glow.top}px)`,
-              height: glow.height,
-            }}
-          />
-        )}
-        {items.length === 0 && <span className="ui-dmc__empty">{empty}</span>}
-        {items.map((item, i) => {
-          const choice = item.checked !== undefined && !item.submenu
-          const role = !choice
-            ? "menuitem"
-            : item.type === "checkbox"
-              ? "menuitemcheckbox"
-              : "menuitemradio"
-          const isOpen = sub?.index === i
-          return (
-            <Fragment key={`${i}-${item.label}`}>
-              {item.divider && i > 0 && (
-                <span className="ui-dmc__sep" role="separator" />
-              )}
-              <div
-                className="ui-dmc__item"
-                role={role}
-                tabIndex={-1}
-                data-index={i}
-                aria-checked={choice ? Boolean(item.checked) : undefined}
-                aria-disabled={item.disabled || undefined}
-                aria-haspopup={item.submenu ? "menu" : undefined}
-                aria-expanded={item.submenu ? isOpen : undefined}
-                aria-controls={
-                  item.submenu && isOpen ? `${uid}-sub-list` : undefined
-                }
-                data-danger={item.danger || undefined}
-                data-rich={item.description ? "" : undefined}
-                data-open={isOpen || undefined}
-                onPointerDown={(e) => e.preventDefault()}
-                onPointerMove={(e) => {
-                  const row = e.currentTarget
-                  if (item.disabled) {
-                    if (document.activeElement !== list.current)
-                      list.current?.focus({ preventScroll: true })
-                    return
-                  }
-                  if (document.activeElement !== row)
-                    row.focus({ preventScroll: true })
-                  // Rest on an item with a submenu to open it; on another item the open one closes after a beat
-                  if (item.submenu) {
-                    if (isOpen) stopTimer()
-                    else if (pending.current !== i)
-                      later(() => openSub(i, false), 90, i)
-                  } else if (!sub) stopTimer()
-                  else if (pending.current !== -1)
-                    later(() => setSub(null), 220, -1)
+    <M.MenuContent
+      anchor={at}
+      side={fit.side}
+      align={fit.align}
+      sideOffset={0}
+      alignOffset={0}
+      collisionPadding={8}
+      finalFocus={finalFocus}
+      render={(props) => (
+        <div
+          {...props}
+          ref={(el) => {
+            panel.current = el
+            for (const ref of [
+              (props as { ref?: Ref<HTMLDivElement> }).ref,
+              panelRef,
+            ]) {
+              if (typeof ref === "function") ref(el)
+              else if (ref) ref.current = el
+            }
+          }}
+          id={id}
+          className={["ui-dmc__panel", className].filter(Boolean).join(" ")}
+          data-sub={nested ? "" : undefined}
+          aria-orientation="vertical"
+          aria-labelledby={labelledBy}
+          aria-label={label}
+          style={{
+            ...props.style,
+            outline: "none",
+            ...(width != null && { width, maxWidth: "calc(100vw - 16px)" }),
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Tab") {
+              onTab()
+              event.stopPropagation()
+            } else {
+              // After moving over a disabled row, the next arrow starts at the menu's edge.
+              if (
+                event.target === panel.current &&
+                (event.key === "ArrowDown" || event.key === "ArrowUp")
+              ) {
+                void controller.open({
+                  focus: event.key === "ArrowUp" ? "last" : "first",
+                })
+                event.preventDefault()
+              } else if (
+                event.target === panel.current &&
+                (event.key === "Enter" || event.key === " ")
+              ) {
+                event.preventDefault()
+              } else props.onKeyDown?.(event)
+              // Menu keys must not reach page shortcuts (for example D for the theme).
+              if (
+                event.defaultPrevented ||
+                (event.key.length === 1 &&
+                  !event.metaKey &&
+                  !event.ctrlKey &&
+                  !event.altKey)
+              ) {
+                event.preventDefault()
+                event.stopPropagation()
+              }
+            }
+          }}
+          onFocus={(event) => {
+            props.onFocus?.(event)
+            onFocus(event)
+          }}
+          onBlur={onBlur}
+        >
+          {header}
+          <div ref={list} className="ui-dmc__list">
+            {glow && (
+              <span
+                className="ui-dmc__glow"
+                aria-hidden="true"
+                data-danger={glow.danger || undefined}
+                style={{
+                  transform: `translateY(${glow.top}px)`,
+                  height: glow.height,
                 }}
-                onClick={(e) => activate(i, e.detail === 0)}
-              >
-                {(item.logo || item.icon) && (
-                  <span
-                    className="ui-dmc__icon"
-                    data-logo={item.logo ? "" : undefined}
-                    aria-hidden="true"
-                  >
-                    {item.logo ?? <Glyph icon={item.icon} />}
-                  </span>
-                )}
-                <span className="ui-dmc__label">
-                  <span className="ui-dmc__text" title={item.label}>
-                    {item.label}
-                  </span>
-                  {item.description && (
-                    <span className="ui-dmc__desc" title={item.description}>
-                      {item.description}
+              />
+            )}
+            {items.length === 0 && (
+              <span className="ui-dmc__empty">{empty}</span>
+            )}
+            {items.map((item, i) => {
+              const choice = item.checked !== undefined && !item.submenu
+              const role = !choice
+                ? "menuitem"
+                : item.type === "checkbox"
+                  ? "menuitemcheckbox"
+                  : "menuitemradio"
+              const rowProps = {
+                className: "ui-dmc__item",
+                role,
+                tabIndex: -1,
+                "data-index": i,
+                "aria-checked": choice ? Boolean(item.checked) : undefined,
+                "aria-disabled": item.disabled || undefined,
+                "data-danger": item.danger || undefined,
+                "data-rich": item.description ? "" : undefined,
+              }
+              const content = (
+                <>
+                  {(item.logo || item.icon) && (
+                    <span
+                      className="ui-dmc__icon"
+                      data-logo={item.logo ? "" : undefined}
+                      aria-hidden="true"
+                    >
+                      {item.logo ?? <Glyph icon={item.icon} />}
                     </span>
                   )}
-                </span>
-                {item.shortcut && (
-                  <kbd className="ui-dmc__kbd">{item.shortcut}</kbd>
-                )}
-                {item.submenu && (
-                  <span className="ui-dmc__more" aria-hidden="true">
-                    <ChevronIcon />
+                  <span className="ui-dmc__label">
+                    <span className="ui-dmc__text" title={item.label}>
+                      {item.label}
+                    </span>
+                    {item.description && (
+                      <span className="ui-dmc__desc" title={item.description}>
+                        {item.description}
+                      </span>
+                    )}
                   </span>
-                )}
-                {choice && (
-                  <span className="ui-dmc__check" aria-hidden="true">
-                    {item.checked && <CheckIcon />}
-                  </span>
-                )}
-              </div>
-            </Fragment>
-          )
-        })}
-      </div>
-      {sub && subItems && (
-        <SubMenu
-          id={`${uid}-sub`}
-          listId={`${uid}-sub-list`}
-          row={() => rowAt(sub.index)}
-          items={subItems}
-          focus={sub.focus}
-          label={items[sub.index]?.label}
-          onEnter={() => stopTimer()}
-          onBack={back}
-          onPick={onPick}
-          onClose={onClose}
-        />
+                  {item.shortcut && (
+                    <kbd className="ui-dmc__kbd">{item.shortcut}</kbd>
+                  )}
+                  {item.submenu && (
+                    <span className="ui-dmc__more" aria-hidden="true">
+                      <ChevronIcon />
+                    </span>
+                  )}
+                  {choice && (
+                    <span className="ui-dmc__check" aria-hidden="true">
+                      {item.checked && <CheckIcon />}
+                    </span>
+                  )}
+                </>
+              )
+              return (
+                <Fragment key={`${i}-${item.label}`}>
+                  {item.divider && i > 0 && (
+                    <span className="ui-dmc__sep" role="separator" />
+                  )}
+                  {item.disabled ? (
+                    <div
+                      {...rowProps}
+                      onPointerDown={(e) => e.preventDefault()}
+                      onPointerMove={() =>
+                        panel.current?.focus({ preventScroll: true })
+                      }
+                    >
+                      {content}
+                    </div>
+                  ) : item.submenu ? (
+                    <SubMenu item={item} index={i} onTab={onTab}>
+                      {content}
+                    </SubMenu>
+                  ) : (
+                    <M.MenuItem
+                      {...rowProps}
+                      render={(props) => <div {...props} role={role} />}
+                      label={item.label}
+                      onSelect={() => {
+                        item.onSelect?.()
+                      }}
+                      closeOnSelect={!item.keepOpen}
+                      onPointerDown={(e) => e.preventDefault()}
+                    >
+                      {content}
+                    </M.MenuItem>
+                  )}
+                </Fragment>
+              )
+            })}
+          </div>
+        </div>
       )}
-    </>
+    />
   )
 }
 
 /** A submenu: its own small panel in the top layer, beside the item that opened it (or on the other side) */
 function SubMenu({
-  id,
-  listId,
-  row,
-  items,
-  focus,
-  label,
-  onEnter,
-  onBack,
-  onPick,
-  onClose,
+  item,
+  index,
+  onTab,
+  children,
 }: {
-  id: string
-  listId: string
-  row: () => HTMLElement | null
-  items: DropdownMenuItem[]
-  focus: boolean
-  label?: string
-  onEnter: () => void
-  onBack: () => void
-  onPick: () => void
-  onClose: (focusBack: boolean | "now") => void
+  item: DropdownMenuItem
+  index: number
+  onTab: () => void
+  children: ReactNode
 }) {
-  const panel = useRef<HTMLDivElement>(null)
-
-  useLayoutEffect(() => {
-    const el = panel.current
-    if (!el) return
-    showLayer(el)
-    const update = () => {
-      const r = row()?.getBoundingClientRect()
-      // Its first item lines up with the item that opened it: the panel's 4px padding sits above it
-      if (r)
-        place(
-          el,
-          new DOMRect(r.left - 4, r.top - 4, r.width + 8, r.height + 8),
-          "right",
-          "start",
-          4
-        )
-    }
-    update()
-    window.addEventListener("resize", update)
-    window.addEventListener("scroll", update, true)
-    return () => {
-      window.removeEventListener("resize", update)
-      window.removeEventListener("scroll", update, true)
-      hideLayer(el)
-    }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (focus)
-      focusRow(
-        itemsOf(panel.current?.querySelector(".ui-dmc__list") ?? null)[0]
-      )
-  }, [focus])
+  const id = useId()
+  const row = useRef<HTMLDivElement | null>(null)
+  const [open, setOpen] = useState(false)
+  const [controller] = useState(() => M.createMenuController())
+  const keyboard = useRef(false)
 
   return (
-    <div
-      ref={panel}
-      id={id}
-      className="ui-dmc__panel"
-      data-sub=""
-      popover="manual"
-      onPointerEnter={onEnter}
+    <M.MenuSub
+      controller={controller}
+      open={open}
+      onOpenChange={(next, details) => {
+        if (next) keyboard.current = details.event instanceof KeyboardEvent
+        setOpen(next)
+      }}
+      delay={90}
     >
-      <MenuLevel
-        id={listId}
-        items={items}
-        label={label}
-        onPick={onPick}
-        onClose={onClose}
-        onBack={onBack}
-      />
-    </div>
+      <M.MenuSubTrigger
+        ref={row}
+        className="ui-dmc__item"
+        data-index={index}
+        data-danger={item.danger || undefined}
+        data-rich={item.description ? "" : undefined}
+        data-open={open || undefined}
+        aria-controls={open ? id : undefined}
+        onPointerDown={(e) => e.preventDefault()}
+        onClick={(event) => {
+          // Keep touch focus in the parent, and let a second pointer click toggle a hover-open submenu.
+          event.preventDefault()
+          if (event.detail && open && !keyboard.current) controller.close()
+          else void controller.open({ focus: event.detail ? "none" : "first" })
+        }}
+      >
+        {children}
+      </M.MenuSubTrigger>
+      {open && (
+        <MenuLevel
+          id={id}
+          controller={controller}
+          items={item.submenu!}
+          label={item.label}
+          onTab={onTab}
+          nested
+          side="right"
+          anchor={() => {
+            const r = row.current?.getBoundingClientRect()
+            return (
+              r && new DOMRect(r.left - 4, r.top - 4, r.width + 8, r.height + 8)
+            )
+          }}
+        />
+      )}
+    </M.MenuSub>
   )
 }
 
@@ -720,30 +686,21 @@ const refocus = (trigger: HTMLElement | null) =>
       trigger.focus({ preventScroll: true })
   })
 
-/** The top layer, so no overflow cuts it and no z-index fights it */
-function showLayer(el: HTMLElement) {
-  if ("showPopover" in el && !el.matches(":popover-open")) el.showPopover()
-}
-function hideLayer(el: HTMLElement) {
-  if ("hidePopover" in el && el.isConnected && el.matches(":popover-open"))
-    el.hidePopover()
-}
-
-/** Menus placed once already – a later placing is a move, not an opening */
-const placed = new WeakSet<HTMLElement>()
+type Spot = { top: number; left: number; side: Side; align: "start" | "end" }
+type Side = "top" | "bottom" | "left" | "right"
 
 /**
- * Puts a fixed panel next to a rectangle: on the preferred side, or the other one when that has more room; the
- * edge it lines up with switches when it would stick out, and it is pushed inside the window as a last resort.
- * Too tall for the room it gets: it scrolls.
+ * Where a panel goes next to a rectangle, worked out as before: on the preferred side, or the other one when that
+ * has more room; the edge it lines up with switches when it would stick out, and it is pushed inside the window as
+ * a last resort. Too tall for the room it gets, it scrolls (its max-height is set here). UI SDK puts it there.
  */
-function place(
+function spotOf(
   el: HTMLElement,
   r: DOMRect,
   side: "top" | "bottom" | "left" | "right",
   align: "start" | "end",
   gap: number
-) {
+): Spot {
   const pad = 8
   // The trigger's width, for a menu that should be at least as wide: min-width: var(--ui-dmc-trigger-w)
   el.style.setProperty("--ui-dmc-trigger-w", `${Math.round(r.width)}px`)
@@ -796,13 +753,7 @@ function place(
     if (top < pad) top = pad
     if (h > vh - 2 * pad) el.style.maxHeight = `${vh - 2 * pad}px`
   }
-  el.style.top = `${Math.round(top)}px`
-  el.style.left = `${Math.round(left)}px`
-  // A side that flips once it is open (on scroll) moves the menu without playing its entrance again
-  if (placed.has(el) && el.dataset.side !== s) el.style.animation = "none"
-  placed.add(el)
-  el.dataset.side = s
-  el.dataset.align = a
+  return { top: Math.round(top), left: Math.round(left), side: s, align: a }
 }
 
 const isHugeIcon = (icon: unknown): icon is HugeIcon =>

@@ -53,7 +53,8 @@ export const isHugeIcon = (icon: unknown): icon is HugeIcon =>
 export function svgAttrs(attrs: HugeIcon[number][1]) {
   const out: Record<string, string | number> = {}
   for (const [name, value] of Object.entries(attrs))
-    if (name !== "key") out[name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)] = value
+    if (name !== "key")
+      out[name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)] = value
   return out
 }
 
@@ -74,7 +75,10 @@ export function focusRow(row: HTMLElement | null | undefined) {
 }
 
 /** The trigger: the anchor's first control that isn't inside the menu */
-export function triggerOf(anchor: HTMLElement | null, panel: HTMLElement | null) {
+export function triggerOf(
+  anchor: HTMLElement | null,
+  panel: HTMLElement | null
+) {
   if (!anchor) return null
   const all = anchor.querySelectorAll<HTMLElement>(
     "button, [href], input, [tabindex]"
@@ -91,24 +95,10 @@ export const refocus = (trigger: HTMLElement | null) =>
       trigger.focus({ preventScroll: true })
   })
 
-/** The top layer, so no overflow cuts it and no z-index fights it */
-export function showLayer(el: HTMLElement) {
-  if ("showPopover" in el && !el.matches(":popover-open")) el.showPopover()
-}
-export function hideLayer(el: HTMLElement) {
-  if ("hidePopover" in el && el.isConnected && el.matches(":popover-open"))
-    el.hidePopover()
-}
-
-/** Menus placed once already – a later placing is a move, not an opening */
-const placed = new WeakSet<HTMLElement>()
-
 /**
- * Puts a fixed panel next to a rectangle: on the preferred side, or the other one when that has more room; the
- * edge it lines up with switches when it would stick out, and it is pushed inside the window as a last resort.
- * Too tall for the room it gets: it scrolls.
+ * The old collision policy and whole-pixel origin. UI SDK owns the positioning and top layer.
  */
-export function place(
+export function spotOf(
   el: HTMLElement,
   r: DOMRect,
   side: "top" | "bottom" | "left" | "right",
@@ -167,11 +157,5 @@ export function place(
     if (top < pad) top = pad
     if (h > vh - 2 * pad) el.style.maxHeight = `${vh - 2 * pad}px`
   }
-  el.style.top = `${Math.round(top)}px`
-  el.style.left = `${Math.round(left)}px`
-  // A side that flips once it is open (on scroll) moves the menu without playing its entrance again
-  if (placed.has(el) && el.dataset.side !== s) el.style.animation = "none"
-  placed.add(el)
-  el.dataset.side = s
-  el.dataset.align = a
+  return { top: Math.round(top), left: Math.round(left), side: s, align: a }
 }
