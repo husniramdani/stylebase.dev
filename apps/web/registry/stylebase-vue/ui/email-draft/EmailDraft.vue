@@ -65,6 +65,7 @@ const defaultTones: DraftTone[] = [
  * The styles are in the <style> block below, so no extra files are needed.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@ui-sdk/vue/select"
 
 type Phase = "draft" | "sending" | "sent" | "discarded"
 
@@ -148,33 +149,26 @@ onMounted(() => {
   frame = requestAnimationFrame(() => o.setAttribute("data-smooth", ""))
 })
 
-// Close the recipient menu on outside click or Escape
-const onDown = (e: PointerEvent) => {
-  if (!menuRef.value?.contains(e.target as Node)) menu.value = false
+// The recipient menu hangs off the "To" row, 26px in and 6px under it, where the CSS put it. UI SDK keeps it there: it
+// doesn't flip or shift it, as before.
+const row = {
+  getBoundingClientRect: () => menuRef.value?.getBoundingClientRect() ?? new DOMRect(),
 }
-const onKey = (e: KeyboardEvent) => {
-  if (e.key === "Escape") menu.value = false
+/** UI SDK keeps a popup on screen by flipping and shifting it; the recipient menu stays where the CSS puts it, as before */
+const NO_COLLISION = -1e6
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+const bare = (attrs: Record<string, any>) =>
+  Object.fromEntries(Object.entries(attrs).filter(([key]) => !key.startsWith("data-")))
+
+function pickEmail(email: string | null) {
+  const c = props.contacts.find((x) => x.email === email)
+  if (c) pickContact(c)
 }
-function unlisten() {
-  document.removeEventListener("pointerdown", onDown)
-  document.removeEventListener("keydown", onKey)
-}
-watch(
-  menu,
-  (on) => {
-    unlisten()
-    if (!on) return
-    document.addEventListener("pointerdown", onDown)
-    document.addEventListener("keydown", onKey)
-  },
-  { flush: "post" }
-)
 
 onBeforeUnmount(() => {
   timers.forEach((t) => window.clearTimeout(t))
   ro?.disconnect()
   cancelAnimationFrame(frame)
-  unlisten()
 })
 
 // The edit field grows with its text
@@ -271,7 +265,8 @@ const badge = computed(() =>
 function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
   const from = e.target as HTMLButtonElement
   const parent = from.parentElement
-  if (e.relatedTarget) return
+  // UI SDK decides where focus goes when the recipient menu closes
+  if (e.relatedTarget || from.closest?.(".ui-edc__menu")) return
   queueMicrotask(() => {
     const at = document.activeElement
     if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return
@@ -310,43 +305,69 @@ function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget |
           <div class="ui-edc__meta">
             <div ref="menuRef" class="ui-edc__to">
               <span class="ui-edc__label">To</span>
-              <button
+              <!-- UI SDK opens and closes the menu (a press outside, Escape), moves through it with the arrow keys and picks -->
+              <Select
                 v-if="to.email"
-                type="button"
-                class="ui-edc__recipient"
-                aria-haspopup="listbox"
-                :aria-expanded="menu"
-                :title="`${to.name} <${to.email}>`"
-                @click="menu = !menu"
+                :value="to.email"
+                :open="menu"
+                :loop="false"
+                :modal="false"
+                @value-change="pickEmail"
+                @open-change="(next: boolean) => (menu = next)"
               >
-                <span class="ui-edc__name" dir="auto">{{ to.name }}</span>
-                <span class="ui-edc__email">{{ to.email }}</span>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="m8 10 4 4 4-4" />
-                </svg>
-              </button>
-              <span v-else class="ui-edc__email">No recipient</span>
-              <ul v-if="menu" class="ui-edc__menu" role="listbox" aria-label="Recipient">
-                <li v-for="(c, i) in contacts" :key="`${c.email}-${i}`">
-                  <button
-                    type="button"
-                    role="option"
-                    :aria-selected="c.email === to.email"
-                    @click="pickContact(c)"
-                  >
-                    <span class="ui-edc__avatar" aria-hidden="true">{{ initials(c.name) }}</span>
-                    <span class="ui-edc__menu-text" dir="auto">{{ c.name }}<small>{{ c.email }}</small></span>
-                    <svg
-                      v-if="c.email === to.email"
-                      class="ui-edc__tick"
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
+                <SelectTrigger>
+                  <template #render="{ props: part }">
+                    <button
+                      v-bind="{ ...bare(part), role: undefined, 'aria-controls': undefined, 'aria-labelledby': undefined }"
+                      type="button"
+                      class="ui-edc__recipient"
+                      :title="`${to.name} <${to.email}>`"
                     >
-                      <path d="m6 12.5 4 4 8-9" />
-                    </svg>
-                  </button>
-                </li>
-              </ul>
+                      <span class="ui-edc__name" dir="auto">{{ to.name }}</span>
+                      <span class="ui-edc__email">{{ to.email }}</span>
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m8 10 4 4 4-4" />
+                      </svg>
+                    </button>
+                  </template>
+                </SelectTrigger>
+                <SelectContent
+                  :anchor="row"
+                  side="bottom"
+                  align="start"
+                  :side-offset="6"
+                  :align-offset="26"
+                  :collision-padding="NO_COLLISION"
+                >
+                  <template #render="{ props: part }">
+                    <ul
+                      v-bind="{ ...bare(part), 'aria-orientation': undefined }"
+                      class="ui-edc__menu"
+                      aria-label="Recipient"
+                    >
+                      <li v-for="(c, i) in contacts" :key="`${c.email}-${i}`">
+                        <SelectItem :value="c.email" :label="c.name">
+                          <template #render="{ props: option }">
+                            <button v-bind="bare(option)" type="button">
+                              <span class="ui-edc__avatar" aria-hidden="true">{{ initials(c.name) }}</span>
+                              <span class="ui-edc__menu-text" dir="auto">{{ c.name }}<small>{{ c.email }}</small></span>
+                              <svg
+                                v-if="c.email === to.email"
+                                class="ui-edc__tick"
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                              >
+                                <path d="m6 12.5 4 4 8-9" />
+                              </svg>
+                            </button>
+                          </template>
+                        </SelectItem>
+                      </li>
+                    </ul>
+                  </template>
+                </SelectContent>
+              </Select>
+              <span v-else class="ui-edc__email">No recipient</span>
             </div>
             <span v-if="file" class="ui-edc__file">
               <svg viewBox="0 0 24 24" aria-hidden="true">

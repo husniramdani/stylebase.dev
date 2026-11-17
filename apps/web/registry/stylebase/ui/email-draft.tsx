@@ -1,5 +1,6 @@
 "use client"
 
+import * as S from "@ui-sdk/react/select"
 import {
   useEffect,
   useLayoutEffect,
@@ -138,20 +139,11 @@ export function EmailDraft({
     []
   )
 
-  // Close the recipient menu on outside click or Escape
-  useEffect(() => {
-    if (!menu) return
-    const onDown = (e: PointerEvent) => {
-      if (!menuRef.current?.contains(e.target as Node)) setMenu(false)
-    }
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false)
-    document.addEventListener("pointerdown", onDown)
-    document.addEventListener("keydown", onKey)
-    return () => {
-      document.removeEventListener("pointerdown", onDown)
-      document.removeEventListener("keydown", onKey)
-    }
-  }, [menu])
+  // The recipient menu hangs off the "To" row, 26px in and 6px under it, where the CSS put it. UI SDK keeps it there: it
+  // doesn't flip or shift it, as before.
+  const [row] = useState(() => ({
+    getBoundingClientRect: () => menuRef.current?.getBoundingClientRect() ?? new DOMRect(),
+  }))
 
   // The edit field grows with its text
   useLayoutEffect(() => {
@@ -286,59 +278,87 @@ export function EmailDraft({
                 <div className="ui-edc__to" ref={menuRef}>
                   <span className="ui-edc__label">To</span>
                   {to.email ? (
-                    <button
-                      type="button"
-                      className="ui-edc__recipient"
-                      aria-haspopup="listbox"
-                      aria-expanded={menu}
-                      title={`${to.name} <${to.email}>`}
-                      onClick={() => setMenu((m) => !m)}
+                    // UI SDK opens and closes the menu (a press outside, Escape), moves through it with the arrow keys and picks
+                    <S.Select
+                      value={to.email}
+                      onValueChange={(email) => {
+                        const c = contacts.find((x) => x.email === email)
+                        if (c) pickContact(c)
+                      }}
+                      open={menu}
+                      onOpenChange={setMenu}
+                      loop={false}
+                      modal={false}
                     >
-                      <span className="ui-edc__name" dir="auto">
-                        {to.name}
-                      </span>
-                      <span className="ui-edc__email">{to.email}</span>
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="m8 10 4 4 4-4" />
-                      </svg>
-                    </button>
+                      <S.SelectTrigger
+                        render={(part) => (
+                          <button
+                            {...bare(part)}
+                            type="button"
+                            className="ui-edc__recipient"
+                            role={undefined}
+                            aria-controls={undefined}
+                            aria-labelledby={undefined}
+                            title={`${to.name} <${to.email}>`}
+                          >
+                            <span className="ui-edc__name" dir="auto">
+                              {to.name}
+                            </span>
+                            <span className="ui-edc__email">{to.email}</span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                              <path d="m8 10 4 4 4-4" />
+                            </svg>
+                          </button>
+                        )}
+                      />
+                      <S.SelectContent
+                        anchor={row}
+                        side="bottom"
+                        align="start"
+                        sideOffset={6}
+                        alignOffset={26}
+                        collisionPadding={NO_COLLISION}
+                        render={(part) => (
+                          <ul
+                            {...bare(part)}
+                            className="ui-edc__menu"
+                            aria-label="Recipient"
+                            aria-orientation={undefined}
+                          />
+                        )}
+                      >
+                        {contacts.map((c, i) => (
+                          <li key={`${c.email}-${i}`}>
+                            <S.SelectItem
+                              value={c.email}
+                              label={c.name}
+                              render={(part) => (
+                                <button {...bare(part)} type="button">
+                                  <span className="ui-edc__avatar" aria-hidden="true">
+                                    {initials(c.name)}
+                                  </span>
+                                  <span className="ui-edc__menu-text" dir="auto">
+                                    {c.name}
+                                    <small>{c.email}</small>
+                                  </span>
+                                  {c.email === to.email && (
+                                    <svg
+                                      className="ui-edc__tick"
+                                      viewBox="0 0 24 24"
+                                      aria-hidden="true"
+                                    >
+                                      <path d="m6 12.5 4 4 8-9" />
+                                    </svg>
+                                  )}
+                                </button>
+                              )}
+                            />
+                          </li>
+                        ))}
+                      </S.SelectContent>
+                    </S.Select>
                   ) : (
                     <span className="ui-edc__email">No recipient</span>
-                  )}
-                  {menu && (
-                    <ul
-                      className="ui-edc__menu"
-                      role="listbox"
-                      aria-label="Recipient"
-                    >
-                      {contacts.map((c, i) => (
-                        <li key={`${c.email}-${i}`}>
-                          <button
-                            type="button"
-                            role="option"
-                            aria-selected={c.email === to.email}
-                            onClick={() => pickContact(c)}
-                          >
-                            <span className="ui-edc__avatar" aria-hidden="true">
-                              {initials(c.name)}
-                            </span>
-                            <span className="ui-edc__menu-text" dir="auto">
-                              {c.name}
-                              <small>{c.email}</small>
-                            </span>
-                            {c.email === to.email && (
-                              <svg
-                                className="ui-edc__tick"
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                              >
-                                <path d="m6 12.5 4 4 8-9" />
-                              </svg>
-                            )}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
                   )}
                 </div>
                 {file ? (
@@ -512,11 +532,18 @@ export function EmailDraft({
   )
 }
 
+/** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+const bare = <T extends object>(props: T) =>
+  Object.fromEntries(Object.entries(props).filter(([key]) => !key.startsWith("data-"))) as T
+/** UI SDK keeps a popup on screen by flipping and shifting it; the recipient menu stays where the CSS puts it, as before */
+const NO_COLLISION = -1e6
+
 /** A button that goes away or turns off with the focus on it hands the focus to `to` (given its old parent), not the page */
 function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
   const from = e.target as HTMLButtonElement
   const parent = from.parentElement
-  if (e.relatedTarget) return
+  // UI SDK decides where focus goes when the recipient menu closes
+  if (e.relatedTarget || from.closest?.(".ui-edc__menu")) return
   queueMicrotask(() => {
     const at = document.activeElement
     if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return

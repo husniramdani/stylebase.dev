@@ -82,6 +82,7 @@
 
 <script lang="ts">
   import { onMount, untrack } from "svelte";
+  import { Select, SelectContent, SelectItem, SelectTrigger } from "@ui-sdk/svelte/select";
 
   let {
     reference = "SUB-1182",
@@ -125,20 +126,24 @@
     mac = /Mac|iP(hone|ad|od)/.test(navigator.platform);
   });
 
-  // Close the recipient menu on outside click or Escape
-  $effect(() => {
-    if (!menu) return;
-    const onDown = (e: PointerEvent) => {
-      if (!menuRef?.contains(e.target as Node)) menu = false;
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && (menu = false);
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  });
+  // The recipient menu hangs off the "To" row, 26px in and 6px under it, where the CSS put it. UI SDK keeps it there: it
+  // doesn't flip or shift it, as before.
+  const row = {
+    getBoundingClientRect: () => menuRef?.getBoundingClientRect() ?? new DOMRect(),
+  };
+  /** UI SDK keeps a popup on screen by flipping and shifting it; the recipient menu stays where the CSS puts it, as before */
+  const NO_COLLISION = -1e6;
+  /** UI SDK's props for a part without its data-* attributes, which Stylebase doesn't use */
+  const bare = <T extends object>(props: T): T => {
+    const out: Record<PropertyKey, unknown> = {};
+    for (const key of Reflect.ownKeys(props))
+      if (typeof key !== "string" || !key.startsWith("data-")) out[key] = (props as Record<PropertyKey, unknown>)[key];
+    return out as T;
+  };
+  const pickEmail = (email: string | null) => {
+    const c = contacts.find((x) => x.email === email);
+    if (c) pickContact(c);
+  };
 
   // The edit field grows with its text
   $effect(() => {
@@ -235,7 +240,8 @@
   function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget | null }, to: (parent: HTMLElement | null) => HTMLElement | null | undefined) {
     const from = e.target as HTMLButtonElement;
     const parent = from.parentElement;
-    if (e.relatedTarget) return;
+    // UI SDK decides where focus goes when the recipient menu closes
+    if (e.relatedTarget || from.closest?.(".ui-edc__menu")) return;
     queueMicrotask(() => {
       const at = document.activeElement;
       if ((at && at !== document.body) || (from.isConnected && !from.disabled && !from.closest("[inert]"))) return;
@@ -269,34 +275,52 @@
           ><div class="ui-edc__meta"
             ><div class="ui-edc__to" bind:this={menuRef}
               ><span class="ui-edc__label">To</span
-              >{#if to.email}<button
-                  type="button"
-                  class="ui-edc__recipient"
-                  aria-haspopup="listbox"
-                  aria-expanded={menu}
-                  title={`${to.name} <${to.email}>`}
-                  onclick={() => (menu = !menu)}
-                  ><span class="ui-edc__name" dir="auto">{to.name}</span><span class="ui-edc__email">{to.email}</span
-                  ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" /></svg></button
-                >{:else}<span class="ui-edc__email">No recipient</span>{/if}{#if menu}<ul
-                  class="ui-edc__menu"
-                  role="listbox"
-                  aria-label="Recipient"
-                  >{#each contacts as c, i (`${c.email}-${i}`)}<li
-                      ><button
+              ><!-- UI SDK opens and closes the menu (a press outside, Escape), moves through it with the arrow keys and picks -->{#if to.email}<Select
+                  bind:value={() => to.email, () => {}}
+                  bind:open={() => menu, () => {}}
+                  onValueChange={pickEmail}
+                  onOpenChange={(next: boolean) => (menu = next)}
+                  loop={false}
+                  modal={false}
+                  ><SelectTrigger
+                    >{#snippet render({ props: part })}<button
+                        {...bare(part)}
                         type="button"
-                        role="option"
-                        aria-selected={c.email === to.email}
-                        onclick={() => pickContact(c)}
-                        ><span class="ui-edc__avatar" aria-hidden="true">{initials(c.name)}</span><span
-                          class="ui-edc__menu-text"
-                          dir="auto">{c.name}<small>{c.email}</small></span
-                        >{#if c.email === to.email}<svg class="ui-edc__tick" viewBox="0 0 24 24" aria-hidden="true"
-                            ><path d="m6 12.5 4 4 8-9" /></svg
-                          >{/if}</button
-                      ></li
-                    >{/each}</ul
-                >{/if}</div
+                        class="ui-edc__recipient"
+                        role={undefined}
+                        aria-controls={undefined}
+                        aria-labelledby={undefined}
+                        title={`${to.name} <${to.email}>`}
+                        ><span class="ui-edc__name" dir="auto">{to.name}</span><span class="ui-edc__email">{to.email}</span
+                        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" /></svg></button
+                      >{/snippet}</SelectTrigger
+                  ><SelectContent
+                    anchor={row}
+                    side="bottom"
+                    align="start"
+                    sideOffset={6}
+                    alignOffset={26}
+                    collisionPadding={NO_COLLISION}
+                    >{#snippet render({ props: part })}<ul
+                        {...bare(part)}
+                        {...{ "aria-orientation": undefined }}
+                        class="ui-edc__menu"
+                        aria-label="Recipient"
+                        >{#each contacts as c, i (`${c.email}-${i}`)}<li
+                            ><SelectItem value={c.email} label={c.name}
+                              >{#snippet render({ props: row })}<button {...bare(row)} type="button"
+                                  ><span class="ui-edc__avatar" aria-hidden="true">{initials(c.name)}</span><span
+                                    class="ui-edc__menu-text"
+                                    dir="auto">{c.name}<small>{c.email}</small></span
+                                  >{#if c.email === to.email}<svg class="ui-edc__tick" viewBox="0 0 24 24" aria-hidden="true"
+                                      ><path d="m6 12.5 4 4 8-9" /></svg
+                                    >{/if}</button
+                                >{/snippet}</SelectItem
+                            ></li
+                          >{/each}</ul
+                      >{/snippet}</SelectContent
+                  ></Select
+                >{:else}<span class="ui-edc__email">No recipient</span>{/if}</div
             >{#if file}<span class="ui-edc__file"
                 >{@render icon(
                   "m15.5 7.5-6.4 6.4a1.8 1.8 0 0 0 2.5 2.5l6.7-6.7a3.5 3.5 0 0 0-5-5l-6.9 6.9a5.2 5.2 0 0 0 7.4 7.4l6-6",
