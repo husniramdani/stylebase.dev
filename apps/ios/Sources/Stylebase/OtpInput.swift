@@ -43,6 +43,8 @@ public struct StylebaseOtpInput: View {
   @State private var width: CGFloat = 0
   @State private var left: Int
   @State private var clearing = false
+  /// Counts wrong codes; each new one plays the shake
+  @State private var shakes = 0
 
   public init(
     code: Binding<String>, length: Int = 6, separator: Bool = false, numeric: Bool = true,
@@ -82,6 +84,17 @@ public struct StylebaseOtpInput: View {
         // A code reads left to right in every language, as on the web (dir="ltr")
         boxes(size: size, gap: m.gap, hasSep: hasSep)
           .environment(\.layoutDirection, .leftToRight)
+          // A wrong code: a calm shake, the web's -6, 5, -3, 2pt over 420ms with ease-out across the whole run
+          .keyframeAnimator(initialValue: CGFloat(0), trigger: shakes) { view, x in
+            view.offset(x: x)
+          } keyframes: { _ in
+            KeyframeTrack {
+              // Each step's share of the 420ms, where ease-out reaches 20%, 40%, … of the way
+              for (x, end, start) in [(-6, 0.1259, 0.0), (5, 0.2661, 0.1259), (-3, 0.4246, 0.2661), (2, 0.6161, 0.4246), (0, 1, 0.6161)] {
+                LinearKeyframe(CGFloat(x), duration: 0.42 * (end - start))
+              }
+            }
+          }
         if status == .success { pill(size: size) }
       }
       .padding(.vertical, 3)
@@ -118,7 +131,9 @@ public struct StylebaseOtpInput: View {
     .animation(reduceMotion ? nil : OtpInputSpec.ease(0.3), value: status)
     .opacity(isEnabled ? 1 : 0.55)
     .onChange(of: status) { _, new in
-      guard new == .error, clearOnError else { return }
+      guard new == .error else { return }
+      if !reduceMotion { shakes += 1 }
+      guard clearOnError else { return }
       Task {
         try? await Task.sleep(for: .milliseconds(700))
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.24)) { clearing = true }

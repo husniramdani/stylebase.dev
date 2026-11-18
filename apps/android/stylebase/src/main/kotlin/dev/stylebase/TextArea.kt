@@ -182,7 +182,7 @@ fun TextArea(
             BasicText(
               message ?: "",
               // An error is announced once, as the field's error, not again as text
-              Modifier.weight(1f).then(if (invalid) Modifier.clearAndSetSemantics {} else Modifier),
+              Modifier.weight(1f).messageIn(if (invalid) "error" else "hint").then(if (invalid) Modifier.clearAndSetSemantics {} else Modifier),
               style = small.style(t, if (invalid) TextAreaSpec.danger(t).resolve(dark) else subtle),
             )
             if (showCount) {

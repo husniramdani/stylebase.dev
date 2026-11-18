@@ -77,6 +77,9 @@ fun Checkbox(
 
   val ease = CheckboxSpec.Ease
   val boxFill by animateColorAsState((if (filled) CheckboxSpec.fill(t) else CheckboxSpec.surface(t)).resolve(dark), tween(160), label = "box")
+  // The inset edge fades with the fill (the web transitions box-shadow over 160ms), so the box never goes edgeless mid-change
+  val edge = (if (error != null) CheckboxSpec.danger(t) else CheckboxSpec.edge(t)).resolve(dark)
+  val boxEdge by animateColorAsState(if (filled) edge.copy(alpha = 0f) else edge, tween(160), label = "edge")
   val scale by animateFloatAsState(if (active) 0.9f else 1f, tween(160, easing = ease), label = "scale")
   // The check draws itself and the dash grows; both disappear at once
   val tick by animateFloatAsState(if (checked && !indeterminate) 1f else 0f, if (checked && !indeterminate) tween(260, 40, ease) else snap(), label = "tick")
@@ -96,10 +99,7 @@ fun Checkbox(
           .then(if (focused) Modifier.focusRing(CheckboxSpec.focus(t).resolve(dark), m.boxRadius) else Modifier)
           .sbShadow(if (filled) emptyList() else listOf(SBShadow(0f, 1f, 1f, 0f, rgba(0, 0, 0, 0.04f))), boxShape)
           .background(boxFill, boxShape)
-          .then(
-            if (filled) Modifier
-            else Modifier.border(1.dp, (if (error != null) CheckboxSpec.danger(t) else CheckboxSpec.edge(t)).resolve(dark), boxShape),
-          )
+          .then(if (boxEdge.alpha > 0f) Modifier.border(1.dp, boxEdge, boxShape) else Modifier)
           .size(m.box),
         contentAlignment = Alignment.Center,
       ) {
@@ -158,7 +158,7 @@ fun Checkbox(
       BasicText(
         error,
         // Read with the checkbox instead
-        Modifier.padding(start = if (card) 2.dp else 26.dp).clearAndSetSemantics {},
+        Modifier.padding(start = if (card) 2.dp else 26.dp).messageIn(Unit).clearAndSetSemantics {},
         style = SBText.Caption.style(t, CheckboxSpec.danger(t).resolve(dark)),
       )
     }

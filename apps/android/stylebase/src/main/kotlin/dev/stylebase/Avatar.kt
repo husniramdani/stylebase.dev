@@ -1,5 +1,6 @@
 package dev.stylebase
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -25,7 +26,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -218,13 +221,16 @@ private fun Mark(cells: List<Boolean>, m: AvatarSpec.Metrics, color: Color, work
       .animateFloat(0f, 1200f, infiniteRepeatable(tween(1200, easing = LinearEasing)), label = "time")
     ms
   } else null
+  // On the first turn each square waits out its delay at full strength (the web's fill-mode both), instead of joining the wave midway
+  val started = remember(working) { Animatable(0f) }
+  LaunchedEffect(started) { if (working) started.animateTo(480f, tween(480, easing = LinearEasing)) }
   val wave = intArrayOf(0, 120, 240, 120, 240, 360, 240, 360, 480)
   Column(verticalArrangement = Arrangement.spacedBy(m.gap)) {
     for (row in 0 until 3) Row(horizontalArrangement = Arrangement.spacedBy(m.gap)) {
       for (column in 0 until 3) {
         val i = row * 3 + column
         val on = cells[i]
-        val opacity = if (time == null) (if (on) 1f else 0f) else {
+        val opacity = if (time == null) (if (on) 1f else 0f) else if (started.value < wave[i]) (if (on) 1f else 0.16f) else {
           // 1.2s, ease-in-out from 1 down to 0.2 at the middle and back; off squares are faint
           val p = (((time - wave[i]) % 1200f) + 1200f) % 1200f / 1200f
           val half = if (p < 0.5f) p * 2 else (1 - p) * 2

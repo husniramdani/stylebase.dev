@@ -74,7 +74,8 @@ public struct StylebaseTagInput: View {
       .accessibilityHidden(true)
 
       SBFlow(spacing: m.columnGap, lineSpacing: m.rowGap) {
-        ForEach(Array(tags.enumerated()), id: \.offset) { i, tag in
+        // Keyed by the tag, as the web's key={t}, so a removed chip leaves instead of the last one
+        ForEach(Array(tags.enumerated()), id: \.element) { i, tag in
           chip(tag, at: i, m: m)
         }
         if !full {

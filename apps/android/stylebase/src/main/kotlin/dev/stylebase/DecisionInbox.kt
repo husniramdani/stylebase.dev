@@ -159,7 +159,7 @@ fun DecisionInbox(
           AnimatedVisibility(
             !s.gone,
             enter = EnterTransition.None,
-            exit = if (motion) shrinkVertically(tween(460, easing = DecisionInboxSpec.Ease)) + fadeOut(tween(300)) else ExitTransition.None,
+            exit = if (motion) shrinkVertically(tween(460, easing = DecisionInboxSpec.Ease), shrinkTowards = Alignment.Top) + fadeOut(tween(300)) else ExitTransition.None,
           ) {
             // Each row under a hairline; after a row that folded away the line stays as room, without its color
             val after = decisions.getOrNull(i - 1)
@@ -201,6 +201,9 @@ private fun Item(d: Decision, s: DecisionRow, narrow: Boolean, inset: androidx.c
   val t = StylebaseTheme.current
   val dark = t.isDark
   val motion = LocalStylebaseMotion.current
+  // A decision opened later unfolds its body; one open from the start is just there. Read before the folded branch
+  // returns, so it remembers how the decision started, not how it was when the body first composed
+  val startedOpen = remember { s.open }
   if (!s.open) {
     // A folded decision: one muted line that opens on tap
     val source = remember { MutableInteractionSource() }
@@ -224,10 +227,8 @@ private fun Item(d: Decision, s: DecisionRow, narrow: Boolean, inset: androidx.c
   }
   Column(Modifier.fillMaxWidth().padding(if (narrow) PaddingValues(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 14.dp) else PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp))) {
     BasicText(d.title, Modifier.fillMaxWidth(), style = SBText.Footnote.style(t, DecisionInboxSpec.strong(t).resolve(dark), FontWeight.Medium).auto())
-    // A decision opened later unfolds its body; one open from the start is just there
-    val startedOpen = remember { s.open }
     val body = remember { MutableTransitionState(startedOpen || !motion) }.apply { targetState = true }
-    AnimatedVisibility(body, enter = expandVertically(tween(420, easing = DecisionInboxSpec.Ease))) {
+    AnimatedVisibility(body, enter = expandVertically(tween(420, easing = DecisionInboxSpec.Ease), expandFrom = Alignment.Top)) {
       Column {
         if (d.detail != null) {
           BasicText(d.detail, Modifier.fillMaxWidth().padding(top = 2.dp), style = SBText.Footnote.style(t, DecisionInboxSpec.text(t).resolve(dark)).auto())

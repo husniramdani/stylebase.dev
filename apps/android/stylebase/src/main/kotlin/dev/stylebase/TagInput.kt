@@ -1,5 +1,9 @@
 package dev.stylebase
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,16 +28,21 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -44,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -75,6 +85,8 @@ fun TagInput(
   val shape = RoundedCornerShape(m.radius)
   var draft by remember { mutableStateOf("") }
   var problem by remember { mutableStateOf<String?>(null) }
+  // A duplicate flashes the chip it repeats (700ms); the count replays it for the same tag
+  var flash by remember { mutableStateOf<Pair<String, Int>?>(null) }
   val source = remember { MutableInteractionSource() }
   val focused by source.collectIsFocusedAsState()
   val full = max != null && tags.size >= max
@@ -84,12 +96,17 @@ fun TagInput(
   val separators = if (splitOnSpace) charArrayOf(',', ' ', '\n') else charArrayOf(',', '\n')
   // Chips grow with the font scale like their text
   val scale = LocalDensity.current.fontScale
+  val motion = LocalStylebaseMotion.current
 
   fun add(text: String) {
     val next = tags.toMutableList()
     val rest = mutableListOf<String>()
     for (piece in text.split(*separators).map { it.trim() }) {
-      if (piece.isEmpty() || piece in next) continue
+      if (piece.isEmpty()) continue
+      if (piece in next) {
+        if (piece in tags) flash = piece to (flash?.second ?: 0) + 1
+        continue
+      }
       if (max != null && next.size >= max) { rest += piece; continue }
       val wrong = validate?.invoke(piece)
       if (wrong != null) { problem = wrong; rest += piece; continue }
@@ -127,12 +144,27 @@ fun TagInput(
       verticalArrangement = Arrangement.spacedBy(m.rowGap, Alignment.CenterVertically),
       itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-      tags.forEachIndexed { i, tag ->
+      tags.forEachIndexed { i, tag -> key(tag) {
         val chip = RoundedCornerShape(5.dp)
+        val chipFill = TagInputSpec.chip(t).resolve(dark)
+        val flashFill = TagInputSpec.flash(t).resolve(dark)
+        val flashed = flash?.takeIf { it.first == tag }
+        val glow = remember(flashed) { Animatable(if (flashed != null && motion) 0f else 1f) }
+        LaunchedEffect(glow) { glow.animateTo(1f, tween(700, easing = LinearEasing)) }
         Row(
           Modifier
             .semantics(mergeDescendants = true) {}
-            .background(TagInputSpec.chip(t).resolve(dark), chip)
+            .chipIn()
+            .drawBehind {
+              // The flash: up to the blue wash by 20%, held to 60%, then back
+              val p = glow.value
+              val k = when {
+                p < 0.2f -> FlashEase.transform(p / 0.2f)
+                p < 0.6f -> 1f
+                else -> 1f - FlashEase.transform((p - 0.6f) / 0.4f)
+              }
+              drawRoundRect(lerp(chipFill, flashFill, if (p >= 1f) 0f else k), cornerRadius = CornerRadius(5.dp.toPx()))
+            }
             .border(0.5.dp, TagInputSpec.chipEdge(t).resolve(dark), chip)
             .heightIn(min = m.chip * scale)
             .padding(start = if (avatar) 3.dp else 8.dp, end = if (enabled) m.chipEnd else 8.dp),
@@ -168,7 +200,7 @@ fun TagInput(
             }
           }
         }
-      }
+      } }
       if (!full) {
         BasicTextField(
           value = draft,
@@ -206,7 +238,7 @@ fun TagInput(
         if (message != null) {
           BasicText(
             message,
-            Modifier.weight(1f).then(if (invalid) Modifier.clearAndSetSemantics {} else Modifier),
+            Modifier.weight(1f).messageIn(if (invalid) "error" else "hint").then(if (invalid) Modifier.clearAndSetSemantics {} else Modifier),
             style = SBText.Caption.style(t, if (invalid) TagInputSpec.danger(t).resolve(dark) else subtle),
           )
         } else Spacer(Modifier.weight(1f))
@@ -221,3 +253,22 @@ fun TagInput(
     }
   }
 }
+
+private val FlashEase = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f)
+
+/** A new chip grows in from 0.85 out of a 2dp blur (220ms), as the web's ui-tagc-in; at rest when motion is off */
+@Composable
+private fun Modifier.chipIn(): Modifier {
+  val motion = LocalStylebaseMotion.current
+  val p = remember { Animatable(if (motion) 0f else 1f) }
+  LaunchedEffect(Unit) { p.animateTo(1f, tween(220, easing = TagInputSpec.Ease)) }
+  return graphicsLayer {
+    val rest = 1f - p.value
+    alpha = p.value
+    scaleX = 1f - 0.15f * rest
+    scaleY = scaleX
+    val blur = 2.dp.toPx() * rest
+    renderEffect = if (blur > 0.01f) BlurEffect(blur, blur) else null
+  }
+}
+

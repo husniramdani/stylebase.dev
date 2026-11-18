@@ -1,9 +1,12 @@
 package dev.stylebase
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -14,12 +17,14 @@ import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.shadow.DropShadowPainter
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -153,4 +158,22 @@ internal fun Modifier.focusRing(color: Color, radius: androidx.compose.ui.unit.D
     cornerRadius = CornerRadius(radius.toPx() + gap),
     style = Stroke(w),
   )
+}
+
+/**
+ * A field message that has just appeared (or swapped between hint and error, as [key]) moves [from] into place (3dp
+ * down by default), fading and unblurring over 260ms, like the web's *-message keyframes. It shows at rest when motion is off.
+ */
+@Composable
+internal fun Modifier.messageIn(key: Any?, from: androidx.compose.ui.unit.Dp = (-3).dp): Modifier {
+  val motion = LocalStylebaseMotion.current
+  val p = remember(key) { Animatable(if (motion) 0f else 1f) }
+  LaunchedEffect(p) { p.animateTo(1f, tween(260, easing = SBMotion.EaseOut)) }
+  return graphicsLayer {
+    val rest = 1f - p.value
+    alpha = p.value
+    translationY = from.toPx() * rest
+    val blur = 2.dp.toPx() * rest
+    renderEffect = if (blur > 0.01f) BlurEffect(blur, blur) else null
+  }
 }

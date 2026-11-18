@@ -2,7 +2,7 @@ package dev.stylebase
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.snap
@@ -210,7 +210,7 @@ private fun Bar(progress: Float, count: Int, total: Int, title: String) {
     if (!motion || count == 0) return@LaunchedEffect
     shine.snapTo(0f)
     // ease-out
-    shine.animateTo(1f, tween(1400, easing = FastOutSlowInEasing))
+    shine.animateTo(1f, tween(1400, easing = CubicBezierEasing(0f, 0f, 0.58f, 1f)))
   }
   val accent = ProgressTrackerSpec.accent(t).resolve(dark)
   val band = ProgressTrackerSpec.shine(t).resolve(dark)
@@ -279,7 +279,7 @@ private fun Step(step: ProgressStep, checked: Boolean, index: Int, onToggle: () 
   val accent = ProgressTrackerSpec.accent(t).resolve(dark)
   val ringFill by animateColorAsState(if (checked) accent else accent.copy(alpha = 0f), tween(220, easing = ease), label = "ring")
   val ring by animateColorAsState(if (checked) Color.Transparent else ProgressTrackerSpec.ring(t).resolve(dark), tween(220, easing = ease), label = "edge")
-  val tick by animateFloatAsState(if (checked) 1f else 0f, if (checked) tween(420, 160, ease) else tween(120), label = "tick")
+  val tick by animateFloatAsState(if (checked) 1f else 0f, if (checked) tween(420, 160, ease) else tween(120, easing = CubicBezierEasing(0.42f, 0f, 1f, 1f)), label = "tick")
   val strike by animateFloatAsState(if (checked) 1f else 0f, if (checked) tween(620, 220, ease) else tween(380, easing = ease), label = "strike")
   val ink by animateColorAsState((if (checked) ProgressTrackerSpec.muted(t) else ProgressTrackerSpec.ink(t)).resolve(dark), tween(300), label = "ink")
   val iconAlpha by animateFloatAsState(if (checked) 0.45f else 1f, tween(300), label = "iconAlpha")

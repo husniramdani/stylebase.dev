@@ -56,9 +56,15 @@ public struct StylebaseButtonStyle: PrimitiveButtonStyle {
       let pressed = configuration.isPressed && !loading
 
       configuration.label
-        .labelStyle(ButtonLabel(metrics: m, loading: loading, iconOnly: iconOnly, iconColor: iconColor, reduceMotion: reduceMotion))
+        .labelStyle(ButtonLabel(metrics: m, loading: loading, iconOnly: iconOnly, ink: ink, iconColor: iconColor, reduceMotion: reduceMotion))
+        // A plain text label (Button("Save") { }) gets no label style, so it dims and sweeps here
+        .overlayPreferenceValue(LabelStyled.self) { styled in
+          if loading && !styled && !reduceMotion {
+            Sweep().mask { configuration.label.foregroundStyle(.black) }
+          }
+        }
         .sbText(m.text, .medium)
-        .foregroundStyle(ink)
+        .foregroundStyle(loading ? ink.opacity(0.5) : ink)
         .multilineTextAlignment(.center)
         .padding(.horizontal, iconOnly ? 0 : m.paddingX)
         .frame(minWidth: iconOnly ? m.height : nil, minHeight: m.height)
@@ -105,6 +111,7 @@ public struct StylebaseButtonStyle: PrimitiveButtonStyle {
     let metrics: ButtonSpec.Metrics
     let loading: Bool
     let iconOnly: Bool
+    let ink: Color
     let iconColor: Color
     let reduceMotion: Bool
     /// The icon grows with Dynamic Type, like the label next to it
@@ -131,7 +138,16 @@ public struct StylebaseButtonStyle: PrimitiveButtonStyle {
       }
       // An icon sits closer to the edge than the text, so both look evenly spaced
       .padding(.leading, iconOnly ? 0 : -2)
+      // Full ink again: this style dims the title itself, and the spinner stays solid
+      .foregroundStyle(ink)
+      .preference(key: LabelStyled.self, value: true)
     }
+  }
+
+  /// Set by ButtonLabel, so the button knows its label already shows the loading look
+  private struct LabelStyled: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
   }
 
   /// The loading spinner: a faint ring with a turning arc

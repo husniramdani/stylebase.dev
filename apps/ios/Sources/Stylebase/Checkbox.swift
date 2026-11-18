@@ -88,9 +88,9 @@ public struct StylebaseCheckboxStyle: ToggleStyle {
       let onFill = CheckboxSpec.onFill(theme).resolve(scheme)
       return ZStack {
         shape.fill((filled ? CheckboxSpec.fill(theme) : CheckboxSpec.surface(theme)).resolve(scheme))
-        if !filled {
-          shape.strokeBorder((invalid ? CheckboxSpec.danger(theme) : CheckboxSpec.edge(theme)).resolve(scheme), lineWidth: 1)
-        }
+        // Fades with the fill, as the web's inset edge does, so the box never shows without both
+        shape.strokeBorder((invalid ? CheckboxSpec.danger(theme) : CheckboxSpec.edge(theme)).resolve(scheme), lineWidth: 1)
+          .opacity(filled ? 0 : 1)
         // The check draws itself; the dash grows from its start
         Tick().trim(from: 0, to: toggle.isOn && !indeterminate ? 1 : 0).stroke(onFill, style: stroke)
           .frame(width: m.mark, height: m.mark)

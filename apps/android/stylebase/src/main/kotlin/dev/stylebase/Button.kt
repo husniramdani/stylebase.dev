@@ -2,6 +2,7 @@ package dev.stylebase
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -28,7 +29,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -154,7 +158,7 @@ fun Button(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     if (icon != null) {
-      Box(Modifier.size(m.icon), contentAlignment = Alignment.Center) {
+      Box(Modifier.enterOnChange(if (loading) "spinner" else icon, 520, label = false).size(m.icon), contentAlignment = Alignment.Center) {
         if (loading) LoadingSpinner(iconColor)
         else Image(rememberVectorPainter(icon), contentDescription = null, colorFilter = ColorFilter.tint(iconColor))
       }
@@ -165,9 +169,35 @@ fun Button(
         label!!,
         style = style,
         color = { if (loading) inkColor.opacity(0.5f) else inkColor },
-        modifier = if (loading) Modifier.sweep(shine) else Modifier,
+        modifier = Modifier.enterOnChange(label, 480, label = true).then(if (loading) Modifier.sweep(shine) else Modifier),
       )
     }
+  }
+}
+
+/**
+ * A part whose content changed blurs in, as the web remounts it under a new key: the label rises 25% and the icon grows from 0.7.
+ * The first composition shows it at rest, and with motion off it swaps at once.
+ */
+@Composable
+private fun Modifier.enterOnChange(key: Any?, duration: Int, label: Boolean): Modifier {
+  val motion = LocalStylebaseMotion.current
+  val seen = remember { mutableStateOf(key) }
+  val p = remember(key) { Animatable(if (key == seen.value || !motion) 1f else 0f) }
+  LaunchedEffect(p) {
+    seen.value = key
+    p.animateTo(1f, tween(duration, easing = SBMotion.EaseMorph))
+  }
+  return graphicsLayer {
+    val k = p.value
+    alpha = k
+    if (label) translationY = size.height * 0.25f * (1f - k)
+    else {
+      scaleX = 0.7f + 0.3f * k
+      scaleY = scaleX
+    }
+    val blur = (if (label) 3.dp else 2.dp).toPx() * (1f - k)
+    renderEffect = if (blur > 0.01f) BlurEffect(blur, blur) else null
   }
 }
 

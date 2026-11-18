@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -92,16 +93,31 @@ fun NumberTicker(
     }
   }
 
+  // Columns that show up after the first composition (9,999 → 10,000) slide down into place as they fade in (450ms)
+  val shown = remember { mutableSetOf<Int>() }
+  val mounted = remember { booleanArrayOf(false) }
+  SideEffect {
+    mounted[0] = true
+    shown.clear()
+    parts.forEach { (key, _) -> if (key != null) shown += key }
+  }
+
   val textStyle = style.style(t, color, weight).copy(fontFeatureSettings = "tnum")
   val cell = with(LocalDensity.current) { style.lineHeight.toDp() }
   Row(modifier.clearAndSetSemantics { contentDescription = text; liveRegion = LiveRegionMode.Polite }) {
     parts.forEach { (key, c) ->
       if (key == null) BasicText(c.toString(), style = textStyle)
-      else {
+      else androidx.compose.runtime.key(key) {
         val position = positions[key] ?: (c - '0').toFloat()
+        val enter = remember { Animatable(if (motion && mounted[0] && key !in shown) 0f else 1f) }
+        LaunchedEffect(enter) { enter.animateTo(1f, tween(450, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f))) }
         Box(
           Modifier
             .height(cell)
+            .graphicsLayer {
+              alpha = enter.value
+              translationY = -0.35f * size.height * (1f - enter.value)
+            }
             .clipToBounds()
             // Soft top and bottom edges while digits pass through
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
