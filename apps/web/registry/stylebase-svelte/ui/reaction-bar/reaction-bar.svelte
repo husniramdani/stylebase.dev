@@ -249,13 +249,16 @@
   height: 20px;
 }
 .ui-rbc__count[data-smooth] { transition: width 400ms var(--ui-rbc-ease); }
+/* Numbers read left to right in every language; the 6px gap stays on the icon's side */
 .ui-rbc__digits {
   display: inline-flex;
+  direction: ltr;
   padding: 0 2px 0 6px;
   line-height: 20px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.ui-rbc__count:dir(rtl) .ui-rbc__digits:not(:empty) { padding: 0 6px 0 2px; }
 .ui-rbc__digits:empty { padding: 0; }
 .ui-rbc__digit { display: inline-block; animation: ui-rbc-roll 400ms var(--ui-rbc-ease) both; }
 

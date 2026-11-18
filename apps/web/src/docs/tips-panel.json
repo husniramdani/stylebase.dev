@@ -75,6 +75,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseTipsPanel, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, TipsPanel, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -102,6 +114,20 @@
         "code": "<script lang=\"ts\">\n  import { Kbd, TipsPanel, type Tip } from \"$lib/components/ui/tips-panel/index.js\";\n\n  let open = $state(true);\n\n  const tips: Tip[] = [\n    { id: \"search\", title: \"Quick search\", description: search, action: \"Try it\" },\n    { id: \"pro\", title: \"Ready for Pro?\", description: \"Unlimited projects and priority support.\", action: \"See plans\", primary: true },\n  ];\n</script>\n\n{#snippet search()}Press <Kbd>⌘K</Kbd> to jump anywhere.{/snippet}\n\n{#if open}\n  <TipsPanel {tips} onClose={() => (open = false)} />\n{/if}"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct Tips: View {\n  @State private var open = true\n\n  var body: some View {\n    if open {\n      StylebaseTipsPanel(tips: [\n        .init(id: \"search\", title: \"Quick search\", description: \"Jump to any page from the search bar.\", action: \"Try it\"),\n        .init(id: \"pro\", title: \"Ready for Pro?\", description: \"Unlimited projects and priority support.\", action: \"See plans\", primary: true),\n      ]) { open = false }\n    }\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.*\nimport dev.stylebase.Tip\nimport dev.stylebase.TipsPanel\n\nval tips = listOf(\n  Tip(\"search\", \"Quick search\", \"Jump to any page from the search bar.\", \"Try it\"),\n  Tip(\"pro\", \"Ready for Pro?\", \"Unlimited projects and priority support.\", \"See plans\", primary = true),\n)\n\n@Composable\nfun Tips() {\n  var open by remember { mutableStateOf(true) }\n  if (open) TipsPanel(tips, onClose = { open = false })\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -453,6 +479,202 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Tips\"",
+            "muted": true
+           }
+          ],
+          [
+           "The heading, next to the done count"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "tips"
+           }
+          ],
+          [
+           {
+            "code": "[Tip]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, title, description, the action's text, doneLabel, primary for the dark button, and onAction"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "closeLabel"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Close\"",
+            "muted": true
+           }
+          ],
+          [
+           "Text of the Close button"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onClose"
+           }
+          ],
+          [
+           {
+            "code": "(() -> Void)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Shows the Close button in the footer"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "tips"
+           }
+          ],
+          [
+           {
+            "code": "List<Tip>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, title, description, the action's text, doneLabel, primary for the dark button, and onAction"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Tips\"",
+            "muted": true
+           }
+          ],
+          [
+           "The heading, next to the done count"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "closeLabel"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Close\"",
+            "muted": true
+           }
+          ],
+          [
+           "Text of the Close button"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onClose"
+           }
+          ],
+          [
+           {
+            "code": "(() -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Shows the Close button in the footer"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -487,6 +709,11 @@
           "Take the focused action"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -502,7 +729,34 @@
         [
          "The counter in the heading is a polite live region"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Each action is a button; its done text is announced when it appears"
+        ],
+        [
+         "The done count is announced when it changes; buttons have 44pt hit areas"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Each action is a button; its done text is announced through a live region"
+        ],
+        [
+         "The done count is a polite live region; buttons have 48dp touch areas"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -517,7 +771,34 @@
         [
          "Reduced motion turns both off"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Tips fade in one after another; a taken tip pops into its done state"
+        ],
+        [
+         "With Reduce Motion both are off"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Tips fade in one after another; a taken tip pops into its done state"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -535,7 +816,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "One column on a phone; the list scrolls past 420pt while the heading and Close stay"
+        ],
+        [
+         "Grows with Dynamic Type; follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "One column on a phone; the list scrolls past 420dp while the heading and Close stay"
+        ],
+        [
+         "Grows with the font scale; mirrors in RTL; follows the system light or dark mode through stylebasetheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

@@ -305,6 +305,70 @@ internal fun ThinkingLoaderState(p: JsonObject) {
   )
 }
 
+private fun JsonObject.author(): ThreadAuthor = ThreadAuthor(str("name") ?: "", assistant = bool("assistant"))
+
+/** minutesAgo becomes createdAt, so "3min ago" reads the same on every run */
+@Composable
+internal fun CommentThreadState(p: JsonObject) {
+  val now = androidx.compose.runtime.remember { System.currentTimeMillis() }
+  CommentThread(
+    messages = p["messages"]?.jsonArray?.map { e ->
+      val o = e.jsonObject
+      ThreadMessage(
+        o.str("id") ?: "",
+        o.getValue("author").jsonObject.author(),
+        now - (o.int("minutesAgo") ?: 0) * 60_000L,
+        o.str("text") ?: "",
+        status = o.str("status"),
+        details = o["details"]?.jsonArray?.map { it.jsonPrimitive.content } ?: emptyList(),
+      )
+    } ?: emptyList(),
+    currentUser = p.getValue("currentUser").jsonObject.author(),
+    title = p.str("title") ?: "Comment",
+    assistant = p["assistant"]?.jsonObject?.author(),
+    onClose = if (p.bool("close")) ({}) else null,
+  )
+}
+
+@Composable
+internal fun NotificationStackState(p: JsonObject) {
+  NotificationStack(
+    p["notices"]?.jsonArray?.map { e ->
+      val o = e.jsonObject
+      Notice(
+        o.str("id") ?: "",
+        o.str("title") ?: "",
+        o.str("text") ?: "",
+        badge = o.str("badge"),
+        action = o["action"]?.jsonObject?.let { a -> NoticeAction(a.str("label") ?: "", external = a.bool("external")) },
+        pattern = o.str("pattern")?.let { v -> NotificationStackSpec.Pattern.entries.first { it.name.equals(v, ignoreCase = true) } } ?: NotificationStackSpec.Pattern.Orbit,
+      )
+    } ?: emptyList(),
+  )
+}
+
+@Composable
+internal fun DecisionInboxState(p: JsonObject) {
+  DecisionInbox(
+    p["decisions"]?.jsonArray?.map { e ->
+      val o = e.jsonObject
+      Decision(o.str("id") ?: "", o.str("title") ?: "", o.str("primary") ?: "", o.str("secondary") ?: "", detail = o.str("detail"), collapsed = o.bool("collapsed"))
+    } ?: emptyList(),
+  )
+}
+
+@Composable
+internal fun TipsPanelState(p: JsonObject) {
+  TipsPanel(
+    p["tips"]?.jsonArray?.map { e ->
+      val o = e.jsonObject
+      Tip(o.str("id") ?: "", o.str("title") ?: "", o.str("description") ?: "", o.str("action") ?: "", doneLabel = o.str("doneLabel"), primary = o.bool("primary"))
+    } ?: emptyList(),
+    title = p.str("title") ?: "Tips",
+    onClose = if (p.bool("close")) ({}) else null,
+  )
+}
+
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w400dp-h900dp-xhdpi")
@@ -578,6 +642,58 @@ class ThinkingLoaderSnapshotTest(private val case: Case) {
   }
 }
 
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class CommentThreadSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("comment-thread", case) { CommentThreadState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("comment-thread")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class NotificationStackSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("notification-stack", case) { NotificationStackState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("notification-stack")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class DecisionInboxSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("decision-inbox", case) { DecisionInboxState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("decision-inbox")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class TipsPanelSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("tips-panel", case) { TipsPanelState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("tips-panel")
+  }
+}
+
 /** A few states right to left, to check the mirroring: icon before the label, the thumb's side, the counter's side */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -599,13 +715,15 @@ class RtlSnapshotTest(private val component: String, private val case: Case) {
       "switch" -> SwitchState(case.props)
       "change-summary" -> ChangeSummaryState(case.props)
       "reaction-bar" -> ReactionBarState(case.props)
+      "comment-thread" -> CommentThreadState(case.props)
+      "decision-inbox" -> DecisionInboxState(case.props)
       else -> error("No RTL state for $component")
     }
   }
 
   companion object {
     @JvmStatic @Parameters(name = "{0}-{1}")
-    fun cases() = listOf("button" to "icon", "text-field" to "counter", "switch" to "on", "switch" to "end", "checkbox" to "error", "badge" to "info", "avatar" to "online", "text-area" to "expandable", "segmented-control" to "counts", "otp-input" to "separator", "tag-input" to "tags", "change-summary" to "default", "reaction-bar" to "liked").map { (c, s) ->
+    fun cases() = listOf("button" to "icon", "text-field" to "counter", "switch" to "on", "switch" to "end", "checkbox" to "error", "badge" to "info", "avatar" to "online", "text-area" to "expandable", "segmented-control" to "counts", "otp-input" to "separator", "tag-input" to "tags", "change-summary" to "default", "reaction-bar" to "liked", "comment-thread" to "default", "decision-inbox" to "default").map { (c, s) ->
       arrayOf<Any>(c, Case(s, states(c).first { it.first == s }.second, dark = false, large = false, rtl = true))
     }
   }

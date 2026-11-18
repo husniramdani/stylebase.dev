@@ -257,6 +257,45 @@ const components: Record<string, Component> = {
     },
     enums: ["size", "variant"],
   },
+  "comment-thread": {
+    root: ".ui-ctc",
+    prefix: "--ui-ctc-",
+    sizes: [],
+    metrics: {
+      "__icon-btn width": { name: "iconButton", kind: "length" },
+      "__input height": { name: "input", kind: "length" },
+    },
+    enums: [],
+  },
+  "notification-stack": {
+    root: ".ui-nsc",
+    prefix: "--ui-nsc-",
+    sizes: [],
+    metrics: {
+      "__close width": { name: "close", kind: "length" },
+      "__btn min-height": { name: "button", kind: "length" },
+    },
+    enums: ["pattern"],
+  },
+  "decision-inbox": {
+    root: ".ui-dic",
+    prefix: "--ui-dic-",
+    sizes: [],
+    metrics: {
+      "__btn min-height": { name: "button", kind: "length" },
+    },
+    enums: [],
+  },
+  "tips-panel": {
+    root: ".ui-tpc",
+    prefix: "--ui-tpc-",
+    sizes: [],
+    metrics: {
+      "__btn min-height": { name: "button", kind: "length" },
+      "--ui-tpc-max-height": { name: "maxHeight", kind: "length" },
+    },
+    enums: [],
+  },
   switch: {
     root: ".ui-swc",
     prefix: "--ui-swc-",

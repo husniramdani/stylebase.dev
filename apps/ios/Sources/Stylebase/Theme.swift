@@ -136,6 +136,12 @@ extension View {
   public func sbText(_ text: SBText, _ weight: SBFont.Weight = .regular, lineHeight: CGFloat? = nil) -> some View {
     modifier(SBTextStyle(text: text, weight: weight, lineHeight: lineHeight))
   }
+
+  /// The same, with the block's height a whole number of lines, as CSS lays them out: a text's own height is rounded
+  /// up to a whole pixel, which adds a third of a point per text and adds up in a card of many
+  func sbText(_ text: SBText, _ weight: SBFont.Weight = .regular, lineHeight: CGFloat? = nil, snap: Bool) -> some View {
+    modifier(SBTextStyle(text: text, weight: weight, lineHeight: lineHeight, snap: snap))
+  }
 }
 
 /// Sets the font and pads each line to the style's line height, as CSS line-height does: SwiftUI's lineSpacing only
@@ -144,6 +150,7 @@ private struct SBTextStyle: ViewModifier {
   let text: SBText
   let weight: SBFont.Weight
   var lineHeight: CGFloat?
+  var snap = false
   @Environment(\.dynamicTypeSize) private var dynamicType
 
   func body(content: Content) -> some View {
@@ -151,11 +158,18 @@ private struct SBTextStyle: ViewModifier {
     let size = text.size * scale
     // Inter's own line height: (ascender - descender) / units per em = (1984 + 494) / 2048
     let natural = size * 2478 / 2048
-    let extra = max(0, (lineHeight ?? text.lineHeight) * scale - natural)
-    return content
+    let line = (lineHeight ?? text.lineHeight) * scale
+    let extra = max(0, line - natural)
+    let styled =
+      content
       .font(SBFont.font(text, weight))
       .lineSpacing(extra)
       .padding(.vertical, extra / 2)
+    if snap {
+      SBSnap(step: line) { styled }
+    } else {
+      styled
+    }
   }
 
   /// How much Dynamic Type grows this style, as Font.custom(_:size:relativeTo:) grows it
@@ -175,6 +189,21 @@ private struct SBTextStyle: ViewModifier {
     #else
       return 1
     #endif
+  }
+}
+
+/// As tall as its content rounded to the nearest whole number of steps, the content centred in it
+struct SBSnap: Layout {
+  var step: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let view = subviews.first else { return .zero }
+    let size = view.sizeThatFits(proposal)
+    return CGSize(width: size.width, height: step > 0 ? max(step, (size.height / step).rounded() * step) : size.height)
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    subviews.first?.place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading, proposal: ProposedViewSize(width: bounds.width, height: nil))
   }
 }
 
@@ -256,4 +285,33 @@ struct SBFlowFill: LayoutValueKey { static let defaultValue = false }
 extension View {
   /// In an SBFlow: take the rest of the row
   func sbFlowFill() -> some View { layoutValue(key: SBFlowFill.self, value: true) }
+}
+
+// MARK: - Max height
+
+/// As tall as its content up to `max`, as CSS max-height does: put a ScrollView inside, so only that part scrolls
+/// once the content is taller
+struct SBMaxHeight: Layout {
+  var max: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let view = subviews.first else { return .zero }
+    let natural = view.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+    return CGSize(width: proposal.width ?? natural.width, height: min(natural.height, max))
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+  }
+}
+
+// MARK: - Hairline
+
+extension View {
+  /// A 0.5pt hairline on one edge that takes a whole point of the layout, as the web's 0.5px border does in Chromium
+  /// (it rounds a thinner border up to one pixel)
+  func hairline(_ edge: VerticalEdge, _ color: Color) -> some View {
+    padding(edge == .top ? .top : .bottom, 1)
+      .overlay(alignment: edge == .top ? .top : .bottom) { Rectangle().fill(color).frame(height: 0.5) }
+  }
 }

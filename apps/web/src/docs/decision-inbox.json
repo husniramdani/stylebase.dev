@@ -75,6 +75,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseDecisionInbox, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, DecisionInbox, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -102,6 +114,20 @@
         "code": "<script lang=\"ts\">\n  import { DecisionInbox, type Decision } from \"$lib/components/ui/decision-inbox/index.js\";\n\n  const decisions: Decision[] = [\n    {\n      id: \"renewal\",\n      title: \"Renew Figma for the design team?\",\n      detail: \"12 seats · $1,800 per year · renews in 5 days\",\n      primary: \"Renew\",\n      secondary: \"Change seats\",\n    },\n  ];\n</script>\n\n<DecisionInbox {decisions} onDecide={(d, answer) => save(d.id, answer)} />"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct Inbox: View {\n  var body: some View {\n    StylebaseDecisionInbox(decisions: [\n      .init(\n        id: \"renewal\",\n        title: \"Renew Figma for the design team?\",\n        detail: \"12 seats · $1,800 per year · renews in 5 days\",\n        primary: \"Renew\",\n        secondary: \"Change seats\"\n      ),\n    ]) { decision, answer in save(decision.id, answer) }\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.Composable\nimport dev.stylebase.Decision\nimport dev.stylebase.DecisionInbox\n\nval decisions = listOf(\n  Decision(\n    id = \"renewal\",\n    title = \"Renew Figma for the design team?\",\n    primary = \"Renew\",\n    secondary = \"Change seats\",\n    detail = \"12 seats · $1,800 per year · renews in 5 days\",\n  ),\n)\n\n@Composable\nfun Inbox() {\n  DecisionInbox(decisions, onDecide = { decision, answer -> save(decision.id, answer) })\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -321,6 +347,114 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "decisions"
+           }
+          ],
+          [
+           {
+            "code": "[Decision]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, title, optional detail, the two answers, and collapsed to start folded to one line"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onDecide"
+           }
+          ],
+          [
+           {
+            "code": "((Decision, Answer) -> Void)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Called with the decision and .primary or .secondary"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "decisions"
+           }
+          ],
+          [
+           {
+            "code": "List<Decision>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, title, the two answers, optional detail, and collapsed to start folded to one line"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onDecide"
+           }
+          ],
+          [
+           {
+            "code": "((Decision, DecisionAnswer) -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Called with the decision and Primary or Secondary"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -355,6 +489,11 @@
           "Pick an answer or open a folded decision"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -370,7 +509,40 @@
         [
          "The confirmation after an answer is a status message; folded-away rows are inert"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "The count is a header that VoiceOver announces when it changes"
+        ],
+        [
+         "The confirmation after an answer is announced; a folded decision is a button that opens it"
+        ],
+        [
+         "Buttons have 44pt hit areas"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The count is a heading in a polite live region"
+        ],
+        [
+         "The confirmation after an answer is announced; a folded decision is a button that opens it"
+        ],
+        [
+         "Buttons have 48dp touch areas"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -385,7 +557,34 @@
         [
          "Reduced motion skips the folding"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "An answer turns into a green confirmation, then the row folds away and the next folded decision opens"
+        ],
+        [
+         "With Reduce Motion it skips the folding"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "An answer turns into a green confirmation, then the row folds away and the next folded decision opens"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -397,7 +596,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Grows with Dynamic Type; the answers wrap onto a new line when they don't fit"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Grows with the font scale; the answers wrap onto a new line when they don't fit; mirrors in RTL"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

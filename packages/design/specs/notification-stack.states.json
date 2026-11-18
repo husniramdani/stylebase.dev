@@ -1,0 +1,9 @@
+{
+  "$description": "The states every platform renders for Notification Stack: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. Only the first notice can be read; the others peek out below it.",
+  "states": [
+    {"name": "default", "props": {"notices": [{"id": "dark-mode", "badge": "New", "title": "Dark mode is here", "text": "Every screen now follows your system theme – or pick one yourself in settings.", "action": {"label": "Try it"}, "pattern": "orbit"}, {"id": "maintenance", "badge": "Notice", "title": "Scheduled maintenance", "text": "We'll be offline on Sunday from 02:00 to 03:00 UTC. Your data stays safe.", "action": {"label": "View status", "external": true}, "pattern": "grid"}, {"id": "invite", "badge": "Invite", "title": "Mara invited you to Design Ops", "text": "Join the workspace to see shared projects, files and comments.", "action": {"label": "Accept invite"}, "pattern": "rays"}]}},
+    {"name": "single", "props": {"notices": [{"id": "maintenance", "badge": "Notice", "title": "Scheduled maintenance", "text": "We'll be offline on Sunday from 02:00 to 03:00 UTC. Your data stays safe.", "action": {"label": "View status", "external": true}, "pattern": "grid"}]}},
+    {"name": "plain", "props": {"notices": [{"id": "saved", "title": "Your export is ready", "text": "We emailed you a link to download it."}]}},
+    {"name": "two", "props": {"notices": [{"id": "invite", "badge": "Invite", "title": "Mara invited you to Design Ops", "text": "Join the workspace to see shared projects, files and comments.", "action": {"label": "Accept invite"}, "pattern": "rays"}, {"id": "saved", "title": "Your export is ready", "text": "We emailed you a link to download it."}]}}
+  ]
+}

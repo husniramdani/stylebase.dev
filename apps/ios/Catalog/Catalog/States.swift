@@ -53,6 +53,27 @@ struct Props: Decodable {
   var phase: Int?
   var done: Bool?
   var doneLabel: String?
+  /// Comment Thread: minutesAgo becomes each message's createdAt; close shows the Close button (Tips Panel too)
+  var messages: [ThreadMessage]?
+  var currentUser, assistant: ThreadAuthor?
+  var close: Bool?
+  /// Notification Stack
+  var notices: [NoticeProp]?
+  /// Decision Inbox
+  var decisions: [DecisionProp]?
+  /// Tips Panel
+  var tips: [TipProp]?
+
+  struct ThreadAuthor: Decodable { var name: String; var assistant: Bool? }
+  struct ThreadMessage: Decodable {
+    var id: String; var author: ThreadAuthor; var minutesAgo: Double; var text: String; var status: String?; var details: [String]?
+  }
+  struct NoticeProp: Decodable {
+    struct Action: Decodable { var label: String; var external: Bool? }
+    var id, title, text: String; var badge, pattern: String?; var action: Action?
+  }
+  struct DecisionProp: Decodable { var id, title, primary, secondary: String; var detail: String?; var collapsed: Bool? }
+  struct TipProp: Decodable { var id, title, description, action: String; var doneLabel: String?; var primary: Bool? }
 
   struct Change: Decodable { var label, change: String; var tone, direction: String? }
   struct Reaction: Decodable { var count: Int?; var active: Bool? }
@@ -90,6 +111,8 @@ enum Component: String, CaseIterable, Identifiable {
   case tagInput = "tag-input"
   case emptyState = "empty-state", changeSummary = "change-summary", reactionBar = "reaction-bar"
   case progressTracker = "progress-tracker", thinkingLoader = "thinking-loader"
+  case commentThread = "comment-thread", notificationStack = "notification-stack", decisionInbox = "decision-inbox"
+  case tipsPanel = "tips-panel"
   var id: String { rawValue }
 
   var title: String {
@@ -115,6 +138,10 @@ enum Component: String, CaseIterable, Identifiable {
     case .reactionBar: "Reaction Bar"
     case .progressTracker: "Progress Tracker"
     case .thinkingLoader: "Thinking Loader"
+    case .commentThread: "Comment Thread"
+    case .notificationStack: "Notification Stack"
+    case .decisionInbox: "Decision Inbox"
+    case .tipsPanel: "Tips Panel"
     }
   }
 
@@ -171,6 +198,27 @@ enum Component: String, CaseIterable, Identifiable {
         title: props.title ?? "Getting started",
         steps: (props.steps ?? []).map { .init(id: $0.id, label: $0.label, done: $0.done ?? false) })
     case .thinkingLoader: ThinkingLoaderState(props: props)
+    case .commentThread: CommentThreadState(props: props)
+    case .notificationStack:
+      StylebaseNotificationStack(
+        notices: (props.notices ?? []).map {
+          .init(
+            id: $0.id, badge: $0.badge, title: $0.title, text: $0.text,
+            action: $0.action.map { .init(label: $0.label, external: $0.external ?? false) },
+            pattern: $0.pattern.flatMap(NotificationStackSpec.Pattern.init(rawValue:)) ?? .orbit)
+        })
+    case .decisionInbox:
+      StylebaseDecisionInbox(
+        decisions: (props.decisions ?? []).map {
+          .init(id: $0.id, title: $0.title, detail: $0.detail, primary: $0.primary, secondary: $0.secondary, collapsed: $0.collapsed ?? false)
+        })
+    case .tipsPanel:
+      StylebaseTipsPanel(
+        title: props.title ?? "Tips",
+        tips: (props.tips ?? []).map {
+          .init(id: $0.id, title: $0.title, description: $0.description, action: $0.action, doneLabel: $0.doneLabel, primary: $0.primary ?? false)
+        },
+        onClose: props.close == true ? {} : nil)
     }
   }
 }
@@ -450,5 +498,33 @@ struct ThinkingLoaderState: View {
       }
     }
     .onTapGesture { done.toggle() }
+  }
+}
+
+struct CommentThreadState: View {
+  let props: Props
+
+  var body: some View {
+    let author = { (a: Props.ThreadAuthor) in StylebaseCommentThread.Author(name: a.name, assistant: a.assistant ?? false) }
+    let assistant = props.assistant.map(author)
+    let now = Date()
+    StylebaseCommentThread(
+      title: props.title ?? "Comment",
+      messages: (props.messages ?? []).map {
+        .init(
+          id: $0.id, author: author($0.author), createdAt: now.addingTimeInterval(-$0.minutesAgo * 60), text: $0.text,
+          status: $0.status, details: $0.details ?? [])
+      },
+      currentUser: props.currentUser.map(author) ?? .init(name: "You"),
+      assistant: assistant,
+      // With an assistant, a reply gets an answer after a moment, so the thinking state can be seen
+      onReply: assistant.map { assistant in
+        { _ in
+          try? await Task.sleep(for: .seconds(1.6))
+          return .init(id: UUID().uuidString, author: assistant, createdAt: Date(), text: "", status: "Done", details: ["Read the comment", "Made the change"])
+        }
+      },
+      onClose: props.close == true ? {} : nil
+    )
   }
 }

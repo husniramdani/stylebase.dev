@@ -75,6 +75,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseNotificationStack, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, NotificationStack, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -102,6 +114,20 @@
         "code": "<script lang=\"ts\">\n  import { NotificationStack, type Notice } from \"$lib/components/ui/notification-stack/index.js\";\n\n  const notices: Notice[] = [\n    {\n      id: \"maintenance\",\n      badge: \"Notice\",\n      title: \"Scheduled maintenance\",\n      text: \"We'll be offline on Sunday from 02:00 to 03:00 UTC.\",\n      action: { label: \"View status\", href: \"/status\", external: true },\n      pattern: \"grid\",\n    },\n  ];\n</script>\n\n<NotificationStack {notices} onDismiss={(n) => markRead(n.id)} />"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct Notices: View {\n  var body: some View {\n    StylebaseNotificationStack(notices: [\n      .init(\n        id: \"maintenance\",\n        badge: \"Notice\",\n        title: \"Scheduled maintenance\",\n        text: \"We'll be offline on Sunday from 02:00 to 03:00 UTC.\",\n        action: .init(label: \"View status\", external: true) { openStatus() },\n        pattern: .grid\n      ),\n    ]) { notice in markRead(notice.id) }\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.Composable\nimport dev.stylebase.Notice\nimport dev.stylebase.NoticeAction\nimport dev.stylebase.NotificationStack\nimport dev.stylebase.NotificationStackSpec.Pattern\n\nval notices = listOf(\n  Notice(\n    id = \"maintenance\",\n    title = \"Scheduled maintenance\",\n    text = \"We'll be offline on Sunday from 02:00 to 03:00 UTC.\",\n    badge = \"Notice\",\n    action = NoticeAction(\"View status\", external = true) { openStatus() },\n    pattern = Pattern.Grid,\n  ),\n)\n\n@Composable\nfun Notices() {\n  NotificationStack(notices, onDismiss = { markRead(it.id) })\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -321,6 +347,114 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "notices"
+           }
+          ],
+          [
+           {
+            "code": "[Notice]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, badge, title, text, an optional action and the line art pattern (.orbit, .grid, .rays)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onDismiss"
+           }
+          ],
+          [
+           {
+            "code": "((Notice) -> Void)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Called after a notice was dismissed"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "notices"
+           }
+          ],
+          [
+           {
+            "code": "List<Notice>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, title, text, badge, an optional NoticeAction and the line art pattern (Orbit, Grid, Rays)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onDismiss"
+           }
+          ],
+          [
+           {
+            "code": "((Notice) -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Called after a notice was dismissed"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -355,6 +489,11 @@
           "Run the action or dismiss the notice"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -370,7 +509,34 @@
         [
          "Only the front card is read out and focusable; the next one takes its place after a dismiss"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Only the front card is read and focusable; the cards behind are hidden from VoiceOver"
+        ],
+        [
+         "Close is labelled Dismiss with the notice's title; buttons have 44pt hit areas"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Only the front card is read and focusable; the cards behind have no semantics"
+        ],
+        [
+         "Close is labelled Dismiss with the notice's title; buttons have 48dp touch areas"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -382,7 +548,34 @@
         [
          "A dismissed card slides away and the next one moves up into its place; reduced motion turns this off"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "A dismissed card slides away and the next one moves up"
+        ],
+        [
+         "With Reduce Motion it switches at once"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "A dismissed card slides away and the next one moves up"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -394,7 +587,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Grows with Dynamic Type; the stack takes the front card's height"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Grows with the font scale; the stack takes the front card's height; mirrors in RTL"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

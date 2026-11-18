@@ -76,6 +76,17 @@ import dev.stylebase.ReactionState
 import dev.stylebase.ThinkingLoader
 import dev.stylebase.ThinkingLoaderSpec
 import dev.stylebase.ThinkingPhases
+import dev.stylebase.CommentThread
+import dev.stylebase.Decision
+import dev.stylebase.DecisionInbox
+import dev.stylebase.Notice
+import dev.stylebase.NoticeAction
+import dev.stylebase.NotificationStack
+import dev.stylebase.NotificationStackSpec
+import dev.stylebase.ThreadAuthor
+import dev.stylebase.ThreadMessage
+import dev.stylebase.Tip
+import dev.stylebase.TipsPanel
 import dev.stylebase.style
 import kotlinx.coroutines.delay
 import org.json.JSONObject
@@ -107,6 +118,10 @@ class CatalogActivity : ComponentActivity() {
       "Reaction Bar" to "reaction-bar",
       "Progress Tracker" to "progress-tracker",
       "Thinking Loader" to "thinking-loader",
+      "Comment Thread" to "comment-thread",
+      "Notification Stack" to "notification-stack",
+      "Decision Inbox" to "decision-inbox",
+      "Tips Panel" to "tips-panel",
     ).map { (title, file) ->
       val json = JSONObject(assets.open("specs/$file.states.json").bufferedReader().use { it.readText() })
       val states = json.getJSONArray("states")
@@ -169,6 +184,10 @@ private fun Catalog(sections: List<Section>) {
               "reaction-bar" -> ReactionBarState(props)
               "progress-tracker" -> ProgressTrackerState(props)
               "thinking-loader" -> ThinkingLoaderState(props)
+              "comment-thread" -> CommentThreadState(props)
+              "notification-stack" -> NotificationStackState(props)
+              "decision-inbox" -> DecisionInboxState(props)
+              "tips-panel" -> TipsPanelState(props)
               else -> SwitchState(props)
             }
           }
@@ -494,4 +513,93 @@ private fun ThinkingLoaderState(p: JSONObject) {
     size = p.enum("size", ThinkingLoaderSpec.Size.Md),
     variant = p.enum("variant", ThinkingLoaderSpec.Variant.Pill),
   )
+}
+
+private fun JSONObject.author() = ThreadAuthor(getString("name"), assistant = optBoolean("assistant", false))
+
+/** Replies post; with an assistant, it thinks for a moment and answers */
+@Composable
+private fun CommentThreadState(p: JSONObject) {
+  val now = remember { System.currentTimeMillis() }
+  val messages = p.getJSONArray("messages").let { a ->
+    List(a.length()) { i ->
+      val o = a.getJSONObject(i)
+      ThreadMessage(
+        o.getString("id"),
+        o.getJSONObject("author").author(),
+        now - o.optLong("minutesAgo", 0) * 60_000L,
+        o.optString("text"),
+        status = o.str("status"),
+        details = o.optJSONArray("details")?.let { d -> List(d.length()) { d.getString(it) } } ?: emptyList(),
+      )
+    }
+  }
+  val assistant = p.optJSONObject("assistant")?.author()
+  var closed by remember { mutableStateOf(false) }
+  if (closed) {
+    BasicText("Closed – tap to open again", Modifier.clickable { closed = false }, style = SBText.Footnote.style(StylebaseTheme.current, StylebaseTheme.current.colors.muted.current))
+    return
+  }
+  CommentThread(
+    messages,
+    currentUser = p.getJSONObject("currentUser").author(),
+    title = p.str("title") ?: "Comment",
+    assistant = assistant,
+    onReply = if (assistant != null) ({ text: String ->
+      delay(1500)
+      ThreadMessage("a-${System.currentTimeMillis()}", assistant, System.currentTimeMillis(), "", status = "Edit completed", details = listOf("Looked at “$text”", "Changed nothing – this is the catalog"))
+    }) else null,
+    onClose = if (p.bool("close")) ({ closed = true }) else null,
+  )
+}
+
+/** Dismissing brings the next notice up; the last one dismissed starts the stack over */
+@Composable
+private fun NotificationStackState(p: JSONObject) {
+  val notices = p.getJSONArray("notices").let { a ->
+    List(a.length()) { i ->
+      val o = a.getJSONObject(i)
+      Notice(
+        o.getString("id"),
+        o.getString("title"),
+        o.getString("text"),
+        badge = o.str("badge"),
+        action = o.optJSONObject("action")?.let { NoticeAction(it.getString("label"), external = it.optBoolean("external", false)) },
+        pattern = o.enum("pattern", NotificationStackSpec.Pattern.Orbit),
+      )
+    }
+  }
+  var round by remember { mutableStateOf(0) }
+  var left by remember { mutableStateOf(notices.size) }
+  androidx.compose.runtime.key(round) {
+    NotificationStack(notices, onDismiss = { if (--left == 0) { left = notices.size; round++ } })
+  }
+}
+
+@Composable
+private fun DecisionInboxState(p: JSONObject) {
+  val decisions = p.getJSONArray("decisions").let { a ->
+    List(a.length()) { i ->
+      val o = a.getJSONObject(i)
+      Decision(o.getString("id"), o.getString("title"), o.getString("primary"), o.getString("secondary"), detail = o.str("detail"), collapsed = o.bool("collapsed"))
+    }
+  }
+  DecisionInbox(decisions)
+}
+
+/** Actions turn into their done text; Close hides the panel until tapped */
+@Composable
+private fun TipsPanelState(p: JSONObject) {
+  val tips = p.getJSONArray("tips").let { a ->
+    List(a.length()) { i ->
+      val o = a.getJSONObject(i)
+      Tip(o.getString("id"), o.getString("title"), o.getString("description"), o.getString("action"), doneLabel = o.str("doneLabel"), primary = o.bool("primary"))
+    }
+  }
+  var closed by remember { mutableStateOf(false) }
+  if (closed) {
+    BasicText("Closed – tap to open again", Modifier.clickable { closed = false }, style = SBText.Footnote.style(StylebaseTheme.current, StylebaseTheme.current.colors.muted.current))
+    return
+  }
+  TipsPanel(tips, title = p.str("title") ?: "Tips", onClose = if (p.bool("close")) ({ closed = true }) else null)
 }

@@ -1,6 +1,7 @@
 package dev.stylebase
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -41,3 +42,12 @@ object SBIcons {
     }
   }.build()
 }
+
+/** An icon from SVG path data on a [viewport]-wide square grid, stroked at [width] with round ends, or filled */
+internal fun svgIcon(name: String, viewport: Float, paths: List<String>, width: Float = 0f, evenOdd: Boolean = false): ImageVector =
+  ImageVector.Builder(name, viewport.dp, viewport.dp, viewport, viewport).apply {
+    for (d in paths) {
+      if (width > 0f) addPath(addPathNodes(d), stroke = SolidColor(Color.Black), strokeLineWidth = width, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round)
+      else addPath(addPathNodes(d), fill = SolidColor(Color.Black), pathFillType = if (evenOdd) PathFillType.EvenOdd else PathFillType.NonZero)
+    }
+  }.build()

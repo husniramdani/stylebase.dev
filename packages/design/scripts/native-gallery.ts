@@ -19,7 +19,8 @@ type State = { name: string; props: Props }
 
 const components = ["button", "icon-button", "text-field", "switch", "checkbox", "badge", "spinner", "skeleton", "avatar", "text-area", "segmented-control",
   "number-ticker", "shimmer-loader", "text-reveal", "otp-input", "tag-input",
-  "empty-state", "change-summary", "reaction-bar", "progress-tracker", "thinking-loader"]
+  "empty-state", "change-summary", "reaction-bar", "progress-tracker", "thinking-loader",
+  "comment-thread", "notification-stack", "decision-inbox", "tips-panel"]
 /** Motion items that take their font from the text around them: shown at rest, set in the state's text style */
 const motion = ["number-ticker", "shimmer-loader", "text-reveal"]
 /** Items with a looping animation, shown with reduced motion so the capture doesn't depend on when it's taken */
@@ -77,7 +78,34 @@ function reactProps(component: string, props: Props, icons: Record<string, unkno
     const buttons = actions?.map((a) => createElement(button, { key: a, variant: "secondary", size: "sm" }, a))
     return { ...others, action: buttons, ...(icon === false ? { icon: null } : {}) }
   }
-  if (["change-summary", "reaction-bar", "progress-tracker", "thinking-loader"].includes(component)) return rest
+  if (component === "comment-thread") {
+    // minutesAgo becomes the time the message was sent; an assistant gets its mark as avatar; close shows the Close button
+    type Author = { name: string; assistant?: boolean }
+    const { messages, close, currentUser, assistant, ...others } = rest as Props & {
+      messages: (Record<string, unknown> & { author: Author; minutesAgo: number })[]
+      currentUser: Author
+      assistant?: Author
+    }
+    const who = (a?: Author) => (a?.assistant ? { ...a, avatar: createElement(assistantMark) } : a)
+    return {
+      ...others,
+      currentUser: who(currentUser),
+      assistant: who(assistant),
+      messages: messages.map(({ minutesAgo, author, ...m }) => ({ ...m, author: who(author), createdAt: Date.now() - minutesAgo * 60_000 })),
+      onClose: close ? () => {} : undefined,
+    }
+  }
+  if (component === "tips-panel") {
+    const { close, ...others } = rest
+    return { ...others, onClose: close ? () => {} : undefined }
+  }
+  if (component === "notification-stack") {
+    // The web draws the external arrow only on a link; native actions have no href, so an external one is a link here
+    type Notice = { action?: { label: string; external?: boolean } }
+    const notices = (rest.notices as unknown as Notice[]).map((n) => (n.action?.external ? { ...n, action: { ...n.action, href: "#" } } : n))
+    return { ...rest, notices }
+  }
+  if (["change-summary", "reaction-bar", "progress-tracker", "thinking-loader", "decision-inbox"].includes(component)) return rest
   if (component === "text-field" || component === "text-area") return { ...rest, label, defaultValue: value }
   return { ...rest, label, defaultChecked: checked }
 }
@@ -97,6 +125,8 @@ const lucide = (await vite.ssrLoadModule("lucide-react")) as Record<string, unkn
 const icons = { plus: lucide.Plus, ellipsis: lucide.Ellipsis }
 /** Empty State's actions are Stylebase Buttons */
 const button = ((await vite.ssrLoadModule("/registry/stylebase/ui/button.tsx")) as Record<string, unknown>).Button as ComponentType<Record<string, unknown>>
+/** Comment Thread's assistant avatar */
+const assistantMark = ((await vite.ssrLoadModule("/registry/stylebase/ui/comment-thread.tsx")) as Record<string, unknown>).AssistantMark as ComponentType
 
 const tokens = JSON.parse(readFileSync("packages/design/tokens/stylebase.tokens.json", "utf8"))
 /** The theme as --sb-* variables, which the components read */
@@ -209,6 +239,21 @@ document.querySelectorAll("input[data-indeterminate]").forEach((input) => (input
 const fit = () => {
   document.querySelectorAll(".ui-rbc__count").forEach((c) => (c.style.width = c.firstElementChild.offsetWidth + "px"))
   document.querySelectorAll(".ui-tlc__text").forEach((b) => (b.style.width = b.firstElementChild.scrollWidth + 1 + "px"))
+  // Notification Stack: the front card's height sets the stack's, and the cards behind line up on its bottom edge,
+  // 12 lower and 5% smaller each, as its layout effect places them
+  document.querySelectorAll(".ui-nsc").forEach((stack) => {
+    const cards = [...stack.querySelectorAll(":scope > .ui-nsc__card[data-depth]")]
+    const full = (el) => el.querySelector(".ui-nsc__body").offsetHeight + el.offsetHeight - el.clientHeight
+    const front = cards.length ? full(cards[0]) : 0
+    for (const card of cards.slice(1)) {
+      const depth = Math.min(Number(card.dataset.depth), 2)
+      card.style.transition = "none"
+      card.style.transform = \`translateY(\${front - Math.min(full(card), front) + depth * 12}px) scale(\${1 - depth * 0.05})\`
+      card.style.maxHeight = front + "px"
+    }
+    stack.style.transition = "none"
+    stack.style.height = (cards.length ? front + Math.min(cards.length - 1, 2) * 12 : 0) + "px"
+  })
 }
 fit()
 document.fonts.ready.then(fit)

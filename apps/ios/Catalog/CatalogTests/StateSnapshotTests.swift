@@ -37,6 +37,10 @@ final class StateSnapshotTests: XCTestCase {
   func testReactionBar() throws { try run(.reactionBar) }
   func testProgressTracker() throws { try run(.progressTracker) }
   func testThinkingLoader() throws { try run(.thinkingLoader) }
+  func testCommentThread() throws { try run(.commentThread) }
+  func testNotificationStack() throws { try run(.notificationStack) }
+  func testDecisionInbox() throws { try run(.decisionInbox) }
+  func testTipsPanel() throws { try run(.tipsPanel) }
 
   private func run(_ component: Component) throws {
     for state in try component.states() {
@@ -116,6 +120,10 @@ final class StateSnapshotTests: XCTestCase {
     case .reactionBar: large ? 240 : 80
     case .progressTracker: large ? 760 : 280
     case .thinkingLoader: large ? 140 : 80
+    case .commentThread: large ? 1000 : 340
+    case .notificationStack: large ? 900 : 260
+    case .decisionInbox: large ? 1300 : 340
+    case .tipsPanel: large ? 1300 : 580
     }
   }
 }

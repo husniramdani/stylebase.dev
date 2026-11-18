@@ -41,6 +41,10 @@ const dimensions: Record<string, ("width" | "height")[]> = {
   "reaction-bar": ["width", "height"],
   "progress-tracker": ["height"],
   "thinking-loader": ["width", "height"],
+  "comment-thread": ["height"],
+  "notification-stack": ["height"],
+  "decision-inbox": ["height"],
+  "tips-panel": ["height"],
 }
 
 const sizesFile = (component: string) => `packages/design/specs/${component}.web-sizes.json`

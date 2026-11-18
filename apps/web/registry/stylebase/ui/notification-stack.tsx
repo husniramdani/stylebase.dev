@@ -72,10 +72,11 @@ export function NotificationStack({
   useLayoutEffect(() => {
     const measure = () => {
       const next: Record<string, number> = {}
-      // The full height, also for a card behind that is cut to the front card's height
+      // The full height of the text, also for a card behind that is cut to the front card's height. Not scrollHeight:
+      // that counts the 160px corner art, which would make every card at least 160 tall
       refs.current.forEach(
         (el, id) =>
-          (next[id] = el.scrollHeight + el.offsetHeight - el.clientHeight)
+          (next[id] = (el.querySelector<HTMLElement>(".ui-nsc__body")?.offsetHeight ?? 0) + el.offsetHeight - el.clientHeight)
       )
       setHeights(next)
     }
