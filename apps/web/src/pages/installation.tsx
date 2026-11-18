@@ -262,8 +262,8 @@ Button("Save") { save() }
     before: (
       <>
         You need an Android project with Jetpack Compose and minSdk 24 or later.
-        Stylebase uses Compose foundation and ui only, not Material. Only
-        Button, Text Field and Switch are ported so far.
+        Stylebase uses Compose foundation and ui only, not Material. Only the
+        components in the sidebar are ported so far.
       </>
     ),
     steps: [

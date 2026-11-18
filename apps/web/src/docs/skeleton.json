@@ -81,6 +81,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "Two views, StylebaseSkeleton and StylebaseLoading, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "Two composables, Skeleton and Loading, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -108,6 +120,20 @@
         "code": "<script lang=\"ts\">\n  import { Loading, Skeleton } from \"$lib/components/ui/skeleton/index.js\";\n\n  let { runs }: { runs?: Run[] } = $props();\n</script>\n\n<!-- Loading gets the list's own class, so its rows sit in the same layout -->\n{#if !runs}\n  <Loading label=\"Loading runs\" class=\"run-list\">\n    {#each [212, 164, 176] as w, i (i)}\n      <div class=\"run-row\">\n        <Skeleton width={16} height={16} radius={4} />\n        <!-- line: as tall as the 20px text line, the 10px bar centered in it -->\n        <span class=\"run-row__title\">\n          <Skeleton line width={w} height={10} />\n        </span>\n      </div>\n    {/each}\n  </Loading>\n{:else}\n  <div class=\"run-list\">\n    {#each runs as r (r.id)}\n      <div class=\"run-row\">\n        <AgentMark id={r.agent} />\n        <span class=\"run-row__title\">{r.title}</span>\n      </div>\n    {/each}\n  </div>\n{/if}"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct RunList: View {\n  let runs: [Run]?\n\n  var body: some View {\n    if let runs {\n      ForEach(runs) { RunRow(run: $0) }\n    } else {\n      StylebaseLoading(\"Loading runs\") {\n        VStack(alignment: .leading, spacing: 12) {\n          ForEach([212, 164, 176], id: \\.self) { width in\n            HStack(spacing: 10) {\n              StylebaseSkeleton(width: 16, height: 16, radius: 4)\n              // As tall as a footnote line, the 10pt bar centered in it\n              StylebaseSkeleton(width: CGFloat(width), height: 10, line: .footnote)\n            }\n          }\n        }\n      }\n    }\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.foundation.layout.*\nimport androidx.compose.runtime.Composable\nimport androidx.compose.ui.unit.dp\nimport dev.stylebase.Loading\nimport dev.stylebase.SBText\nimport dev.stylebase.Skeleton\n\n@Composable\nfun RunList(runs: List<Run>?) {\n  if (runs != null) return runs.forEach { RunRow(it) }\n  Loading(\"Loading runs\") {\n    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {\n      for (width in listOf(212, 164, 176)) {\n        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {\n          Skeleton(width = 16.dp, height = 16.dp, radius = 4.dp)\n          // As tall as a footnote line, the 10dp bar centered in it\n          Skeleton(width = width.dp, height = 10.dp, line = SBText.Footnote)\n        }\n      }\n    }\n  }\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -698,6 +724,252 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "StylebaseSkeleton · width"
+           }
+          ],
+          [
+           {
+            "code": "CGFloat?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "nil fills the row; never wider than the row"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "StylebaseSkeleton · height"
+           }
+          ],
+          [
+           {
+            "code": "CGFloat",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "12",
+            "muted": true
+           }
+          ],
+          [
+           "The shape's own height"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "StylebaseSkeleton · radius"
+           }
+          ],
+          [
+           {
+            "code": "CGFloat?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "nil takes the theme's small radius; half the height for a circle"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "StylebaseSkeleton · line"
+           }
+          ],
+          [
+           {
+            "code": "SBText?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Sits the shape in a box one line of this text style tall, centered – it grows with Dynamic Type like the text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "StylebaseLoading · label"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Loading\"",
+            "muted": true
+           }
+          ],
+          [
+           "The first, unnamed argument: what VoiceOver hears in place of the skeletons"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "Skeleton · width"
+           }
+          ],
+          [
+           {
+            "code": "Dp",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Dp.Unspecified",
+            "muted": true
+           }
+          ],
+          [
+           "Unspecified fills the row; never wider than the row"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Skeleton · height"
+           }
+          ],
+          [
+           {
+            "code": "Dp",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "12.dp",
+            "muted": true
+           }
+          ],
+          [
+           "The shape's own height"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Skeleton · radius"
+           }
+          ],
+          [
+           {
+            "code": "Dp?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "null takes the theme's small radius; half the height for a circle"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Skeleton · line"
+           }
+          ],
+          [
+           {
+            "code": "SBText?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Sits the shape in a box one line of this text style tall, centered – it grows with the font scale like the text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "Loading · label"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Loading\"",
+            "muted": true
+           }
+          ],
+          [
+           "What TalkBack hears, once, as an ongoing progress"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -715,7 +987,34 @@
         [
          "Swap Loading for the real content when the data lands; the status goes with it"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Skeletons are hidden from VoiceOver"
+        ],
+        [
+         "StylebaseLoading is one element with its label, so VoiceOver says once what is loading; swap it for the real content when the data lands"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Skeletons are hidden from TalkBack"
+        ],
+        [
+         "Loading is one node with its label and an ongoing progress, announced politely; swap it for the real content when the data lands"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -736,7 +1035,40 @@
         [
          "Speed and delay as variables: --ui-sklc-speed on .ui-sklc, --ui-sklc-delay on .ui-sklc-loading"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "A soft sheen sweeps across each skeleton every 1.6 seconds; skeletons that appear together sweep together"
+        ],
+        [
+         "StylebaseLoading fades its skeletons in after 150ms, so a fast load never shows them"
+        ],
+        [
+         "With Reduce Motion the sheen stops; the shapes stay"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "A soft sheen sweeps across each skeleton every 1.6 seconds; skeletons that appear together sweep together"
+        ],
+        [
+         "Loading fades its skeletons in after 150ms, so a fast load never shows them"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -754,7 +1086,40 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Never wider than its row, so fixed widths hold on small phones"
+        ],
+        [
+         "With line, the box grows with Dynamic Type, as the text it stands in for does"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Never wider than its row, so fixed widths hold on small phones"
+        ],
+        [
+         "With line, the box grows with the font scale, as the text it stands in for does"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

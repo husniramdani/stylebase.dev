@@ -19,6 +19,14 @@ final class StateSnapshotTests: XCTestCase {
   func testButton() throws { try run(.button) }
   func testTextField() throws { try run(.textField) }
   func testSwitch() throws { try run(.switch) }
+  func testIconButton() throws { try run(.iconButton) }
+  func testCheckbox() throws { try run(.checkbox) }
+  func testBadge() throws { try run(.badge) }
+  func testSpinner() throws { try run(.spinner) }
+  func testSkeleton() throws { try run(.skeleton) }
+  func testAvatar() throws { try run(.avatar) }
+  func testTextArea() throws { try run(.textArea) }
+  func testSegmentedControl() throws { try run(.segmentedControl) }
 
   private func run(_ component: Component) throws {
     for state in try component.states() {
@@ -79,6 +87,14 @@ final class StateSnapshotTests: XCTestCase {
     case .button: large ? 260 : 90
     case .textField: large ? 420 : 140
     case .switch: large ? 300 : 90
+    case .iconButton: 70
+    case .checkbox: large ? 420 : 100
+    case .badge: large ? 140 : 60
+    case .spinner: 80
+    case .skeleton: 130
+    case .avatar: 80
+    case .textArea: large ? 640 : 180
+    case .segmentedControl: large ? 160 : 90
     }
   }
 }

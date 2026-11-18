@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,9 +29,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.stylebase.AgentAvatar
+import dev.stylebase.Avatar
+import dev.stylebase.AvatarGroup
+import dev.stylebase.AvatarPerson
+import dev.stylebase.AvatarSpec
+import dev.stylebase.Badge
+import dev.stylebase.SegmentOption
+import dev.stylebase.SegmentedControl
+import dev.stylebase.SegmentedControlSpec
+import dev.stylebase.TextArea
+import dev.stylebase.BadgeSpec
 import dev.stylebase.Button
 import dev.stylebase.ButtonSpec
+import dev.stylebase.Checkbox
+import dev.stylebase.CheckboxSpec
+import dev.stylebase.IconButton
+import dev.stylebase.IconButtonSpec
+import dev.stylebase.Skeleton
+import dev.stylebase.Spinner
 import dev.stylebase.SBIcons
 import dev.stylebase.SBText
 import dev.stylebase.StylebaseTheme
@@ -47,7 +66,19 @@ class CatalogActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
-    val sections = listOf("Button" to "button", "Text Field" to "text-field", "Switch" to "switch").map { (title, file) ->
+    val sections = listOf(
+      "Button" to "button",
+      "Icon Button" to "icon-button",
+      "Text Field" to "text-field",
+      "Switch" to "switch",
+      "Checkbox" to "checkbox",
+      "Badge" to "badge",
+      "Spinner" to "spinner",
+      "Skeleton" to "skeleton",
+      "Avatar" to "avatar",
+      "Text Area" to "text-area",
+      "Segmented Control" to "segmented-control",
+    ).map { (title, file) ->
       val json = JSONObject(assets.open("specs/$file.states.json").bufferedReader().use { it.readText() })
       val states = json.getJSONArray("states")
       Section(title, file, List(states.length()) { i -> states.getJSONObject(i).let { it.getString("name") to it.getJSONObject("props") } })
@@ -85,7 +116,20 @@ private fun Catalog(sections: List<Section>) {
             BasicText(name, style = SBText.Caption.style(t, muted))
             when (section.file) {
               "button" -> ButtonState(props)
+              "icon-button" -> IconButtonState(props)
               "text-field" -> TextFieldState(props)
+              "checkbox" -> CheckboxState(props)
+              "badge" -> BadgeState(props)
+              "skeleton" -> Skeleton(
+                width = if (props.has("width")) props.getInt("width").dp else Dp.Unspecified,
+                height = props.optInt("height", 12).dp,
+                radius = if (props.has("radius")) props.getInt("radius").dp else null,
+                line = props.str("line")?.let { l -> SBText.entries.first { it.name.equals(l, ignoreCase = true) } },
+              )
+              "avatar" -> AvatarState(props)
+              "text-area" -> TextAreaState(props)
+              "segmented-control" -> SegmentedControlState(props)
+              "spinner" -> Spinner(size = props.optInt("diameter", 14).dp, label = props.str("label"))
               else -> SwitchState(props)
             }
           }
@@ -151,6 +195,125 @@ private fun SwitchState(p: JSONObject) {
     description = p.str("description"),
     placement = p.enum("placement", SwitchSpec.Placement.Start),
     size = p.enum("size", SwitchSpec.Size.Md),
+    enabled = !p.bool("disabled"),
+  )
+}
+
+private fun icon(name: String?) = when (name) {
+  "plus" -> SBIcons.Plus
+  "ellipsis" -> SBIcons.Ellipsis
+  else -> null
+}
+
+/** A toggle when the state has pressed; a tap flips it */
+@Composable
+private fun IconButtonState(p: JSONObject) {
+  var pressed by rememberSaveable { mutableStateOf(p.bool("pressed")) }
+  IconButton(
+    onClick = { pressed = !pressed },
+    icon = icon(p.str("icon")) ?: SBIcons.Ellipsis,
+    contentDescription = p.str("label") ?: "",
+    variant = p.enum("variant", IconButtonSpec.Variant.Ghost),
+    size = p.enum("size", IconButtonSpec.Size.Md),
+    pressed = if (p.has("pressed")) pressed else null,
+    enabled = !p.bool("disabled"),
+  )
+}
+
+/** A tap toggles it; the dash clears on the first tap, as on the web */
+@Composable
+private fun CheckboxState(p: JSONObject) {
+  var checked by rememberSaveable { mutableStateOf(p.bool("checked")) }
+  var mixed by rememberSaveable { mutableStateOf(p.bool("indeterminate")) }
+  Checkbox(
+    checked = checked,
+    onCheckedChange = {
+      checked = it
+      mixed = false
+    },
+    label = p.str("label"),
+    description = p.str("description"),
+    indeterminate = mixed,
+    error = p.str("error")?.takeUnless { checked },
+    variant = p.enum("variant", CheckboxSpec.Variant.Plain),
+    enabled = !p.bool("disabled"),
+  )
+}
+
+@Composable
+private fun BadgeState(p: JSONObject) {
+  val tone = p.enum("tone", BadgeSpec.Tone.Neutral)
+  val size = p.enum("size", BadgeSpec.Size.Sm)
+  if (p.has("count")) Badge(p.getInt("count"), max = p.optInt("max", 99), tone = tone, size = size)
+  else Badge(p.str("label") ?: "", tone = tone, size = size, dot = p.bool("dot"), live = p.bool("live"), icon = icon(p.str("icon")))
+}
+
+@Composable
+private fun AvatarState(p: JSONObject) {
+  // size is a string in the states file, as on every platform
+  val size = p.str("size")?.toInt()?.let { px -> AvatarSpec.Size.entries.first { it.value == px } } ?: AvatarSpec.Size.Size32
+  val shape = p.str("shape")?.let { s -> AvatarSpec.Shape.entries.first { it.name.equals(s, ignoreCase = true) } }
+  val status = p.str("status")?.let { s -> AvatarSpec.Status.entries.first { it.name.equals(s, ignoreCase = true) } }
+  val names = p.optJSONArray("names")?.let { a -> List(a.length()) { a.getString(it) } }
+  when {
+    names != null -> AvatarGroup(names.map { AvatarPerson(it) }, size = size, max = p.optInt("max", 4), total = if (p.has("total")) p.getInt("total") else null)
+    // Tap an agent to start or stop its twinkle
+    p.str("kind") == "agent" -> {
+      var working by remember { mutableStateOf(false) }
+      AgentAvatar(
+        p.str("seed") ?: "agent",
+        androidx.compose.ui.Modifier.clickable { working = !working },
+        name = p.str("label"),
+        size = size,
+        shape = shape,
+        status = status,
+        working = working,
+      )
+    }
+    else -> Avatar(p.str("label"), size = size, shape = shape, status = status, seed = p.str("seed"))
+  }
+}
+
+@Composable
+private fun TextAreaState(p: JSONObject) {
+  var text by rememberSaveable { mutableStateOf(p.str("value") ?: "") }
+  TextArea(
+    value = text,
+    onValueChange = { text = it },
+    label = p.str("label") ?: "",
+    placeholder = p.str("placeholder"),
+    hint = p.str("hint"),
+    error = p.str("error"),
+    optional = p.bool("optional"),
+    counter = p.bool("counter"),
+    maxLength = if (p.has("maxLength")) p.getInt("maxLength") else null,
+    minRows = p.optInt("minRows", 3),
+    expandable = p.bool("expandable"),
+    enabled = !p.bool("disabled"),
+  )
+}
+
+@Composable
+private fun SegmentedControlState(p: JSONObject) {
+  val labels = p.getJSONArray("options").let { a -> List(a.length()) { a.getString(it) } }
+  val counts = p.optJSONArray("counts")
+  val badges = p.optJSONArray("badges")
+  val options = labels.mapIndexed { i, label ->
+    SegmentOption(
+      label,
+      label,
+      count = counts?.takeIf { i < it.length() && !it.isNull(i) }?.getInt(i),
+      badge = badges?.takeIf { i < it.length() && !it.isNull(i) }?.getString(i),
+    )
+  }
+  var selected by rememberSaveable { mutableStateOf(p.str("value") ?: labels.first()) }
+  SegmentedControl(
+    label = "Options",
+    selected = selected,
+    onSelect = { selected = it },
+    options = options,
+    variant = p.enum("variant", SegmentedControlSpec.Variant.Buttons),
+    size = p.enum("size", SegmentedControlSpec.Size.Md),
     enabled = !p.bool("disabled"),
   )
 }

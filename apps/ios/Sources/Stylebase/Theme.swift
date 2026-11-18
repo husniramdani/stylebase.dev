@@ -63,16 +63,28 @@ extension View {
   /// Sets the tokens for every Stylebase view inside
   public func stylebaseTheme(_ theme: StylebaseTheme) -> some View { environment(\.stylebaseTheme, theme) }
 
-  /// Draws CSS-style shadow layers behind the view, in the given shape
-  func sbShadow<S: InsettableShape>(_ layers: [SBShadow], in shape: S) -> some View {
+  /// Draws CSS-style shadow layers behind the view, in the given shape. `hollow` leaves the inside of the shape
+  /// clear, as CSS draws a box-shadow, for a translucent fill that should show the page rather than the shadow.
+  func sbShadow<S: InsettableShape>(_ layers: [SBShadow], in shape: S, hollow: Bool = false) -> some View {
     background {
-      ZStack {
+      let shadows = ZStack {
         ForEach(Array(layers.enumerated().reversed()), id: \.offset) { _, layer in
           shape.inset(by: -layer.spread)
             .fill(layer.color.color)
             .offset(x: layer.x, y: layer.y)
             .blur(radius: layer.blur / 2)
         }
+      }
+      if hollow {
+        shadows.mask {
+          ZStack {
+            Rectangle().padding(-64)
+            shape.blendMode(.destinationOut)
+          }
+          .compositingGroup()
+        }
+      } else {
+        shadows
       }
     }
   }
@@ -91,6 +103,12 @@ public enum SBFont {
     return .custom(weight.rawValue, size: text.size, relativeTo: text.relativeTo)
   }
 
+  /// Inter at a fixed size, for text inside a fixed-size shape (an avatar's initials) that mustn't outgrow it
+  public static func fixed(_ size: CGFloat, _ weight: Weight = .regular) -> Font {
+    _ = registered
+    return .custom(weight.rawValue, fixedSize: size)
+  }
+
   /// Registers the bundled font files once
   private static let registered: Bool = {
     for weight in ["Regular", "Medium", "SemiBold"] {
@@ -102,9 +120,10 @@ public enum SBFont {
 }
 
 extension View {
-  /// A Stylebase text style: Inter at its size and line height, both grown by Dynamic Type
-  public func sbText(_ text: SBText, _ weight: SBFont.Weight = .regular) -> some View {
-    modifier(SBTextStyle(text: text, weight: weight))
+  /// A Stylebase text style: Inter at its size and line height, both grown by Dynamic Type. `lineHeight` replaces the
+  /// style's own, for a component whose lines are taller than its text style's
+  public func sbText(_ text: SBText, _ weight: SBFont.Weight = .regular, lineHeight: CGFloat? = nil) -> some View {
+    modifier(SBTextStyle(text: text, weight: weight, lineHeight: lineHeight))
   }
 }
 
@@ -113,6 +132,7 @@ extension View {
 private struct SBTextStyle: ViewModifier {
   let text: SBText
   let weight: SBFont.Weight
+  var lineHeight: CGFloat?
   @Environment(\.dynamicTypeSize) private var dynamicType
 
   func body(content: Content) -> some View {
@@ -120,7 +140,7 @@ private struct SBTextStyle: ViewModifier {
     let size = text.size * scale
     // Inter's own line height: (ascender - descender) / units per em = (1984 + 494) / 2048
     let natural = size * 2478 / 2048
-    let extra = max(0, text.lineHeight * scale - natural)
+    let extra = max(0, (lineHeight ?? text.lineHeight) * scale - natural)
     return content
       .font(SBFont.font(text, weight))
       .lineSpacing(extra)
@@ -132,6 +152,7 @@ private struct SBTextStyle: ViewModifier {
     #if canImport(UIKit)
       let style: UIFont.TextStyle =
         switch text.relativeTo {
+        case .caption2: .caption2
         case .caption: .caption1
         case .footnote: .footnote
         case .subheadline: .subheadline

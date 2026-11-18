@@ -1,0 +1,42 @@
+{
+  "$description": "The web size of each state, in CSS px, measured by scripts/native-sizes.ts. The iOS and Android tests fail when theirs differ by more than 1.",
+  "source": "8c03e5b94a1dbf08",
+  "sizes": {
+    "buttons": {
+      "width": 174.78,
+      "height": 40
+    },
+    "tray": {
+      "width": 162.78,
+      "height": 44
+    },
+    "underline": {
+      "width": 209.25,
+      "height": 40
+    },
+    "small": {
+      "width": 82.52,
+      "height": 40
+    },
+    "large": {
+      "width": 104.23,
+      "height": 44
+    },
+    "tray-small": {
+      "width": 134.52,
+      "height": 44
+    },
+    "counts": {
+      "width": 165.19,
+      "height": 40
+    },
+    "badge": {
+      "width": 205.28,
+      "height": 44
+    },
+    "disabled": {
+      "width": 85.11,
+      "height": 40
+    }
+  }
+}

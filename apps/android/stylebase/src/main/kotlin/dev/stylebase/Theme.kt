@@ -9,12 +9,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.shadow.DropShadowPainter
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.shadow.Shadow
@@ -97,10 +103,19 @@ fun StylebaseTheme(
 /**
  * Draws CSS box-shadow layers behind the content, the first layer on top as in CSS.
  * A hairline layer (no blur, no offset) is drawn as a stroke just outside the shape, so it never tints a
- * translucent fill; blurred layers use Compose's drop shadow.
+ * translucent fill; blurred layers use Compose's drop shadow. [hollow] leaves the inside of the shape clear for every
+ * layer, as CSS draws a box-shadow, for a translucent fill that should show the page rather than the shadow.
  */
-fun Modifier.sbShadow(layers: List<SBShadow>, shape: Shape): Modifier =
-  layers.asReversed().fold(this) { m, s ->
+fun Modifier.sbShadow(layers: List<SBShadow>, shape: Shape, hollow: Boolean = false): Modifier =
+  if (hollow) {
+    drawWithCache {
+      val inside = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
+      val painters = layers.asReversed().map { s ->
+        DropShadowPainter(shape, Shadow(radius = s.blur.dp, color = s.color, spread = s.spread.dp, offset = DpOffset(s.x.dp, s.y.dp)))
+      }
+      onDrawBehind { clipPath(inside, ClipOp.Difference) { painters.forEach { with(it) { draw(size) } } } }
+    }
+  } else layers.asReversed().fold(this) { m, s ->
     if (s.blur == 0f && s.x == 0f && s.y == 0f && s.spread > 0f) {
       m.drawBehind {
         val w = s.spread.dp.toPx()

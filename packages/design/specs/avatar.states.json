@@ -1,0 +1,14 @@
+{
+  "$description": "The states every platform renders for Avatar: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. size is px, as a string; names makes it an AvatarGroup of those people.",
+  "states": [
+    { "name": "initials", "props": { "label": "Mara Lindqvist" } },
+    { "name": "small", "props": { "label": "Cher", "size": "20" } },
+    { "name": "online", "props": { "label": "Ana Ruiz", "size": "40", "status": "online" } },
+    { "name": "away", "props": { "label": "Leo Park", "status": "away" } },
+    { "name": "square", "props": { "label": "Northwind Team", "shape": "square", "status": "busy" } },
+    { "name": "anonymous", "props": {} },
+    { "name": "agent", "props": { "kind": "agent", "seed": "planner" } },
+    { "name": "agent-large", "props": { "kind": "agent", "seed": "researcher", "size": "40" } },
+    { "name": "group", "props": { "names": ["Mara Lindqvist", "Ana Ruiz", "Leo Park", "Sam Ito"], "max": 3, "total": 7 } }
+  ]
+}

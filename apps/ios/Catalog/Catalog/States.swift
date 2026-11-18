@@ -14,20 +14,42 @@ struct ComponentState: Decodable, Identifiable {
 
 /// Platform-neutral props; each component reads the ones it knows
 struct Props: Decodable {
-  var variant, size, label, icon, accessibilityLabel, placeholder, value, hint, error, description, placement: String?
-  var loading, disabled, counter, optional, checked: Bool?
-  var maxLength: Int?
+  var variant, size, label, icon, accessibilityLabel, placeholder, value, hint, error, description, placement, tone: String?
+  var loading, disabled, counter, optional, checked, pressed, dot, live, indeterminate: Bool?
+  var maxLength, count, max, total, minRows: Int?
+  /// Avatar: shape, status, kind and seed; names makes it a group
+  var shape, status, kind, seed: String?
+  var names: [String]?
+  var expandable: Bool?
+  /// Segmented Control: the option labels, and the counts and badges that go with them by position
+  var options: [String]?
+  var counts: [Int?]?
+  var badges: [String?]?
+  /// The spinner's width and height (its size prop on the web)
+  var diameter: Double?
+  /// The skeleton's shape, in points; line names a text style
+  var width, height, radius: Double?
+  var line: String?
 }
 
 enum Component: String, CaseIterable, Identifiable {
-  case button, textField = "text-field", `switch`
+  case button, iconButton = "icon-button", textField = "text-field", `switch`, checkbox, badge, spinner, skeleton, avatar
+  case textArea = "text-area", segmentedControl = "segmented-control"
   var id: String { rawValue }
 
   var title: String {
     switch self {
     case .button: "Button"
+    case .iconButton: "Icon Button"
     case .textField: "Text Field"
     case .switch: "Switch"
+    case .checkbox: "Checkbox"
+    case .badge: "Badge"
+    case .spinner: "Spinner"
+    case .skeleton: "Skeleton"
+    case .avatar: "Avatar"
+    case .textArea: "Text Area"
+    case .segmentedControl: "Segmented Control"
     }
   }
 
@@ -42,8 +64,20 @@ enum Component: String, CaseIterable, Identifiable {
   @ViewBuilder func view(_ props: Props) -> some View {
     switch self {
     case .button: ButtonState(props: props)
+    case .iconButton: IconButtonState(props: props)
     case .textField: TextFieldState(props: props)
     case .switch: SwitchState(props: props)
+    case .checkbox: CheckboxState(props: props)
+    case .badge: BadgeState(props: props)
+    case .spinner: StylebaseSpinner(size: props.diameter ?? 14, label: props.label)
+    case .skeleton:
+      StylebaseSkeleton(
+        width: props.width.map { CGFloat($0) }, height: props.height.map { CGFloat($0) } ?? 12,
+        radius: props.radius.map { CGFloat($0) }, line: props.line.flatMap(SBText.init(rawValue:))
+      )
+    case .avatar: AvatarState(props: props)
+    case .textArea: TextAreaState(props: props)
+    case .segmentedControl: SegmentedControlState(props: props)
     }
   }
 }
@@ -116,4 +150,119 @@ struct SwitchState: View {
     )
     .disabled(props.disabled ?? false)
   }
+}
+
+struct IconButtonState: View {
+  let props: Props
+  @State private var pressed: Bool
+
+  init(props: Props) {
+    self.props = props
+    _pressed = State(initialValue: props.pressed ?? false)
+  }
+
+  var body: some View {
+    StylebaseIconButton(
+      props.label ?? "", systemImage: props.icon ?? "ellipsis",
+      variant: IconButtonSpec.Variant(rawValue: props.variant ?? "ghost") ?? .ghost,
+      size: IconButtonSpec.Size(rawValue: props.size ?? "md") ?? .md,
+      isPressed: props.pressed == nil ? nil : $pressed
+    )
+    .disabled(props.disabled ?? false)
+  }
+}
+
+struct CheckboxState: View {
+  let props: Props
+  @State private var isOn: Bool
+
+  init(props: Props) {
+    self.props = props
+    _isOn = State(initialValue: props.checked ?? false)
+  }
+
+  var body: some View {
+    StylebaseCheckbox(
+      props.label ?? "", description: props.description, isOn: $isOn, indeterminate: props.indeterminate ?? false,
+      error: props.error, variant: CheckboxSpec.Variant(rawValue: props.variant ?? "plain") ?? .plain
+    )
+    .disabled(props.disabled ?? false)
+  }
+}
+
+struct BadgeState: View {
+  let props: Props
+
+  var body: some View {
+    let tone = BadgeSpec.Tone(rawValue: props.tone ?? "neutral") ?? .neutral
+    let size = BadgeSpec.Size(rawValue: props.size ?? "sm") ?? .sm
+    if let count = props.count {
+      StylebaseBadge(count: count, max: props.max ?? 99, tone: tone, size: size)
+    } else {
+      StylebaseBadge(props.label ?? "", tone: tone, size: size, dot: props.dot ?? false, live: props.live ?? false, systemImage: props.icon)
+    }
+  }
+}
+
+struct AvatarState: View {
+  let props: Props
+
+  var body: some View {
+    let size = props.size.flatMap(Int.init).flatMap(AvatarSpec.Size.init(rawValue:)) ?? .size32
+    let shape = props.shape.flatMap(AvatarSpec.Shape.init(rawValue:))
+    let status = props.status.flatMap(AvatarSpec.Status.init(rawValue:))
+    if let names = props.names {
+      StylebaseAvatarGroup(names.map { StylebaseAvatar($0) }, size: size, max: props.max ?? 4, total: props.total)
+    } else if props.kind == "agent" {
+      StylebaseAvatar(agent: props.seed ?? "agent", name: props.label, size: size, shape: shape, status: status)
+    } else {
+      StylebaseAvatar(props.label, size: size, shape: shape, status: status, seed: props.seed)
+    }
+  }
+}
+
+struct TextAreaState: View {
+  let props: Props
+  @State private var text: String
+
+  init(props: Props) {
+    self.props = props
+    _text = State(initialValue: props.value ?? "")
+  }
+
+  var body: some View {
+    StylebaseTextArea(
+      props.label ?? "", text: $text, prompt: props.placeholder, hint: props.hint, error: props.error,
+      optional: props.optional ?? false, maxLength: props.counter == true ? props.maxLength : nil,
+      minRows: props.minRows ?? 3, expandable: props.expandable ?? false
+    )
+    .disabled(props.disabled ?? false)
+  }
+}
+
+struct SegmentedControlState: View {
+  let props: Props
+  @State private var selection: String
+
+  init(props: Props) {
+    self.props = props
+    _selection = State(initialValue: props.value ?? props.options?.first ?? "")
+  }
+
+  var body: some View {
+    let options = (props.options ?? []).enumerated().map { i, label in
+      StylebaseSegmentedControl<String>.Option(
+        label, value: label, count: props.counts?[safe: i] ?? nil, badge: props.badges?[safe: i] ?? nil)
+    }
+    StylebaseSegmentedControl(
+      "Options", selection: $selection, options: options,
+      variant: SegmentedControlSpec.Variant(rawValue: props.variant ?? "buttons") ?? .buttons,
+      size: SegmentedControlSpec.Size(rawValue: props.size ?? "md") ?? .md
+    )
+    .disabled(props.disabled ?? false)
+  }
+}
+
+extension Array {
+  subscript(safe i: Int) -> Element? { indices.contains(i) ? self[i] : nil }
 }

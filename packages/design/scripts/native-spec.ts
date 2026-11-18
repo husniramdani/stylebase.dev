@@ -24,7 +24,10 @@ type Component = {
   /** The prefix of its color and motion variables, e.g. --ui-btnc- */
   prefix: string
   sizes: string[]
-  /** CSS property or variable → native metric. text: a font size, read as a text style */
+  /**
+   * CSS property or variable → native metric. text: a font size, read as a text style. A key "__part prop" reads prop
+   * from the element root + __part, e.g. "__box width" from .ui-chkc__box
+   */
   metrics: Record<string, { name: string; kind: "length" | "text" }>
   /** Props whose string unions become enums */
   enums: string[]
@@ -56,6 +59,104 @@ const components: Record<string, Component> = {
       "--fs": { name: "text", kind: "text" },
     },
     enums: ["size"],
+  },
+  "icon-button": {
+    root: ".ui-icbc",
+    prefix: "--ui-icbc-",
+    sizes: ["sm", "md"],
+    metrics: {
+      "--size": { name: "side", kind: "length" },
+      "--icon": { name: "icon", kind: "length" },
+      "--radius": { name: "radius", kind: "length" },
+    },
+    enums: ["variant", "size"],
+  },
+  badge: {
+    root: ".ui-bdgc",
+    prefix: "--ui-bdgc-",
+    sizes: ["sm", "md"],
+    metrics: {
+      "--h": { name: "height", kind: "length" },
+      "--pad": { name: "paddingX", kind: "length" },
+      "--lead": { name: "leadPadding", kind: "length" },
+      "--mark": { name: "icon", kind: "length" },
+      gap: { name: "gap", kind: "length" },
+      "border-radius": { name: "radius", kind: "length" },
+      "font-size": { name: "text", kind: "text" },
+    },
+    enums: ["tone", "size"],
+  },
+  checkbox: {
+    root: ".ui-chkc",
+    prefix: "--ui-chkc-",
+    sizes: [],
+    metrics: {
+      "__box width": { name: "box", kind: "length" },
+      "__box border-radius": { name: "boxRadius", kind: "length" },
+      "__control height": { name: "control", kind: "length" },
+      "__mark width": { name: "mark", kind: "length" },
+      "font-size": { name: "text", kind: "text" },
+    },
+    enums: ["variant"],
+  },
+  avatar: {
+    root: ".ui-avtc",
+    prefix: "--ui-avtc-",
+    sizes: ["20", "24", "32", "40"],
+    metrics: {
+      "--s": { name: "side", kind: "length" },
+      // Initials keep the avatar's size: a length, not a text style that grows
+      "--fs": { name: "initials", kind: "length" },
+      "--dot": { name: "dot", kind: "length" },
+      "--sq": { name: "square", kind: "length" },
+      "--gap": { name: "gap", kind: "length" },
+    },
+    enums: ["size", "shape", "status", "kind"],
+  },
+  "text-area": {
+    root: ".ui-tac",
+    prefix: "--ui-tac-",
+    sizes: [],
+    metrics: {
+      "--fs": { name: "text", kind: "text" },
+      "--lh": { name: "lineHeight", kind: "length" },
+      "__box border-radius": { name: "radius", kind: "length" },
+    },
+    enums: [],
+  },
+  "segmented-control": {
+    root: ".ui-segc",
+    prefix: "--ui-segc-",
+    sizes: ["sm", "md", "lg"],
+    metrics: {
+      "--ui-segc-h": { name: "height", kind: "length" },
+      "--ui-segc-px": { name: "paddingX", kind: "length" },
+      "--ui-segc-fs": { name: "text", kind: "text" },
+      "--ui-segc-lh": { name: "lineHeight", kind: "length" },
+      "--ui-segc-icon": { name: "icon", kind: "length" },
+      "--ui-segc-gap": { name: "gap", kind: "length" },
+      "--ui-segc-pad": { name: "pad", kind: "length" },
+      "--ui-segc-ring": { name: "ring", kind: "length" },
+      "border-radius": { name: "radius", kind: "length" },
+      "__opt border-radius": { name: "optionRadius", kind: "length" },
+    },
+    enums: ["size", "variant"],
+  },
+  skeleton: {
+    root: ".ui-sklc",
+    prefix: "--ui-sklc-",
+    sizes: [],
+    metrics: {
+      "border-radius": { name: "radius", kind: "length" },
+    },
+    enums: [],
+  },
+  spinner: {
+    root: ".ui-spnc",
+    prefix: "--ui-spnc-",
+    sizes: [],
+    metrics: {},
+    enums: [],
   },
   switch: {
     root: ".ui-swc",
@@ -110,11 +211,13 @@ function rules(css: string, media?: string): Rule[] {
   return out
 }
 
-/** The declarations of every rule with exactly this selector and media, later ones winning */
+/** The declarations of every rule with exactly this selector and media, later ones winning. A media of "coarse"
+ * matches every query for touch screens, such as (pointer: coarse) or (hover: none) and (pointer: coarse) */
 function declsOf(all: Rule[], selector: string, media?: string) {
   const merged = new Map<string, string>()
+  const fits = (m?: string) => (media === "coarse" ? !!m?.includes("pointer: coarse") : m === media)
   for (const rule of all)
-    if (rule.selector === selector && rule.media === media) for (const [k, v] of rule.decls) merged.set(k, v)
+    if (rule.selector === selector && fits(rule.media)) for (const [k, v] of rule.decls) merged.set(k, v)
   return merged
 }
 
@@ -203,22 +306,45 @@ type Spec = {
   shadows: { name: string; light: Shadow[]; dark: Shadow[] }[]
   easings: { name: string; curve: number[] }[]
   durations: { name: string; ms: number }[]
+  /** Plain numbers, such as a percentage, light and dark */
+  numbers: { name: string; light: number; dark: number }[]
 }
 
 function read(name: string, c: Component): Spec {
   const file = `apps/web/registry/stylebase/ui/${name}.tsx`
   const all = rules(cssOf(file))
-  const coarse = "(pointer: coarse)"
-  const dark = declsOf(all, `:where(.dark, [data-theme="dark"]) ${c.root}`)
+  const coarse = "coarse"
+  // The dark rule names the root alone or in a list, e.g. :is(.ui-avtc, .ui-avtc__group)
+  const darkPrefix = `:where(.dark, [data-theme="dark"]) `
+  const dark = new Map<string, string>()
+  for (const rule of all)
+    if (!rule.media && rule.selector.startsWith(darkPrefix)) {
+      const target = rule.selector.slice(darkPrefix.length)
+      const names = target.match(/^:is\((.+)\)$/)?.[1].split(/,\s*/) ?? [target]
+      if (names.includes(c.root)) for (const [k, v] of rule.decls) dark.set(k, v)
+    }
   const base = declsOf(all, c.root)
+  /** The variables that are metrics, not colors, though they share the prefix (e.g. --ui-segc-h) */
+  const metricVars = new Set(Object.keys(c.metrics))
 
-  const sizes = c.sizes.map((size) => {
+  // A component without sizes has one set of metrics
+  const sizes = (c.sizes.length ? c.sizes : [""]).map((size) => {
     const at = `${c.root}[data-size="${size}"]`
-    const decls = new Map([...base, ...declsOf(all, at), ...declsOf(all, c.root, coarse), ...declsOf(all, at, coarse)])
+    const any = `${c.root}[data-size]`
+    const decls = new Map([
+      ...base,
+      ...declsOf(all, any),
+      ...declsOf(all, at),
+      ...declsOf(all, c.root, coarse),
+      ...declsOf(all, any, coarse),
+      ...declsOf(all, at, coarse),
+    ])
     const metrics: Record<string, Length | string> = {}
-    for (const [prop, metric] of Object.entries(c.metrics)) {
-      const value = decls.get(prop)
-      if (!value) throw new Error(`${file}: no ${prop} for size ${size}`)
+    for (const [key, metric] of Object.entries(c.metrics)) {
+      const [part, prop] = key.includes(" ") ? key.split(" ") : ["", key]
+      const el = c.root + part
+      const value = part ? new Map([...declsOf(all, el), ...declsOf(all, el, coarse)]).get(prop) : decls.get(prop)
+      if (!value) throw new Error(`${file}: no ${key} for size ${size}`)
       if (metric.kind === "text") {
         const style = fromWeb[String(length(value).px)]
         if (!style) throw new Error(`${file}: no native text style for ${value} (tokens: dev.stylebase.fromWeb)`)
@@ -228,31 +354,44 @@ function read(name: string, c: Component): Spec {
     return { size, metrics }
   })
 
-  const spec: Spec = { name, file, enums: [], sizes, colors: [], shadows: [], easings: [], durations: [] }
+  const spec: Spec = { name, file, enums: [], sizes, colors: [], shadows: [], easings: [], durations: [], numbers: [] }
   for (const [prop, value] of base) {
-    if (!prop.startsWith(c.prefix)) continue
+    if (!prop.startsWith(c.prefix) || metricVars.has(prop)) continue
     const key = camel(prop.slice(c.prefix.length))
     const darkValue = dark.get(prop) ?? value
-    const bezier = value.match(/^cubic-bezier\((.+)\)$/)
+    const percent = value.match(/^([\d.]+)%$/)
+    if (percent) {
+      spec.numbers.push({ name: key, light: +percent[1] / 100, dark: parseFloat(darkValue) / 100 })
+      continue
+    }
+    // An easing may be a theme token's fallback, e.g. var(--sb-ease, cubic-bezier(…)); natively the curve is used
+    const bezier = value.match(/^(?:var\(--sb-[\w-]+,\s*)?cubic-bezier\(([^)]+)\)\)?$/)
+    const time = value.match(/^([\d.]+)(ms|s)$/)
     if (bezier) spec.easings.push({ name: key, curve: bezier[1].split(",").map(Number) })
-    else if (/^\d+ms$/.test(value)) spec.durations.push({ name: key, ms: parseInt(value) })
+    else if (time) spec.durations.push({ name: key, ms: Math.round(+time[1] * (time[2] === "s" ? 1000 : 1)) })
     else if (/\dpx/.test(value)) spec.shadows.push({ name: key, light: shadow(value), dark: shadow(darkValue) })
     else spec.colors.push({ name: key, light: color(value), dark: color(darkValue) })
   }
 
   // Option names and their doc comments, from the props type
   const source = readFileSync(file, "utf8")
-  const props = source.match(/export type \w+Props = [\s\S]*?\n};/)?.[0] ?? ""
+  const props = source.match(/export type \w+Props(?:<[^>]*>)? =[\s\S]*?\n\};?/)?.[0] ?? ""
   for (const prop of c.enums) {
-    const m = props.match(new RegExp(`(?:/\\*\\*\\s*(.+?)\\s*\\*/\\s*)?\\n\\s*${prop}\\?: ((?:"[\\w-]+"(?: \\| )?)+);`))
-    if (!m) throw new Error(`${file}: no string union prop ${prop}`)
-    spec.enums.push({ prop, doc: m[1], values: [...m[2].matchAll(/"([\w-]+)"/g)].map((v) => v[1]) })
+    const m = props.match(new RegExp(`(?:/\\*\\*\\s*(.+?)\\s*\\*/\\s*)?\\n\\s*${prop}\\?: ([^;\\n]+)`))
+    // The union is written out, or named by a type such as BadgeTone
+    const type = m?.[2].trim() ?? ""
+    const union = type.startsWith('"') ? type : source.match(new RegExp(`export type ${type} =([^;]+?)(?:;|\\n\\n)`))?.[1]
+    // Strings, or numbers such as Avatar's 20 | 24 | 32 | 40
+    if (!m || !union || !/^\s*(("[\w-]+"|\d+)\s*\|?\s*)+$/.test(union)) throw new Error(`${file}: no union prop ${prop}`)
+    spec.enums.push({ prop, doc: m[1], values: [...union.matchAll(/"([\w-]+)"|(\d+)/g)].map((v) => v[1] ?? v[2]) })
   }
   return spec
 }
 
 // ---------- Writing ----------
 
+/** An option's case name: the value, or prop + value for a number, e.g. size20 */
+const caseOf = (prop: string, value: string) => (/^\d/.test(value) ? camel(prop) + value : camel(value))
 const header = (comment: string, file: string) =>
   `${comment} Generated by packages/design/scripts/native-spec.ts from ${file}. Don't edit it: change the React file and run pnpm native-spec.\n`
 const same = (a: Color, b: Color) => a.token && a.token === b.token && a.alpha === b.alpha
@@ -277,21 +416,25 @@ function swift(spec: Spec) {
   const lines = [header("//", spec.file), "import SwiftUI", "", `public enum ${T} {`]
   for (const e of spec.enums) {
     if (e.doc) lines.push(`  /// ${e.doc}`)
-    lines.push(`  public enum ${pascal(e.prop)}: String, CaseIterable, Sendable {`, `    case ${e.values.map(camel).join(", ")}`, "  }", "")
+    if (/^\d/.test(e.values[0]))
+      lines.push(`  public enum ${pascal(e.prop)}: Int, CaseIterable, Sendable {`, `    case ${e.values.map((v) => `${caseOf(e.prop, v)} = ${v}`).join(", ")}`, "  }", "")
+    else lines.push(`  public enum ${pascal(e.prop)}: String, CaseIterable, Sendable {`, `    case ${e.values.map(camel).join(", ")}`, "  }", "")
   }
-  lines.push("  /// The sizes on a touch screen, at the default text size", "  public struct Metrics: Sendable, Equatable {")
-  for (const m of metricNames) lines.push(`    public var ${m}: ${m === "text" ? "SBText" : "CGFloat"}`)
-  lines.push("  }", "")
-  const sizeEnum = spec.enums.some((e) => e.prop === "size")
-  lines.push(`  public static func metrics(_ size: ${sizeEnum ? "Size" : "String"}, shape: StylebaseShape) -> Metrics {`, "    switch size {")
-  for (const s of spec.sizes) {
-    const args = metricNames.map((m) => {
+  const metricsOf = (s: Spec["sizes"][number]) =>
+    `Metrics(${metricNames.map((m) => {
       const v = s.metrics[m]
       return `${m}: ${typeof v === "string" ? `.${v}` : len(v)}`
-    })
-    lines.push(`    case .${s.size}: Metrics(${args.join(", ")})`)
+    }).join(", ")})`
+  if (metricNames.length) {
+    lines.push("  /// The sizes on a touch screen, at the default text size", "  public struct Metrics: Sendable, Equatable {")
+    for (const m of metricNames) lines.push(`    public var ${m}: ${m === "text" ? "SBText" : "CGFloat"}`)
+    lines.push("  }", "")
+    if (spec.sizes[0].size) {
+      lines.push(`  public static func metrics(_ size: Size, shape: StylebaseShape) -> Metrics {`, "    switch size {")
+      for (const s of spec.sizes) lines.push(`    case .${caseOf("size", s.size)}: ${metricsOf(s)}`)
+      lines.push("    }", "  }", "")
+    } else lines.push(`  public static func metrics(shape: StylebaseShape) -> Metrics { ${metricsOf(spec.sizes[0])} }`, "")
   }
-  lines.push("    }", "  }", "")
   for (const c of spec.colors)
     lines.push(`  public static func ${c.name}(_ t: StylebaseTheme) -> SBColor { ${pair(c.light, c.dark)} }`)
   for (const s of spec.shadows)
@@ -299,6 +442,8 @@ function swift(spec: Spec) {
   for (const e of spec.easings)
     lines.push(`  public static func ${e.name}(_ duration: Double) -> Animation { .timingCurve(${e.curve.join(", ")}, duration: duration) }`)
   for (const d of spec.durations) lines.push(`  public static let ${d.name}: Double = ${d.ms / 1000}`)
+  for (const n of spec.numbers)
+    lines.push(`  public static func ${n.name}(_ scheme: ColorScheme) -> Double { scheme == .dark ? ${round(n.dark)} : ${round(n.light)} }`)
   lines.push("}", "")
   return lines.join("\n")
 }
@@ -331,24 +476,31 @@ function kotlin(spec: Spec) {
   ]
   for (const e of spec.enums) {
     if (e.doc) lines.push(`  /** ${e.doc} */`)
-    lines.push(`  enum class ${pascal(e.prop)} { ${e.values.map(pascal).join(", ")} }`, "")
+    if (/^\d/.test(e.values[0]))
+      lines.push(`  enum class ${pascal(e.prop)}(val value: Int) { ${e.values.map((v) => `${pascal(caseOf(e.prop, v))}(${v})`).join(", ")} }`, "")
+    else lines.push(`  enum class ${pascal(e.prop)} { ${e.values.map(pascal).join(", ")} }`, "")
   }
-  lines.push("  /** The sizes on a touch screen, at the default font scale */", "  data class Metrics(")
-  for (const m of metricNames) lines.push(`    val ${m}: ${m === "text" ? "SBText" : "Dp"},`)
-  lines.push("  )", "", "  fun metrics(size: Size, shape: StylebaseShape): Metrics = when (size) {")
-  for (const s of spec.sizes) {
-    const args = metricNames.map((m) => {
+  const metricsOf = (s: Spec["sizes"][number]) =>
+    `Metrics(${metricNames.map((m) => {
       const v = s.metrics[m]
       return typeof v === "string" ? `SBText.${pascal(v)}` : len(v)
-    })
-    lines.push(`    Size.${pascal(s.size)} -> Metrics(${args.join(", ")})`)
+    }).join(", ")})`
+  if (metricNames.length) {
+    lines.push("  /** The sizes on a touch screen, at the default font scale */", "  data class Metrics(")
+    for (const m of metricNames) lines.push(`    val ${m}: ${m === "text" ? "SBText" : "Dp"},`)
+    lines.push("  )", "")
+    if (spec.sizes[0].size) {
+      lines.push("  fun metrics(size: Size, shape: StylebaseShape): Metrics = when (size) {")
+      for (const s of spec.sizes) lines.push(`    Size.${pascal(caseOf("size", s.size))} -> ${metricsOf(s)}`)
+      lines.push("  }", "")
+    } else lines.push(`  fun metrics(shape: StylebaseShape): Metrics = ${metricsOf(spec.sizes[0])}`, "")
   }
-  lines.push("  }", "")
   for (const c of spec.colors) lines.push(`  fun ${c.name}(t: StylebaseTheme): SBColor = ${pair(c.light, c.dark)}`)
   for (const s of spec.shadows)
     lines.push(`  fun ${s.name}(t: StylebaseTheme): SBShadowSet =`, `    SBShadowSet(${shadows(s.light, "light")}, ${shadows(s.dark, "dark")})`)
   for (const e of spec.easings) lines.push(`  val ${pascal(e.name)} = CubicBezierEasing(${e.curve.map((x) => `${x}f`).join(", ")})`)
   for (const d of spec.durations) lines.push(`  const val ${pascal(d.name)}: Int = ${d.ms}`)
+  for (const n of spec.numbers) lines.push(`  fun ${n.name}(dark: Boolean): Float = if (dark) ${round(n.dark)}f else ${round(n.light)}f`)
   lines.push("}", "")
   return lines.join("\n")
 }

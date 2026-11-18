@@ -18,11 +18,19 @@ import { cssOf } from "./css-of.ts"
 // The scripts run from the repo root, whatever directory pnpm starts them in
 process.chdir(new URL("../../..", import.meta.url).pathname)
 
-/** The sizes each component is checked on: a text field and a switch fill their row, so only their height counts */
+/** The sizes each component is checked on: a text field, a switch and a checkbox fill their row, so only their height counts */
 const dimensions: Record<string, ("width" | "height")[]> = {
   button: ["width", "height"],
+  "icon-button": ["width", "height"],
+  badge: ["width", "height"],
   "text-field": ["height"],
   switch: ["height"],
+  checkbox: ["height"],
+  spinner: ["width", "height"],
+  skeleton: ["width", "height"],
+  avatar: ["width", "height"],
+  "text-area": ["height"],
+  "segmented-control": ["width", "height"],
 }
 
 const sizesFile = (component: string) => `packages/design/specs/${component}.web-sizes.json`
@@ -57,14 +65,25 @@ const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 })
 await page.goto(pathToFileURL("packages/design/gallery.html").href)
 await page.evaluate(() => document.fonts.ready)
+// A turning spinner has a wider box mid-turn; measure everything at rest
+await page.evaluate(() => document.getAnimations().forEach((animation) => animation.cancel()))
 
 for (const [component, dims] of Object.entries(dimensions)) {
   const measured: { state: string; width: number; height: number }[] = await page.$$eval(
     `.stage[data-component="${component}"][data-scheme="light"]`,
     (stages) =>
       stages.map((stage) => {
-        const box = stage.firstElementChild!.getBoundingClientRect()
-        return { state: (stage as HTMLElement).dataset.state!, width: box.width, height: box.height }
+        // The space it takes in the layout: a control that reaches past its box with negative margins (to keep focus
+        // rings clear) counts without them, as its native twin draws its ring without taking room
+        const el = stage.firstElementChild!
+        const box = el.getBoundingClientRect()
+        const cs = getComputedStyle(el)
+        const px = (v: string) => parseFloat(v) || 0
+        return {
+          state: (stage as HTMLElement).dataset.state!,
+          width: box.width + px(cs.marginLeft) + px(cs.marginRight),
+          height: box.height + px(cs.marginTop) + px(cs.marginBottom),
+        }
       })
   )
   const sizes = Object.fromEntries(

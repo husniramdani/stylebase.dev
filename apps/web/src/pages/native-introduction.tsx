@@ -117,7 +117,8 @@ export default function NativeIntroductionPage() {
       <Section title="What's inside">
         <Prose>
           <p>
-            Three components so far; more follow. The{" "}
+            {routes.filter((route) => route.group === "Components").length}{" "}
+            components so far; more follow. The{" "}
             <a href={platformUrl("web", "/docs/components")}>web site</a> has
             the full set.
           </p>

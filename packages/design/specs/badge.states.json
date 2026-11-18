@@ -1,0 +1,15 @@
+{
+  "$description": "The states every platform renders for Badge: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size.",
+  "states": [
+    { "name": "neutral", "props": { "label": "Draft" } },
+    { "name": "info", "props": { "label": "Running", "tone": "info", "dot": true } },
+    { "name": "success", "props": { "label": "Done", "tone": "success", "dot": true } },
+    { "name": "warning", "props": { "label": "Needs review", "tone": "warning" } },
+    { "name": "danger", "props": { "label": "Failed", "tone": "danger" } },
+    { "name": "purple", "props": { "label": "Beta", "tone": "purple" } },
+    { "name": "medium", "props": { "label": "Running", "tone": "info", "size": "md", "dot": true } },
+    { "name": "icon", "props": { "label": "New", "tone": "success", "size": "md", "icon": "plus" } },
+    { "name": "count", "props": { "count": 3, "tone": "danger" } },
+    { "name": "count-max", "props": { "count": 120, "tone": "danger", "size": "md" } }
+  ]
+}

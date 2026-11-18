@@ -78,6 +78,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -105,6 +117,20 @@
         "code": "<script lang=\"ts\">\n  import { SegmentedControl } from \"$lib/components/ui/segmented-control/index.js\";\n\n  let { unread }: { unread: number } = $props();\n  let section = $state(\"overview\");\n</script>\n\n<SegmentedControl\n  aria-label=\"Dashboard section\"\n  kind=\"tabs\"\n  bind:value={section}\n  options={[\n    { value: \"overview\", label: \"Overview\", controls: \"panel-overview\" },\n    { value: \"analytics\", label: \"Analytics\", controls: \"panel-analytics\" },\n    { value: \"reports\", label: \"Reports\", controls: \"panel-reports\" },\n    { value: \"notifications\", label: \"Notifications\", count: unread, controls: \"panel-notifications\" },\n  ]}\n/>"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct Billing: View {\n  @State private var period = \"yearly\"\n\n  var body: some View {\n    StylebaseSegmentedControl(\"Billing period\", selection: $period, options: [\n      .init(\"Monthly\", value: \"monthly\"),\n      .init(\"Yearly\", value: \"yearly\", badge: \"Save 20%\"),\n    ], variant: .tray)\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.*\nimport dev.stylebase.SegmentOption\nimport dev.stylebase.SegmentedControl\nimport dev.stylebase.SegmentedControlSpec\n\n@Composable\nfun Billing() {\n  var period by remember { mutableStateOf(\"yearly\") }\n  SegmentedControl(\n    label = \"Billing period\",\n    selected = period,\n    onSelect = { period = it },\n    options = listOf(SegmentOption(\"monthly\", \"Monthly\"), SegmentOption(\"yearly\", \"Yearly\", badge = \"Save 20%\")),\n    variant = SegmentedControlSpec.Variant.Tray,\n  )\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -887,6 +913,300 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first, unnamed argument: names the control for VoiceOver; it isn't shown"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "selection"
+           }
+          ],
+          [
+           {
+            "code": "Binding<Value>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The picked option's value"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "options"
+           }
+          ],
+          [
+           {
+            "code": "[Option]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Option(label, value:, count:, badge:, disabled:) – a count is a small gray number, a badge a small tinted tag"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "variant"
+           }
+          ],
+          [
+           {
+            "code": "SegmentedControlSpec.Variant",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".buttons",
+            "muted": true
+           }
+          ],
+          [
+           ".buttons (separate chips), .tray (a track with a raised pill) or .underline (text tabs)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "SegmentedControlSpec.Size",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".md",
+            "muted": true
+           }
+          ],
+          [
+           ".sm, .md or .lg: 40, 40 or 44pt tall; a tray is 44pt at every size"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "fullWidth"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Fill the width with equal segments"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Names the group for TalkBack; it isn't shown"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "selected / onSelect"
+           }
+          ],
+          [
+           {
+            "code": "T / (T) -> Unit",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The picked option's value"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "options"
+           }
+          ],
+          [
+           {
+            "code": "List<SegmentOption<T>>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "SegmentOption(value, label, count, badge, disabled) – a count is a small gray number, a badge a small tinted tag"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "variant"
+           }
+          ],
+          [
+           {
+            "code": "SegmentedControlSpec.Variant",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Buttons",
+            "muted": true
+           }
+          ],
+          [
+           "Buttons (separate chips), Tray (a track with a raised pill) or Underline (text tabs)"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "SegmentedControlSpec.Size",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Md",
+            "muted": true
+           }
+          ],
+          [
+           "Sm, Md or Lg: 40, 40 or 44dp tall; a tray is 44dp at every size"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "fullWidth"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Fill the width with equal segments"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "enabled"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Off: dimmed and not selectable"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -950,6 +1270,11 @@
           "Selects the focused option (Space works too)"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -971,7 +1296,37 @@
         [
          "Visible focus ring on the focused option"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Each option is a button; the picked one is read as selected, and the control is named by label"
+        ],
+        [
+         "Picking gives a selection haptic"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "A selectable group of radio buttons named by label; the picked one is read as selected"
+        ],
+        [
+         "Picking gives a segment tick haptic"
+        ],
+        [
+         "Each option is as wide as on the web, so a one-word option can be under 48dp wide – keep labels to a word or more"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -995,7 +1350,34 @@
         [
          "With prefers-reduced-motion everything switches instantly"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "The indicator slides to the picked option, 200ms"
+        ],
+        [
+         "With Reduce Motion it moves at once"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The indicator slides to the picked option, 200ms"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -1013,7 +1395,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Options are as wide as their content; if they don't fit, the control scrolls sideways"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Options are as wide as their content; if they don't fit, the control scrolls sideways"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme; mirrors right to left"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

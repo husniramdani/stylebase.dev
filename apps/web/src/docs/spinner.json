@@ -81,6 +81,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -108,6 +120,20 @@
         "code": "<script lang=\"ts\">\n  import { Spinner } from \"$lib/components/ui/spinner/index.js\";\n\n  let { busy, onConnect }: { busy: boolean; onConnect: () => void } = $props();\n</script>\n\n<button type=\"button\" aria-disabled={busy || undefined} onclick={() => !busy && onConnect()}>\n  {#if busy}<Spinner />{:else}<PlugIcon />{/if}\n  {busy ? \"Connecting\" : \"Connect GitHub\"}\n</button>\n\n<!-- On its own, without words next to it: give it a label -->\n<Spinner size={12} label=\"Checking domain\" />"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct Syncing: View {\n  var body: some View {\n    HStack(spacing: 6) {\n      StylebaseSpinner()\n      Text(\"Syncing…\")\n    }\n    .foregroundStyle(.secondary)\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.Composable\nimport androidx.compose.ui.unit.dp\nimport dev.stylebase.Spinner\n\n@Composable\nfun Loading() {\n  Spinner(size = 20.dp, label = \"Loading messages\")\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -415,6 +441,142 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "CGFloat",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "14",
+            "muted": true
+           }
+          ],
+          [
+           "Width and height in points"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Read by VoiceOver; leave it out when text next to it already says what happens"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "Dp",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "14.dp",
+            "muted": true
+           }
+          ],
+          [
+           "Width and height"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "color"
+           }
+          ],
+          [
+           {
+            "code": "Color",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "ink",
+            "muted": true
+           }
+          ],
+          [
+           "The arc; the ring is the same color at 18%"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Read by TalkBack as an ongoing progress; leave it out when text next to it already says what happens"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -432,7 +594,28 @@
         [
          "Drawn in currentColor, so it always has the contrast of the text around it"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "With a label VoiceOver reads it; without one it's hidden, so the text next to it does the talking"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "With a label TalkBack reads it as an ongoing progress; without one it's hidden"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -450,7 +633,34 @@
         [
          "Speed as a variable: --ui-spnc-speed on .ui-spnc"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "One turn every 0.8 seconds"
+        ],
+        [
+         "With Reduce Motion it still turns – it's the only sign that work goes on – but three times slower"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "One turn every 0.8 seconds"
+        ],
+        [
+         "Follows the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -465,7 +675,28 @@
         [
          "Dark mode needs nothing: it takes the text color"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Drawn in the foreground style, so it takes the color of the text around it"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Drawn in the ink color unless color is given"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

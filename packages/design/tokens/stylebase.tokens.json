@@ -403,13 +403,23 @@
     },
     "text": {
       "$type": "typography",
-      "$description": "The type scale on iOS and Android: the web touch sizes, unchanged (12/16, 13/20, 15/22, 16/20 px). Each style scales with Dynamic Type (iOS, relative to the named text style) and font scale (Android).",
+      "$description": "The type scale on iOS and Android: the web touch sizes, unchanged (11/16, 12/16, 13/20, 15/22, 16/20 px). Each style scales with Dynamic Type (iOS, relative to the named text style) and font scale (Android).",
       "$extensions": {
         "dev.stylebase.fromWeb": {
+          "11": "caption2",
           "12": "caption",
           "13": "footnote",
           "15": "subheadline",
           "16": "callout"
+        }
+      },
+      "caption2": {
+        "$value": {
+          "fontSize": "11px",
+          "lineHeight": "16px"
+        },
+        "$extensions": {
+          "dev.stylebase.ios": "caption2"
         }
       },
       "caption": {

@@ -84,6 +84,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -111,6 +123,20 @@
         "code": "<script lang=\"ts\">\n  import { Avatar, AvatarGroup } from \"$lib/components/ui/avatar/index.js\";\n\n  type Member = { id: string; name: string; picture?: string; online?: boolean };\n\n  let { members }: { members: Member[] } = $props();\n</script>\n\n<AvatarGroup size={24} max={4} aria-label={`${members.length} reviewers`}>\n  {#each members as m (m.id)}\n    <Avatar seed={m.id} name={m.name} src={m.picture} status={m.online ? \"online\" : undefined} />\n  {/each}\n  <Avatar kind=\"agent\" seed=\"triage\" name=\"Triage agent\" />\n</AvatarGroup>"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct Reviewers: View {\n  var body: some View {\n    HStack {\n      StylebaseAvatar(\"Mara Lindqvist\", status: .online)\n      StylebaseAvatar(agent: \"planner\", name: \"Planner\", working: true)\n      StylebaseAvatarGroup(\n        [StylebaseAvatar(\"Ana Ruiz\"), StylebaseAvatar(\"Leo Park\"), StylebaseAvatar(\"Sam Ito\")],\n        max: 3, total: 9\n      )\n    }\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.Composable\nimport dev.stylebase.AgentAvatar\nimport dev.stylebase.Avatar\nimport dev.stylebase.AvatarGroup\nimport dev.stylebase.AvatarPerson\nimport dev.stylebase.AvatarSpec\n\n@Composable\nfun Reviewers() {\n  Avatar(\"Mara Lindqvist\", status = AvatarSpec.Status.Online)\n  AgentAvatar(\"planner\", name = \"Planner\", working = true)\n  AvatarGroup(listOf(AvatarPerson(\"Ana Ruiz\"), AvatarPerson(\"Leo Park\"), AvatarPerson(\"Sam Ito\")), max = 3, total = 9)\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -1141,6 +1167,334 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "name"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "The first, unnamed argument. The initials (first and last word), the VoiceOver label and the color come from it; without it, a person outline on gray"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "image"
+           }
+          ],
+          [
+           {
+            "code": "Image?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "The picture, once it has loaded; the initials show until then"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "AvatarSpec.Size",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".size32",
+            "muted": true
+           }
+          ],
+          [
+           ".size20, .size24, .size32 or .size40 points"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "shape"
+           }
+          ],
+          [
+           {
+            "code": "AvatarSpec.Shape?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".circle (agents: .square)",
+            "muted": true
+           }
+          ],
+          [
+           ".circle for people, .square for workspaces, teams and agents"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "status"
+           }
+          ],
+          [
+           {
+            "code": "AvatarSpec.Status?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           ".online, .away or .busy: a dot on the corner, also read after the name"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "seed"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "name",
+            "muted": true
+           }
+          ],
+          [
+           "What the color is made from – pass a stable id so a rename keeps it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "agent:"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "StylebaseAvatar(agent:) – the agent's id, which its 3×3 pixel mark is made from; working: true makes it twinkle"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "name"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The initials (first and last word), the TalkBack label and the color come from it; without it, a person outline on gray"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "picture"
+           }
+          ],
+          [
+           {
+            "code": "Painter?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The picture, once it has loaded; the initials show until then"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "AvatarSpec.Size",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Size32",
+            "muted": true
+           }
+          ],
+          [
+           "Size20, Size24, Size32 or Size40 dp"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "shape"
+           }
+          ],
+          [
+           {
+            "code": "AvatarSpec.Shape?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Circle (agents: Square)",
+            "muted": true
+           }
+          ],
+          [
+           "Circle for people, Square for workspaces, teams and agents"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "status"
+           }
+          ],
+          [
+           {
+            "code": "AvatarSpec.Status?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Online, Away or Busy: a dot on the corner, also read after the name"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "seed"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "name",
+            "muted": true
+           }
+          ],
+          [
+           "What the color is made from – pass a stable id so a rename keeps it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "AgentAvatar(seed)"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "An agent: its 3×3 pixel mark is made from seed; working = true makes it twinkle"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -1164,7 +1518,40 @@
         [
          "The status color is never the only signal – it is part of the accessible name"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "With a name it is one image element named after the person, plus the status – \"Jonas Weber, away\""
+        ],
+        [
+         "Without a name it is hidden, so the text beside it does the talking"
+        ],
+        [
+         "StylebaseAvatarGroup keeps each avatar; +N reads \"5 more\""
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "With a name it is one image node named after the person, plus the status – \"Jonas Weber, away\""
+        ],
+        [
+         "Without a name it has no label, so the text beside it does the talking"
+        ],
+        [
+         "AvatarGroup keeps each avatar; +N reads \"5 more\""
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -1182,7 +1569,37 @@
         [
          "With prefers-reduced-motion the picture appears at once and the mark stays still"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "A picture fades in over the initials"
+        ],
+        [
+         "working: the agent's squares fade down and back in a diagonal wave, 1.2s"
+        ],
+        [
+         "With Reduce Motion the picture appears at once and the mark stays still"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "working: the agent's squares fade down and back in a diagonal wave, 1.2s"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -1206,7 +1623,40 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "A fixed size: the initials don't grow with Dynamic Type, so they always fit"
+        ],
+        [
+         "The same hash as the web picks the color and the agent's pattern, so a name looks the same on every platform"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "A fixed size: the initials don't grow with the font size setting, so they always fit"
+        ],
+        [
+         "The same hash as the web picks the color and the agent's pattern, so a name looks the same on every platform"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme; the status dot and overlap mirror right to left"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

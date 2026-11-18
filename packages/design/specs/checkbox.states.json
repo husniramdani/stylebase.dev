@@ -1,0 +1,13 @@
+{
+  "$description": "The states every platform renders for Checkbox: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size.",
+  "states": [
+    { "name": "off", "props": { "label": "Email me updates", "checked": false } },
+    { "name": "on", "props": { "label": "Email me updates", "checked": true } },
+    { "name": "indeterminate", "props": { "label": "Select all", "checked": false, "indeterminate": true } },
+    { "name": "description", "props": { "label": "Remember me", "description": "For 30 days on this device", "checked": true } },
+    { "name": "error", "props": { "label": "Accept the terms", "error": "Accept the terms to continue", "checked": false } },
+    { "name": "card", "props": { "label": "Daily summary", "description": "One email at 9:00", "variant": "card", "checked": true } },
+    { "name": "card-off", "props": { "label": "Daily summary", "description": "One email at 9:00", "variant": "card", "checked": false } },
+    { "name": "disabled", "props": { "label": "Locked", "checked": true, "disabled": true } }
+  ]
+}

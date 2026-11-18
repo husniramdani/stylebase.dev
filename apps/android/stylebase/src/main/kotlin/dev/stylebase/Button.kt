@@ -155,7 +155,7 @@ fun Button(
   ) {
     if (icon != null) {
       Box(Modifier.size(m.icon), contentAlignment = Alignment.Center) {
-        if (loading) Spinner(iconColor)
+        if (loading) LoadingSpinner(iconColor)
         else Image(rememberVectorPainter(icon), contentDescription = null, colorFilter = ColorFilter.tint(iconColor))
       }
     }
@@ -173,7 +173,7 @@ fun Button(
 
 /** Shown in place of the left icon while loading: a faint ring and a quarter arc going round */
 @Composable
-private fun Spinner(color: Color) {
+private fun LoadingSpinner(color: Color) {
   val turn by rememberInfiniteTransition(label = "spin")
     .animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "turn")
   Canvas(Modifier.fillMaxSize()) {

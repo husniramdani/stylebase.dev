@@ -1,0 +1,14 @@
+{
+  "$description": "The states every platform renders for Segmented Control: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. options are the labels; counts and badges go with them by position.",
+  "states": [
+    { "name": "buttons", "props": { "options": ["Day", "Week", "Month"], "value": "Week" } },
+    { "name": "tray", "props": { "options": ["Day", "Week", "Month"], "value": "Week", "variant": "tray" } },
+    { "name": "underline", "props": { "options": ["Overview", "Activity", "Settings"], "value": "Overview", "variant": "underline" } },
+    { "name": "small", "props": { "options": ["List", "Grid"], "value": "List", "size": "sm" } },
+    { "name": "large", "props": { "options": ["List", "Grid"], "value": "Grid", "size": "lg" } },
+    { "name": "tray-small", "props": { "options": ["Light", "Dark", "Auto"], "value": "Auto", "variant": "tray", "size": "sm" } },
+    { "name": "counts", "props": { "options": ["Inbox", "Done"], "counts": [12, 3], "value": "Inbox" } },
+    { "name": "badge", "props": { "options": ["Monthly", "Yearly"], "badges": [null, "Save 20%"], "value": "Yearly", "variant": "tray" } },
+    { "name": "disabled", "props": { "options": ["On", "Off"], "value": "On", "disabled": true } }
+  ]
+}

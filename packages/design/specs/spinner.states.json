@@ -1,0 +1,8 @@
+{
+  "$description": "The states every platform renders for Spinner: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. diameter is the web's size prop, in px.",
+  "states": [
+    { "name": "default", "props": {} },
+    { "name": "medium", "props": { "diameter": 20 } },
+    { "name": "large", "props": { "diameter": 32, "label": "Loading" } }
+  ]
+}

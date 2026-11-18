@@ -95,11 +95,12 @@ public struct StylebaseShadows: Sendable, Equatable {
 
 /// The type scale: the web touch sizes. Each style grows with Dynamic Type, relative to its system text style.
 public enum SBText: String, CaseIterable, Sendable {
-  case caption, footnote, subheadline, callout, body
+  case caption2, caption, footnote, subheadline, callout, body
 
   /// Size and line height at the default text size
   public var size: CGFloat {
     switch self {
+    case .caption2: 11
     case .caption: 12
     case .footnote: 13
     case .subheadline: 15
@@ -110,6 +111,7 @@ public enum SBText: String, CaseIterable, Sendable {
 
   public var lineHeight: CGFloat {
     switch self {
+    case .caption2: 16
     case .caption: 16
     case .footnote: 20
     case .subheadline: 22
@@ -120,6 +122,7 @@ public enum SBText: String, CaseIterable, Sendable {
 
   public var relativeTo: Font.TextStyle {
     switch self {
+    case .caption2: .caption2
     case .caption: .caption
     case .footnote: .footnote
     case .subheadline: .subheadline

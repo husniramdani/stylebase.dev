@@ -1,0 +1,42 @@
+{
+  "$description": "The web size of each state, in CSS px, measured by scripts/native-sizes.ts. The iOS and Android tests fail when theirs differ by more than 1.",
+  "source": "deb30827755471d7",
+  "sizes": {
+    "initials": {
+      "width": 32,
+      "height": 32
+    },
+    "small": {
+      "width": 20,
+      "height": 20
+    },
+    "online": {
+      "width": 40,
+      "height": 40
+    },
+    "away": {
+      "width": 32,
+      "height": 32
+    },
+    "square": {
+      "width": 32,
+      "height": 32
+    },
+    "anonymous": {
+      "width": 32,
+      "height": 32
+    },
+    "agent": {
+      "width": 32,
+      "height": 32
+    },
+    "agent-large": {
+      "width": 40,
+      "height": 40
+    },
+    "group": {
+      "width": 104,
+      "height": 32
+    }
+  }
+}

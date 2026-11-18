@@ -42,6 +42,12 @@ class CatalogTest {
     compose.onNode(invalid).assertDoesNotExist()
   }
 
+  @Test fun checkboxToggles() {
+    scrollTo("Remember me")
+    compose.onNodeWithText("Remember me").assertIsOn().performClick()
+    compose.onNodeWithText("Remember me").assertIsOff()
+  }
+
   @Test fun switchToggles() {
     scrollTo("Compact")
     compose.onNodeWithText("Compact").assertIsOn().performClick()

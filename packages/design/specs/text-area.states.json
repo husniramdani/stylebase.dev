@@ -1,0 +1,14 @@
+{
+  "$description": "The states every platform renders for Text Area: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size.",
+  "states": [
+    { "name": "empty", "props": { "label": "Message", "placeholder": "Write a note…" } },
+    { "name": "filled", "props": { "label": "Message", "value": "Thanks for the quick turnaround." } },
+    { "name": "hint", "props": { "label": "About", "value": "Designer in Tokyo", "hint": "Shown on your profile" } },
+    { "name": "error", "props": { "label": "Reason", "value": "n/a", "error": "Tell us a little more" } },
+    { "name": "counter", "props": { "label": "Bio", "value": "Designer in Tokyo", "counter": true, "maxLength": 160 } },
+    { "name": "optional", "props": { "label": "Notes", "placeholder": "Anything else?", "optional": true } },
+    { "name": "two-rows", "props": { "label": "Summary", "value": "Short", "minRows": 2 } },
+    { "name": "expandable", "props": { "label": "Draft", "value": "Room to write", "expandable": true } },
+    { "name": "disabled", "props": { "label": "Plan notes", "value": "Locked", "disabled": true } }
+  ]
+}

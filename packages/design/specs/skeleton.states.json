@@ -1,0 +1,9 @@
+{
+  "$description": "The states every platform renders for Skeleton: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. width, height and radius are px; line names the text style whose line the shape sits in (the web's line prop, as that style's line height).",
+  "states": [
+    { "name": "default", "props": {} },
+    { "name": "line", "props": { "width": 212, "height": 10, "line": "footnote" } },
+    { "name": "avatar", "props": { "width": 32, "height": 32, "radius": 16 } },
+    { "name": "card", "props": { "width": 240, "height": 72, "radius": 10 } }
+  ]
+}

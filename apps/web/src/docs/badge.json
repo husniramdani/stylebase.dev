@@ -87,6 +87,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -114,6 +126,20 @@
         "code": "<script lang=\"ts\">\n  import { Badge, type BadgeProps } from \"$lib/components/ui/badge/index.js\";\n\n  type Run = { id: string; title: string; status: \"running\" | \"waiting\" | \"done\" | \"failed\" | \"queued\" };\n\n  const STATUS: Record<Run[\"status\"], { label: string; props: BadgeProps }> = {\n    running: { label: \"Running\", props: { tone: \"info\", live: true } },\n    waiting: { label: \"Needs you\", props: { tone: \"warning\", dot: true } },\n    done: { label: \"Done\", props: { tone: \"success\" } },\n    failed: { label: \"Failed\", props: { tone: \"danger\" } },\n    queued: { label: \"Queued\", props: {} },\n  };\n\n  let { run }: { run: Run } = $props();\n  const status = $derived(STATUS[run.status]);\n</script>\n\n<div style=\"display: flex; align-items: center; gap: 12px\">\n  <span style=\"flex: 1; min-width: 0\">{run.title}</span>\n  <Badge {...status.props}>{status.label}</Badge>\n</div>"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct RunRow: View {\n  let unread: Int\n\n  var body: some View {\n    HStack {\n      StylebaseBadge(\"Running\", tone: .info, dot: true, live: true)\n      StylebaseBadge(\"Beta\", tone: .purple)\n      StylebaseBadge(count: unread, tone: .danger)\n    }\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.Composable\nimport dev.stylebase.Badge\nimport dev.stylebase.BadgeSpec\n\n@Composable\nfun RunRow(unread: Int) {\n  Badge(\"Running\", tone = BadgeSpec.Tone.Info, dot = true, live = true)\n  Badge(\"Beta\", tone = BadgeSpec.Tone.Purple)\n  Badge(count = unread, tone = BadgeSpec.Tone.Danger)\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -796,6 +822,372 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "text"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first, unnamed argument: the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "tone"
+           }
+          ],
+          [
+           {
+            "code": "BadgeSpec.Tone",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".neutral",
+            "muted": true
+           }
+          ],
+          [
+           ".neutral, .info, .success, .warning, .danger or .purple"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "BadgeSpec.Size",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".sm",
+            "muted": true
+           }
+          ],
+          [
+           ".sm or .md: 18 or 20pt high, 11 or 12pt text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "dot"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A small dot in the tone's color before the text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "live"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "The dot pulses softly, for running and live states"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "systemImage"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "An SF Symbol before the text, when there's no dot"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "count"
+           }
+          ],
+          [
+           {
+            "code": "Int",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "init(count:max:tone:size:) – a round count in place of the text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "max"
+           }
+          ],
+          [
+           {
+            "code": "Int",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "99",
+            "muted": true
+           }
+          ],
+          [
+           "Above it the count reads max+"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "tone"
+           }
+          ],
+          [
+           {
+            "code": "BadgeSpec.Tone",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Neutral",
+            "muted": true
+           }
+          ],
+          [
+           "Neutral, Info, Success, Warning, Danger or Purple"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "BadgeSpec.Size",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Sm",
+            "muted": true
+           }
+          ],
+          [
+           "Sm or Md: 18 or 20dp high, 11 or 12sp text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "dot"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A small dot in the tone's color before the text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "live"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "The dot pulses softly, for running and live states"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "icon"
+           }
+          ],
+          [
+           {
+            "code": "ImageVector?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "An icon before the text, when there's no dot"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "count"
+           }
+          ],
+          [
+           {
+            "code": "Int",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Badge(count = …) – a round count in place of the text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "max"
+           }
+          ],
+          [
+           {
+            "code": "Int",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "99",
+            "muted": true
+           }
+          ],
+          [
+           "Above it the count reads max+"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -816,7 +1208,28 @@
         [
          "Each tone's text is the darker shade of its color (the --sb-success, --sb-danger … tokens), readable on its tint in light and dark"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "VoiceOver reads it as one piece of text; the dot and icon are decoration, so say the state in the text"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "TalkBack reads it as one piece of text; the dot and icon are decoration, so say the state in the text"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -831,7 +1244,34 @@
         [
          "With prefers-reduced-motion the dot stays still"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Live: a soft halo grows out of the dot and fades, every 1.8 seconds"
+        ],
+        [
+         "With Reduce Motion the dot stays still"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Live: a soft halo grows out of the dot and fades, every 1.8 seconds"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -849,7 +1289,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Text and icon grow with Dynamic Type; the badge stays on one line"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Text and icon grow with the font size setting; the badge stays on one line"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

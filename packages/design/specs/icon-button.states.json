@@ -1,0 +1,12 @@
+{
+  "$description": "The states every platform renders for Icon Button: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size.",
+  "states": [
+    { "name": "ghost", "props": { "icon": "ellipsis", "label": "More actions" } },
+    { "name": "secondary", "props": { "icon": "plus", "label": "Add", "variant": "secondary" } },
+    { "name": "primary", "props": { "icon": "plus", "label": "Add", "variant": "primary" } },
+    { "name": "small", "props": { "icon": "ellipsis", "label": "More actions", "size": "sm" } },
+    { "name": "pressed", "props": { "icon": "ellipsis", "label": "More actions", "pressed": true } },
+    { "name": "pressed-secondary", "props": { "icon": "plus", "label": "Add", "variant": "secondary", "pressed": true } },
+    { "name": "disabled", "props": { "icon": "plus", "label": "Add", "variant": "secondary", "disabled": true } }
+  ]
+}

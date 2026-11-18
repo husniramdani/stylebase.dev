@@ -1,0 +1,22 @@
+{
+  "$description": "The web size of each state, in CSS px, measured by scripts/native-sizes.ts. The iOS and Android tests fail when theirs differ by more than 1.",
+  "source": "86776398a5e30d61",
+  "sizes": {
+    "default": {
+      "width": 350,
+      "height": 12
+    },
+    "line": {
+      "width": 350,
+      "height": 20
+    },
+    "avatar": {
+      "width": 32,
+      "height": 32
+    },
+    "card": {
+      "width": 240,
+      "height": 72
+    }
+  }
+}

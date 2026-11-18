@@ -4,6 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -63,6 +66,119 @@ internal fun SwitchState(p: JsonObject) {
   )
 }
 
+private fun icon(name: String?) = when (name) {
+  "plus" -> SBIcons.Plus
+  "ellipsis" -> SBIcons.Ellipsis
+  else -> null
+}
+
+@Composable
+internal fun IconButtonState(p: JsonObject) {
+  IconButton(
+    onClick = {},
+    icon = icon(p.str("icon"))!!,
+    contentDescription = p.str("label")!!,
+    variant = IconButtonSpec.Variant.entries.first { it.name.equals(p.str("variant") ?: "ghost", ignoreCase = true) },
+    size = IconButtonSpec.Size.entries.first { it.name.equals(p.str("size") ?: "md", ignoreCase = true) },
+    pressed = if (p.containsKey("pressed")) p.bool("pressed") else null,
+    enabled = !p.bool("disabled"),
+  )
+}
+
+@Composable
+internal fun CheckboxState(p: JsonObject) {
+  Checkbox(
+    checked = p.bool("checked"),
+    onCheckedChange = {},
+    label = p.str("label"),
+    description = p.str("description"),
+    indeterminate = p.bool("indeterminate"),
+    error = p.str("error"),
+    variant = CheckboxSpec.Variant.entries.first { it.name.equals(p.str("variant") ?: "plain", ignoreCase = true) },
+    enabled = !p.bool("disabled"),
+  )
+}
+
+@Composable
+internal fun BadgeState(p: JsonObject) {
+  val tone = BadgeSpec.Tone.entries.first { it.name.equals(p.str("tone") ?: "neutral", ignoreCase = true) }
+  val size = BadgeSpec.Size.entries.first { it.name.equals(p.str("size") ?: "sm", ignoreCase = true) }
+  val count = p.int("count")
+  if (count != null) Badge(count, max = p.int("max") ?: 99, tone = tone, size = size)
+  else Badge(p.str("label") ?: "", tone = tone, size = size, dot = p.bool("dot"), live = p.bool("live"), icon = icon(p.str("icon")))
+}
+
+@Composable
+internal fun SkeletonState(p: JsonObject) {
+  Skeleton(
+    width = p.int("width")?.dp ?: androidx.compose.ui.unit.Dp.Unspecified,
+    height = (p.int("height") ?: 12).dp,
+    radius = p.int("radius")?.dp,
+    line = p.str("line")?.let { l -> SBText.entries.first { it.name.equals(l, ignoreCase = true) } },
+  )
+}
+
+@Composable
+internal fun AvatarState(p: JsonObject) {
+  // size is a string in the states file, as on every platform
+  val size = p.str("size")?.toInt()?.let { px -> AvatarSpec.Size.entries.first { it.value == px } } ?: AvatarSpec.Size.Size32
+  val shape = p.str("shape")?.let { s -> AvatarSpec.Shape.entries.first { it.name.equals(s, ignoreCase = true) } }
+  val status = p.str("status")?.let { s -> AvatarSpec.Status.entries.first { it.name.equals(s, ignoreCase = true) } }
+  val names = p["names"]?.jsonArray?.map { it.jsonPrimitive.content }
+  when {
+    names != null -> AvatarGroup(names.map { AvatarPerson(it) }, size = size, max = p.int("max") ?: 4, total = p.int("total"))
+    p.str("kind") == "agent" -> AgentAvatar(p.str("seed") ?: "agent", name = p.str("label"), size = size, shape = shape, status = status)
+    else -> Avatar(p.str("label"), size = size, shape = shape, status = status, seed = p.str("seed"))
+  }
+}
+
+@Composable
+internal fun TextAreaState(p: JsonObject) {
+  TextArea(
+    value = p.str("value") ?: "",
+    onValueChange = {},
+    label = p.str("label") ?: "",
+    placeholder = p.str("placeholder"),
+    hint = p.str("hint"),
+    error = p.str("error"),
+    optional = p.bool("optional"),
+    counter = p.bool("counter"),
+    maxLength = p.int("maxLength"),
+    minRows = p.int("minRows") ?: 3,
+    expandable = p.bool("expandable"),
+    enabled = !p.bool("disabled"),
+  )
+}
+
+@Composable
+internal fun SegmentedControlState(p: JsonObject) {
+  val labels = p["options"]!!.jsonArray.map { it.jsonPrimitive.content }
+  val counts = p["counts"]?.jsonArray
+  val badges = p["badges"]?.jsonArray
+  val options = labels.mapIndexed { i, label ->
+    SegmentOption(
+      label,
+      label,
+      count = counts?.getOrNull(i)?.jsonPrimitive?.intOrNull,
+      badge = badges?.getOrNull(i)?.jsonPrimitive?.takeIf { it.isString }?.content,
+    )
+  }
+  SegmentedControl(
+    label = "Options",
+    selected = p.str("value") ?: labels.first(),
+    onSelect = {},
+    options = options,
+    variant = SegmentedControlSpec.Variant.entries.first { it.name.equals(p.str("variant") ?: "buttons", ignoreCase = true) },
+    size = SegmentedControlSpec.Size.entries.first { it.name.equals(p.str("size") ?: "md", ignoreCase = true) },
+    enabled = !p.bool("disabled"),
+  )
+}
+
+@Composable
+internal fun SpinnerState(p: JsonObject) {
+  Spinner(size = (p.int("diameter") ?: 14).dp, label = p.str("label"))
+}
+
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w400dp-h900dp-xhdpi")
@@ -102,6 +218,110 @@ class SwitchSnapshotTest(private val case: Case) {
   }
 }
 
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class IconButtonSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("icon-button", case) { IconButtonState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("icon-button")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class CheckboxSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("checkbox", case) { CheckboxState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("checkbox")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class BadgeSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("badge", case) { BadgeState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("badge")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class SpinnerSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("spinner", case) { SpinnerState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("spinner")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class SkeletonSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("skeleton", case) { SkeletonState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("skeleton")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class AvatarSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("avatar", case) { AvatarState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("avatar")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class TextAreaSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("text-area", case) { TextAreaState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("text-area")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class SegmentedControlSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("segmented-control", case) { SegmentedControlState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("segmented-control")
+  }
+}
+
 /** A few states right to left, to check the mirroring: icon before the label, the thumb's side, the counter's side */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -113,13 +333,18 @@ class RtlSnapshotTest(private val component: String, private val case: Case) {
     when (component) {
       "button" -> ButtonState(case.props)
       "text-field" -> TextFieldState(case.props)
+      "checkbox" -> CheckboxState(case.props)
+      "badge" -> BadgeState(case.props)
+      "avatar" -> AvatarState(case.props)
+      "text-area" -> TextAreaState(case.props)
+      "segmented-control" -> SegmentedControlState(case.props)
       else -> SwitchState(case.props)
     }
   }
 
   companion object {
     @JvmStatic @Parameters(name = "{0}-{1}")
-    fun cases() = listOf("button" to "icon", "text-field" to "counter", "switch" to "on", "switch" to "end").map { (c, s) ->
+    fun cases() = listOf("button" to "icon", "text-field" to "counter", "switch" to "on", "switch" to "end", "checkbox" to "error", "badge" to "info", "avatar" to "online", "text-area" to "expandable", "segmented-control" to "counts").map { (c, s) ->
       arrayOf<Any>(c, Case(s, states(c).first { it.first == s }.second, dark = false, large = false, rtl = true))
     }
   }

@@ -99,6 +99,7 @@ data class StylebaseShadows(
 
 /** The type scale: the web touch sizes, in sp, so each style grows with the system font scale. */
 enum class SBText(val size: androidx.compose.ui.unit.TextUnit, val lineHeight: androidx.compose.ui.unit.TextUnit) {
+  Caption2(11.sp, 16.sp),
   Caption(12.sp, 16.sp),
   Footnote(13.sp, 20.sp),
   Subheadline(15.sp, 22.sp),
