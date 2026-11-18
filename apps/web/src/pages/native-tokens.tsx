@@ -84,7 +84,7 @@ export function NativeColorsPage() {
   return (
     <Page
       title="Colors"
-      description={`Every color has a light and a dark value; the components pick one from the system appearance. Read one from the theme: ${read("colors.ink")}.`}
+      description={`Every color has a light and a dark value; the components pick one from the system appearance. Read one from the theme: ${read("colors.main")}.`}
     >
       <div className="flex flex-col gap-6">
         {colorGroups.map(([title, colors]) => (

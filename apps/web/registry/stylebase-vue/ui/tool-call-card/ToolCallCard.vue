@@ -199,29 +199,29 @@ function onOpenChange(next: boolean) {
 .ui-tclc,
 .ui-tclc-group {
   --ui-tclc-card: #ffffff;
-  --ui-tclc-strong: var(--sb-ink, #000000);
-  --ui-tclc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-tclc-strong: var(--sb-main, #000000);
+  --ui-tclc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-tclc-text: var(--sb-muted, rgba(0, 0, 0, 0.61));
-  --ui-tclc-muted: var(--sb-muted, rgba(0, 0, 0, 0.45));
+  --ui-tclc-muted: var(--sb-muted, rgba(1, 1, 1, 0.45));
   --ui-tclc-faint: var(--sb-placeholder, rgba(0, 0, 0, 0.27));
   --ui-tclc-icon: var(--sb-muted, rgba(0, 0, 0, 0.447));
   --ui-tclc-line: var(--sb-border, rgba(0, 0, 0, 0.06));
-  --ui-tclc-wash: var(--sb-subtle, rgba(0, 0, 0, 0.03));
+  --ui-tclc-wash: var(--sb-subtle, rgba(1, 1, 1, 0.03));
   --ui-tclc-wash-big: var(--sb-subtle, rgba(0, 0, 0, 0.015));
   /* The code panel: a 2% black frame, kept opaque so the fade of capped blocks can end on it */
   --ui-tclc-code: #fafafa;
   --ui-tclc-accent: rgba(0, 96, 226, 0.765);
-  --ui-tclc-red: var(--sb-red, #f04438);
-  --ui-tclc-red-bg: color-mix(in srgb, var(--sb-red, #f04438) 4%, transparent);
-  --ui-tclc-red-line: color-mix(in srgb, var(--sb-red, #f04438) 14%, transparent);
+  --ui-tclc-red: var(--sb-red, #ef4636);
+  --ui-tclc-red-bg: color-mix(in srgb, var(--sb-red, #ef4636) 4%, transparent);
+  --ui-tclc-red-line: color-mix(in srgb, var(--sb-red, #ef4636) 14%, transparent);
   --ui-tclc-key: rgba(0, 0, 0, 0.88);
-  --ui-tclc-str: color-mix(in srgb, var(--sb-cyan, #14b3f0) 90%, transparent);
-  --ui-tclc-num: var(--sb-warning, #b25e00);
-  --ui-tclc-lit: var(--sb-purple, #a651f0);
+  --ui-tclc-str: color-mix(in srgb, var(--sb-cyan, #16b5f2) 90%, transparent);
+  --ui-tclc-num: var(--sb-warning, #b45d02);
+  --ui-tclc-lit: var(--sb-purple, #a453ef);
   --ui-tclc-shine: rgba(255, 255, 255, 0.82);
   /* Strokes are shadows: a 0.5px hairline plus a soft lift */
   --ui-tclc-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --ui-tclc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-tclc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-tclc-ease: var(--sb-ease, cubic-bezier(0.22, 1, 0.36, 1));
   --ui-tclc-mono: var(--sb-font-mono, ui-monospace, "SF Mono", Menlo, monospace);
   box-sizing: border-box;
@@ -643,26 +643,26 @@ function onOpenChange(next: boolean) {
 :where(.dark, [data-theme="dark"]) .ui-tclc,
 :where(.dark, [data-theme="dark"]) .ui-tclc-group {
   --ui-tclc-card: #1c1c1e;
-  --ui-tclc-strong: var(--sb-ink, #ffffff);
-  --ui-tclc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-tclc-strong: var(--sb-main, #ffffff);
+  --ui-tclc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-tclc-text: var(--sb-muted, rgba(255, 255, 255, 0.62));
-  --ui-tclc-muted: var(--sb-muted, rgba(255, 255, 255, 0.46));
-  --ui-tclc-faint: var(--sb-placeholder, rgba(255, 255, 255, 0.3));
+  --ui-tclc-muted: var(--sb-muted, rgba(254, 254, 254, 0.46));
+  --ui-tclc-faint: var(--sb-placeholder, rgba(254, 254, 254, 0.3));
   --ui-tclc-icon: var(--sb-muted, rgba(255, 255, 255, 0.5));
   --ui-tclc-line: var(--sb-border, rgba(255, 255, 255, 0.08));
-  --ui-tclc-wash: var(--sb-subtle, rgba(255, 255, 255, 0.04));
+  --ui-tclc-wash: var(--sb-subtle, rgba(253, 253, 253, 0.04));
   --ui-tclc-wash-big: var(--sb-subtle, rgba(255, 255, 255, 0.025));
   --ui-tclc-code: #212123;
-  --ui-tclc-accent: var(--sb-blue, #4fb0fe);
-  --ui-tclc-red: var(--sb-danger, #ff8a7a);
-  --ui-tclc-red-bg: color-mix(in srgb, var(--sb-red, #ff6b5f) 7%, transparent);
-  --ui-tclc-red-line: color-mix(in srgb, var(--sb-red, #ff6b5f) 18%, transparent);
+  --ui-tclc-accent: var(--sb-blue, #50b2fd);
+  --ui-tclc-red: var(--sb-danger, #fd8b78);
+  --ui-tclc-red-bg: color-mix(in srgb, var(--sb-red, #fe6a60) 7%, transparent);
+  --ui-tclc-red-line: color-mix(in srgb, var(--sb-red, #fe6a60) 18%, transparent);
   --ui-tclc-key: rgba(255, 255, 255, 0.9);
-  --ui-tclc-str: var(--sb-cyan, #5cc6ee);
-  --ui-tclc-num: var(--sb-orange, #f2a15c);
+  --ui-tclc-str: var(--sb-cyan, #5bc5f0);
+  --ui-tclc-num: var(--sb-orange, #f4a25d);
   --ui-tclc-lit: #cfaff5;
   --ui-tclc-shine: #ffffff;
   --ui-tclc-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --ui-tclc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-tclc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
 }
 </style>

@@ -26,7 +26,7 @@ object IconButtonSpec {
   }
 
   fun icon(t: StylebaseTheme): SBColor = t.colors.muted
-  fun ink(t: StylebaseTheme): SBColor = t.colors.ink
+  fun ink(t: StylebaseTheme): SBColor = t.colors.main
   fun wash(t: StylebaseTheme): SBColor = SBColor(rgba(0, 0, 0, 0.04f), rgba(255, 255, 255, 0.06f))
   fun pressed(t: StylebaseTheme): SBColor = t.colors.subtle
   fun surface(t: StylebaseTheme): SBColor = t.colors.surface

@@ -99,18 +99,18 @@ function svgAttrs(attrs: HugeIcon[number][1]) {
 <style>
 /* Colors as variables – override them on .ui-icbc (see Theming in the docs) */
 .ui-icbc {
-  --ui-icbc-icon: var(--sb-muted, rgba(0, 0, 0, 0.45));
-  --ui-icbc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-icbc-icon: var(--sb-muted, rgba(1, 1, 1, 0.45));
+  --ui-icbc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-icbc-wash: rgba(0, 0, 0, 0.04);
   --ui-icbc-pressed: var(--sb-subtle, rgba(0, 0, 0, 0.06));
-  --ui-icbc-surface: var(--sb-surface, #ffffff);
+  --ui-icbc-surface: var(--sb-surface, #fefefe);
   --ui-icbc-shadow: 0 0 0 0.5px var(--sb-border, rgba(0, 0, 0, 0.06)), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --ui-icbc-shadow-hover: 0 0 0 0.5px var(--sb-border-strong, rgba(0, 0, 0, 0.1)), 0 2px 6px -1px rgba(0, 0, 0, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --ui-icbc-line: var(--sb-border, rgba(0, 0, 0, 0.06));
-  --ui-icbc-solid: var(--sb-primary, rgba(0, 0, 0, 0.88));
+  --ui-icbc-solid: var(--sb-primary, rgba(1, 1, 1, 0.88));
   --ui-icbc-solid-hover: rgba(0, 0, 0, 0.8);
   --ui-icbc-on-solid: var(--sb-on-primary, #fcfcfc);
-  --ui-icbc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-icbc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-icbc-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   --size: 28px;
@@ -231,17 +231,17 @@ function svgAttrs(attrs: HugeIcon[number][1]) {
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-icbc {
   --ui-icbc-icon: var(--sb-muted, rgba(255, 255, 255, 0.45));
-  --ui-icbc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-icbc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-icbc-wash: rgba(255, 255, 255, 0.06);
   --ui-icbc-pressed: var(--sb-subtle, rgba(255, 255, 255, 0.09));
   --ui-icbc-surface: var(--sb-surface, #1b1b1e);
   --ui-icbc-shadow: 0 0 0 0.5px var(--sb-border, rgba(255, 255, 255, 0.1)), 0 1px 2px rgba(0, 0, 0, 0.4);
   --ui-icbc-shadow-hover: 0 0 0 0.5px var(--sb-border-strong, rgba(255, 255, 255, 0.16)), 0 2px 6px rgba(0, 0, 0, 0.4);
   --ui-icbc-line: var(--sb-border, rgba(255, 255, 255, 0.08));
-  --ui-icbc-solid: var(--sb-primary, rgba(255, 255, 255, 0.9));
+  --ui-icbc-solid: var(--sb-primary, rgba(254, 254, 254, 0.9));
   --ui-icbc-solid-hover: rgba(255, 255, 255, 0.82);
-  --ui-icbc-on-solid: var(--sb-on-primary, #161618);
-  --ui-icbc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-icbc-on-solid: var(--sb-on-primary, #18181a);
+  --ui-icbc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
 }
 
 /* Hover of the dark chip follows its fill – also a brand color from --sb-primary */

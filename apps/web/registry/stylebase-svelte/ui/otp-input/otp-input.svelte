@@ -457,24 +457,24 @@
 .ui-otpc {
   --ui-otpc-box: 40px;
   --ui-otpc-gap: 8px;
-  --ui-otpc-card: var(--sb-surface, #ffffff);
-  --ui-otpc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-otpc-card: var(--sb-surface, #fefefe);
+  --ui-otpc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-otpc-strong: #000000;
   --ui-otpc-text: var(--sb-muted, rgba(0, 0, 0, 0.61));
-  --ui-otpc-muted: var(--sb-muted, rgba(0, 0, 0, 0.45));
+  --ui-otpc-muted: var(--sb-muted, rgba(1, 1, 1, 0.45));
   --ui-otpc-faint: rgba(0, 0, 0, 0.27);
   --ui-otpc-icon: rgba(0, 0, 0, 0.447);
   --ui-otpc-line: var(--sb-border, rgba(0, 0, 0, 0.06));
   --ui-otpc-fill: rgba(0, 0, 0, 0.06);
-  --ui-otpc-wash: var(--sb-subtle, rgba(0, 0, 0, 0.03));
+  --ui-otpc-wash: var(--sb-subtle, rgba(1, 1, 1, 0.03));
   --ui-otpc-shine: rgba(255, 255, 255, 0.82);
   --ui-otpc-accent: rgba(0, 96, 226, 0.765);
-  --ui-otpc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-otpc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-otpc-halo: rgba(0, 96, 226, 0.35);
-  --ui-otpc-danger: var(--sb-red, #f04438);
-  --ui-otpc-success: var(--sb-success, #1e8a4f);
-  --ui-otpc-danger-tint: color-mix(in srgb, var(--sb-red, #f04438) 8%, transparent);
-  --ui-otpc-success-tint: color-mix(in srgb, var(--sb-green, #5fc88a) 8%, transparent);
+  --ui-otpc-danger: var(--sb-red, #ef4636);
+  --ui-otpc-success: var(--sb-success, #1f8c50);
+  --ui-otpc-danger-tint: color-mix(in srgb, var(--sb-red, #ef4636) 8%, transparent);
+  --ui-otpc-success-tint: color-mix(in srgb, var(--sb-green, #61ca89) 8%, transparent);
   /* Strokes are shadows: a 0.5px hairline plus a soft lift */
   --ui-otpc-lift: 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --ui-otpc-shadow: var(--sb-shadow-card, 0 0 0 0.5px var(--ui-otpc-line), var(--ui-otpc-lift));
@@ -720,24 +720,24 @@
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-otpc {
-  --ui-otpc-card: var(--sb-surface, #1c1c1e);
-  --ui-otpc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-otpc-card: var(--sb-surface, #1e1e20);
+  --ui-otpc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-otpc-strong: #ffffff;
   --ui-otpc-text: var(--sb-muted, rgba(255, 255, 255, 0.62));
-  --ui-otpc-muted: var(--sb-muted, rgba(255, 255, 255, 0.46));
+  --ui-otpc-muted: var(--sb-muted, rgba(254, 254, 254, 0.46));
   --ui-otpc-faint: rgba(255, 255, 255, 0.3);
   --ui-otpc-icon: rgba(255, 255, 255, 0.5);
   --ui-otpc-line: var(--sb-border, rgba(255, 255, 255, 0.1));
   --ui-otpc-fill: rgba(255, 255, 255, 0.08);
   --ui-otpc-wash: var(--sb-subtle, rgba(255, 255, 255, 0.03));
   --ui-otpc-shine: rgba(255, 255, 255, 0.1);
-  --ui-otpc-accent: var(--sb-blue, #4fb0fe);
-  --ui-otpc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-otpc-accent: var(--sb-blue, #50b2fd);
+  --ui-otpc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
   --ui-otpc-halo: rgba(77, 141, 255, 0.5);
-  --ui-otpc-danger: var(--sb-red, #ff6b5f);
-  --ui-otpc-success: var(--sb-green, #5fc88a);
-  --ui-otpc-danger-tint: color-mix(in srgb, var(--sb-red, #ff6b5f) 14%, transparent);
-  --ui-otpc-success-tint: color-mix(in srgb, var(--sb-green, #7dcf9f) 14%, transparent);
+  --ui-otpc-danger: var(--sb-red, #fe6a60);
+  --ui-otpc-success: var(--sb-green, #61ca89);
+  --ui-otpc-danger-tint: color-mix(in srgb, var(--sb-red, #fe6a60) 14%, transparent);
+  --ui-otpc-success-tint: color-mix(in srgb, var(--sb-green, #7ecda0) 14%, transparent);
   --ui-otpc-lift: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
 }
 }</style>

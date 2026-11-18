@@ -28,7 +28,7 @@ public enum IconButtonSpec {
   }
 
   public static func icon(_ t: StylebaseTheme) -> SBColor { t.colors.muted }
-  public static func ink(_ t: StylebaseTheme) -> SBColor { t.colors.ink }
+  public static func ink(_ t: StylebaseTheme) -> SBColor { t.colors.main }
   public static func wash(_ t: StylebaseTheme) -> SBColor { SBColor(light: rgba(0, 0, 0, 0.04), dark: rgba(255, 255, 255, 0.06)) }
   public static func pressed(_ t: StylebaseTheme) -> SBColor { t.colors.subtle }
   public static func surface(_ t: StylebaseTheme) -> SBColor { t.colors.surface }

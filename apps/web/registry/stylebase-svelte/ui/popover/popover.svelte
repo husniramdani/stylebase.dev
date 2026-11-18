@@ -287,10 +287,10 @@
 <style>:global {
 /* Colors and motion as variables – override them on .ui-popc (see Theming in the docs) */
 .ui-popc {
-  --ui-popc-surface: var(--sb-overlay, var(--sb-surface, #ffffff));
-  --ui-popc-strong: var(--sb-ink, #000000);
-  --ui-popc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
-  --ui-popc-muted: var(--sb-muted, rgba(0, 0, 0, 0.45));
+  --ui-popc-surface: var(--sb-overlay, var(--sb-surface, #fefefe));
+  --ui-popc-strong: var(--sb-main, #000000);
+  --ui-popc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
+  --ui-popc-muted: var(--sb-muted, rgba(1, 1, 1, 0.45));
   --ui-popc-shadow: var(--sb-shadow-popover, 0 0 0 0.5px var(--sb-border-strong, rgba(0, 0, 0, 0.1)), 0 12px 32px -8px rgba(0, 0, 0, 0.16));
   --ui-popc-ease: var(--sb-ease, cubic-bezier(0.22, 1, 0.36, 1));
 
@@ -368,9 +368,9 @@
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-popc {
   --ui-popc-surface: var(--sb-overlay, var(--sb-surface, #1b1b1e));
-  --ui-popc-strong: var(--sb-ink, #ffffff);
-  --ui-popc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
-  --ui-popc-muted: var(--sb-muted, rgba(255, 255, 255, 0.46));
+  --ui-popc-strong: var(--sb-main, #ffffff);
+  --ui-popc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
+  --ui-popc-muted: var(--sb-muted, rgba(254, 254, 254, 0.46));
   --ui-popc-shadow: var(--sb-shadow-popover, 0 0 0 0.5px var(--sb-border-strong, rgba(255, 255, 255, 0.14)), 0 12px 32px -8px rgba(0, 0, 0, 0.6));
   color-scheme: dark;
 }

@@ -143,7 +143,7 @@ thead th { padding: 8px 12px; text-align: left; font-weight: 600; background: #f
 tbody th { width: 120px; padding: 12px; text-align: left; font-weight: 500; background: #fff; }
 tbody th small { display: block; color: #888; font-weight: 400; }
 td img { display: block; width: 390px; }
-.stage { box-sizing: border-box; color: var(--sb-ink); width: 390px; height: 100%; min-height: 90px; padding: 20px; ${themeVars(false)} background: ${tokens.color.background.$value}; }
+.stage { box-sizing: border-box; color: var(--sb-main); width: 390px; height: 100%; min-height: 90px; padding: 20px; ${themeVars(false)} background: ${tokens.color.background.$value}; }
 .stage.dark { ${themeVars(true)} background: ${tokens.color.background.$extensions["dev.stylebase.dark"]}; }
 ${css}
 </style></head><body>

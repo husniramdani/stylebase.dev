@@ -5,67 +5,67 @@ import SwiftUI
 /// Every color token, light and dark. Change one in a copy and pass it to `.stylebaseTheme(_:)`.
 public struct StylebaseColors: Sendable, Equatable {
   /// --sui-background
-  public var background = SBColor(light: rgba(252, 252, 252, 1), dark: rgba(18, 18, 19, 1))
-  /// --sui-ink
-  public var ink = SBColor(light: rgba(0, 0, 0, 0.88), dark: rgba(255, 255, 255, 0.9))
+  public var background = SBColor(light: rgba(254, 254, 254, 1), dark: rgba(16, 16, 17, 1))
+  /// --sui-main
+  public var main = SBColor(light: rgba(1, 1, 1, 0.88), dark: rgba(254, 254, 254, 0.9))
   /// --sui-surface
-  public var surface = SBColor(light: rgba(255, 255, 255, 1), dark: rgba(28, 28, 30, 1))
+  public var surface = SBColor(light: rgba(254, 254, 254, 1), dark: rgba(30, 30, 32, 1))
   /// --sui-overlay
-  public var overlay = SBColor(light: rgba(255, 255, 255, 1), dark: rgba(31, 31, 34, 1))
+  public var overlay = SBColor(light: rgba(254, 254, 254, 1), dark: rgba(29, 29, 32, 1))
   /// --sui-subtle
-  public var subtle = SBColor(light: rgba(0, 0, 0, 0.03), dark: rgba(255, 255, 255, 0.04))
+  public var subtle = SBColor(light: rgba(1, 1, 1, 0.03), dark: rgba(253, 253, 253, 0.04))
   /// --sui-muted
-  public var muted = SBColor(light: rgba(0, 0, 0, 0.45), dark: rgba(255, 255, 255, 0.46))
+  public var muted = SBColor(light: rgba(1, 1, 1, 0.45), dark: rgba(254, 254, 254, 0.46))
   /// --sui-placeholder
-  public var placeholder = SBColor(light: rgba(0, 0, 0, 0.3), dark: rgba(255, 255, 255, 0.3))
+  public var placeholder = SBColor(light: rgba(2, 2, 2, 0.3), dark: rgba(254, 254, 254, 0.3))
   /// --sui-border
-  public var border = SBColor(light: rgba(0, 0, 0, 0.08), dark: rgba(255, 255, 255, 0.14))
+  public var border = SBColor(light: rgba(2, 2, 2, 0.08), dark: rgba(254, 254, 254, 0.14))
   /// --sui-border-strong
-  public var borderStrong = SBColor(light: rgba(0, 0, 0, 0.13), dark: rgba(255, 255, 255, 0.2))
+  public var borderStrong = SBColor(light: rgba(1, 1, 1, 0.13), dark: rgba(253, 253, 253, 0.2))
   /// --sui-primary
-  public var primary = SBColor(light: rgba(0, 0, 0, 0.88), dark: rgba(255, 255, 255, 0.9))
+  public var primary = SBColor(light: rgba(1, 1, 1, 0.88), dark: rgba(254, 254, 254, 0.9))
   /// --sui-on-primary
-  public var onPrimary = SBColor(light: rgba(255, 255, 255, 1), dark: rgba(22, 22, 24, 1))
+  public var onPrimary = SBColor(light: rgba(254, 254, 254, 1), dark: rgba(24, 24, 26, 1))
   /// --sui-focus
-  public var focus = SBColor(light: rgba(0, 96, 226, 0.7), dark: rgba(77, 141, 255, 0.8))
+  public var focus = SBColor(light: rgba(1, 98, 228, 0.7), dark: rgba(78, 140, 253, 0.8))
   /// --sui-danger
-  public var danger = SBColor(light: rgba(196, 50, 10, 1), dark: rgba(255, 138, 122, 1))
+  public var danger = SBColor(light: rgba(197, 48, 11, 1), dark: rgba(253, 139, 120, 1))
   /// --sui-danger-soft
-  public var dangerSoft = SBColor(light: rgba(240, 68, 56, 0.1), dark: rgba(255, 107, 95, 0.14))
+  public var dangerSoft = SBColor(light: rgba(238, 67, 55, 0.1), dark: rgba(254, 106, 97, 0.14))
   /// --sui-warning
-  public var warning = SBColor(light: rgba(178, 94, 0, 1), dark: rgba(255, 179, 92, 1))
+  public var warning = SBColor(light: rgba(180, 93, 2, 1), dark: rgba(253, 181, 93, 1))
   /// --sui-warning-soft
-  public var warningSoft = SBColor(light: rgba(242, 138, 46, 0.12), dark: rgba(242, 161, 92, 0.14))
+  public var warningSoft = SBColor(light: rgba(241, 140, 44, 0.12), dark: rgba(241, 160, 90, 0.14))
   /// --sui-success
-  public var success = SBColor(light: rgba(30, 138, 79, 1), dark: rgba(125, 207, 159, 1))
+  public var success = SBColor(light: rgba(31, 140, 80, 1), dark: rgba(126, 205, 160, 1))
   /// --sui-success-soft
-  public var successSoft = SBColor(light: rgba(95, 200, 138, 0.14), dark: rgba(125, 207, 159, 0.14))
+  public var successSoft = SBColor(light: rgba(96, 199, 140, 0.14), dark: rgba(124, 208, 160, 0.14))
   /// --sui-info
-  public var info = SBColor(light: rgba(0, 112, 214, 1), dark: rgba(79, 176, 254, 1))
+  public var info = SBColor(light: rgba(2, 113, 212, 1), dark: rgba(80, 178, 253, 1))
   /// --sui-info-soft
-  public var infoSoft = SBColor(light: rgba(1, 144, 254, 0.1), dark: rgba(79, 176, 254, 0.14))
+  public var infoSoft = SBColor(light: rgba(0, 145, 255, 0.1), dark: rgba(78, 177, 253, 0.14))
   /// --sui-blue
-  public var blue = SBColor(light: rgba(1, 144, 254, 1), dark: rgba(79, 176, 254, 1))
+  public var blue = SBColor(light: rgba(3, 146, 253, 1), dark: rgba(80, 178, 253, 1))
   /// --sui-green
-  public var green = SBColor(light: rgba(95, 200, 138, 1), dark: rgba(125, 207, 159, 1))
+  public var green = SBColor(light: rgba(97, 202, 137, 1), dark: rgba(126, 205, 160, 1))
   /// --sui-amber
-  public var amber = SBColor(light: rgba(232, 176, 0, 1), dark: rgba(230, 194, 77, 1))
+  public var amber = SBColor(light: rgba(231, 174, 1, 1), dark: rgba(228, 196, 78, 1))
   /// --sui-orange
-  public var orange = SBColor(light: rgba(242, 138, 46, 1), dark: rgba(242, 161, 92, 1))
+  public var orange = SBColor(light: rgba(244, 139, 44, 1), dark: rgba(244, 162, 93, 1))
   /// --sui-red
-  public var red = SBColor(light: rgba(240, 68, 56, 1), dark: rgba(255, 107, 95, 1))
+  public var red = SBColor(light: rgba(239, 70, 54, 1), dark: rgba(254, 106, 96, 1))
   /// --sui-pink
-  public var pink = SBColor(light: rgba(238, 62, 158, 1), dark: rgba(240, 109, 181, 1))
+  public var pink = SBColor(light: rgba(237, 60, 160, 1), dark: rgba(238, 108, 180, 1))
   /// --sui-purple
-  public var purple = SBColor(light: rgba(166, 81, 240, 1), dark: rgba(185, 138, 240, 1))
+  public var purple = SBColor(light: rgba(164, 83, 239, 1), dark: rgba(184, 140, 239, 1))
   /// --sui-teal
-  public var teal = SBColor(light: rgba(19, 179, 160, 1), dark: rgba(79, 195, 180, 1))
+  public var teal = SBColor(light: rgba(21, 180, 159, 1), dark: rgba(77, 196, 181, 1))
   /// --sui-cyan
-  public var cyan = SBColor(light: rgba(20, 179, 240, 1), dark: rgba(92, 198, 238, 1))
+  public var cyan = SBColor(light: rgba(22, 181, 242, 1), dark: rgba(91, 197, 240, 1))
   /// --sui-sidebar
-  public var sidebar = SBColor(light: rgba(245, 245, 245, 1), dark: rgba(12, 12, 13, 1))
+  public var sidebar = SBColor(light: rgba(247, 247, 247, 1), dark: rgba(13, 13, 14, 1))
   /// --sui-sidebar-accent
-  public var sidebarAccent = SBColor(light: rgba(0, 0, 0, 0.05), dark: rgba(255, 255, 255, 0.07))
+  public var sidebarAccent = SBColor(light: rgba(2, 2, 2, 0.05), dark: rgba(253, 253, 253, 0.07))
   public init() {}
 }
 

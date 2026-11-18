@@ -335,20 +335,20 @@
 /* Colors and motion as variables – override them on .ui-fmc */
 .ui-fmc {
   --ui-fmc-card: #ffffff;
-  --ui-fmc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
-  --ui-fmc-strong: var(--sb-ink, #000000);
+  --ui-fmc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
+  --ui-fmc-strong: var(--sb-main, #000000);
   --ui-fmc-text: var(--sb-muted, rgba(0, 0, 0, 0.61));
-  --ui-fmc-muted: var(--sb-muted, rgba(0, 0, 0, 0.45));
+  --ui-fmc-muted: var(--sb-muted, rgba(1, 1, 1, 0.45));
   --ui-fmc-faint: var(--sb-placeholder, rgba(0, 0, 0, 0.27));
   --ui-fmc-icon: var(--sb-muted, rgba(0, 0, 0, 0.447));
   --ui-fmc-line: var(--sb-border, rgba(0, 0, 0, 0.06));
   --ui-fmc-fill: rgba(0, 0, 0, 0.06);
   --ui-fmc-fill-strong: rgba(0, 0, 0, 0.1);
-  --ui-fmc-wash: var(--sb-subtle, rgba(0, 0, 0, 0.03));
+  --ui-fmc-wash: var(--sb-subtle, rgba(1, 1, 1, 0.03));
   --ui-fmc-box-ring: var(--sb-border-strong, rgba(0, 0, 0, 0.22));
   --ui-fmc-accent: rgba(0, 96, 226, 0.765);
   --ui-fmc-check: #ffffff;
-  --ui-fmc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-fmc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   /* Strokes are shadows: a 0.5px hairline plus a soft lift */
   --ui-fmc-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --ui-fmc-ease: var(--sb-ease, cubic-bezier(0.22, 1, 0.36, 1));
@@ -581,20 +581,20 @@
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-fmc {
   --ui-fmc-card: #1c1c1e;
-  --ui-fmc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
-  --ui-fmc-strong: var(--sb-ink, #ffffff);
+  --ui-fmc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
+  --ui-fmc-strong: var(--sb-main, #ffffff);
   --ui-fmc-text: var(--sb-muted, rgba(255, 255, 255, 0.62));
-  --ui-fmc-muted: var(--sb-muted, rgba(255, 255, 255, 0.46));
-  --ui-fmc-faint: var(--sb-placeholder, rgba(255, 255, 255, 0.3));
+  --ui-fmc-muted: var(--sb-muted, rgba(254, 254, 254, 0.46));
+  --ui-fmc-faint: var(--sb-placeholder, rgba(254, 254, 254, 0.3));
   --ui-fmc-icon: var(--sb-muted, rgba(255, 255, 255, 0.5));
   --ui-fmc-line: var(--sb-border, rgba(255, 255, 255, 0.08));
   --ui-fmc-fill: rgba(255, 255, 255, 0.08);
   --ui-fmc-fill-strong: rgba(255, 255, 255, 0.13);
-  --ui-fmc-wash: var(--sb-subtle, rgba(255, 255, 255, 0.04));
+  --ui-fmc-wash: var(--sb-subtle, rgba(253, 253, 253, 0.04));
   --ui-fmc-box-ring: var(--sb-border-strong, rgba(255, 255, 255, 0.28));
-  --ui-fmc-accent: var(--sb-blue, #4fb0fe);
+  --ui-fmc-accent: var(--sb-blue, #50b2fd);
   --ui-fmc-check: #ffffff;
-  --ui-fmc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-fmc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
   --ui-fmc-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
 }
 }</style>

@@ -25,7 +25,7 @@ function Overview({
           <a
             key={category}
             href={`#${slug(category!)}`}
-            className="rounded-full bg-subtle px-2.5 py-1 text-muted shadow-[inset_0_0_0_0.5px_var(--sui-border)] transition-colors hover:text-ink"
+            className="rounded-full bg-subtle px-2.5 py-1 text-muted shadow-[inset_0_0_0_0.5px_var(--sui-border)] transition-colors hover:text-main"
           >
             {category}
           </a>

@@ -36,189 +36,189 @@
   "color": {
     "$type": "color",
     "background": {
-      "$value": "#fcfcfc",
+      "$value": "#fefefe",
       "$extensions": {
-        "dev.stylebase.dark": "#121213"
+        "dev.stylebase.dark": "#101011"
       }
     },
-    "ink": {
-      "$value": "rgba(0, 0, 0, 0.88)",
+    "main": {
+      "$value": "rgba(1, 1, 1, 0.88)",
       "$extensions": {
-        "dev.stylebase.dark": "rgba(255, 255, 255, 0.9)"
+        "dev.stylebase.dark": "rgba(254, 254, 254, 0.9)"
       }
     },
     "surface": {
-      "$value": "#ffffff",
+      "$value": "#fefefe",
       "$extensions": {
-        "dev.stylebase.dark": "#1c1c1e"
+        "dev.stylebase.dark": "#1e1e20"
       }
     },
     "overlay": {
-      "$value": "#ffffff",
+      "$value": "#fefefe",
       "$extensions": {
-        "dev.stylebase.dark": "#1f1f22"
+        "dev.stylebase.dark": "#1d1d20"
       }
     },
     "subtle": {
-      "$value": "rgba(0, 0, 0, 0.03)",
+      "$value": "rgba(1, 1, 1, 0.03)",
       "$extensions": {
-        "dev.stylebase.dark": "rgba(255, 255, 255, 0.04)"
+        "dev.stylebase.dark": "rgba(253, 253, 253, 0.04)"
       }
     },
     "muted": {
-      "$value": "rgba(0, 0, 0, 0.45)",
+      "$value": "rgba(1, 1, 1, 0.45)",
       "$extensions": {
-        "dev.stylebase.dark": "rgba(255, 255, 255, 0.46)"
+        "dev.stylebase.dark": "rgba(254, 254, 254, 0.46)"
       }
     },
     "placeholder": {
-      "$value": "rgba(0, 0, 0, 0.3)",
+      "$value": "rgba(2, 2, 2, 0.3)",
       "$extensions": {
-        "dev.stylebase.dark": "rgba(255, 255, 255, 0.3)"
+        "dev.stylebase.dark": "rgba(254, 254, 254, 0.3)"
       }
     },
     "border": {
-      "$value": "rgba(0, 0, 0, 0.08)",
+      "$value": "rgba(2, 2, 2, 0.08)",
       "$extensions": {
-        "dev.stylebase.dark": "rgba(255, 255, 255, 0.14)"
+        "dev.stylebase.dark": "rgba(254, 254, 254, 0.14)"
       }
     },
     "border-strong": {
-      "$value": "rgba(0, 0, 0, 0.13)",
+      "$value": "rgba(1, 1, 1, 0.13)",
       "$extensions": {
-        "dev.stylebase.dark": "rgba(255, 255, 255, 0.2)"
+        "dev.stylebase.dark": "rgba(253, 253, 253, 0.2)"
       }
     },
     "primary": {
-      "$value": "rgba(0, 0, 0, 0.88)",
+      "$value": "rgba(1, 1, 1, 0.88)",
       "$extensions": {
-        "dev.stylebase.dark": "rgba(255, 255, 255, 0.9)"
+        "dev.stylebase.dark": "rgba(254, 254, 254, 0.9)"
       }
     },
     "on-primary": {
-      "$value": "#ffffff",
+      "$value": "#fefefe",
       "$extensions": {
-        "dev.stylebase.dark": "#161618"
+        "dev.stylebase.dark": "#18181a"
       }
     },
     "focus": {
-      "$value": "rgba(0, 96, 226, 0.7)",
+      "$value": "rgba(1, 98, 228, 0.7)",
       "$extensions": {
-        "dev.stylebase.dark": "rgba(77, 141, 255, 0.8)"
+        "dev.stylebase.dark": "rgba(78, 140, 253, 0.8)"
       }
     },
     "danger": {
-      "$value": "#c4320a",
+      "$value": "#c5300b",
       "$extensions": {
-        "dev.stylebase.dark": "#ff8a7a"
+        "dev.stylebase.dark": "#fd8b78"
       }
     },
     "danger-soft": {
-      "$value": "rgba(240, 68, 56, 0.1)",
+      "$value": "rgba(238, 67, 55, 0.1)",
       "$extensions": {
-        "dev.stylebase.dark": "rgba(255, 107, 95, 0.14)"
+        "dev.stylebase.dark": "rgba(254, 106, 97, 0.14)"
       }
     },
     "warning": {
-      "$value": "#b25e00",
+      "$value": "#b45d02",
       "$extensions": {
-        "dev.stylebase.dark": "#ffb35c"
+        "dev.stylebase.dark": "#fdb55d"
       }
     },
     "warning-soft": {
-      "$value": "rgba(242, 138, 46, 0.12)",
+      "$value": "rgba(241, 140, 44, 0.12)",
       "$extensions": {
-        "dev.stylebase.dark": "rgba(242, 161, 92, 0.14)"
+        "dev.stylebase.dark": "rgba(241, 160, 90, 0.14)"
       }
     },
     "success": {
-      "$value": "#1e8a4f",
+      "$value": "#1f8c50",
       "$extensions": {
-        "dev.stylebase.dark": "#7dcf9f"
+        "dev.stylebase.dark": "#7ecda0"
       }
     },
     "success-soft": {
-      "$value": "rgba(95, 200, 138, 0.14)",
+      "$value": "rgba(96, 199, 140, 0.14)",
       "$extensions": {
-        "dev.stylebase.dark": "rgba(125, 207, 159, 0.14)"
+        "dev.stylebase.dark": "rgba(124, 208, 160, 0.14)"
       }
     },
     "info": {
-      "$value": "#0070d6",
+      "$value": "#0271d4",
       "$extensions": {
-        "dev.stylebase.dark": "#4fb0fe"
+        "dev.stylebase.dark": "#50b2fd"
       }
     },
     "info-soft": {
-      "$value": "rgba(1, 144, 254, 0.1)",
+      "$value": "rgba(0, 145, 255, 0.1)",
       "$extensions": {
-        "dev.stylebase.dark": "rgba(79, 176, 254, 0.14)"
+        "dev.stylebase.dark": "rgba(78, 177, 253, 0.14)"
       }
     },
     "blue": {
-      "$value": "#0190fe",
+      "$value": "#0392fd",
       "$extensions": {
-        "dev.stylebase.dark": "#4fb0fe"
+        "dev.stylebase.dark": "#50b2fd"
       }
     },
     "green": {
-      "$value": "#5fc88a",
+      "$value": "#61ca89",
       "$extensions": {
-        "dev.stylebase.dark": "#7dcf9f"
+        "dev.stylebase.dark": "#7ecda0"
       }
     },
     "amber": {
-      "$value": "#e8b000",
+      "$value": "#e7ae01",
       "$extensions": {
-        "dev.stylebase.dark": "#e6c24d"
+        "dev.stylebase.dark": "#e4c44e"
       }
     },
     "orange": {
-      "$value": "#f28a2e",
+      "$value": "#f48b2c",
       "$extensions": {
-        "dev.stylebase.dark": "#f2a15c"
+        "dev.stylebase.dark": "#f4a25d"
       }
     },
     "red": {
-      "$value": "#f04438",
+      "$value": "#ef4636",
       "$extensions": {
-        "dev.stylebase.dark": "#ff6b5f"
+        "dev.stylebase.dark": "#fe6a60"
       }
     },
     "pink": {
-      "$value": "#ee3e9e",
+      "$value": "#ed3ca0",
       "$extensions": {
-        "dev.stylebase.dark": "#f06db5"
+        "dev.stylebase.dark": "#ee6cb4"
       }
     },
     "purple": {
-      "$value": "#a651f0",
+      "$value": "#a453ef",
       "$extensions": {
-        "dev.stylebase.dark": "#b98af0"
+        "dev.stylebase.dark": "#b88cef"
       }
     },
     "teal": {
-      "$value": "#13b3a0",
+      "$value": "#15b49f",
       "$extensions": {
-        "dev.stylebase.dark": "#4fc3b4"
+        "dev.stylebase.dark": "#4dc4b5"
       }
     },
     "cyan": {
-      "$value": "#14b3f0",
+      "$value": "#16b5f2",
       "$extensions": {
-        "dev.stylebase.dark": "#5cc6ee"
+        "dev.stylebase.dark": "#5bc5f0"
       }
     },
     "sidebar": {
-      "$value": "#f5f5f5",
+      "$value": "#f7f7f7",
       "$extensions": {
-        "dev.stylebase.dark": "#0c0c0d"
+        "dev.stylebase.dark": "#0d0d0e"
       }
     },
     "sidebar-accent": {
-      "$value": "rgba(0, 0, 0, 0.05)",
+      "$value": "rgba(2, 2, 2, 0.05)",
       "$extensions": {
-        "dev.stylebase.dark": "rgba(255, 255, 255, 0.07)"
+        "dev.stylebase.dark": "rgba(253, 253, 253, 0.07)"
       }
     }
   },

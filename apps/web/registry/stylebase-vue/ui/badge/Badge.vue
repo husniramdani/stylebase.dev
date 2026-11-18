@@ -151,10 +151,10 @@ function svgAttrs(attrs: HugeIcon[number][1]) {
   --ui-bdgc-success-bg: var(--sb-success-soft, #00a43319);
   --ui-bdgc-success-fg: var(--sb-success, #007d2ee0);
   --ui-bdgc-warning-bg: var(--sb-warning-soft, #ff9c0029);
-  --ui-bdgc-warning-fg: var(--sb-warning, #b25e00);
+  --ui-bdgc-warning-fg: var(--sb-warning, #b45d02);
   --ui-bdgc-danger-bg: var(--sb-danger-soft, #f52b0018);
   --ui-bdgc-danger-fg: var(--sb-danger, #d72400da);
-  --ui-bdgc-purple-bg: color-mix(in srgb, var(--sb-purple, #a651f0) 11%, transparent);
+  --ui-bdgc-purple-bg: color-mix(in srgb, var(--sb-purple, #a453ef) 11%, transparent);
   --ui-bdgc-purple-fg: #8a35d6;
 
   --bg: var(--ui-bdgc-neutral-bg);
@@ -276,10 +276,10 @@ function svgAttrs(attrs: HugeIcon[number][1]) {
   --ui-bdgc-success-bg: var(--sb-success-soft, #00f04a1f);
   --ui-bdgc-success-fg: var(--sb-success, #5fc88a);
   --ui-bdgc-warning-bg: var(--sb-warning-soft, #fb6a0025);
-  --ui-bdgc-warning-fg: var(--sb-warning, #ffb35c);
+  --ui-bdgc-warning-fg: var(--sb-warning, #fdb55d);
   --ui-bdgc-danger-bg: var(--sb-danger-soft, #ff35232b);
-  --ui-bdgc-danger-fg: var(--sb-danger, #ff8a7a);
-  --ui-bdgc-purple-bg: color-mix(in srgb, var(--sb-purple, #b98af0) 16%, transparent);
+  --ui-bdgc-danger-fg: var(--sb-danger, #fd8b78);
+  --ui-bdgc-purple-bg: color-mix(in srgb, var(--sb-purple, #b88cef) 16%, transparent);
   --ui-bdgc-purple-fg: #c9a2f5;
 }
 </style>

@@ -28,7 +28,7 @@
 <ComboboxChip
   {value}
   class={cn(
-    "flex h-6 max-w-full items-center gap-1 rounded-sm bg-[color-mix(in_srgb,var(--sui-ink)_4.5%,transparent)] pl-2 text-[12.5px] whitespace-nowrap text-ink shadow-[inset_0_0_0_0.5px_var(--sui-border)] outline-none not-has-data-[slot=combobox-chip-remove]:pr-2 has-disabled:pointer-events-none has-disabled:opacity-50 focus-visible:bg-[color-mix(in_srgb,var(--sui-ink)_10%,transparent)] data-highlighted:bg-[color-mix(in_srgb,var(--sui-ink)_10%,transparent)]",
+    "flex h-6 max-w-full items-center gap-1 rounded-sm bg-[color-mix(in_srgb,var(--sui-main)_4.5%,transparent)] pl-2 text-[12.5px] whitespace-nowrap text-main shadow-[inset_0_0_0_0.5px_var(--sui-border)] outline-none not-has-data-[slot=combobox-chip-remove]:pr-2 has-disabled:pointer-events-none has-disabled:opacity-50 focus-visible:bg-[color-mix(in_srgb,var(--sui-main)_10%,transparent)] data-highlighted:bg-[color-mix(in_srgb,var(--sui-main)_10%,transparent)]",
     className
   )}
   {...rest}
@@ -39,7 +39,7 @@
       {#if showRemove}
         <ComboboxChipRemove
           aria-label={`Remove ${state.label}`}
-          class="mr-0.5 grid size-[18px] place-items-center rounded-[4px] text-muted transition-colors hover:bg-[color-mix(in_srgb,var(--sui-ink)_10%,transparent)] hover:text-ink [&_svg]:size-3"
+          class="mr-0.5 grid size-[18px] place-items-center rounded-[4px] text-muted transition-colors hover:bg-[color-mix(in_srgb,var(--sui-main)_10%,transparent)] hover:text-main [&_svg]:size-3"
         >
           <XIcon />
         </ComboboxChipRemove>

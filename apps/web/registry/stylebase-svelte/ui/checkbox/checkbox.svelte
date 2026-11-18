@@ -112,19 +112,19 @@
 <style>:global {
 /* Colors and motion as variables – override them on .ui-chkc (see Theming in the docs) */
 .ui-chkc {
-  --ui-chkc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
-  --ui-chkc-subtle: var(--sb-muted, rgba(0, 0, 0, 0.45));
-  --ui-chkc-surface: var(--sb-surface, #ffffff);
+  --ui-chkc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
+  --ui-chkc-subtle: var(--sb-muted, rgba(1, 1, 1, 0.45));
+  --ui-chkc-surface: var(--sb-surface, #fefefe);
   --ui-chkc-edge: var(--sb-border-strong, rgba(0, 0, 0, 0.18));
   --ui-chkc-edge-hover: rgba(0, 0, 0, 0.32);
-  --ui-chkc-fill: var(--sb-primary, rgba(0, 0, 0, 0.88));
-  --ui-chkc-on-fill: var(--sb-on-primary, #ffffff);
-  --ui-chkc-card-shadow: 0 0 0 0.5px var(--sb-border, rgba(0, 0, 0, 0.08)), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --ui-chkc-fill: var(--sb-primary, rgba(1, 1, 1, 0.88));
+  --ui-chkc-on-fill: var(--sb-on-primary, #fefefe);
+  --ui-chkc-card-shadow: 0 0 0 0.5px var(--sb-border, rgba(2, 2, 2, 0.08)), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --ui-chkc-card-shadow-hover: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 4px 12px -6px rgba(0, 0, 0, 0.09), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --ui-chkc-card-shadow-on: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --ui-chkc-card-wash: rgba(0, 0, 0, 0.025);
-  --ui-chkc-danger: var(--sb-danger, #c4320a);
-  --ui-chkc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-chkc-danger: var(--sb-danger, #c5300b);
+  --ui-chkc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-chkc-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   display: flex;
@@ -207,18 +207,18 @@
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-chkc {
-  --ui-chkc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
-  --ui-chkc-subtle: var(--sb-muted, rgba(255, 255, 255, 0.46));
-  --ui-chkc-surface: var(--sb-surface, #1c1c1e);
+  --ui-chkc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
+  --ui-chkc-subtle: var(--sb-muted, rgba(254, 254, 254, 0.46));
+  --ui-chkc-surface: var(--sb-surface, #1e1e20);
   --ui-chkc-edge: var(--sb-border-strong, rgba(255, 255, 255, 0.22));
   --ui-chkc-edge-hover: rgba(255, 255, 255, 0.36);
-  --ui-chkc-fill: var(--sb-primary, rgba(255, 255, 255, 0.9));
-  --ui-chkc-on-fill: var(--sb-on-primary, #161618);
-  --ui-chkc-card-shadow: 0 0 0 0.5px var(--sb-border, rgba(255, 255, 255, 0.14)), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --ui-chkc-fill: var(--sb-primary, rgba(254, 254, 254, 0.9));
+  --ui-chkc-on-fill: var(--sb-on-primary, #18181a);
+  --ui-chkc-card-shadow: 0 0 0 0.5px var(--sb-border, rgba(254, 254, 254, 0.14)), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --ui-chkc-card-shadow-hover: 0 0 0 0.5px rgba(255, 255, 255, 0.16), 0 6px 14px -6px rgba(0, 0, 0, 0.45);
   --ui-chkc-card-shadow-on: 0 0 0 0.5px rgba(255, 255, 255, 0.18), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --ui-chkc-card-wash: rgba(255, 255, 255, 0.045);
-  --ui-chkc-danger: var(--sb-danger, #ff8a7a);
-  --ui-chkc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-chkc-danger: var(--sb-danger, #fd8b78);
+  --ui-chkc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
 }
 }</style>

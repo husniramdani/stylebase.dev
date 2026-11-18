@@ -39,26 +39,26 @@
 <style>:global {
 /* Colors and motion as variables – override them on .ui-mac */
 .ui-mac {
-  --ui-mac-card: var(--sb-surface, #ffffff);
-  --ui-mac-strong: var(--sb-ink, #000000);
-  --ui-mac-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-mac-card: var(--sb-surface, #fefefe);
+  --ui-mac-strong: var(--sb-main, #000000);
+  --ui-mac-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-mac-text: var(--sb-muted, rgba(0, 0, 0, 0.61));
-  --ui-mac-muted: var(--sb-muted, rgba(0, 0, 0, 0.45));
+  --ui-mac-muted: var(--sb-muted, rgba(1, 1, 1, 0.45));
   --ui-mac-faint: rgba(0, 0, 0, 0.27);
   --ui-mac-icon: var(--sb-muted, rgba(0, 0, 0, 0.447));
   --ui-mac-line: var(--sb-border, rgba(0, 0, 0, 0.06));
   --ui-mac-fill: rgba(0, 0, 0, 0.06);
-  --ui-mac-wash: var(--sb-subtle, rgba(0, 0, 0, 0.03));
-  --ui-mac-solid: var(--sb-primary, rgba(0, 0, 0, 0.88));
+  --ui-mac-wash: var(--sb-subtle, rgba(1, 1, 1, 0.03));
+  --ui-mac-solid: var(--sb-primary, rgba(1, 1, 1, 0.88));
   --ui-mac-solid-hover: rgba(0, 0, 0, 0.8);
   --ui-mac-on-solid: var(--sb-on-primary, #fcfcfc);
   --ui-mac-accent: rgba(0, 96, 226, 0.765);
-  --ui-mac-ok: var(--sb-success, #1e8a4f);
-  --ui-mac-ok-bg: color-mix(in srgb, var(--sb-green, #5fc88a) 8%, transparent);
+  --ui-mac-ok: var(--sb-success, #1f8c50);
+  --ui-mac-ok-bg: color-mix(in srgb, var(--sb-green, #61ca89) 8%, transparent);
   /* Strokes are shadows: a 0.5px hairline plus a soft lift */
   --ui-mac-shadow: var(--sb-shadow-card, 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05));
   --ui-mac-shadow-pop: var(--sb-shadow-popover, 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 12px 28px -10px rgba(0, 0, 0, 0.16), 0 1px 2px 0 rgba(0, 0, 0, 0.05));
-  --ui-mac-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-mac-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-mac-ease: var(--sb-ease, cubic-bezier(0.22, 1, 0.36, 1));
   box-sizing: border-box;
   display: block;
@@ -214,24 +214,24 @@
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-mac {
-  --ui-mac-card: var(--sb-surface, #1c1c1e);
-  --ui-mac-strong: var(--sb-ink, #ffffff);
-  --ui-mac-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-mac-card: var(--sb-surface, #1e1e20);
+  --ui-mac-strong: var(--sb-main, #ffffff);
+  --ui-mac-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-mac-text: var(--sb-muted, rgba(255, 255, 255, 0.62));
-  --ui-mac-muted: var(--sb-muted, rgba(255, 255, 255, 0.46));
+  --ui-mac-muted: var(--sb-muted, rgba(254, 254, 254, 0.46));
   --ui-mac-faint: rgba(255, 255, 255, 0.3);
   --ui-mac-icon: var(--sb-muted, rgba(255, 255, 255, 0.5));
   --ui-mac-line: var(--sb-border, rgba(255, 255, 255, 0.08));
   --ui-mac-fill: rgba(255, 255, 255, 0.08);
-  --ui-mac-wash: var(--sb-subtle, rgba(255, 255, 255, 0.04));
-  --ui-mac-solid: var(--sb-primary, rgba(255, 255, 255, 0.9));
+  --ui-mac-wash: var(--sb-subtle, rgba(253, 253, 253, 0.04));
+  --ui-mac-solid: var(--sb-primary, rgba(254, 254, 254, 0.9));
   --ui-mac-solid-hover: rgba(255, 255, 255, 0.8);
   --ui-mac-on-solid: var(--sb-on-primary, #1c1c1e);
-  --ui-mac-accent: var(--sb-blue, #4fb0fe);
-  --ui-mac-ok: var(--sb-green, #5fc88a);
-  --ui-mac-ok-bg: color-mix(in srgb, var(--sb-green, #7dcf9f) 14%, transparent);
+  --ui-mac-accent: var(--sb-blue, #50b2fd);
+  --ui-mac-ok: var(--sb-green, #61ca89);
+  --ui-mac-ok-bg: color-mix(in srgb, var(--sb-green, #7ecda0) 14%, transparent);
   --ui-mac-shadow: var(--sb-shadow-card, 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4));
   --ui-mac-shadow-pop: var(--sb-shadow-popover, 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 28px -10px rgba(0, 0, 0, 0.6));
-  --ui-mac-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-mac-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
 }
 }</style>

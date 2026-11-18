@@ -544,7 +544,7 @@
           ],
           [
            {
-            "code": "ink",
+            "code": "main",
             "muted": true
            }
           ],
@@ -693,7 +693,7 @@
       {
        "list": [
         [
-         "Drawn in the ink color unless color is given"
+         "Drawn in the main color unless color is given"
         ]
        ],
        "framework": "compose"

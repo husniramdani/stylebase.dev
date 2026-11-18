@@ -11,6 +11,12 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-11-18",
+    title: "Main text color renamed",
+    body: "The main text color `--sui-ink` is now `--sui-main`, and its class `text-ink` is now `text-main` (`colors.ink` is `colors.main` on iOS and Android). The old names no longer work: after you update the style, replace them in your own code. Every color value also moved by a step or two, too little to see.",
+    items: ["/docs/colors", "/docs/theming"],
+  },
+  {
     date: "2026-11-13",
     title: "Every item now ships for Vue and Svelte",
     body: "All 58 components, blocks, illustrations and motion effects come in React, Vue and Svelte 5 versions that look and behave the same and read the same tokens. Every docs page has a React, Vue and Svelte switch for the preview, code, install command and props, and links keep your pick with `?framework=vue` or `?framework=svelte`. For Vue, add `@stylebase` to `registries` in `components.json` and run `shadcn-vue add @stylebase/button`. For Svelte, add an item by its URL, such as `shadcn-svelte add https://stylebase.dev/r/svelte/button.json`. The agent skill covers all three.",

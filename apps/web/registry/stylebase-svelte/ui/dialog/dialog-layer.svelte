@@ -186,24 +186,24 @@
 /* Colors and motion as variables – override them on .ui-dlgc (see Theming in the docs) */
 .ui-dlgc {
   --ui-dlgc-scrim: rgba(0, 0, 0, 0.16);
-  --ui-dlgc-surface: var(--sb-overlay, var(--sb-surface, #ffffff));
-  --ui-dlgc-strong: var(--sb-ink, #000000);
-  --ui-dlgc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-dlgc-surface: var(--sb-overlay, var(--sb-surface, #fefefe));
+  --ui-dlgc-strong: var(--sb-main, #000000);
+  --ui-dlgc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-dlgc-text: rgba(0, 0, 0, 0.61);
-  --ui-dlgc-icon: var(--sb-muted, rgba(0, 0, 0, 0.45));
+  --ui-dlgc-icon: var(--sb-muted, rgba(1, 1, 1, 0.45));
   --ui-dlgc-line: var(--sb-border, rgba(0, 0, 0, 0.07));
   --ui-dlgc-wash: rgba(0, 0, 0, 0.04);
   --ui-dlgc-shadow: var(--sb-shadow-popover, 0 0 0 0.5px var(--sb-border-strong, rgba(0, 0, 0, 0.1)), 0 24px 48px -12px rgba(0, 0, 0, 0.22), 0 4px 12px -4px rgba(0, 0, 0, 0.06));
-  --ui-dlgc-btn: var(--sb-surface, #ffffff);
+  --ui-dlgc-btn: var(--sb-surface, #fefefe);
   --ui-dlgc-btn-shadow: 0 0 0 0.5px var(--sb-border, rgba(0, 0, 0, 0.06)), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --ui-dlgc-btn-shadow-hover: 0 0 0 0.5px var(--sb-border-strong, rgba(0, 0, 0, 0.1)), 0 1px 1px -1px rgba(0, 0, 0, 0.12), 0 1px 3px 0 rgba(0, 0, 0, 0.07);
-  --ui-dlgc-solid: var(--sb-primary, rgba(0, 0, 0, 0.88));
+  --ui-dlgc-solid: var(--sb-primary, rgba(1, 1, 1, 0.88));
   --ui-dlgc-solid-hover: rgba(0, 0, 0, 0.8);
   --ui-dlgc-on-solid: var(--sb-on-primary, #fcfcfc);
-  --ui-dlgc-danger: var(--sb-danger, #c4320a);
+  --ui-dlgc-danger: var(--sb-danger, #c5300b);
   --ui-dlgc-danger-bg: rgba(240, 68, 56, 0.08);
   --ui-dlgc-danger-bg-hover: rgba(240, 68, 56, 0.13);
-  --ui-dlgc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-dlgc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-dlgc-ease: var(--sb-ease, cubic-bezier(0.22, 1, 0.36, 1));
 
   /* The layer: the whole window (or its frame when contained), dimmed, the card in the middle */
@@ -428,23 +428,23 @@
 :where(.dark, [data-theme="dark"]) .ui-dlgc {
   --ui-dlgc-scrim: rgba(0, 0, 0, 0.5);
   --ui-dlgc-surface: var(--sb-overlay, var(--sb-surface, #1b1b1e));
-  --ui-dlgc-strong: var(--sb-ink, #ffffff);
-  --ui-dlgc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-dlgc-strong: var(--sb-main, #ffffff);
+  --ui-dlgc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-dlgc-text: rgba(255, 255, 255, 0.62);
-  --ui-dlgc-icon: var(--sb-muted, rgba(255, 255, 255, 0.46));
+  --ui-dlgc-icon: var(--sb-muted, rgba(254, 254, 254, 0.46));
   --ui-dlgc-line: var(--sb-border, rgba(255, 255, 255, 0.08));
   --ui-dlgc-wash: rgba(255, 255, 255, 0.06);
   --ui-dlgc-shadow: var(--sb-shadow-popover, 0 0 0 0.5px var(--sb-border-strong, rgba(255, 255, 255, 0.14)), 0 24px 48px -12px rgba(0, 0, 0, 0.6));
   --ui-dlgc-btn: #232326;
   --ui-dlgc-btn-shadow: 0 0 0 0.5px var(--sb-border, rgba(255, 255, 255, 0.12)), 0 1px 2px rgba(0, 0, 0, 0.4);
   --ui-dlgc-btn-shadow-hover: 0 0 0 0.5px var(--sb-border-strong, rgba(255, 255, 255, 0.18)), 0 1px 3px rgba(0, 0, 0, 0.45);
-  --ui-dlgc-solid: var(--sb-primary, rgba(255, 255, 255, 0.9));
+  --ui-dlgc-solid: var(--sb-primary, rgba(254, 254, 254, 0.9));
   --ui-dlgc-solid-hover: rgba(255, 255, 255, 0.82);
-  --ui-dlgc-on-solid: var(--sb-on-primary, #161618);
-  --ui-dlgc-danger: var(--sb-danger, #ff8a7a);
+  --ui-dlgc-on-solid: var(--sb-on-primary, #18181a);
+  --ui-dlgc-danger: var(--sb-danger, #fd8b78);
   --ui-dlgc-danger-bg: rgba(255, 107, 95, 0.14);
   --ui-dlgc-danger-bg-hover: rgba(255, 107, 95, 0.2);
-  --ui-dlgc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-dlgc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
   color-scheme: dark;
 }
 

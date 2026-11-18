@@ -1,6 +1,6 @@
 {
   "$description": "The web size of each state, in CSS px, measured by scripts/native-sizes.ts. The iOS and Android tests fail when theirs differ by more than 1.",
-  "source": "2ce25741c9e0fcbe",
+  "source": "4743b8b09d477c7d",
   "sizes": {
     "empty": {
       "height": 64

@@ -341,17 +341,17 @@
 <style>:global {
 /* Colors and motion as variables – override them on .ui-dmc (see Theming in the docs) */
 .ui-dmc {
-  --ui-dmc-surface: var(--sb-overlay, var(--sb-surface, #ffffff));
-  --ui-dmc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-dmc-surface: var(--sb-overlay, var(--sb-surface, #fefefe));
+  --ui-dmc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-dmc-text: var(--sb-muted, rgba(0, 0, 0, 0.61));
-  --ui-dmc-icon: var(--sb-muted, rgba(0, 0, 0, 0.45));
+  --ui-dmc-icon: var(--sb-muted, rgba(1, 1, 1, 0.45));
   --ui-dmc-faint: var(--sb-placeholder, rgba(0, 0, 0, 0.27));
   --ui-dmc-line: var(--sb-border, rgba(0, 0, 0, 0.06));
   --ui-dmc-glow: rgba(0, 0, 0, 0.035);
-  --ui-dmc-danger: var(--sb-red, #f04438);
-  --ui-dmc-danger-glow: color-mix(in srgb, var(--sb-red, #f04438) 8%, transparent);
+  --ui-dmc-danger: var(--sb-red, #ef4636);
+  --ui-dmc-danger-glow: color-mix(in srgb, var(--sb-red, #ef4636) 8%, transparent);
   --ui-dmc-shadow: var(--sb-shadow-popover, 0 0 0 0.5px var(--sb-border-strong, rgba(0, 0, 0, 0.1)), 0 12px 32px -8px rgba(0, 0, 0, 0.16));
-  --ui-dmc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-dmc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-dmc-ease: var(--sb-ease, cubic-bezier(0.22, 1, 0.36, 1));
   --ui-dmc-radius: calc(var(--sb-radius-lg, 10px) + 2px);
   --ui-dmc-row-radius: calc(var(--sb-radius-sm, 5px) + 3px);
@@ -495,16 +495,16 @@
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-dmc {
   --ui-dmc-surface: var(--sb-overlay, var(--sb-surface, #1b1b1e));
-  --ui-dmc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-dmc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-dmc-text: var(--sb-muted, rgba(255, 255, 255, 0.62));
   --ui-dmc-icon: var(--sb-muted, rgba(255, 255, 255, 0.45));
   --ui-dmc-faint: var(--sb-placeholder, rgba(255, 255, 255, 0.28));
   --ui-dmc-line: var(--sb-border, rgba(255, 255, 255, 0.08));
   --ui-dmc-glow: rgba(255, 255, 255, 0.06);
-  --ui-dmc-danger: var(--sb-red, #ff6b5f);
-  --ui-dmc-danger-glow: color-mix(in srgb, var(--sb-red, #ff6b5f) 14%, transparent);
+  --ui-dmc-danger: var(--sb-red, #fe6a60);
+  --ui-dmc-danger-glow: color-mix(in srgb, var(--sb-red, #fe6a60) 14%, transparent);
   --ui-dmc-shadow: var(--sb-shadow-popover, 0 0 0 0.5px var(--sb-border-strong, rgba(255, 255, 255, 0.14)), 0 12px 32px -8px rgba(0, 0, 0, 0.6));
-  --ui-dmc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-dmc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
   color-scheme: dark;
 }
 }</style>

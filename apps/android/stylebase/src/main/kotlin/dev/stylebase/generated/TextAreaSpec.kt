@@ -16,8 +16,8 @@ object TextAreaSpec {
 
   fun metrics(shape: StylebaseShape): Metrics = Metrics(SBText.Callout, 24.dp, shape.radius)
 
-  fun title(t: StylebaseTheme): SBColor = t.colors.ink
-  fun ink(t: StylebaseTheme): SBColor = t.colors.ink
+  fun title(t: StylebaseTheme): SBColor = t.colors.main
+  fun ink(t: StylebaseTheme): SBColor = t.colors.main
   fun muted(t: StylebaseTheme): SBColor = t.colors.muted
   fun subtle(t: StylebaseTheme): SBColor = t.colors.muted
   fun faint(t: StylebaseTheme): SBColor = t.colors.placeholder

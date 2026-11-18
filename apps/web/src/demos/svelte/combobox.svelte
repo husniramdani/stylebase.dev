@@ -38,7 +38,7 @@
 
 {#each groups as group (group.label)}
   <section class="flex flex-col items-center gap-2.5">
-    <h4 class="text-ink/[0.62] dark:text-ink/[0.57]">{group.label}</h4>
+    <h4 class="text-main/[0.62] dark:text-main/[0.57]">{group.label}</h4>
     <div class="flex flex-wrap items-center justify-center gap-2.5">
       {#if group.multiple}
         <Combobox items={frameworks} multiple defaultValue={["Vite", "Astro"]}>

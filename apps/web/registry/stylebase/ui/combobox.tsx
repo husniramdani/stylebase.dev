@@ -244,7 +244,7 @@ function clearOnEscape(
 }
 
 const iconButton =
-  "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius)-2px)] text-muted transition-colors outline-none hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-focus disabled:pointer-events-none data-disabled:pointer-events-none [&_svg]:size-4"
+  "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius)-2px)] text-muted transition-colors outline-none hover:bg-subtle hover:text-main focus-visible:outline-2 focus-visible:outline-focus disabled:pointer-events-none data-disabled:pointer-events-none [&_svg]:size-4"
 
 function ComboboxValue({
   children,
@@ -292,7 +292,7 @@ function ComboboxInput({
       )}
     >
       <ComboboxInputPrimitive
-        className="h-full min-w-0 flex-1 bg-transparent pl-2.5 text-[13px] text-ink outline-none placeholder:text-placeholder disabled:cursor-not-allowed pointer-coarse:text-base"
+        className="h-full min-w-0 flex-1 bg-transparent pl-2.5 text-[13px] text-main outline-none placeholder:text-placeholder disabled:cursor-not-allowed pointer-coarse:text-base"
         onKeyDown={clearOnEscape(controller, onKeyDown)}
         {...props}
       />
@@ -347,7 +347,7 @@ function ComboboxContent({
       alignOffset={alignOffset}
       anchor={element ?? undefined}
       className={cn(
-        "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-36 origin-(--transform-origin) overflow-hidden rounded-xl bg-overlay text-ink shadow-popover duration-150 [--list-height:var(--available-height)] data-[side=bottom]:slide-in-from-top-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+        "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-36 origin-(--transform-origin) overflow-hidden rounded-xl bg-overlay text-main shadow-popover duration-150 [--list-height:var(--available-height)] data-[side=bottom]:slide-in-from-top-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
         className
       )}
       {...props}
@@ -406,14 +406,14 @@ function ComboboxItem({
       value={value}
       label={label(value)}
       className={cn(
-        "relative flex min-h-8 w-full cursor-default items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-[13px] outline-hidden select-none data-highlighted:bg-[color-mix(in_srgb,var(--sui-ink)_5%,transparent)] pointer-coarse:min-h-10 pointer-coarse:text-[15px] data-[selected]:font-medium data-disabled:pointer-events-none data-disabled:text-placeholder [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted",
+        "relative flex min-h-8 w-full cursor-default items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-[13px] outline-hidden select-none data-highlighted:bg-[color-mix(in_srgb,var(--sui-main)_5%,transparent)] pointer-coarse:min-h-10 pointer-coarse:text-[15px] data-[selected]:font-medium data-disabled:pointer-events-none data-disabled:text-placeholder [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted",
         className
       )}
       {...props}
     >
       {children}
       <ComboboxItemIndicator className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
-        <CheckIcon className="pointer-events-none text-ink" />
+        <CheckIcon className="pointer-events-none text-main" />
       </ComboboxItemIndicator>
     </ComboboxItemPrimitive>
   )
@@ -530,7 +530,7 @@ function ComboboxChip({
     <ComboboxChipPrimitive
       value={value as never}
       className={cn(
-        "flex h-6 max-w-full items-center gap-1 rounded-sm bg-[color-mix(in_srgb,var(--sui-ink)_4.5%,transparent)] pl-2 text-[12.5px] whitespace-nowrap text-ink shadow-[inset_0_0_0_0.5px_var(--sui-border)] outline-none not-has-data-[slot=combobox-chip-remove]:pr-2 focus-visible:bg-[color-mix(in_srgb,var(--sui-ink)_10%,transparent)] has-disabled:pointer-events-none has-disabled:opacity-50 data-highlighted:bg-[color-mix(in_srgb,var(--sui-ink)_10%,transparent)]",
+        "flex h-6 max-w-full items-center gap-1 rounded-sm bg-[color-mix(in_srgb,var(--sui-main)_4.5%,transparent)] pl-2 text-[12.5px] whitespace-nowrap text-main shadow-[inset_0_0_0_0.5px_var(--sui-border)] outline-none not-has-data-[slot=combobox-chip-remove]:pr-2 focus-visible:bg-[color-mix(in_srgb,var(--sui-main)_10%,transparent)] has-disabled:pointer-events-none has-disabled:opacity-50 data-highlighted:bg-[color-mix(in_srgb,var(--sui-main)_10%,transparent)]",
         className
       )}
       {...props}
@@ -541,7 +541,7 @@ function ComboboxChip({
           {showRemove && (
             <ComboboxChipRemove
               aria-label={`Remove ${state.label}`}
-              className="mr-0.5 grid size-[18px] place-items-center rounded-[4px] text-muted transition-colors hover:bg-[color-mix(in_srgb,var(--sui-ink)_10%,transparent)] hover:text-ink [&_svg]:size-3"
+              className="mr-0.5 grid size-[18px] place-items-center rounded-[4px] text-muted transition-colors hover:bg-[color-mix(in_srgb,var(--sui-main)_10%,transparent)] hover:text-main [&_svg]:size-3"
             >
               <XIcon />
             </ComboboxChipRemove>

@@ -10,67 +10,67 @@ import androidx.compose.ui.unit.sp
 @Immutable
 data class StylebaseColors(
   /** --sui-background */
-  val background: SBColor = SBColor(rgba(252, 252, 252, 1f), rgba(18, 18, 19, 1f)),
-  /** --sui-ink */
-  val ink: SBColor = SBColor(rgba(0, 0, 0, 0.88f), rgba(255, 255, 255, 0.9f)),
+  val background: SBColor = SBColor(rgba(254, 254, 254, 1f), rgba(16, 16, 17, 1f)),
+  /** --sui-main */
+  val main: SBColor = SBColor(rgba(1, 1, 1, 0.88f), rgba(254, 254, 254, 0.9f)),
   /** --sui-surface */
-  val surface: SBColor = SBColor(rgba(255, 255, 255, 1f), rgba(28, 28, 30, 1f)),
+  val surface: SBColor = SBColor(rgba(254, 254, 254, 1f), rgba(30, 30, 32, 1f)),
   /** --sui-overlay */
-  val overlay: SBColor = SBColor(rgba(255, 255, 255, 1f), rgba(31, 31, 34, 1f)),
+  val overlay: SBColor = SBColor(rgba(254, 254, 254, 1f), rgba(29, 29, 32, 1f)),
   /** --sui-subtle */
-  val subtle: SBColor = SBColor(rgba(0, 0, 0, 0.03f), rgba(255, 255, 255, 0.04f)),
+  val subtle: SBColor = SBColor(rgba(1, 1, 1, 0.03f), rgba(253, 253, 253, 0.04f)),
   /** --sui-muted */
-  val muted: SBColor = SBColor(rgba(0, 0, 0, 0.45f), rgba(255, 255, 255, 0.46f)),
+  val muted: SBColor = SBColor(rgba(1, 1, 1, 0.45f), rgba(254, 254, 254, 0.46f)),
   /** --sui-placeholder */
-  val placeholder: SBColor = SBColor(rgba(0, 0, 0, 0.3f), rgba(255, 255, 255, 0.3f)),
+  val placeholder: SBColor = SBColor(rgba(2, 2, 2, 0.3f), rgba(254, 254, 254, 0.3f)),
   /** --sui-border */
-  val border: SBColor = SBColor(rgba(0, 0, 0, 0.08f), rgba(255, 255, 255, 0.14f)),
+  val border: SBColor = SBColor(rgba(2, 2, 2, 0.08f), rgba(254, 254, 254, 0.14f)),
   /** --sui-border-strong */
-  val borderStrong: SBColor = SBColor(rgba(0, 0, 0, 0.13f), rgba(255, 255, 255, 0.2f)),
+  val borderStrong: SBColor = SBColor(rgba(1, 1, 1, 0.13f), rgba(253, 253, 253, 0.2f)),
   /** --sui-primary */
-  val primary: SBColor = SBColor(rgba(0, 0, 0, 0.88f), rgba(255, 255, 255, 0.9f)),
+  val primary: SBColor = SBColor(rgba(1, 1, 1, 0.88f), rgba(254, 254, 254, 0.9f)),
   /** --sui-on-primary */
-  val onPrimary: SBColor = SBColor(rgba(255, 255, 255, 1f), rgba(22, 22, 24, 1f)),
+  val onPrimary: SBColor = SBColor(rgba(254, 254, 254, 1f), rgba(24, 24, 26, 1f)),
   /** --sui-focus */
-  val focus: SBColor = SBColor(rgba(0, 96, 226, 0.7f), rgba(77, 141, 255, 0.8f)),
+  val focus: SBColor = SBColor(rgba(1, 98, 228, 0.7f), rgba(78, 140, 253, 0.8f)),
   /** --sui-danger */
-  val danger: SBColor = SBColor(rgba(196, 50, 10, 1f), rgba(255, 138, 122, 1f)),
+  val danger: SBColor = SBColor(rgba(197, 48, 11, 1f), rgba(253, 139, 120, 1f)),
   /** --sui-danger-soft */
-  val dangerSoft: SBColor = SBColor(rgba(240, 68, 56, 0.1f), rgba(255, 107, 95, 0.14f)),
+  val dangerSoft: SBColor = SBColor(rgba(238, 67, 55, 0.1f), rgba(254, 106, 97, 0.14f)),
   /** --sui-warning */
-  val warning: SBColor = SBColor(rgba(178, 94, 0, 1f), rgba(255, 179, 92, 1f)),
+  val warning: SBColor = SBColor(rgba(180, 93, 2, 1f), rgba(253, 181, 93, 1f)),
   /** --sui-warning-soft */
-  val warningSoft: SBColor = SBColor(rgba(242, 138, 46, 0.12f), rgba(242, 161, 92, 0.14f)),
+  val warningSoft: SBColor = SBColor(rgba(241, 140, 44, 0.12f), rgba(241, 160, 90, 0.14f)),
   /** --sui-success */
-  val success: SBColor = SBColor(rgba(30, 138, 79, 1f), rgba(125, 207, 159, 1f)),
+  val success: SBColor = SBColor(rgba(31, 140, 80, 1f), rgba(126, 205, 160, 1f)),
   /** --sui-success-soft */
-  val successSoft: SBColor = SBColor(rgba(95, 200, 138, 0.14f), rgba(125, 207, 159, 0.14f)),
+  val successSoft: SBColor = SBColor(rgba(96, 199, 140, 0.14f), rgba(124, 208, 160, 0.14f)),
   /** --sui-info */
-  val info: SBColor = SBColor(rgba(0, 112, 214, 1f), rgba(79, 176, 254, 1f)),
+  val info: SBColor = SBColor(rgba(2, 113, 212, 1f), rgba(80, 178, 253, 1f)),
   /** --sui-info-soft */
-  val infoSoft: SBColor = SBColor(rgba(1, 144, 254, 0.1f), rgba(79, 176, 254, 0.14f)),
+  val infoSoft: SBColor = SBColor(rgba(0, 145, 255, 0.1f), rgba(78, 177, 253, 0.14f)),
   /** --sui-blue */
-  val blue: SBColor = SBColor(rgba(1, 144, 254, 1f), rgba(79, 176, 254, 1f)),
+  val blue: SBColor = SBColor(rgba(3, 146, 253, 1f), rgba(80, 178, 253, 1f)),
   /** --sui-green */
-  val green: SBColor = SBColor(rgba(95, 200, 138, 1f), rgba(125, 207, 159, 1f)),
+  val green: SBColor = SBColor(rgba(97, 202, 137, 1f), rgba(126, 205, 160, 1f)),
   /** --sui-amber */
-  val amber: SBColor = SBColor(rgba(232, 176, 0, 1f), rgba(230, 194, 77, 1f)),
+  val amber: SBColor = SBColor(rgba(231, 174, 1, 1f), rgba(228, 196, 78, 1f)),
   /** --sui-orange */
-  val orange: SBColor = SBColor(rgba(242, 138, 46, 1f), rgba(242, 161, 92, 1f)),
+  val orange: SBColor = SBColor(rgba(244, 139, 44, 1f), rgba(244, 162, 93, 1f)),
   /** --sui-red */
-  val red: SBColor = SBColor(rgba(240, 68, 56, 1f), rgba(255, 107, 95, 1f)),
+  val red: SBColor = SBColor(rgba(239, 70, 54, 1f), rgba(254, 106, 96, 1f)),
   /** --sui-pink */
-  val pink: SBColor = SBColor(rgba(238, 62, 158, 1f), rgba(240, 109, 181, 1f)),
+  val pink: SBColor = SBColor(rgba(237, 60, 160, 1f), rgba(238, 108, 180, 1f)),
   /** --sui-purple */
-  val purple: SBColor = SBColor(rgba(166, 81, 240, 1f), rgba(185, 138, 240, 1f)),
+  val purple: SBColor = SBColor(rgba(164, 83, 239, 1f), rgba(184, 140, 239, 1f)),
   /** --sui-teal */
-  val teal: SBColor = SBColor(rgba(19, 179, 160, 1f), rgba(79, 195, 180, 1f)),
+  val teal: SBColor = SBColor(rgba(21, 180, 159, 1f), rgba(77, 196, 181, 1f)),
   /** --sui-cyan */
-  val cyan: SBColor = SBColor(rgba(20, 179, 240, 1f), rgba(92, 198, 238, 1f)),
+  val cyan: SBColor = SBColor(rgba(22, 181, 242, 1f), rgba(91, 197, 240, 1f)),
   /** --sui-sidebar */
-  val sidebar: SBColor = SBColor(rgba(245, 245, 245, 1f), rgba(12, 12, 13, 1f)),
+  val sidebar: SBColor = SBColor(rgba(247, 247, 247, 1f), rgba(13, 13, 14, 1f)),
   /** --sui-sidebar-accent */
-  val sidebarAccent: SBColor = SBColor(rgba(0, 0, 0, 0.05f), rgba(255, 255, 255, 0.07f)),
+  val sidebarAccent: SBColor = SBColor(rgba(2, 2, 2, 0.05f), rgba(253, 253, 253, 0.07f)),
 )
 
 /** Corner radii */

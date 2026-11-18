@@ -416,16 +416,16 @@
 
 <style>:global {
 .ui-lmc {
-  --ui-lmc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-lmc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-lmc-h: 24px;
   --ui-lmc-g: var(--ui-lmc-gap, 56px);
   --ui-lmc-row-gap: 24px;
   --ui-lmc-fade: min(20%, 168px);
   --ui-lmc-muted: rgba(0, 0, 0, 0.36);
   --ui-lmc-ink: rgba(0, 0, 0, 0.88);
-  --ui-lmc-label: var(--sb-muted, rgba(0, 0, 0, 0.45));
+  --ui-lmc-label: var(--sb-muted, rgba(1, 1, 1, 0.45));
   --ui-lmc-dim: 0.6;
-  --ui-lmc-accent: var(--sb-info, #0070d6);
+  --ui-lmc-accent: var(--sb-info, #0271d4);
   --ui-lmc-tile: #fff;
   --ui-lmc-tile-ink: rgba(0, 0, 0, 0.61);
   --ui-lmc-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
@@ -585,11 +585,11 @@
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-lmc {
-  --ui-lmc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-lmc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
   --ui-lmc-muted: rgba(255, 255, 255, 0.4);
   --ui-lmc-ink: rgba(255, 255, 255, 0.88);
   --ui-lmc-label: var(--sb-muted, rgba(255, 255, 255, 0.45));
-  --ui-lmc-accent: var(--sb-info, #4fb0fe);
+  --ui-lmc-accent: var(--sb-info, #50b2fd);
   --ui-lmc-tile: #1c1c1e;
   --ui-lmc-tile-ink: rgba(255, 255, 255, 0.61);
   --ui-lmc-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.4);

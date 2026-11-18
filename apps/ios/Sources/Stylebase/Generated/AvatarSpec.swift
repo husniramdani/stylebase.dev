@@ -41,7 +41,7 @@ public enum AvatarSpec {
     }
   }
 
-  public static func ink(_ t: StylebaseTheme) -> SBColor { t.colors.ink }
+  public static func ink(_ t: StylebaseTheme) -> SBColor { t.colors.main }
   public static func text(_ t: StylebaseTheme) -> SBColor { SBColor(light: rgba(0, 0, 0, 0.61), dark: rgba(255, 255, 255, 0.62)) }
   public static func fill(_ t: StylebaseTheme) -> SBColor { t.colors.subtle }
   public static func tile(_ t: StylebaseTheme) -> SBColor { t.colors.surface }

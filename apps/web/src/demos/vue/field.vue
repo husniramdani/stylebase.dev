@@ -16,7 +16,9 @@ const checkEmail = (value: unknown) =>
 
 <template>
   <section class="flex flex-col items-center gap-2.5">
-    <h4 class="text-ink/[0.62] dark:text-ink/[0.57]">Label and description</h4>
+    <h4 class="text-main/[0.62] dark:text-main/[0.57]">
+      Label and description
+    </h4>
     <div class="flex flex-wrap items-center justify-center gap-2.5">
       <Field class="w-72">
         <FieldLabel>Name</FieldLabel>
@@ -26,7 +28,7 @@ const checkEmail = (value: unknown) =>
     </div>
   </section>
   <section class="flex flex-col items-center gap-2.5">
-    <h4 class="text-ink/[0.62] dark:text-ink/[0.57]">Error</h4>
+    <h4 class="text-main/[0.62] dark:text-main/[0.57]">Error</h4>
     <div class="flex flex-wrap items-center justify-center gap-2.5">
       <Field invalid class="w-72">
         <FieldLabel>Email</FieldLabel>
@@ -36,7 +38,7 @@ const checkEmail = (value: unknown) =>
     </div>
   </section>
   <section class="flex flex-col items-center gap-2.5">
-    <h4 class="text-ink/[0.62] dark:text-ink/[0.57]">Checked on blur</h4>
+    <h4 class="text-main/[0.62] dark:text-main/[0.57]">Checked on blur</h4>
     <div class="flex flex-wrap items-center justify-center gap-2.5">
       <Field validation-mode="onBlur" :validate="checkEmail" class="w-72">
         <FieldLabel>Work email</FieldLabel>

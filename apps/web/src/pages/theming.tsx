@@ -30,7 +30,7 @@ const tokens = [
   [
     "Text",
     [
-      ["--sui-ink", "Main text, labels and titles"],
+      ["--sui-main", "Main text, labels and titles"],
       ["--sui-muted", "Hints, descriptions and metadata"],
       ["--sui-placeholder", "Placeholder text in fields"],
     ],

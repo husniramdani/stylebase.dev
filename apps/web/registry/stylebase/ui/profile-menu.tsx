@@ -221,21 +221,21 @@ const defaultItems: ProfileMenuItem[] = [
 const css = /* css */ `
 /* Colors and motion as variables – override them on .ui-pmc */
 .ui-pmc {
-  --ui-pmc-card: var(--sb-overlay, #ffffff);
-  --ui-pmc-strong: var(--sb-ink, #000000);
-  --ui-pmc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-pmc-card: var(--sb-overlay, #fefefe);
+  --ui-pmc-strong: var(--sb-main, #000000);
+  --ui-pmc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-pmc-text: var(--sb-muted, rgba(0, 0, 0, 0.61));
-  --ui-pmc-muted: var(--sb-muted, rgba(0, 0, 0, 0.45));
+  --ui-pmc-muted: var(--sb-muted, rgba(1, 1, 1, 0.45));
   --ui-pmc-faint: var(--sb-placeholder, rgba(0, 0, 0, 0.27));
   --ui-pmc-icon: var(--sb-muted, rgba(0, 0, 0, 0.447));
   --ui-pmc-line: var(--sb-border, rgba(0, 0, 0, 0.06));
-  --ui-pmc-wash: var(--sb-subtle, rgba(0, 0, 0, 0.03));
+  --ui-pmc-wash: var(--sb-subtle, rgba(1, 1, 1, 0.03));
   --ui-pmc-hover: var(--sb-subtle, rgba(0, 0, 0, 0.06));
   --ui-pmc-track: rgba(0, 0, 0, 0.06);
   --ui-pmc-accent: rgba(0, 96, 226, 0.765);
-  --ui-pmc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-pmc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-pmc-badge: #e12a1d;
-  --ui-pmc-badge-wash: color-mix(in srgb, var(--sb-red, #f04438) 8%, transparent);
+  --ui-pmc-badge-wash: color-mix(in srgb, var(--sb-red, #ef4636) 8%, transparent);
   /* Strokes are shadows: a 0.5px hairline plus a soft lift, like a popover */
   --ui-pmc-shadow: var(--sb-shadow-popover, 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 12px 28px -10px rgba(0, 0, 0, 0.16), 0 1px 2px 0 rgba(0, 0, 0, 0.05));
   --ui-pmc-ease: var(--sb-ease, cubic-bezier(0.22, 1, 0.36, 1));
@@ -429,20 +429,20 @@ const css = /* css */ `
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-pmc {
   --ui-pmc-card: var(--sb-overlay, #1c1c1e);
-  --ui-pmc-strong: var(--sb-ink, #ffffff);
-  --ui-pmc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-pmc-strong: var(--sb-main, #ffffff);
+  --ui-pmc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-pmc-text: var(--sb-muted, rgba(255, 255, 255, 0.62));
-  --ui-pmc-muted: var(--sb-muted, rgba(255, 255, 255, 0.46));
-  --ui-pmc-faint: var(--sb-placeholder, rgba(255, 255, 255, 0.3));
-  --ui-pmc-icon: var(--sb-muted, rgba(255, 255, 255, 0.46));
+  --ui-pmc-muted: var(--sb-muted, rgba(254, 254, 254, 0.46));
+  --ui-pmc-faint: var(--sb-placeholder, rgba(254, 254, 254, 0.3));
+  --ui-pmc-icon: var(--sb-muted, rgba(254, 254, 254, 0.46));
   --ui-pmc-line: var(--sb-border, rgba(255, 255, 255, 0.08));
-  --ui-pmc-wash: var(--sb-subtle, rgba(255, 255, 255, 0.04));
+  --ui-pmc-wash: var(--sb-subtle, rgba(253, 253, 253, 0.04));
   --ui-pmc-hover: var(--sb-subtle, rgba(255, 255, 255, 0.08));
   --ui-pmc-track: rgba(255, 255, 255, 0.1);
-  --ui-pmc-accent: var(--sb-blue, #4fb0fe);
-  --ui-pmc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
-  --ui-pmc-badge: var(--sb-danger, #ff8a7a);
-  --ui-pmc-badge-wash: color-mix(in srgb, var(--sb-red, #ff6b5f) 14%, transparent);
+  --ui-pmc-accent: var(--sb-blue, #50b2fd);
+  --ui-pmc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
+  --ui-pmc-badge: var(--sb-danger, #fd8b78);
+  --ui-pmc-badge-wash: color-mix(in srgb, var(--sb-red, #fe6a60) 14%, transparent);
   --ui-pmc-shadow: var(--sb-shadow-popover, 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.4));
 }
 :where(.dark, [data-theme="dark"]) .ui-pmc__item:active { background: rgba(255, 255, 255, 0.1); }

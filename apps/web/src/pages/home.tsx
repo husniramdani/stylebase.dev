@@ -848,7 +848,7 @@ const radii = {
 type Radius = keyof typeof radii
 
 const accents = [
-  { name: "Ink", value: null },
+  { name: "Main", value: null },
   { name: "Blue", value: "#0190fe" },
   { name: "Purple", value: "#a651f0" },
   { name: "Green", value: "#1e8a4f" },

@@ -21,7 +21,7 @@ object CheckboxSpec {
 
   fun metrics(shape: StylebaseShape): Metrics = Metrics(20.dp, 5.5.dp, 22.dp, 18.dp, SBText.Subheadline)
 
-  fun ink(t: StylebaseTheme): SBColor = t.colors.ink
+  fun ink(t: StylebaseTheme): SBColor = t.colors.main
   fun subtle(t: StylebaseTheme): SBColor = t.colors.muted
   fun surface(t: StylebaseTheme): SBColor = t.colors.surface
   fun edge(t: StylebaseTheme): SBColor = t.colors.borderStrong

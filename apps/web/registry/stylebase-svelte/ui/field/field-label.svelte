@@ -35,7 +35,7 @@
   data-slot="field-label"
   {...extra?.attrs}
   {...rest}
-  class={cn("flex items-baseline gap-1.5 font-medium text-ink", className)}
+  class={cn("flex items-baseline gap-1.5 font-medium text-main", className)}
   onmousedown={onMouseDown}
 >
   {#snippet render({ props, children: content, state })}

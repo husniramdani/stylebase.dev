@@ -84,7 +84,7 @@ export default function AccessibilityPage() {
       <Section title="Color contrast">
         <Prose>
           <p>
-            <code>text-ink</code> is well above the WCAG AA contrast ratio in
+            <code>text-main</code> is well above the WCAG AA contrast ratio in
             both themes. <code>text-muted</code> is softer, about 3.3:1 on the
             light background, so use it for secondary text such as hints and
             metadata, not for content people must read.

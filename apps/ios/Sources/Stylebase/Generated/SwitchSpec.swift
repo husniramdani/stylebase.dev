@@ -27,7 +27,7 @@ public enum SwitchSpec {
     }
   }
 
-  public static func ink(_ t: StylebaseTheme) -> SBColor { t.colors.ink }
+  public static func ink(_ t: StylebaseTheme) -> SBColor { t.colors.main }
   public static func subtle(_ t: StylebaseTheme) -> SBColor { t.colors.muted }
   public static func off(_ t: StylebaseTheme) -> SBColor { SBColor(light: rgba(0, 0, 0, 0.12), dark: rgba(255, 255, 255, 0.16)) }
   public static func offHover(_ t: StylebaseTheme) -> SBColor { SBColor(light: rgba(0, 0, 0, 0.18), dark: rgba(255, 255, 255, 0.22)) }

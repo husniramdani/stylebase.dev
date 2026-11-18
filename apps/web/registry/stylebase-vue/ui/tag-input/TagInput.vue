@@ -301,23 +301,23 @@ defineExpose({ focus: () => input.value?.focus() })
 <style>
 /* Colors and motion as variables – override them on .ui-tagc (see Theming in the docs) */
 .ui-tagc {
-  --ui-tagc-title: var(--sb-ink, rgba(0, 0, 0, 0.88));
-  --ui-tagc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-tagc-title: var(--sb-main, rgba(1, 1, 1, 0.88));
+  --ui-tagc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-tagc-muted: var(--sb-muted, rgba(0, 0, 0, 0.61));
-  --ui-tagc-subtle: var(--sb-muted, rgba(0, 0, 0, 0.45));
-  --ui-tagc-faint: var(--sb-placeholder, rgba(0, 0, 0, 0.3));
-  --ui-tagc-surface: var(--sb-surface, #ffffff);
+  --ui-tagc-subtle: var(--sb-muted, rgba(1, 1, 1, 0.45));
+  --ui-tagc-faint: var(--sb-placeholder, rgba(2, 2, 2, 0.3));
+  --ui-tagc-surface: var(--sb-surface, #fefefe);
   --ui-tagc-chip: rgba(0, 0, 0, 0.045);
   --ui-tagc-chip-edge: rgba(0, 0, 0, 0.06);
   --ui-tagc-chip-armed: rgba(0, 0, 0, 0.1);
   --ui-tagc-avatar: rgba(0, 0, 0, 0.08);
   --ui-tagc-flash: rgba(0, 96, 226, 0.14);
-  --ui-tagc-shadow: 0 0 0 0.5px var(--sb-border, rgba(0, 0, 0, 0.08)), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --ui-tagc-shadow-hover: 0 0 0 0.5px var(--sb-border-strong, rgba(0, 0, 0, 0.13)), 0 1px 1px -1px rgba(0, 0, 0, 0.12), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  --ui-tagc-shadow: 0 0 0 0.5px var(--sb-border, rgba(2, 2, 2, 0.08)), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --ui-tagc-shadow-hover: 0 0 0 0.5px var(--sb-border-strong, rgba(1, 1, 1, 0.13)), 0 1px 1px -1px rgba(0, 0, 0, 0.12), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
   --ui-tagc-shadow-focus: 0 0 0 1px var(--sb-border-strong, rgba(0, 0, 0, 0.28)), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
-  --ui-tagc-danger: var(--sb-danger, #c4320a);
-  --ui-tagc-danger-edge: color-mix(in srgb, var(--sb-red, #f04438) 55%, transparent);
-  --ui-tagc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-tagc-danger: var(--sb-danger, #c5300b);
+  --ui-tagc-danger-edge: color-mix(in srgb, var(--sb-red, #ef4636) 55%, transparent);
+  --ui-tagc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-tagc-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   --fs: 13px;
@@ -457,22 +457,22 @@ defineExpose({ focus: () => input.value?.focus() })
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-tagc {
-  --ui-tagc-title: var(--sb-ink, rgba(255, 255, 255, 0.92));
-  --ui-tagc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-tagc-title: var(--sb-main, rgba(255, 255, 255, 0.92));
+  --ui-tagc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-tagc-muted: var(--sb-muted, rgba(255, 255, 255, 0.62));
-  --ui-tagc-subtle: var(--sb-muted, rgba(255, 255, 255, 0.46));
-  --ui-tagc-faint: var(--sb-placeholder, rgba(255, 255, 255, 0.3));
-  --ui-tagc-surface: var(--sb-surface, #1c1c1e);
+  --ui-tagc-subtle: var(--sb-muted, rgba(254, 254, 254, 0.46));
+  --ui-tagc-faint: var(--sb-placeholder, rgba(254, 254, 254, 0.3));
+  --ui-tagc-surface: var(--sb-surface, #1e1e20);
   --ui-tagc-chip: rgba(255, 255, 255, 0.07);
   --ui-tagc-chip-edge: rgba(255, 255, 255, 0.08);
   --ui-tagc-chip-armed: rgba(255, 255, 255, 0.14);
   --ui-tagc-avatar: rgba(255, 255, 255, 0.12);
   --ui-tagc-flash: rgba(77, 141, 255, 0.28);
-  --ui-tagc-shadow: 0 0 0 0.5px var(--sb-border, rgba(255, 255, 255, 0.14)), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --ui-tagc-shadow-hover: 0 0 0 0.5px var(--sb-border-strong, rgba(255, 255, 255, 0.2)), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --ui-tagc-shadow: 0 0 0 0.5px var(--sb-border, rgba(254, 254, 254, 0.14)), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --ui-tagc-shadow-hover: 0 0 0 0.5px var(--sb-border-strong, rgba(253, 253, 253, 0.2)), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --ui-tagc-shadow-focus: 0 0 0 1px var(--sb-border-strong, rgba(255, 255, 255, 0.3)), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --ui-tagc-danger: var(--sb-danger, #ff8a7a);
-  --ui-tagc-danger-edge: color-mix(in srgb, var(--sb-red, #ff6b5f) 50%, transparent);
-  --ui-tagc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-tagc-danger: var(--sb-danger, #fd8b78);
+  --ui-tagc-danger-edge: color-mix(in srgb, var(--sb-red, #fe6a60) 50%, transparent);
+  --ui-tagc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
 }
 </style>

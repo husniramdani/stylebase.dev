@@ -304,34 +304,34 @@
 <style>:global {
 /* Colors and motion as variables – override them on .ui-src */
 .ui-src {
-  --ui-src-card: var(--sb-surface, #ffffff);
-  --ui-src-strong: var(--sb-ink, #000000);
-  --ui-src-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-src-card: var(--sb-surface, #fefefe);
+  --ui-src-strong: var(--sb-main, #000000);
+  --ui-src-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-src-text: var(--sb-muted, rgba(0, 0, 0, 0.61));
-  --ui-src-muted: var(--sb-muted, rgba(0, 0, 0, 0.45));
+  --ui-src-muted: var(--sb-muted, rgba(1, 1, 1, 0.45));
   --ui-src-faint: rgba(0, 0, 0, 0.27);
   --ui-src-icon: var(--sb-muted, rgba(0, 0, 0, 0.447));
   --ui-src-line: var(--sb-border, rgba(0, 0, 0, 0.06));
-  --ui-src-wash: var(--sb-subtle, rgba(0, 0, 0, 0.03));
+  --ui-src-wash: var(--sb-subtle, rgba(1, 1, 1, 0.03));
   --ui-src-fill: rgba(0, 0, 0, 0.06);
   --ui-src-bar: rgba(0, 0, 0, 0.1);
   --ui-src-accent: rgba(0, 96, 226, 0.765);
   --ui-src-accent-bg: rgba(0, 96, 226, 0.05);
   --ui-src-accent-line: rgba(0, 96, 226, 0.35);
   --ui-src-tag: rgba(0, 96, 226, 0.08);
-  --ui-src-alt: var(--sb-purple, #a651f0);
-  --ui-src-alt-bg: color-mix(in srgb, var(--sb-purple, #a651f0) 10%, transparent);
-  --ui-src-ok: var(--sb-success, #1e8a4f);
-  --ui-src-ok-bg: color-mix(in srgb, var(--sb-green, #5fc88a) 8%, transparent);
-  --ui-src-warn: var(--sb-amber, #e8b000);
-  --ui-src-solid: var(--sb-primary, rgba(0, 0, 0, 0.88));
+  --ui-src-alt: var(--sb-purple, #a453ef);
+  --ui-src-alt-bg: color-mix(in srgb, var(--sb-purple, #a453ef) 10%, transparent);
+  --ui-src-ok: var(--sb-success, #1f8c50);
+  --ui-src-ok-bg: color-mix(in srgb, var(--sb-green, #61ca89) 8%, transparent);
+  --ui-src-warn: var(--sb-amber, #e7ae01);
+  --ui-src-solid: var(--sb-primary, rgba(1, 1, 1, 0.88));
   --ui-src-solid-hover: rgba(0, 0, 0, 0.8);
   --ui-src-on-solid: var(--sb-on-primary, #fcfcfc);
   /* Strokes are shadows: a 0.5px hairline plus a soft lift */
   --ui-src-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --ui-src-shadow-hover: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 1px 1px -1px rgba(0, 0, 0, 0.12), 0 1px 3px 0 rgba(0, 0, 0, 0.07);
   --ui-src-shadow-pop: var(--sb-shadow-popover, 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 12px 28px -10px rgba(0, 0, 0, 0.16), 0 1px 2px 0 rgba(0, 0, 0, 0.05));
-  --ui-src-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-src-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-src-ease: var(--sb-ease, cubic-bezier(0.22, 1, 0.36, 1));
   box-sizing: border-box;
   container-type: inline-size;
@@ -588,34 +588,34 @@
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-src {
-  --ui-src-card: var(--sb-surface, #1c1c1e);
-  --ui-src-strong: var(--sb-ink, #ffffff);
-  --ui-src-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-src-card: var(--sb-surface, #1e1e20);
+  --ui-src-strong: var(--sb-main, #ffffff);
+  --ui-src-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-src-text: var(--sb-muted, rgba(255, 255, 255, 0.62));
-  --ui-src-muted: var(--sb-muted, rgba(255, 255, 255, 0.46));
+  --ui-src-muted: var(--sb-muted, rgba(254, 254, 254, 0.46));
   --ui-src-faint: rgba(255, 255, 255, 0.3);
-  --ui-src-icon: var(--sb-muted, rgba(255, 255, 255, 0.46));
+  --ui-src-icon: var(--sb-muted, rgba(254, 254, 254, 0.46));
   --ui-src-line: var(--sb-border, rgba(255, 255, 255, 0.08));
-  --ui-src-wash: var(--sb-subtle, rgba(255, 255, 255, 0.04));
+  --ui-src-wash: var(--sb-subtle, rgba(253, 253, 253, 0.04));
   --ui-src-fill: rgba(255, 255, 255, 0.08);
   --ui-src-bar: rgba(255, 255, 255, 0.14);
-  --ui-src-accent: var(--sb-blue, #4fb0fe);
+  --ui-src-accent: var(--sb-blue, #50b2fd);
   --ui-src-accent-bg: rgba(77, 141, 255, 0.14);
   --ui-src-accent-line: rgba(77, 141, 255, 0.4);
   --ui-src-tag: rgba(77, 141, 255, 0.16);
-  --ui-src-alt: var(--sb-purple, #b98af0);
-  --ui-src-alt-bg: color-mix(in srgb, var(--sb-purple, #b98af0) 22%, transparent);
-  --ui-src-ok: var(--sb-green, #5fc88a);
-  --ui-src-ok-bg: color-mix(in srgb, var(--sb-green, #7dcf9f) 14%, transparent);
-  --ui-src-warn: var(--sb-amber, #e6c24d);
+  --ui-src-alt: var(--sb-purple, #b88cef);
+  --ui-src-alt-bg: color-mix(in srgb, var(--sb-purple, #b88cef) 22%, transparent);
+  --ui-src-ok: var(--sb-green, #61ca89);
+  --ui-src-ok-bg: color-mix(in srgb, var(--sb-green, #7ecda0) 14%, transparent);
+  --ui-src-warn: var(--sb-amber, #e4c44e);
   /* The primary inverts: a light chip with dark text */
-  --ui-src-solid: var(--sb-primary, rgba(255, 255, 255, 0.9));
+  --ui-src-solid: var(--sb-primary, rgba(254, 254, 254, 0.9));
   --ui-src-solid-hover: rgba(255, 255, 255, 0.82);
-  --ui-src-on-solid: var(--sb-on-primary, #161618);
+  --ui-src-on-solid: var(--sb-on-primary, #18181a);
   --ui-src-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --ui-src-shadow-hover: 0 0 0 0.5px rgba(255, 255, 255, 0.16), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --ui-src-shadow-pop: var(--sb-shadow-popover, 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 12px 28px -10px rgba(0, 0, 0, 0.6), 0 1px 2px 0 rgba(0, 0, 0, 0.4));
-  --ui-src-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-src-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
 }
 :where(.dark, [data-theme="dark"]) .ui-src__menu { background: var(--sb-overlay, #232326); }
 }</style>

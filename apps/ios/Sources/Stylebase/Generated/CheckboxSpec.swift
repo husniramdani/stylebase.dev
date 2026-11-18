@@ -19,7 +19,7 @@ public enum CheckboxSpec {
 
   public static func metrics(shape: StylebaseShape) -> Metrics { Metrics(box: 20, boxRadius: 5.5, control: 22, mark: 18, text: .subheadline) }
 
-  public static func ink(_ t: StylebaseTheme) -> SBColor { t.colors.ink }
+  public static func ink(_ t: StylebaseTheme) -> SBColor { t.colors.main }
   public static func subtle(_ t: StylebaseTheme) -> SBColor { t.colors.muted }
   public static func surface(_ t: StylebaseTheme) -> SBColor { t.colors.surface }
   public static func edge(_ t: StylebaseTheme) -> SBColor { t.colors.borderStrong }

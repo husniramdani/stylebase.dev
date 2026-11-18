@@ -306,22 +306,22 @@ function CheckIcon() {
 const css = /* css */ `
 /* Colors and motion as variables – override them on .ui-selc (see Theming in the docs) */
 .ui-selc {
-  --ui-selc-title: var(--sb-ink, rgba(0, 0, 0, 0.88));
-  --ui-selc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
-  --ui-selc-subtle: var(--sb-muted, rgba(0, 0, 0, 0.45));
-  --ui-selc-faint: var(--sb-placeholder, rgba(0, 0, 0, 0.3));
+  --ui-selc-title: var(--sb-main, rgba(1, 1, 1, 0.88));
+  --ui-selc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
+  --ui-selc-subtle: var(--sb-muted, rgba(1, 1, 1, 0.45));
+  --ui-selc-faint: var(--sb-placeholder, rgba(2, 2, 2, 0.3));
   --ui-selc-icon: var(--sb-muted, rgba(0, 0, 0, 0.447));
-  --ui-selc-surface: var(--sb-surface, #ffffff);
-  --ui-selc-menu: var(--sb-surface, #ffffff);
+  --ui-selc-surface: var(--sb-surface, #fefefe);
+  --ui-selc-menu: var(--sb-surface, #fefefe);
   --ui-selc-glow: rgba(0, 0, 0, 0.045);
   --ui-selc-readonly: rgba(0, 0, 0, 0.02);
-  --ui-selc-shadow: 0 0 0 0.5px var(--sb-border, rgba(0, 0, 0, 0.08)), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --ui-selc-shadow-hover: 0 0 0 0.5px var(--sb-border-strong, rgba(0, 0, 0, 0.13)), 0 1px 1px -1px rgba(0, 0, 0, 0.12), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  --ui-selc-shadow: 0 0 0 0.5px var(--sb-border, rgba(2, 2, 2, 0.08)), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --ui-selc-shadow-hover: 0 0 0 0.5px var(--sb-border-strong, rgba(1, 1, 1, 0.13)), 0 1px 1px -1px rgba(0, 0, 0, 0.12), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
   --ui-selc-shadow-open: 0 0 0 1px var(--sb-border-strong, rgba(0, 0, 0, 0.28)), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
   --ui-selc-shadow-menu: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 8px 24px -6px rgba(0, 0, 0, 0.14), 0 2px 6px -2px rgba(0, 0, 0, 0.06);
-  --ui-selc-danger: var(--sb-danger, #c4320a);
-  --ui-selc-danger-edge: color-mix(in srgb, var(--sb-red, #f04438) 55%, transparent);
-  --ui-selc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-selc-danger: var(--sb-danger, #c5300b);
+  --ui-selc-danger-edge: color-mix(in srgb, var(--sb-red, #ef4636) 55%, transparent);
+  --ui-selc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-selc-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   --h: 32px;
@@ -476,21 +476,21 @@ const css = /* css */ `
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-selc {
-  --ui-selc-title: var(--sb-ink, rgba(255, 255, 255, 0.92));
-  --ui-selc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
-  --ui-selc-subtle: var(--sb-muted, rgba(255, 255, 255, 0.46));
-  --ui-selc-faint: var(--sb-placeholder, rgba(255, 255, 255, 0.3));
+  --ui-selc-title: var(--sb-main, rgba(255, 255, 255, 0.92));
+  --ui-selc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
+  --ui-selc-subtle: var(--sb-muted, rgba(254, 254, 254, 0.46));
+  --ui-selc-faint: var(--sb-placeholder, rgba(254, 254, 254, 0.3));
   --ui-selc-icon: var(--sb-muted, rgba(255, 255, 255, 0.5));
-  --ui-selc-surface: var(--sb-surface, #1c1c1e);
+  --ui-selc-surface: var(--sb-surface, #1e1e20);
   --ui-selc-menu: var(--sb-surface, #1f1f22);
   --ui-selc-glow: rgba(255, 255, 255, 0.07);
   --ui-selc-readonly: rgba(255, 255, 255, 0.03);
-  --ui-selc-shadow: 0 0 0 0.5px var(--sb-border, rgba(255, 255, 255, 0.14)), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --ui-selc-shadow-hover: 0 0 0 0.5px var(--sb-border-strong, rgba(255, 255, 255, 0.2)), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --ui-selc-shadow: 0 0 0 0.5px var(--sb-border, rgba(254, 254, 254, 0.14)), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --ui-selc-shadow-hover: 0 0 0 0.5px var(--sb-border-strong, rgba(253, 253, 253, 0.2)), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --ui-selc-shadow-open: 0 0 0 1px var(--sb-border-strong, rgba(255, 255, 255, 0.3)), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --ui-selc-shadow-menu: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 32px -8px rgba(0, 0, 0, 0.6);
-  --ui-selc-danger: var(--sb-danger, #ff8a7a);
-  --ui-selc-danger-edge: color-mix(in srgb, var(--sb-red, #ff6b5f) 50%, transparent);
-  --ui-selc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-selc-danger: var(--sb-danger, #fd8b78);
+  --ui-selc-danger-edge: color-mix(in srgb, var(--sb-red, #fe6a60) 50%, transparent);
+  --ui-selc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
 }
 `;

@@ -253,10 +253,10 @@ onBeforeUnmount(() => ro?.disconnect())
 
 <style>
 .ui-tlc {
-  --ui-tlc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-tlc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-tlc-text: var(--sb-muted, rgba(0, 0, 0, 0.61));
   --ui-tlc-accent: rgba(0, 96, 226, 0.765);
-  --ui-tlc-bg: var(--sb-surface, #ffffff);
+  --ui-tlc-bg: var(--sb-surface, #fefefe);
   --ui-tlc-shadow: var(--sb-shadow-card, 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05));
   --ui-tlc-shine: rgba(255, 255, 255, 0.82);
   --ui-tlc-ease: var(--sb-ease, cubic-bezier(0.22, 1, 0.36, 1));
@@ -429,10 +429,10 @@ onBeforeUnmount(() => ro?.disconnect())
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-tlc {
-  --ui-tlc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-tlc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-tlc-text: var(--sb-muted, rgba(255, 255, 255, 0.62));
-  --ui-tlc-accent: var(--sb-blue, #4fb0fe);
-  --ui-tlc-bg: var(--sb-surface, #1c1c1e);
+  --ui-tlc-accent: var(--sb-blue, #50b2fd);
+  --ui-tlc-bg: var(--sb-surface, #1e1e20);
   --ui-tlc-shadow: var(--sb-shadow-card, 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.4));
   --ui-tlc-shine: #ffffff;
 }

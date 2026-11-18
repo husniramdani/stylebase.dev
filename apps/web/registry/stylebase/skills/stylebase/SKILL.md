@@ -69,7 +69,7 @@ Before writing a control by hand, check whether an item covers it. Read the inst
 ## Rules
 
 - Use semantic tokens as Tailwind classes, never raw colors:
-  `bg-background`, `bg-surface`, `bg-subtle`, `bg-overlay`, `text-ink`,
+  `bg-background`, `bg-surface`, `bg-subtle`, `bg-overlay`, `text-main`,
   `text-muted`, `text-placeholder`, `bg-primary text-on-primary`.
   `text-muted` is the quiet text color; for a quiet fill use `bg-subtle`.
 - Status: text in `text-danger`, `text-warning`, `text-success`, `text-info`,

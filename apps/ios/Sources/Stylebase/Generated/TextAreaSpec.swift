@@ -12,8 +12,8 @@ public enum TextAreaSpec {
 
   public static func metrics(shape: StylebaseShape) -> Metrics { Metrics(text: .callout, lineHeight: 24, radius: shape.radius) }
 
-  public static func title(_ t: StylebaseTheme) -> SBColor { t.colors.ink }
-  public static func ink(_ t: StylebaseTheme) -> SBColor { t.colors.ink }
+  public static func title(_ t: StylebaseTheme) -> SBColor { t.colors.main }
+  public static func ink(_ t: StylebaseTheme) -> SBColor { t.colors.main }
   public static func muted(_ t: StylebaseTheme) -> SBColor { t.colors.muted }
   public static func subtle(_ t: StylebaseTheme) -> SBColor { t.colors.muted }
   public static func faint(_ t: StylebaseTheme) -> SBColor { t.colors.placeholder }

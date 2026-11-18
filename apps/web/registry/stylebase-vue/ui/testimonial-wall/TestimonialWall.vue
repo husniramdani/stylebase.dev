@@ -441,10 +441,10 @@ const offset = (i: number) =>
 
 <style>
 .ui-twc {
-  --ui-twc-card: var(--sb-surface, #ffffff);
-  --ui-twc-title: var(--sb-ink, #000000);
-  --ui-twc-text: var(--sb-ink, rgba(0, 0, 0, 0.88));
-  --ui-twc-muted: var(--sb-muted, rgba(0, 0, 0, 0.45));
+  --ui-twc-card: var(--sb-surface, #fefefe);
+  --ui-twc-title: var(--sb-main, #000000);
+  --ui-twc-text: var(--sb-main, rgba(1, 1, 1, 0.88));
+  --ui-twc-muted: var(--sb-muted, rgba(1, 1, 1, 0.45));
   --ui-twc-faint: var(--sb-placeholder, rgba(0, 0, 0, 0.27));
   --ui-twc-star: rgba(0, 0, 0, 0.36);
   --ui-twc-star-off: rgba(0, 0, 0, 0.08);
@@ -453,7 +453,7 @@ const offset = (i: number) =>
   --ui-twc-ring: rgba(0, 0, 0, 0.06);
   --ui-twc-shadow: var(--sb-shadow-card, 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05));
   --ui-twc-lift: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 2px 4px 0 rgba(0, 0, 0, 0.04), 0 12px 24px -12px rgba(0, 0, 0, 0.12);
-  --ui-twc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-twc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-twc-gap: 16px;
   --ui-twc-fade: 120px;
   --ui-twc-dim: 0.6;
@@ -641,9 +641,9 @@ const offset = (i: number) =>
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-twc {
-  --ui-twc-card: var(--sb-surface, #1c1c1e);
-  --ui-twc-title: var(--sb-ink, #ffffff);
-  --ui-twc-text: var(--sb-ink, rgba(255, 255, 255, 0.88));
+  --ui-twc-card: var(--sb-surface, #1e1e20);
+  --ui-twc-title: var(--sb-main, #ffffff);
+  --ui-twc-text: var(--sb-main, rgba(255, 255, 255, 0.88));
   --ui-twc-muted: var(--sb-muted, rgba(255, 255, 255, 0.45));
   --ui-twc-faint: var(--sb-placeholder, rgba(255, 255, 255, 0.27));
   --ui-twc-star: rgba(255, 255, 255, 0.4);
@@ -653,6 +653,6 @@ const offset = (i: number) =>
   --ui-twc-ring: rgba(255, 255, 255, 0.08);
   --ui-twc-shadow: var(--sb-shadow-card, 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.4));
   --ui-twc-lift: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4), 0 12px 24px -12px rgba(0, 0, 0, 0.6);
-  --ui-twc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-twc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
 }
 </style>

@@ -40,7 +40,7 @@ export function IconButton({
     <button
       type="button"
       className={cn(
-        "inline-flex size-6 shrink-0 items-center justify-center rounded-lg text-muted transition-colors outline-none hover:bg-subtle hover:text-ink focus-visible:ring-2 focus-visible:ring-focus [&_svg]:pointer-events-none [&_svg]:size-3.5",
+        "inline-flex size-6 shrink-0 items-center justify-center rounded-lg text-muted transition-colors outline-none hover:bg-subtle hover:text-main focus-visible:ring-2 focus-visible:ring-focus [&_svg]:pointer-events-none [&_svg]:size-3.5",
         className
       )}
       {...props}
@@ -163,14 +163,14 @@ export function Section({
 // Body text for written pages: paragraphs, lists and inline code.
 export function Prose({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 leading-relaxed text-muted [&_code]:rounded [&_code]:bg-subtle [&_code]:px-1 [&_code]:py-px [&_code]:font-mono [&_code]:text-xs [&_code]:whitespace-nowrap [&_code]:text-ink [&_li]:pl-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-medium [&_strong]:text-ink [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5 [&_ul]:marker:text-border-strong">
+    <div className="flex flex-col gap-3 leading-relaxed text-muted [&_code]:rounded [&_code]:bg-subtle [&_code]:px-1 [&_code]:py-px [&_code]:font-mono [&_code]:text-xs [&_code]:whitespace-nowrap [&_code]:text-main [&_li]:pl-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-medium [&_strong]:text-main [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5 [&_ul]:marker:text-border-strong">
       {children}
     </div>
   )
 }
 
 // Secondary text in token lists: section labels, token names and values.
-export const subtle = "text-ink/[0.62] dark:text-ink/[0.57]"
+export const subtle = "text-main/[0.62] dark:text-main/[0.57]"
 
 // Hairline ring for previews inside token lists.
 export const hairline =
@@ -291,7 +291,7 @@ export function Logo() {
 export function ThemeSwitch() {
   const { setTheme } = useTheme()
   const option =
-    "flex size-6 items-center justify-center rounded-full text-muted transition-colors hover:text-ink [&_svg]:size-3.5"
+    "flex size-6 items-center justify-center rounded-full text-muted transition-colors hover:text-main [&_svg]:size-3.5"
 
   return (
     <div className="flex rounded-full bg-subtle p-0.5 shadow-[inset_0_0_0_0.5px_var(--sui-border)]">
@@ -300,7 +300,7 @@ export function ThemeSwitch() {
         onClick={() => setTheme("light")}
         className={cn(
           option,
-          "bg-surface text-ink shadow-card dark:bg-transparent dark:text-muted dark:shadow-none"
+          "bg-surface text-main shadow-card dark:bg-transparent dark:text-muted dark:shadow-none"
         )}
       >
         <SunIcon />
@@ -308,7 +308,10 @@ export function ThemeSwitch() {
       <button
         aria-label="Dark theme"
         onClick={() => setTheme("dark")}
-        className={cn(option, "dark:bg-surface dark:text-ink dark:shadow-card")}
+        className={cn(
+          option,
+          "dark:bg-surface dark:text-main dark:shadow-card"
+        )}
       >
         <MoonIcon />
       </button>

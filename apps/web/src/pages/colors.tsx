@@ -15,7 +15,7 @@ export const colorGroups: [string, [string, string, Kind][]][] = [
   [
     "Text",
     [
-      ["Ink", "ink", "text"],
+      ["Main", "main", "text"],
       ["Muted", "muted", "text"],
       ["Placeholder", "placeholder", "text"],
     ],

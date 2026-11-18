@@ -184,23 +184,23 @@ const widthOf = (el: HTMLElement) => el.getBoundingClientRect().width / (el.curr
 const css = /* css */ `
 /* Colors and motion as variables – override them on .ui-buttonc (see Theming in the docs) */
 .ui-buttonc {
-  --ui-btnc-title: var(--sb-ink, #000);
-  --ui-btnc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-btnc-title: var(--sb-main, #000);
+  --ui-btnc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-btnc-muted: var(--sb-muted, rgba(0, 0, 0, 0.61));
   --ui-btnc-icon: var(--sb-muted, rgba(0, 0, 0, 0.447));
-  --ui-btnc-solid: var(--sb-primary, rgba(0, 0, 0, 0.88));
+  --ui-btnc-solid: var(--sb-primary, rgba(1, 1, 1, 0.88));
   --ui-btnc-solid-hover: rgba(0, 0, 0, 0.8);
   --ui-btnc-on-solid: var(--sb-on-primary, #fcfcfc);
-  --ui-btnc-surface: var(--sb-surface, #ffffff);
+  --ui-btnc-surface: var(--sb-surface, #fefefe);
   --ui-btnc-shadow: 0 0 0 0.5px var(--sb-border, rgba(0, 0, 0, 0.06)), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --ui-btnc-shadow-hover: 0 0 0 0.5px var(--sb-border-strong, rgba(0, 0, 0, 0.1)), 0 1px 1px -1px rgba(0, 0, 0, 0.12), 0 1px 3px 0 rgba(0, 0, 0, 0.07);
   --ui-btnc-wash: rgba(0, 0, 0, 0.03);
-  --ui-btnc-danger: var(--sb-danger, #c4320a);
-  --ui-btnc-danger-bg: color-mix(in srgb, var(--sb-red, #f04438) 8%, transparent);
-  --ui-btnc-danger-bg-hover: color-mix(in srgb, var(--sb-red, #f04438) 12%, transparent);
+  --ui-btnc-danger: var(--sb-danger, #c5300b);
+  --ui-btnc-danger-bg: color-mix(in srgb, var(--sb-red, #ef4636) 8%, transparent);
+  --ui-btnc-danger-bg-hover: color-mix(in srgb, var(--sb-red, #ef4636) 12%, transparent);
   --ui-btnc-shine: rgba(255, 255, 255, 0.82);
   --ui-btnc-shine-on-solid: #ffffff;
-  --ui-btnc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-btnc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-btnc-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ui-btnc-load: 650ms;
 
@@ -459,24 +459,24 @@ const css = /* css */ `
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-buttonc {
   /* primary inverts: a light chip with dark text */
-  --ui-btnc-solid: var(--sb-primary, rgba(255, 255, 255, 0.9));
+  --ui-btnc-solid: var(--sb-primary, rgba(254, 254, 254, 0.9));
   --ui-btnc-solid-hover: rgba(255, 255, 255, 0.82);
-  --ui-btnc-on-solid: var(--sb-on-primary, #161618);
+  --ui-btnc-on-solid: var(--sb-on-primary, #18181a);
   --ui-btnc-shine-on-solid: #ffffff;
 
-  --ui-btnc-title: var(--sb-ink, rgba(255, 255, 255, 0.9));
-  --ui-btnc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-btnc-title: var(--sb-main, rgba(254, 254, 254, 0.9));
+  --ui-btnc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-btnc-muted: var(--sb-muted, rgba(255, 255, 255, 0.62));
   --ui-btnc-icon: var(--sb-muted, rgba(255, 255, 255, 0.5));
-  --ui-btnc-surface: var(--sb-surface, #1c1c1e);
+  --ui-btnc-surface: var(--sb-surface, #1e1e20);
   --ui-btnc-shadow: 0 0 0 0.5px var(--sb-border, rgba(255, 255, 255, 0.1)), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --ui-btnc-shadow-hover: 0 0 0 0.5px var(--sb-border-strong, rgba(255, 255, 255, 0.16)), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --ui-btnc-wash: rgba(255, 255, 255, 0.06);
-  --ui-btnc-danger: var(--sb-danger, #ff8a7a);
-  --ui-btnc-danger-bg: color-mix(in srgb, var(--sb-red, #ff6b5f) 14%, transparent);
-  --ui-btnc-danger-bg-hover: color-mix(in srgb, var(--sb-red, #ff6b5f) 20%, transparent);
+  --ui-btnc-danger: var(--sb-danger, #fd8b78);
+  --ui-btnc-danger-bg: color-mix(in srgb, var(--sb-red, #fe6a60) 14%, transparent);
+  --ui-btnc-danger-bg-hover: color-mix(in srgb, var(--sb-red, #fe6a60) 20%, transparent);
   --ui-btnc-shine: #ffffff;
-  --ui-btnc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-btnc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
 }
 
 /* Hover of the primary button follows its fill – also a brand color from --sb-primary. Browsers without

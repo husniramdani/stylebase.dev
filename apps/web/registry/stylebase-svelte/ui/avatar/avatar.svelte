@@ -258,17 +258,17 @@
 /* Colors as variables – override them on .ui-avtc or .ui-avtc__group (see Theming in the docs) */
 .ui-avtc,
 .ui-avtc__group {
-  --ui-avtc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-avtc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-avtc-text: rgba(0, 0, 0, 0.61);
   --ui-avtc-fill: var(--sb-subtle, rgba(0, 0, 0, 0.06));
-  --ui-avtc-tile: var(--sb-surface, #ffffff);
+  --ui-avtc-tile: var(--sb-surface, #fefefe);
   --ui-avtc-edge: rgba(0, 0, 0, 0.08);
   /* The ring that cuts each avatar out of the one before – set it to the background the group sits on */
-  --ui-avtc-ring: var(--sb-surface, #ffffff);
+  --ui-avtc-ring: var(--sb-surface, #fefefe);
   --ui-avtc-mark: rgba(0, 96, 226, 0.78);
-  --ui-avtc-online: var(--sb-green, #5fc88a);
-  --ui-avtc-away: var(--sb-amber, #e8b000);
-  --ui-avtc-busy: var(--sb-red, #f04438);
+  --ui-avtc-online: var(--sb-green, #61ca89);
+  --ui-avtc-away: var(--sb-amber, #e7ae01);
+  --ui-avtc-busy: var(--sb-red, #ef4636);
   /* The soft colors behind initials: lightness and saturation of the tint and of the letters */
   --ui-avtc-bg-l: 93%;
   --ui-avtc-bg-s: 70%;
@@ -442,16 +442,16 @@
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) :is(.ui-avtc, .ui-avtc__group) {
-  --ui-avtc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-avtc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-avtc-text: rgba(255, 255, 255, 0.62);
   --ui-avtc-fill: var(--sb-subtle, rgba(255, 255, 255, 0.08));
-  --ui-avtc-tile: var(--sb-surface, #1c1c1e);
+  --ui-avtc-tile: var(--sb-surface, #1e1e20);
   --ui-avtc-edge: rgba(255, 255, 255, 0.1);
-  --ui-avtc-ring: var(--sb-surface, #1c1c1e);
+  --ui-avtc-ring: var(--sb-surface, #1e1e20);
   --ui-avtc-mark: rgba(77, 141, 255, 0.85);
-  --ui-avtc-online: var(--sb-green, #7dcf9f);
-  --ui-avtc-away: var(--sb-amber, #e6c24d);
-  --ui-avtc-busy: var(--sb-red, #ff6b5f);
+  --ui-avtc-online: var(--sb-green, #7ecda0);
+  --ui-avtc-away: var(--sb-amber, #e4c44e);
+  --ui-avtc-busy: var(--sb-red, #fe6a60);
   --ui-avtc-bg-l: 24%;
   --ui-avtc-bg-s: 28%;
   --ui-avtc-fg-l: 80%;

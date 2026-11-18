@@ -223,18 +223,18 @@
 <style>:global {
 /* Colors and motion as variables – override them on .ui-nsc */
 .ui-nsc {
-  --ui-nsc-card: var(--sb-surface, #ffffff);
-  --ui-nsc-strong: var(--sb-ink, #000000);
-  --ui-nsc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-nsc-card: var(--sb-surface, #fefefe);
+  --ui-nsc-strong: var(--sb-main, #000000);
+  --ui-nsc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-nsc-text: var(--sb-muted, rgba(0, 0, 0, 0.61));
   --ui-nsc-icon: var(--sb-muted, rgba(0, 0, 0, 0.447));
   --ui-nsc-line: var(--sb-border, rgba(0, 0, 0, 0.06));
-  --ui-nsc-wash: var(--sb-subtle, rgba(0, 0, 0, 0.03));
+  --ui-nsc-wash: var(--sb-subtle, rgba(1, 1, 1, 0.03));
   --ui-nsc-fill: var(--sb-subtle, rgba(0, 0, 0, 0.06));
   --ui-nsc-art: rgba(0, 0, 0, 0.07);
   --ui-nsc-accent: rgba(0, 96, 226, 0.765);
   --ui-nsc-accent-bg: rgba(0, 96, 226, 0.05);
-  --ui-nsc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-nsc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   /* Strokes are shadows: a 0.5px hairline plus a soft lift */
   --ui-nsc-shadow: 0 0 0 0.5px var(--sb-border, rgba(0, 0, 0, 0.06)), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --ui-nsc-shadow-hover: 0 0 0 0.5px var(--sb-border-strong, rgba(0, 0, 0, 0.1)), 0 1px 1px -1px rgba(0, 0, 0, 0.12), 0 1px 3px 0 rgba(0, 0, 0, 0.07);
@@ -404,18 +404,18 @@
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-nsc {
-  --ui-nsc-card: var(--sb-surface, #1c1c1e);
-  --ui-nsc-strong: var(--sb-ink, #ffffff);
-  --ui-nsc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-nsc-card: var(--sb-surface, #1e1e20);
+  --ui-nsc-strong: var(--sb-main, #ffffff);
+  --ui-nsc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-nsc-text: var(--sb-muted, rgba(255, 255, 255, 0.62));
-  --ui-nsc-icon: var(--sb-muted, rgba(255, 255, 255, 0.46));
+  --ui-nsc-icon: var(--sb-muted, rgba(254, 254, 254, 0.46));
   --ui-nsc-line: var(--sb-border, rgba(255, 255, 255, 0.08));
-  --ui-nsc-wash: var(--sb-subtle, rgba(255, 255, 255, 0.04));
+  --ui-nsc-wash: var(--sb-subtle, rgba(253, 253, 253, 0.04));
   --ui-nsc-fill: var(--sb-subtle, rgba(255, 255, 255, 0.08));
   --ui-nsc-art: rgba(255, 255, 255, 0.07);
-  --ui-nsc-accent: var(--sb-blue, #4fb0fe);
+  --ui-nsc-accent: var(--sb-blue, #50b2fd);
   --ui-nsc-accent-bg: rgba(77, 141, 255, 0.1);
-  --ui-nsc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-nsc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
   --ui-nsc-shadow: 0 0 0 0.5px var(--sb-border, rgba(255, 255, 255, 0.1)), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --ui-nsc-shadow-hover: 0 0 0 0.5px var(--sb-border-strong, rgba(255, 255, 255, 0.16)), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
 }

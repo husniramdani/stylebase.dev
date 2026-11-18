@@ -95,7 +95,7 @@ private fun Catalog(sections: List<Section>) {
   var dark by rememberSaveable { mutableStateOf(system) }
   StylebaseTheme(dark = dark) {
     val t = StylebaseTheme.current
-    val ink = t.colors.ink.resolve(dark)
+    val ink = t.colors.main.resolve(dark)
     val muted = t.colors.muted.resolve(dark)
     LazyColumn(
       Modifier.fillMaxSize().background(t.colors.background.resolve(dark)).safeDrawingPadding().imePadding(),

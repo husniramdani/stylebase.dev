@@ -71,15 +71,15 @@ export function Switch({ label, description, placement = "start", size = "md", c
 const css = /* css */ `
 /* Colors and motion as variables – override them on .ui-swc (see Theming in the docs) */
 .ui-swc {
-  --ui-swc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
-  --ui-swc-subtle: var(--sb-muted, rgba(0, 0, 0, 0.45));
+  --ui-swc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
+  --ui-swc-subtle: var(--sb-muted, rgba(1, 1, 1, 0.45));
   --ui-swc-off: rgba(0, 0, 0, 0.12);
   --ui-swc-off-hover: rgba(0, 0, 0, 0.18);
-  --ui-swc-on: var(--sb-primary, rgba(0, 0, 0, 0.88));
+  --ui-swc-on: var(--sb-primary, rgba(1, 1, 1, 0.88));
   --ui-swc-on-hover: rgba(0, 0, 0, 0.78);
   --ui-swc-thumb: #ffffff;
   --ui-swc-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
-  --ui-swc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-swc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-swc-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* The track: --w × --h, the thumb --h minus 4px */
@@ -150,14 +150,14 @@ const css = /* css */ `
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-swc {
-  --ui-swc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
-  --ui-swc-subtle: var(--sb-muted, rgba(255, 255, 255, 0.46));
+  --ui-swc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
+  --ui-swc-subtle: var(--sb-muted, rgba(254, 254, 254, 0.46));
   --ui-swc-off: rgba(255, 255, 255, 0.16);
   --ui-swc-off-hover: rgba(255, 255, 255, 0.22);
-  --ui-swc-on: var(--sb-primary, rgba(255, 255, 255, 0.9));
+  --ui-swc-on: var(--sb-primary, rgba(254, 254, 254, 0.9));
   --ui-swc-on-hover: rgba(255, 255, 255, 0.8);
   --ui-swc-thumb: #ffffff;
-  --ui-swc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-swc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
 }
 :where(.dark, [data-theme="dark"]) .ui-swc__input:checked + .ui-swc__track .ui-swc__thumb { background: #161618; box-shadow: none; }
 `;

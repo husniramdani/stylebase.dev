@@ -105,9 +105,9 @@ function svgAttrs(attrs: HugeIcon[number][1]) {
 <style>
 /* Colors as variables – override them on .ui-estc (see Theming in the docs) */
 .ui-estc {
-  --ui-estc-title: var(--sb-ink, #000000);
-  --ui-estc-text: var(--sb-muted, rgba(0, 0, 0, 0.45));
-  --ui-estc-icon: var(--sb-muted, rgba(0, 0, 0, 0.45));
+  --ui-estc-title: var(--sb-main, #000000);
+  --ui-estc-text: var(--sb-muted, rgba(1, 1, 1, 0.45));
+  --ui-estc-icon: var(--sb-muted, rgba(1, 1, 1, 0.45));
   --ui-estc-tile: var(--sb-subtle, rgba(0, 0, 0, 0.04));
   --ui-estc-frame: rgba(0, 0, 0, 0.02);
   --ui-estc-line: var(--sb-border, rgba(0, 0, 0, 0.06));
@@ -187,7 +187,7 @@ function svgAttrs(attrs: HugeIcon[number][1]) {
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-estc {
-  --ui-estc-title: var(--sb-ink, #ffffff);
+  --ui-estc-title: var(--sb-main, #ffffff);
   --ui-estc-text: var(--sb-muted, rgba(255, 255, 255, 0.45));
   --ui-estc-icon: var(--sb-muted, rgba(255, 255, 255, 0.45));
   --ui-estc-tile: var(--sb-subtle, rgba(255, 255, 255, 0.06));

@@ -24,8 +24,8 @@ object TextFieldSpec {
     Size.Lg -> Metrics(40.dp, 12.dp, shape.radius + 1.dp, SBText.Callout)
   }
 
-  fun title(t: StylebaseTheme): SBColor = t.colors.ink
-  fun ink(t: StylebaseTheme): SBColor = t.colors.ink
+  fun title(t: StylebaseTheme): SBColor = t.colors.main
+  fun ink(t: StylebaseTheme): SBColor = t.colors.main
   fun muted(t: StylebaseTheme): SBColor = t.colors.muted
   fun subtle(t: StylebaseTheme): SBColor = t.colors.muted
   fun faint(t: StylebaseTheme): SBColor = t.colors.placeholder

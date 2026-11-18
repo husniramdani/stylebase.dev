@@ -34,7 +34,7 @@ public enum SegmentedControlSpec {
     }
   }
 
-  public static func ink(_ t: StylebaseTheme) -> SBColor { t.colors.ink }
+  public static func ink(_ t: StylebaseTheme) -> SBColor { t.colors.main }
   public static func text(_ t: StylebaseTheme) -> SBColor { t.colors.muted }
   public static func hoverText(_ t: StylebaseTheme) -> SBColor { SBColor(light: rgba(0, 0, 0, 0.75), dark: rgba(255, 255, 255, 0.78)) }
   public static func line(_ t: StylebaseTheme) -> SBColor { t.colors.border }

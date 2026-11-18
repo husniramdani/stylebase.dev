@@ -26,7 +26,7 @@ const labelAttrs = computed(() => {
     ...extra?.attrs.value,
     ...rest,
     class: cn(
-      "flex items-baseline gap-1.5 font-medium text-ink",
+      "flex items-baseline gap-1.5 font-medium text-main",
       className as string
     ),
   }

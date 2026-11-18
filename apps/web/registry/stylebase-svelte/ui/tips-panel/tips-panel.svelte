@@ -116,22 +116,22 @@
 <style>:global {
 /* Colors and motion as variables – override them on .ui-tpc */
 .ui-tpc {
-  --ui-tpc-card: var(--sb-surface, #ffffff);
-  --ui-tpc-strong: var(--sb-ink, #000000);
-  --ui-tpc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-tpc-card: var(--sb-surface, #fefefe);
+  --ui-tpc-strong: var(--sb-main, #000000);
+  --ui-tpc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-tpc-text: var(--sb-muted, rgba(0, 0, 0, 0.61));
-  --ui-tpc-muted: var(--sb-muted, rgba(0, 0, 0, 0.45));
+  --ui-tpc-muted: var(--sb-muted, rgba(1, 1, 1, 0.45));
   --ui-tpc-line: var(--sb-border, rgba(0, 0, 0, 0.06));
   --ui-tpc-wash: var(--sb-subtle, rgba(0, 0, 0, 0.015));
   --ui-tpc-hover: rgba(0, 0, 0, 0.03);
-  --ui-tpc-ok: var(--sb-success, #1e8a4f);
-  --ui-tpc-primary: var(--sb-primary, rgba(0, 0, 0, 0.88));
+  --ui-tpc-ok: var(--sb-success, #1f8c50);
+  --ui-tpc-primary: var(--sb-primary, rgba(1, 1, 1, 0.88));
   --ui-tpc-primary-hover: rgba(0, 0, 0, 0.8);
   --ui-tpc-on-primary: var(--sb-on-primary, #fcfcfc);
   /* Strokes are shadows: a 0.5px hairline plus a soft lift */
   --ui-tpc-shadow: var(--sb-shadow-card, 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05));
   --ui-tpc-shadow-hover: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 1px 1px -1px rgba(0, 0, 0, 0.12), 0 1px 3px 0 rgba(0, 0, 0, 0.07);
-  --ui-tpc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-tpc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   /* Height of the tip list before it scrolls */
   --ui-tpc-max-height: 420px;
   --ui-tpc-ease: var(--sb-ease, cubic-bezier(0.22, 1, 0.36, 1));
@@ -322,21 +322,21 @@
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-tpc {
-  --ui-tpc-card: var(--sb-surface, #1c1c1e);
-  --ui-tpc-strong: var(--sb-ink, #ffffff);
-  --ui-tpc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-tpc-card: var(--sb-surface, #1e1e20);
+  --ui-tpc-strong: var(--sb-main, #ffffff);
+  --ui-tpc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-tpc-text: var(--sb-muted, rgba(255, 255, 255, 0.62));
-  --ui-tpc-muted: var(--sb-muted, rgba(255, 255, 255, 0.46));
+  --ui-tpc-muted: var(--sb-muted, rgba(254, 254, 254, 0.46));
   --ui-tpc-line: var(--sb-border, rgba(255, 255, 255, 0.08));
   --ui-tpc-wash: var(--sb-subtle, rgba(255, 255, 255, 0.03));
   --ui-tpc-hover: rgba(255, 255, 255, 0.04);
-  --ui-tpc-ok: var(--sb-green, #5fc88a);
-  --ui-tpc-primary: var(--sb-primary, rgba(255, 255, 255, 0.9));
+  --ui-tpc-ok: var(--sb-green, #61ca89);
+  --ui-tpc-primary: var(--sb-primary, rgba(254, 254, 254, 0.9));
   --ui-tpc-primary-hover: rgba(255, 255, 255, 0.8);
   --ui-tpc-on-primary: var(--sb-on-primary, #1c1c1e);
   --ui-tpc-shadow: var(--sb-shadow-card, 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4));
   --ui-tpc-shadow-hover: 0 0 0 0.5px rgba(255, 255, 255, 0.16), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --ui-tpc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-tpc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
   color-scheme: dark;
 }
 :where(.dark, [data-theme="dark"]) .ui-tpc__btn:not(.ui-tpc__btn--primary) { background: var(--sb-surface, #232326); }

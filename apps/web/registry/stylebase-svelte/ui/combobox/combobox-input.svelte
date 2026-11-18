@@ -15,7 +15,7 @@
   };
 
   export const iconButton =
-    "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius)-2px)] text-muted transition-colors outline-none hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-focus disabled:pointer-events-none data-disabled:pointer-events-none [&_svg]:size-4";
+    "grid size-6 shrink-0 place-items-center rounded-[calc(var(--radius)-2px)] text-muted transition-colors outline-none hover:bg-subtle hover:text-main focus-visible:outline-2 focus-visible:outline-focus disabled:pointer-events-none data-disabled:pointer-events-none [&_svg]:size-4";
 </script>
 
 <script lang="ts">
@@ -57,7 +57,7 @@
 >
   <ComboboxInput
     id={id ?? root.id}
-    class="h-full min-w-0 flex-1 bg-transparent pl-2.5 text-[13px] text-ink outline-none placeholder:text-placeholder disabled:cursor-not-allowed pointer-coarse:text-base"
+    class="h-full min-w-0 flex-1 bg-transparent pl-2.5 text-[13px] text-main outline-none placeholder:text-placeholder disabled:cursor-not-allowed pointer-coarse:text-base"
     {...rest}
     onkeydown={(event: KeyboardEvent & { currentTarget: HTMLInputElement }) => {
       onkeydown?.(event);

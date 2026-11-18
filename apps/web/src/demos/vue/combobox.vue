@@ -24,7 +24,7 @@ const singles = [
 
 <template>
   <section class="flex flex-col items-center gap-2.5">
-    <h4 class="text-ink/[0.62] dark:text-ink/[0.57]">Single</h4>
+    <h4 class="text-main/[0.62] dark:text-main/[0.57]">Single</h4>
     <div class="flex flex-wrap items-center justify-center gap-2.5">
       <Combobox v-for="(s, i) in singles" :key="i" :items="frameworks" :default-value="s.defaultValue">
         <ComboboxInput placeholder="Search frameworks" aria-label="Framework" :show-clear="s.showClear" class="w-60" />
@@ -38,7 +38,7 @@ const singles = [
     </div>
   </section>
   <section class="flex flex-col items-center gap-2.5">
-    <h4 class="text-ink/[0.62] dark:text-ink/[0.57]">Multiple with chips</h4>
+    <h4 class="text-main/[0.62] dark:text-main/[0.57]">Multiple with chips</h4>
     <div class="flex flex-wrap items-center justify-center gap-2.5">
       <Combobox :items="frameworks" multiple :default-value="['Vite', 'Astro']">
         <ComboboxChips class="w-72">
@@ -57,7 +57,7 @@ const singles = [
     </div>
   </section>
   <section class="flex flex-col items-center gap-2.5">
-    <h4 class="text-ink/[0.62] dark:text-ink/[0.57]">Disabled</h4>
+    <h4 class="text-main/[0.62] dark:text-main/[0.57]">Disabled</h4>
     <div class="flex flex-wrap items-center justify-center gap-2.5">
       <Combobox :items="frameworks" default-value="Vite" disabled>
         <ComboboxInput placeholder="Search frameworks" aria-label="Framework" disabled class="w-60" />

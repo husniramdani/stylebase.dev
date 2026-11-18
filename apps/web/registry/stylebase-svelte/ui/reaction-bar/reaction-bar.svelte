@@ -180,15 +180,15 @@
 
 <style>:global {
 .ui-rbc {
-  --ui-rbc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-rbc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-rbc-text: var(--sb-muted, rgba(0, 0, 0, 0.61));
   --ui-rbc-icon: var(--sb-muted, rgba(0, 0, 0, 0.447));
   --ui-rbc-line: var(--sb-border, rgba(0, 0, 0, 0.06));
-  --ui-rbc-wash: var(--sb-subtle, rgba(0, 0, 0, 0.03));
+  --ui-rbc-wash: var(--sb-subtle, rgba(1, 1, 1, 0.03));
   --ui-rbc-accent: rgba(0, 96, 226, 0.765);
   --ui-rbc-mine: rgba(0, 96, 226, 0.05);
   --ui-rbc-mine-line: rgba(0, 96, 226, 0.35);
-  --ui-rbc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-rbc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-rbc-ease: cubic-bezier(0.85, 0, 0.15, 1);
   --ui-rbc-h: 28px;
   display: inline-flex;
@@ -281,14 +281,14 @@
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-rbc {
-  --ui-rbc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-rbc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-rbc-text: var(--sb-muted, rgba(255, 255, 255, 0.62));
-  --ui-rbc-icon: var(--sb-muted, rgba(255, 255, 255, 0.46));
+  --ui-rbc-icon: var(--sb-muted, rgba(254, 254, 254, 0.46));
   --ui-rbc-line: var(--sb-border, rgba(255, 255, 255, 0.08));
-  --ui-rbc-wash: var(--sb-subtle, rgba(255, 255, 255, 0.04));
-  --ui-rbc-accent: var(--sb-blue, #4fb0fe);
+  --ui-rbc-wash: var(--sb-subtle, rgba(253, 253, 253, 0.04));
+  --ui-rbc-accent: var(--sb-blue, #50b2fd);
   --ui-rbc-mine: rgba(77, 141, 255, 0.14);
   --ui-rbc-mine-line: rgba(77, 141, 255, 0.4);
-  --ui-rbc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-rbc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
 }
 }</style>

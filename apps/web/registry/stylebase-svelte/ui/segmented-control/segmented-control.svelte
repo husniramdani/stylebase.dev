@@ -402,18 +402,18 @@
 @property --ui-segc-fade-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
 
 .ui-segc {
-  --ui-segc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-segc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-segc-text: var(--sb-muted, rgba(0, 0, 0, 0.61));
   --ui-segc-hover-text: rgba(0, 0, 0, 0.75);
   --ui-segc-line: var(--sb-border, rgba(0, 0, 0, 0.06));
-  --ui-segc-wash: var(--sb-subtle, rgba(0, 0, 0, 0.03));
+  --ui-segc-wash: var(--sb-subtle, rgba(1, 1, 1, 0.03));
   --ui-segc-fill: rgba(0, 0, 0, 0.06);
   --ui-segc-track: var(--sb-subtle, rgba(0, 0, 0, 0.04));
-  --ui-segc-card: var(--sb-surface, #ffffff);
+  --ui-segc-card: var(--sb-surface, #fefefe);
   --ui-segc-card-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --ui-segc-accent: rgba(0, 96, 226, 0.765);
   --ui-segc-accent-soft: rgba(0, 96, 226, 0.08);
-  --ui-segc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-segc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-segc-ease: cubic-bezier(0.25, 0.9, 0.3, 1);
   /* Size: md – 28px chips, 4px 10px */
   --ui-segc-h: 28px;
@@ -603,19 +603,19 @@
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-segc {
-  --ui-segc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-segc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-segc-text: var(--sb-muted, rgba(255, 255, 255, 0.62));
   --ui-segc-hover-text: rgba(255, 255, 255, 0.78);
   --ui-segc-line: var(--sb-border, rgba(255, 255, 255, 0.08));
-  --ui-segc-wash: var(--sb-subtle, rgba(255, 255, 255, 0.04));
+  --ui-segc-wash: var(--sb-subtle, rgba(253, 253, 253, 0.04));
   --ui-segc-fill: rgba(255, 255, 255, 0.08);
   --ui-segc-track: var(--sb-subtle, rgba(255, 255, 255, 0.05));
   --ui-segc-card: var(--sb-surface, #2c2c2f);
   --ui-segc-card-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.4);
-  --ui-segc-accent: var(--sb-blue, #4fb0fe);
+  --ui-segc-accent: var(--sb-blue, #50b2fd);
   --ui-segc-accent-soft: rgba(77, 141, 255, 0.14);
-  --ui-segc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-segc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
 }
-:where(.dark, [data-theme="dark"]) .ui-segc__icon { color: var(--sb-muted, rgba(255, 255, 255, 0.46)); }
+:where(.dark, [data-theme="dark"]) .ui-segc__icon { color: var(--sb-muted, rgba(254, 254, 254, 0.46)); }
 :where(.dark, [data-theme="dark"]) .ui-segc__opt[data-active] .ui-segc__icon { color: var(--ui-segc-ink); }
 }</style>

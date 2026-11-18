@@ -75,7 +75,7 @@ export default function IntroductionPage() {
                         {index > 0 && ", "}
                         <Link
                           href={route.path}
-                          className="transition-colors hover:text-ink hover:underline"
+                          className="transition-colors hover:text-main hover:underline"
                         >
                           {route.title}
                         </Link>

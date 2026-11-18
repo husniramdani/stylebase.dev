@@ -305,26 +305,26 @@ const bare = (part: Record<string, any>) =>
 <style>
 /* Colors and motion as variables – override them on .ui-ctc */
 .ui-ctc {
-  --ui-ctc-card: var(--sb-surface, #ffffff);
-  --ui-ctc-strong: var(--sb-ink, #000000);
-  --ui-ctc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-ctc-card: var(--sb-surface, #fefefe);
+  --ui-ctc-strong: var(--sb-main, #000000);
+  --ui-ctc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-ctc-text: var(--sb-muted, rgba(0, 0, 0, 0.61));
-  --ui-ctc-muted: var(--sb-muted, rgba(0, 0, 0, 0.45));
+  --ui-ctc-muted: var(--sb-muted, rgba(1, 1, 1, 0.45));
   --ui-ctc-faint: var(--sb-placeholder, rgba(0, 0, 0, 0.27));
   --ui-ctc-icon: var(--sb-muted, rgba(0, 0, 0, 0.447));
   --ui-ctc-line: var(--sb-border, rgba(0, 0, 0, 0.06));
   --ui-ctc-tree: rgba(0, 0, 0, 0.1);
   --ui-ctc-fill: rgba(0, 0, 0, 0.06);
-  --ui-ctc-wash: var(--sb-subtle, rgba(0, 0, 0, 0.03));
-  --ui-ctc-solid: var(--sb-primary, rgba(0, 0, 0, 0.88));
+  --ui-ctc-wash: var(--sb-subtle, rgba(1, 1, 1, 0.03));
+  --ui-ctc-solid: var(--sb-primary, rgba(1, 1, 1, 0.88));
   --ui-ctc-on-solid: var(--sb-on-primary, #fcfcfc);
   --ui-ctc-accent: rgba(0, 96, 226, 0.765);
-  --ui-ctc-ok: var(--sb-success, #1e8a4f);
+  --ui-ctc-ok: var(--sb-success, #1f8c50);
   --ui-ctc-shine: rgba(255, 255, 255, 0.82);
   --ui-ctc-avatar-ring: rgba(0, 0, 0, 0.08);
   /* Strokes are shadows: a 0.5px hairline plus a soft lift */
   --ui-ctc-shadow: var(--sb-shadow-card, 0 0 0 0.5px var(--sb-border, rgba(0, 0, 0, 0.06)), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05));
-  --ui-ctc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-ctc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-ctc-ease: var(--sb-ease, cubic-bezier(0.22, 1, 0.36, 1));
   box-sizing: border-box;
   container-type: inline-size;
@@ -598,24 +598,24 @@ img.ui-ctc__avatar { box-shadow: 0 0 0 0.5px var(--ui-ctc-avatar-ring); }
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-ctc {
-  --ui-ctc-card: var(--sb-surface, #1c1c1e);
-  --ui-ctc-strong: var(--sb-ink, #ffffff);
-  --ui-ctc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-ctc-card: var(--sb-surface, #1e1e20);
+  --ui-ctc-strong: var(--sb-main, #ffffff);
+  --ui-ctc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-ctc-text: var(--sb-muted, rgba(255, 255, 255, 0.62));
-  --ui-ctc-muted: var(--sb-muted, rgba(255, 255, 255, 0.46));
-  --ui-ctc-faint: var(--sb-placeholder, rgba(255, 255, 255, 0.3));
+  --ui-ctc-muted: var(--sb-muted, rgba(254, 254, 254, 0.46));
+  --ui-ctc-faint: var(--sb-placeholder, rgba(254, 254, 254, 0.3));
   --ui-ctc-icon: var(--sb-muted, rgba(255, 255, 255, 0.5));
   --ui-ctc-line: var(--sb-border, rgba(255, 255, 255, 0.08));
   --ui-ctc-tree: rgba(255, 255, 255, 0.14);
   --ui-ctc-fill: rgba(255, 255, 255, 0.08);
-  --ui-ctc-wash: var(--sb-subtle, rgba(255, 255, 255, 0.04));
+  --ui-ctc-wash: var(--sb-subtle, rgba(253, 253, 253, 0.04));
   --ui-ctc-solid: var(--sb-primary, rgba(255, 255, 255, 0.92));
-  --ui-ctc-on-solid: var(--sb-on-primary, #161618);
-  --ui-ctc-accent: var(--sb-blue, #4fb0fe);
-  --ui-ctc-ok: var(--sb-green, #5fc88a);
+  --ui-ctc-on-solid: var(--sb-on-primary, #18181a);
+  --ui-ctc-accent: var(--sb-blue, #50b2fd);
+  --ui-ctc-ok: var(--sb-green, #61ca89);
   --ui-ctc-shine: #ffffff;
   --ui-ctc-avatar-ring: rgba(255, 255, 255, 0.1);
   --ui-ctc-shadow: var(--sb-shadow-card, 0 0 0 0.5px var(--sb-border, rgba(255, 255, 255, 0.1)), 0 1px 2px 0 rgba(0, 0, 0, 0.4));
-  --ui-ctc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-ctc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
 }
 </style>

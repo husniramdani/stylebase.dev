@@ -48,7 +48,7 @@ const inputAttrs = computed(() => {
   >
     <ComboboxInput
       :disabled="disabled"
-      class="h-full min-w-0 flex-1 bg-transparent pl-2.5 text-[13px] text-ink outline-none placeholder:text-placeholder disabled:cursor-not-allowed pointer-coarse:text-base"
+      class="h-full min-w-0 flex-1 bg-transparent pl-2.5 text-[13px] text-main outline-none placeholder:text-placeholder disabled:cursor-not-allowed pointer-coarse:text-base"
       v-bind="inputAttrs"
       @keydown="clearOnEscape($event, root.controller)"
     />

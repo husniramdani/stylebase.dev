@@ -32,7 +32,7 @@ object SegmentedControlSpec {
     Size.Lg -> Metrics(44.dp, 12.dp, SBText.Footnote, 20.dp, 16.dp, 8.dp, 2.dp, 4.dp, shape.radius + 1.dp, shape.radius - 1.dp)
   }
 
-  fun ink(t: StylebaseTheme): SBColor = t.colors.ink
+  fun ink(t: StylebaseTheme): SBColor = t.colors.main
   fun text(t: StylebaseTheme): SBColor = t.colors.muted
   fun hoverText(t: StylebaseTheme): SBColor = SBColor(rgba(0, 0, 0, 0.75f), rgba(255, 255, 255, 0.78f))
   fun line(t: StylebaseTheme): SBColor = t.colors.border

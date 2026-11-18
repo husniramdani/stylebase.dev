@@ -75,7 +75,7 @@ function PlatformSwitch({ pathname }: { pathname: string }) {
 }
 
 const toggleClass =
-  "text-muted hover:bg-transparent hover:text-ink [&_svg]:size-4"
+  "text-muted hover:bg-transparent hover:text-main [&_svg]:size-4"
 
 function Sidebar({
   pathname,
@@ -235,7 +235,7 @@ function PageLinks({ pathname }: { pathname: string }) {
   const previous = routes[index - 1]
   const next = routes[index + 1]
   const link = cn(
-    "flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 transition-colors duration-150 hover:bg-sidebar-accent hover:text-ink",
+    "flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 transition-colors duration-150 hover:bg-sidebar-accent hover:text-main",
     subtle
   )
 
@@ -368,7 +368,7 @@ function DocsApp({ pathname }: { pathname: string }) {
                         <Caret flip />
                       </>
                     )}
-                    <span className="text-ink">{route.title}</span>
+                    <span className="text-main">{route.title}</span>
                   </nav>
                 )}
                 <Current />

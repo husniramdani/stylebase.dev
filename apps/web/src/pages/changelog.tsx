@@ -69,7 +69,7 @@ export default function ChangelogPage() {
                         <li key={path}>
                           <Link
                             href={path}
-                            className="inline-flex h-6 items-center rounded-md bg-subtle px-2 text-xs text-muted shadow-[inset_0_0_0_0.5px_var(--sui-border)] transition-colors hover:text-ink"
+                            className="inline-flex h-6 items-center rounded-md bg-subtle px-2 text-xs text-muted shadow-[inset_0_0_0_0.5px_var(--sui-border)] transition-colors hover:text-main"
                           >
                             {title(path)}
                           </Link>

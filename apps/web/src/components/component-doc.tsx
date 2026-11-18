@@ -44,12 +44,12 @@ const addCommand = (framework: Framework, item: string, run: string) =>
     ? `${run} shadcn@latest add @stylebase/${item}`
     : ports[framework]?.addCommand?.(item, run)
 
-const muted = "text-ink/[0.62] dark:text-ink/[0.57]"
+const muted = "text-main/[0.62] dark:text-main/[0.57]"
 const frame =
   "rounded-[12px] bg-surface p-[3px] shadow-[0_0_0_1px_#e5e5e5] dark:bg-[#19191b] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08)]"
 const well = "rounded-[9px] bg-[#f9f9f9] dark:bg-white/[0.03]"
 const raised =
-  "bg-surface text-ink shadow-[0_1px_2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.06)] dark:bg-white/[0.1] dark:shadow-none"
+  "bg-surface text-main shadow-[0_1px_2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.06)] dark:bg-white/[0.1] dark:shadow-none"
 
 function useCopy(text: string) {
   const [copied, setCopied] = React.useState(false)
@@ -94,7 +94,7 @@ function Pills<T extends string>({
             size === "md"
               ? "h-[30px] gap-1.5 px-3 font-medium"
               : "h-6 px-2.5 text-[12.5px]",
-            option.value === value ? raised : cn(muted, "hover:text-ink")
+            option.value === value ? raised : cn(muted, "hover:text-main")
           )}
         >
           {option.label}
@@ -111,7 +111,7 @@ function CopyButton({ text, label }: { text: string; label?: boolean }) {
       onClick={copy}
       aria-label="Copy to clipboard"
       className={cn(
-        "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-full transition-colors outline-none hover:bg-black/[0.04] hover:text-ink focus-visible:ring-2 focus-visible:ring-focus dark:hover:bg-white/[0.06] [&_svg]:size-3.5",
+        "inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-full transition-colors outline-none hover:bg-black/[0.04] hover:text-main focus-visible:ring-2 focus-visible:ring-focus dark:hover:bg-white/[0.06] [&_svg]:size-3.5",
         label ? "px-2.5 text-[12.5px] font-medium" : "w-7",
         muted
       )}
@@ -127,12 +127,12 @@ const TOKEN =
   /(\/\/.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)|(<\/?)([A-Za-z][\w.]*)|\b(import|from|export|default|function|return|const|let|type|interface|extends|as)\b|([A-Za-z_][\w-]*)(?==)|([{}()[\];,.<>/=])/gm
 
 const tokenClass = {
-  comment: "text-ink/40",
+  comment: "text-main/40",
   string: "text-[#16794a] dark:text-[#7dcf9f]",
   tag: "text-[#6d3fd1] dark:text-[#b98af0]",
   keyword: "text-[#c0245c] dark:text-[#f08ab2]",
   attr: "text-[#0b5fc7] dark:text-[#6fb6ff]",
-  punct: "text-ink/45",
+  punct: "text-main/45",
 }
 
 function highlight(line: string) {
@@ -175,7 +175,7 @@ function CodeLines({ code }: { code: string }) {
             <span
               className={cn(
                 "mr-4 w-6 shrink-0 text-right tabular-nums select-none",
-                "text-ink/35"
+                "text-main/35"
               )}
             >
               {index + 1}
@@ -226,7 +226,7 @@ export function ComponentHeader({ item }: { item: string }) {
         <div className="pt-4">
           <div className="inline-flex h-[34px] max-w-full items-center gap-2 rounded-[10px] bg-black/[0.04] pr-1 pl-3 shadow-[inset_0_0_0_1px_rgba(10,10,10,0.1)] dark:bg-white/[0.04] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
             <code className="min-w-0 [scrollbar-width:none] overflow-x-auto font-sans text-[12.5px] whitespace-nowrap">
-              <span className="mr-1 text-ink/40 select-none">$</span>
+              <span className="mr-1 text-main/40 select-none">$</span>
               {command}
             </code>
             <CopyButton text={command} />
@@ -363,7 +363,7 @@ export function DocList({ items }: { items: React.ReactNode[] }) {
   return (
     <ul
       className={cn(
-        "mt-2 flex list-disc flex-col gap-2 pl-[18px] text-sm leading-[22px] marker:text-ink/30",
+        "mt-2 flex list-disc flex-col gap-2 pl-[18px] text-sm leading-[22px] marker:text-main/30",
         muted
       )}
     >
@@ -427,8 +427,8 @@ export function Install({
             className={cn(
               "-mb-px h-[34px] border-b font-medium transition-colors outline-none",
               tab === value
-                ? "border-ink text-ink"
-                : cn("border-transparent hover:text-ink", muted)
+                ? "border-main text-main"
+                : cn("border-transparent hover:text-main", muted)
             )}
           >
             {label}
@@ -487,7 +487,7 @@ export function Token({
     <code
       className={cn(
         "rounded-[6px] bg-black/[0.04] [box-decoration-break:clone] px-1.5 py-px font-sans text-[12.5px] dark:bg-white/[0.06]",
-        strong ? "text-ink" : muted
+        strong ? "text-main" : muted
       )}
     >
       {children}
@@ -535,7 +535,7 @@ export function PropsTable({
               <td className={cn(cell, "min-w-40")}>
                 {type.map((t, i) => (
                   <React.Fragment key={t}>
-                    {i > 0 && <span className="text-ink/30"> | </span>}
+                    {i > 0 && <span className="text-main/30"> | </span>}
                     <Token>{t}</Token>
                   </React.Fragment>
                 ))}
@@ -554,7 +554,7 @@ export function PropsTable({
 
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="inline-flex h-6 items-center rounded-[6px] bg-surface px-2 font-sans text-xs font-medium text-ink shadow-[0_0_0_1px_rgba(10,10,10,0.055),0_1px_1.5px_rgba(0,0,0,0.04)] dark:bg-white/[0.06] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08)]">
+    <kbd className="inline-flex h-6 items-center rounded-[6px] bg-surface px-2 font-sans text-xs font-medium text-main shadow-[0_0_0_1px_rgba(10,10,10,0.055),0_1px_1.5px_rgba(0,0,0,0.04)] dark:bg-white/[0.06] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08)]">
       {children}
     </kbd>
   )

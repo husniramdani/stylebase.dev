@@ -260,7 +260,7 @@ function FieldLabel({
     <FieldLabelPrimitive
       {...React.useContext(FieldExtra).attrs}
       className={cn(
-        "flex items-baseline gap-1.5 font-medium text-ink",
+        "flex items-baseline gap-1.5 font-medium text-main",
         className
       )}
       {...props}

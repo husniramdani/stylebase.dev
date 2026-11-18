@@ -501,25 +501,25 @@ function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget |
 .ui-edc {
   --ui-edc-card: #ffffff;
   --ui-edc-strong: #000000;
-  --ui-edc-ink: var(--sb-ink, rgba(0, 0, 0, 0.88));
+  --ui-edc-ink: var(--sb-main, rgba(1, 1, 1, 0.88));
   --ui-edc-text: var(--sb-muted, rgba(0, 0, 0, 0.61));
-  --ui-edc-muted: var(--sb-muted, rgba(0, 0, 0, 0.45));
+  --ui-edc-muted: var(--sb-muted, rgba(1, 1, 1, 0.45));
   --ui-edc-faint: var(--sb-placeholder, rgba(0, 0, 0, 0.27));
   --ui-edc-icon: var(--sb-muted, rgba(0, 0, 0, 0.447));
   --ui-edc-line: var(--sb-border, rgba(0, 0, 0, 0.06));
   --ui-edc-fill: rgba(0, 0, 0, 0.06);
-  --ui-edc-wash: var(--sb-subtle, rgba(0, 0, 0, 0.03));
-  --ui-edc-solid: var(--sb-primary, rgba(0, 0, 0, 0.88));
+  --ui-edc-wash: var(--sb-subtle, rgba(1, 1, 1, 0.03));
+  --ui-edc-solid: var(--sb-primary, rgba(1, 1, 1, 0.88));
   --ui-edc-on-solid: var(--sb-on-primary, #fcfcfc);
   --ui-edc-accent: rgba(0, 96, 226, 0.765);
-  --ui-edc-ok: var(--sb-success, #1e8a4f);
-  --ui-edc-ok-bg: color-mix(in srgb, var(--sb-green, #5fc88a) 8%, transparent);
+  --ui-edc-ok: var(--sb-success, #1f8c50);
+  --ui-edc-ok-bg: color-mix(in srgb, var(--sb-green, #61ca89) 8%, transparent);
   --ui-edc-warn: #b48906;
-  --ui-edc-warn-bg: color-mix(in srgb, var(--sb-amber, #e8b000) 12%, transparent);
+  --ui-edc-warn-bg: color-mix(in srgb, var(--sb-amber, #e7ae01) 12%, transparent);
   /* Strokes are shadows: a 0.5px hairline plus a soft lift */
   --ui-edc-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --ui-edc-shadow-pop: var(--sb-shadow-popover, 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 12px 28px -10px rgba(0, 0, 0, 0.16), 0 1px 2px 0 rgba(0, 0, 0, 0.05));
-  --ui-edc-focus: var(--sb-focus, rgba(0, 96, 226, 0.7));
+  --ui-edc-focus: var(--sb-focus, rgba(1, 98, 228, 0.7));
   --ui-edc-ease: var(--sb-ease, cubic-bezier(0.22, 1, 0.36, 1));
   position: relative;
   box-sizing: border-box;
@@ -950,24 +950,24 @@ function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget |
 :where(.dark, [data-theme="dark"]) .ui-edc {
   --ui-edc-card: #1c1c1e;
   --ui-edc-strong: #ffffff;
-  --ui-edc-ink: var(--sb-ink, rgba(255, 255, 255, 0.9));
+  --ui-edc-ink: var(--sb-main, rgba(254, 254, 254, 0.9));
   --ui-edc-text: var(--sb-muted, rgba(255, 255, 255, 0.62));
-  --ui-edc-muted: var(--sb-muted, rgba(255, 255, 255, 0.46));
-  --ui-edc-faint: var(--sb-placeholder, rgba(255, 255, 255, 0.3));
+  --ui-edc-muted: var(--sb-muted, rgba(254, 254, 254, 0.46));
+  --ui-edc-faint: var(--sb-placeholder, rgba(254, 254, 254, 0.3));
   --ui-edc-icon: var(--sb-muted, rgba(255, 255, 255, 0.5));
   --ui-edc-line: var(--sb-border, rgba(255, 255, 255, 0.08));
   --ui-edc-fill: rgba(255, 255, 255, 0.08);
-  --ui-edc-wash: var(--sb-subtle, rgba(255, 255, 255, 0.04));
+  --ui-edc-wash: var(--sb-subtle, rgba(253, 253, 253, 0.04));
   --ui-edc-solid: var(--sb-primary, rgba(255, 255, 255, 0.92));
-  --ui-edc-on-solid: var(--sb-on-primary, #161618);
-  --ui-edc-accent: var(--sb-blue, #4fb0fe);
-  --ui-edc-ok: var(--sb-green, #5fc88a);
-  --ui-edc-ok-bg: color-mix(in srgb, var(--sb-green, #7dcf9f) 14%, transparent);
-  --ui-edc-warn: var(--sb-amber, #e6c24d);
-  --ui-edc-warn-bg: color-mix(in srgb, var(--sb-amber, #e6c24d) 14%, transparent);
+  --ui-edc-on-solid: var(--sb-on-primary, #18181a);
+  --ui-edc-accent: var(--sb-blue, #50b2fd);
+  --ui-edc-ok: var(--sb-green, #61ca89);
+  --ui-edc-ok-bg: color-mix(in srgb, var(--sb-green, #7ecda0) 14%, transparent);
+  --ui-edc-warn: var(--sb-amber, #e4c44e);
+  --ui-edc-warn-bg: color-mix(in srgb, var(--sb-amber, #e4c44e) 14%, transparent);
   --ui-edc-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --ui-edc-shadow-pop: var(--sb-shadow-popover, 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 28px -10px rgba(0, 0, 0, 0.6));
-  --ui-edc-focus: var(--sb-focus, rgba(77, 141, 255, 0.8));
+  --ui-edc-focus: var(--sb-focus, rgba(78, 140, 253, 0.8));
 }
 :where(.dark, [data-theme="dark"]) .ui-edc__primary:hover:not(:disabled, [aria-disabled="true"]) { background: #ffffff; }
 </style>

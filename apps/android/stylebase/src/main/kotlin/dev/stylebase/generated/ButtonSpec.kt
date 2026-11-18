@@ -28,8 +28,8 @@ object ButtonSpec {
     Size.Lg -> Metrics(36.dp, 12.dp, 6.dp, 16.dp, shape.radius, SBText.Footnote)
   }
 
-  fun title(t: StylebaseTheme): SBColor = t.colors.ink
-  fun ink(t: StylebaseTheme): SBColor = t.colors.ink
+  fun title(t: StylebaseTheme): SBColor = t.colors.main
+  fun ink(t: StylebaseTheme): SBColor = t.colors.main
   fun muted(t: StylebaseTheme): SBColor = t.colors.muted
   fun icon(t: StylebaseTheme): SBColor = t.colors.muted
   fun solid(t: StylebaseTheme): SBColor = t.colors.primary

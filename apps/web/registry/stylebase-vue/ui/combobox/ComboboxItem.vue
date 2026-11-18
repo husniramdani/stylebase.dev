@@ -36,7 +36,7 @@ const rest = computed(() => {
   >
     <slot />
     <ComboboxItemIndicator class="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
-      <CheckIcon class="pointer-events-none text-ink" />
+      <CheckIcon class="pointer-events-none text-main" />
     </ComboboxItemIndicator>
   </ComboboxItem>
 </template>

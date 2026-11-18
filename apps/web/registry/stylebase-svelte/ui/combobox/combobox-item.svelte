@@ -33,7 +33,7 @@
   label={root.label(value)}
   {disabled}
   class={cn(
-    "relative flex min-h-8 w-full cursor-default items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-[13px] outline-hidden select-none data-highlighted:bg-[color-mix(in_srgb,var(--sui-ink)_5%,transparent)] pointer-coarse:min-h-10 pointer-coarse:text-[15px] data-[selected]:font-medium data-disabled:pointer-events-none data-disabled:text-placeholder [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted",
+    "relative flex min-h-8 w-full cursor-default items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-[13px] outline-hidden select-none data-highlighted:bg-[color-mix(in_srgb,var(--sui-main)_5%,transparent)] pointer-coarse:min-h-10 pointer-coarse:text-[15px] data-[selected]:font-medium data-disabled:pointer-events-none data-disabled:text-placeholder [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted",
     className
   )}
   {...rest}
@@ -43,6 +43,6 @@
   {/snippet}
   {@render children?.()}
   <ComboboxItemIndicator class="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
-    <CheckIcon class="pointer-events-none text-ink" />
+    <CheckIcon class="pointer-events-none text-main" />
   </ComboboxItemIndicator>
 </ComboboxItem>

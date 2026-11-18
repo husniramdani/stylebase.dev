@@ -35,7 +35,7 @@ object AvatarSpec {
     Size.Size40 -> Metrics(40.dp, 14.dp, 10.dp, 5.dp, 2.5.dp)
   }
 
-  fun ink(t: StylebaseTheme): SBColor = t.colors.ink
+  fun ink(t: StylebaseTheme): SBColor = t.colors.main
   fun text(t: StylebaseTheme): SBColor = SBColor(rgba(0, 0, 0, 0.61f), rgba(255, 255, 255, 0.62f))
   fun fill(t: StylebaseTheme): SBColor = t.colors.subtle
   fun tile(t: StylebaseTheme): SBColor = t.colors.surface

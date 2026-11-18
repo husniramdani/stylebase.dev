@@ -25,7 +25,7 @@ object SwitchSpec {
     Size.Md -> Metrics(40.dp, 24.dp, SBText.Subheadline)
   }
 
-  fun ink(t: StylebaseTheme): SBColor = t.colors.ink
+  fun ink(t: StylebaseTheme): SBColor = t.colors.main
   fun subtle(t: StylebaseTheme): SBColor = t.colors.muted
   fun off(t: StylebaseTheme): SBColor = SBColor(rgba(0, 0, 0, 0.12f), rgba(255, 255, 255, 0.16f))
   fun offHover(t: StylebaseTheme): SBColor = SBColor(rgba(0, 0, 0, 0.18f), rgba(255, 255, 255, 0.22f))

@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 fun Spinner(
   modifier: Modifier = Modifier,
   size: Dp = 14.dp,
-  color: Color = StylebaseTheme.current.colors.ink.current,
+  color: Color = StylebaseTheme.current.colors.main.current,
   label: String? = null,
 ) {
   val turn by rememberInfiniteTransition(label = "spinner")
