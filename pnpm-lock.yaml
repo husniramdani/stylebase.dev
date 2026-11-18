@@ -72,17 +72,17 @@ importers:
         specifier: ^4
         version: 4.3.5(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0)(stylus@0.57.0))
       '@ui-sdk/core':
-        specifier: npm:@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2
-        version: '@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2'
+        specifier: npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1
+        version: '@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1'
       '@ui-sdk/react':
-        specifier: npm:@spindyzel/ui-sdk-react@0.1.0-beta.5.stylebase.2
-        version: '@spindyzel/ui-sdk-react@0.1.0-beta.5.stylebase.2(@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
+        specifier: npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1
+        version: '@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1(@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
       '@ui-sdk/svelte':
-        specifier: npm:@spindyzel/ui-sdk-svelte@0.1.0-beta.5.stylebase.2
-        version: '@spindyzel/ui-sdk-svelte@0.1.0-beta.5.stylebase.2(@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2)(svelte@5.57.3(@typescript-eslint/types@8.72.2))'
+        specifier: npm:@spindyzel/ui-sdk-svelte@0.1.0-beta.7.stylebase.1
+        version: '@spindyzel/ui-sdk-svelte@0.1.0-beta.7.stylebase.1(@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))'
       '@ui-sdk/vue':
-        specifier: npm:@spindyzel/ui-sdk-vue@0.1.0-beta.5.stylebase.2
-        version: '@spindyzel/ui-sdk-vue@0.1.0-beta.5.stylebase.2(@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2)(vue@3.5.45(typescript@6.0.3))'
+        specifier: npm:@spindyzel/ui-sdk-vue@0.1.0-beta.7.stylebase.1
+        version: '@spindyzel/ui-sdk-vue@0.1.0-beta.7.stylebase.1(@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1)(vue@3.5.45(typescript@6.0.3))'
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -678,32 +678,32 @@ packages:
     resolution: {integrity: sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ==}
     engines: {node: '>=18'}
 
-  '@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2':
-    resolution: {integrity: sha512-P6qCPOAE+L/XDAMIrR6IItTjvf2b4Y6zV6zh5xyS22Ed0RIqrZbxjr00Pw2jy5XkidgqLUY2eVhCq1Dyqv/u+g==}
+  '@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1':
+    resolution: {integrity: sha512-OuYw158UmwFgHrm03a49aWxk1ELwKIf63JwvyxxHiMZaL2CUCAzAp8Y82HVpK5h+wmpqHkXsusCKruxYJ5hLeg==}
 
-  '@spindyzel/ui-sdk-react@0.1.0-beta.5.stylebase.2':
-    resolution: {integrity: sha512-uhDHr9xVeKh3YpzTob2AjJLsTvrZZxqbfNTOeUgugzOG+FyAygxVWuGRFwfNMwEM1WaMMFiO5FyJcTZ/SS00/w==}
+  '@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1':
+    resolution: {integrity: sha512-ByRz/ZYKaGLLJEuwg1cuqQ2RB9CaW6cgw1DNe4+DvF7l2w3gvUefmU51dnPvc8x7yN7sPFeKD5ldWXcf6gC90A==}
     peerDependencies:
       '@types/react': '>=19.2.10'
-      '@ui-sdk/core': ^0.1.0-beta.5.stylebase.2
+      '@ui-sdk/core': ^0.1.0-beta.7.stylebase.1
       react: '>=19'
       react-dom: '>=19'
     peerDependenciesMeta:
       '@types/react':
         optional: true
 
-  '@spindyzel/ui-sdk-svelte@0.1.0-beta.5.stylebase.2':
-    resolution: {integrity: sha512-iGmlbPJHfpP/gm91iwpZlIO3XJZDilXteRT6HX9TmYLMxv+mmm4TOrLED+YEyIk4CjbQ+oTruMLw//Mq+t+Fzw==}
+  '@spindyzel/ui-sdk-svelte@0.1.0-beta.7.stylebase.1':
+    resolution: {integrity: sha512-mDr/8fWNLB/kggEfhDjUNdb8YrQgFiTX/Dw2dtjqiqfKNuQM2Q+mATnkeXaW9FDXO72q5SU7fpiQoYoPkERwfQ==}
     peerDependencies:
-      '@ui-sdk/core': ^0.1.0-beta.5.stylebase.2
+      '@ui-sdk/core': ^0.1.0-beta.7.stylebase.1
       svelte: '>=5.33'
 
-  '@spindyzel/ui-sdk-vue@0.1.0-beta.5.stylebase.2':
-    resolution: {integrity: sha512-xaLUtpSz4HuwdcsSey7ggXz6sC43PWafVT9v9bQQIDZmZsYNPOhpyUFRnnSLv90Y1FonB3NkX1F8T6G0BIy2Zw==}
+  '@spindyzel/ui-sdk-vue@0.1.0-beta.7.stylebase.1':
+    resolution: {integrity: sha512-mBFTN5/Xsxdxntv5VC276LIiGlTF9Qcs+HFKcPrZE0idVh1R/ohr88wBp1pIdT6fcsoahVnndlFrQoGv1ZMDAQ==}
     peerDependencies:
       '@nuxt/kit': ^4.0.0 || ^5.0.0-0
       '@nuxt/schema': ^4.0.0 || ^5.0.0-0
-      '@ui-sdk/core': ^0.1.0-beta.5.stylebase.2
+      '@ui-sdk/core': ^0.1.0-beta.7.stylebase.1
       nuxt: ^4.0.0 || ^5.0.0-0
       vue: '>=3.5'
     peerDependenciesMeta:
@@ -3704,24 +3704,24 @@ snapshots:
 
   '@sindresorhus/merge-streams@4.0.0': {}
 
-  '@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2': {}
+  '@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1': {}
 
-  '@spindyzel/ui-sdk-react@0.1.0-beta.5.stylebase.2(@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1(@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@ui-sdk/core': '@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2'
+      '@ui-sdk/core': '@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1'
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
       '@types/react': 19.3.0
 
-  '@spindyzel/ui-sdk-svelte@0.1.0-beta.5.stylebase.2(@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2)(svelte@5.57.3(@typescript-eslint/types@8.72.2))':
+  '@spindyzel/ui-sdk-svelte@0.1.0-beta.7.stylebase.1(@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1)(svelte@5.57.3(@typescript-eslint/types@8.72.2))':
     dependencies:
-      '@ui-sdk/core': '@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2'
+      '@ui-sdk/core': '@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1'
       svelte: 5.57.3(@typescript-eslint/types@8.72.2)
 
-  '@spindyzel/ui-sdk-vue@0.1.0-beta.5.stylebase.2(@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2)(vue@3.5.45(typescript@6.0.3))':
+  '@spindyzel/ui-sdk-vue@0.1.0-beta.7.stylebase.1(@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1)(vue@3.5.45(typescript@6.0.3))':
     dependencies:
-      '@ui-sdk/core': '@spindyzel/ui-sdk-core@0.1.0-beta.5.stylebase.2'
+      '@ui-sdk/core': '@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1'
       vue: 3.5.45(typescript@6.0.3)
 
   '@sveltejs/acorn-typescript@1.0.13(acorn@8.19.0)':
