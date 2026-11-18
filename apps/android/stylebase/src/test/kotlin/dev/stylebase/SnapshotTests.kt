@@ -461,7 +461,10 @@ class RtlSnapshotTest(private val component: String, private val case: Case) {
       "avatar" -> AvatarState(case.props)
       "text-area" -> TextAreaState(case.props)
       "segmented-control" -> SegmentedControlState(case.props)
-      else -> SwitchState(case.props)
+      "otp-input" -> OtpInputState(case.props)
+      "tag-input" -> TagInputState(case.props)
+      "switch" -> SwitchState(case.props)
+      else -> error("No RTL state for $component")
     }
   }
 

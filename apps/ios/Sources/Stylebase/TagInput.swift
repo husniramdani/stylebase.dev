@@ -73,7 +73,7 @@ public struct StylebaseTagInput: View {
       }
       .accessibilityHidden(true)
 
-      SBFlow(spacing: 4, lineSpacing: 4) {
+      SBFlow(spacing: m.columnGap, lineSpacing: m.rowGap) {
         ForEach(Array(tags.enumerated()), id: \.offset) { i, tag in
           chip(tag, at: i, m: m)
         }
@@ -100,8 +100,7 @@ public struct StylebaseTagInput: View {
             .accessibilityHint(message ?? "")
         }
       }
-      .padding(.vertical, 3)
-      .padding(.horizontal, 4)
+      .padding(m.padding)
       .frame(maxWidth: .infinity, minHeight: m.height * scale, alignment: .leading)
       .background(TagInputSpec.surface(theme).resolve(scheme), in: shape)
       .sbShadow(edge(invalid: invalid), in: shape)
@@ -157,14 +156,18 @@ public struct StylebaseTagInput: View {
           Image(systemName: "xmark").font(.system(size: 8, weight: .semibold))
             .foregroundStyle(TagInputSpec.subtle(theme).resolve(scheme))
             .frame(width: m.remove, height: m.remove)
+            // A 48pt touch area around it (remove - 2 × removeInset), which the gaps and the box's padding leave room
+            // for; the negative padding keeps its place in the chip at the × size, as on the web
+            .padding(-m.removeInset)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .padding(m.removeInset)
         .accessibilityLabel("Remove \(tag)")
       }
     }
     .padding(.leading, avatar ? 3 : 8)
-    .padding(.trailing, isEnabled ? 3 : 8)
+    .padding(.trailing, isEnabled ? m.chipEnd : 8)
     .frame(minHeight: m.chip * scale)
     .background(TagInputSpec.chip(theme).resolve(scheme), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
     .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).strokeBorder(TagInputSpec.chipEdge(theme).resolve(scheme), lineWidth: 0.5))

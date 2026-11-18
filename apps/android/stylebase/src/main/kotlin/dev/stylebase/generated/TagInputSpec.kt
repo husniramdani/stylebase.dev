@@ -13,10 +13,15 @@ object TagInputSpec {
     val height: Dp,
     val chip: Dp,
     val remove: Dp,
+    val removeInset: Dp,
     val radius: Dp,
+    val padding: Dp,
+    val rowGap: Dp,
+    val columnGap: Dp,
+    val chipEnd: Dp,
   )
 
-  fun metrics(shape: StylebaseShape): Metrics = Metrics(SBText.Callout, 40.dp, 30.dp, 24.dp, shape.radius)
+  fun metrics(shape: StylebaseShape): Metrics = Metrics(SBText.Callout, 48.dp, 32.dp, 24.dp, -12.dp, shape.radius, 8.dp, 16.dp, 8.dp, 4.dp)
 
   fun title(t: StylebaseTheme): SBColor = t.colors.main
   fun ink(t: StylebaseTheme): SBColor = t.colors.main

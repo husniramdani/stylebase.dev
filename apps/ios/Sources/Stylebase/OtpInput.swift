@@ -79,7 +79,9 @@ public struct StylebaseOtpInput: View {
 
     VStack(alignment: stack, spacing: 0) {
       ZStack {
+        // A code reads left to right in every language, as on the web (dir="ltr")
         boxes(size: size, gap: m.gap, hasSep: hasSep)
+          .environment(\.layoutDirection, .leftToRight)
         if status == .success { pill(size: size) }
       }
       .padding(.vertical, 3)

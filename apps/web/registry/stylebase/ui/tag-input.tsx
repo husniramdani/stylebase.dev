@@ -437,12 +437,15 @@ const css = /* css */ `
 .ui-tagc__count[data-full] { color: var(--ui-tagc-muted); }
 .ui-tagc__sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* Touch screens: taller chips and a bigger × */
+/* Touch screens: taller chips and a 48px target around each ×. The gaps and the box's padding leave room for it: 8px
+   past the chip's end meets the next chip, 8px above and below stays clear of the next row and inside the box, which
+   clips what scrolls */
 @media (pointer: coarse) {
-  .ui-tagc__box { min-height: 40px; }
-  .ui-tagc__chip { height: 30px; font-size: 14px; }
+  .ui-tagc__box { min-height: 48px; padding: 8px; row-gap: 16px; column-gap: 8px; }
+  .ui-tagc__chip { height: 32px; padding-right: 4px; font-size: 14px; }
   .ui-tagc__remove { width: 24px; height: 24px; }
-  .ui-tagc__input { height: 30px; }
+  .ui-tagc__remove::before { inset: -12px; }
+  .ui-tagc__input { height: 32px; }
 }
 
 @keyframes ui-tagc-in {

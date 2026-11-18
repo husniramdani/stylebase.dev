@@ -91,9 +91,7 @@ fun ComposeContentTestRule.snapshot(component: String, case: Case, content: @Com
   // A segmented option is as wide as on the web, which can be under 48dp ("On", "List"): the end options' touch areas
   // can't reach past the control, so the touch target size check is left out for it. The fix belongs in the web's
   // touch css (a minimum option width), which every platform would then follow
-  // Tag Input's × is 24dp with a 32dp hit area on the web's touch css, between chips 4dp apart, so it can't reach 48dp
-  // either without the web giving chips more room
-  val narrowTargets = listOf("segmented-control", "tag-input").any { component == it || case.state.startsWith("$it-") }
+  val narrowTargets = component == "segmented-control" || case.state.startsWith("segmented-control-")
   setContent {
     val density = LocalDensity.current
     CompositionLocalProvider(

@@ -28,6 +28,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,6 +43,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
@@ -51,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
@@ -144,6 +147,8 @@ fun OtpInput(
           val room = maxWidth - 6.dp - m.gap * (n - 1) - (if (sepAt in 1 until n) m.gap + 8.dp else 0.dp)
           // The boxes scale down to fit narrow rooms, up to 40dp
           val size = minOf(m.box, room / n)
+          // A code reads left to right in every language, as on the web (dir="ltr"); the row still sits at the start
+          CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
           Row(horizontalArrangement = Arrangement.spacedBy(m.gap), verticalAlignment = Alignment.CenterVertically) {
             for (i in 0 until n) {
               if (sepAt in 1 until n && i == sepAt) {
@@ -152,6 +157,7 @@ fun OtpInput(
               val ring = !busy && enabled && (focused || (code.isNotEmpty() && code.length < n)) && i == minOf(code.length, n - 1)
               Cell(code.getOrNull(i), i, size, status, ring, focused && i >= code.length)
             }
+          }
           }
           if (status == OtpInputSpec.Status.Success) Pill(successLabel, size)
           // The real field, invisible, over the boxes

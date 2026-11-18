@@ -1760,6 +1760,9 @@
         ],
         [
          "A message is read as the field's hint; the count reads \"2 of 5\""
+        ],
+        [
+         "Each × has a 48pt touch area around it, more than the 44pt Apple asks for; the gaps between chips keep neighbouring targets apart"
         ]
        ],
        "framework": "swiftui"
@@ -1773,7 +1776,7 @@
          "An error is reported on the field, so TalkBack reads it there; the count reads \"2 of 5\""
         ],
         [
-         "The × is 24dp in a 30dp chip, as on the web; its touch area can't reach 48dp without wider gaps between chips"
+         "Each × has a 48dp touch area around it; the gaps between chips leave room for it, so neighbouring targets never overlap"
         ]
        ],
        "framework": "compose"
@@ -1837,7 +1840,7 @@
          "Long values end in … with the full text on hover"
         ],
         [
-         "Touch screens get taller chips, a bigger × and 16px text; dark mode built in via .dark or data-theme=\"dark\""
+         "Touch screens get taller chips, a 48px target around each × and 16px text; dark mode built in via .dark or data-theme=\"dark\""
         ]
        ],
        "framework": [

@@ -31,6 +31,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -120,9 +122,9 @@ fun TagInput(
         .sbShadow(edge, shape)
         .background(TagInputSpec.surface(t).resolve(dark), shape)
         .heightIn(min = m.height * scale)
-        .padding(horizontal = 4.dp, vertical = 3.dp),
-      horizontalArrangement = Arrangement.spacedBy(4.dp),
-      verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        .padding(m.padding),
+      horizontalArrangement = Arrangement.spacedBy(m.columnGap),
+      verticalArrangement = Arrangement.spacedBy(m.rowGap, Alignment.CenterVertically),
       itemVerticalAlignment = Alignment.CenterVertically,
     ) {
       tags.forEachIndexed { i, tag ->
@@ -133,7 +135,7 @@ fun TagInput(
             .background(TagInputSpec.chip(t).resolve(dark), chip)
             .border(0.5.dp, TagInputSpec.chipEdge(t).resolve(dark), chip)
             .heightIn(min = m.chip * scale)
-            .padding(start = if (avatar) 3.dp else 8.dp, end = if (enabled) 3.dp else 8.dp),
+            .padding(start = if (avatar) 3.dp else 8.dp, end = if (enabled) m.chipEnd else 8.dp),
           horizontalArrangement = Arrangement.spacedBy(5.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -147,9 +149,17 @@ fun TagInput(
           }
           BasicText(tag, Modifier.weight(1f, fill = false), style = chipText, maxLines = 1, overflow = TextOverflow.Ellipsis)
           if (enabled) {
+            // Takes m.remove in the chip, as on the web; its touch area is m.remove - 2 × removeInset (48dp) around it,
+            // which the gaps and the box's padding leave room for
+            val hit = m.remove - m.removeInset * 2
             Box(
               Modifier
-                .size(m.remove)
+                .layout { measurable, _ ->
+                  val side = hit.roundToPx()
+                  val placeable = measurable.measure(Constraints.fixed(side, side))
+                  val own = m.remove.roundToPx()
+                  layout(own, own) { placeable.place((own - side) / 2, (own - side) / 2) }
+                }
                 .clickable(role = Role.Button) { onTagsChange(tags.filterIndexed { k, _ -> k != i }) }
                 .semantics { contentDescription = "Remove $tag" },
               contentAlignment = Alignment.Center,

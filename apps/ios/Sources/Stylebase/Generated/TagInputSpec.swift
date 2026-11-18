@@ -9,10 +9,15 @@ public enum TagInputSpec {
     public var height: CGFloat
     public var chip: CGFloat
     public var remove: CGFloat
+    public var removeInset: CGFloat
     public var radius: CGFloat
+    public var padding: CGFloat
+    public var rowGap: CGFloat
+    public var columnGap: CGFloat
+    public var chipEnd: CGFloat
   }
 
-  public static func metrics(shape: StylebaseShape) -> Metrics { Metrics(text: .callout, height: 40, chip: 30, remove: 24, radius: shape.radius) }
+  public static func metrics(shape: StylebaseShape) -> Metrics { Metrics(text: .callout, height: 48, chip: 32, remove: 24, removeInset: -12, radius: shape.radius, padding: 8, rowGap: 16, columnGap: 8, chipEnd: 4) }
 
   public static func title(_ t: StylebaseTheme) -> SBColor { t.colors.main }
   public static func ink(_ t: StylebaseTheme) -> SBColor { t.colors.main }
