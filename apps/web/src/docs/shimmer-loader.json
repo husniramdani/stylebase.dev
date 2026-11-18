@@ -76,6 +76,30 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseShimmerText, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, ShimmerText, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
+       "p": [
+        "For placeholder blocks, use StylebaseSkeleton from the Skeleton page."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "For placeholder blocks, use Skeleton from the Skeleton page."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -103,6 +127,20 @@
         "code": "<script lang=\"ts\">\n  import { Skeleton, ShimmerText } from \"$lib/components/ui/shimmer-loader/index.js\";\n</script>\n\n<div aria-busy=\"true\" class=\"flex items-center gap-3\">\n  <Skeleton circle width={36} />\n  <div class=\"grid gap-2\">\n    <Skeleton width={120} height={10} />\n    <Skeleton width={80} height={8} />\n  </div>\n</div>\n\n<ShimmerText>Generating summary…</ShimmerText>"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct AgentStatus: View {\n  let thinking: Bool\n\n  var body: some View {\n    StylebaseShimmerText(\"Thinking…\", style: .subheadline, isActive: thinking)\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.Composable\nimport dev.stylebase.SBText\nimport dev.stylebase.ShimmerText\n\n@Composable\nfun AgentStatus(thinking: Boolean) {\n  ShimmerText(\"Thinking…\", style = SBText.Subheadline, active = thinking)\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -658,6 +696,246 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first, unnamed argument: the text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "style"
+           }
+          ],
+          [
+           {
+            "code": "SBText",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".body",
+            "muted": true
+           }
+          ],
+          [
+           "The text style it is set in; grows with Dynamic Type"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "weight"
+           }
+          ],
+          [
+           {
+            "code": "SBFont.Weight",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".regular",
+            "muted": true
+           }
+          ],
+          [
+           "Font weight"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "duration"
+           }
+          ],
+          [
+           {
+            "code": "Double",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "2",
+            "muted": true
+           }
+          ],
+          [
+           "Seconds for one sweep"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "isActive"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "false shows plain text"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "style"
+           }
+          ],
+          [
+           {
+            "code": "SBText",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "SBText.Body",
+            "muted": true
+           }
+          ],
+          [
+           "The text style it is set in; grows with the font scale"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "weight"
+           }
+          ],
+          [
+           {
+            "code": "FontWeight",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "FontWeight.Normal",
+            "muted": true
+           }
+          ],
+          [
+           "Font weight"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "durationMillis"
+           }
+          ],
+          [
+           {
+            "code": "Int",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "2000",
+            "muted": true
+           }
+          ],
+          [
+           "Milliseconds for one sweep"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "active"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "false shows plain text"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -672,7 +950,28 @@
         [
          "ShimmerText stays real text, so screen readers read the label normally"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Stays real text, so VoiceOver reads the label; the moving highlight is hidden from it"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Stays real text, so TalkBack reads the label; the moving highlight is only drawn"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -687,7 +986,34 @@
         [
          "Reduced motion shows static placeholders and plain text"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "A lighter band sweeps across the text every 2 seconds"
+        ],
+        [
+         "With Reduce Motion it shows plain text"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "A lighter band sweeps across the text every 2 seconds"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -702,7 +1028,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Wraps like any text and grows with Dynamic Type"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Wraps like any text and grows with the font scale"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     }

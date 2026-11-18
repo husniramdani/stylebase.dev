@@ -41,6 +41,13 @@ import dev.stylebase.SegmentOption
 import dev.stylebase.SegmentedControl
 import dev.stylebase.SegmentedControlSpec
 import dev.stylebase.TextArea
+import dev.stylebase.NumberTicker
+import dev.stylebase.OtpInput
+import dev.stylebase.OtpInputSpec
+import dev.stylebase.ShimmerText
+import dev.stylebase.TagInput
+import dev.stylebase.TextReveal
+import dev.stylebase.TextRevealSpec
 import dev.stylebase.BadgeSpec
 import dev.stylebase.Button
 import dev.stylebase.ButtonSpec
@@ -78,6 +85,11 @@ class CatalogActivity : ComponentActivity() {
       "Avatar" to "avatar",
       "Text Area" to "text-area",
       "Segmented Control" to "segmented-control",
+      "OTP Input" to "otp-input",
+      "Tag Input" to "tag-input",
+      "Number Ticker" to "number-ticker",
+      "Shimmer Loader" to "shimmer-loader",
+      "Text Reveal" to "text-reveal",
     ).map { (title, file) ->
       val json = JSONObject(assets.open("specs/$file.states.json").bufferedReader().use { it.readText() })
       val states = json.getJSONArray("states")
@@ -130,6 +142,11 @@ private fun Catalog(sections: List<Section>) {
               "text-area" -> TextAreaState(props)
               "segmented-control" -> SegmentedControlState(props)
               "spinner" -> Spinner(size = props.optInt("diameter", 14).dp, label = props.str("label"))
+              "otp-input" -> OtpInputState(props)
+              "tag-input" -> TagInputState(props)
+              "number-ticker" -> NumberTickerState(props)
+              "shimmer-loader" -> ShimmerText(props.str("label") ?: "", style = props.textStyle())
+              "text-reveal" -> TextReveal(props.str("label") ?: "", by = props.enum("by", TextRevealSpec.By.Word), style = props.textStyle())
               else -> SwitchState(props)
             }
           }
@@ -141,6 +158,7 @@ private fun Catalog(sections: List<Section>) {
 
 private fun JSONObject.str(key: String): String? = if (has(key) && !isNull(key)) getString(key) else null
 private fun JSONObject.bool(key: String): Boolean = optBoolean(key, false)
+private fun JSONObject.textStyle(): SBText = enum("text", SBText.Body)
 private inline fun <reified E : Enum<E>> JSONObject.enum(key: String, default: E): E =
   str(key)?.let { v -> enumValues<E>().firstOrNull { it.name.equals(v, ignoreCase = true) } } ?: default
 
@@ -315,5 +333,68 @@ private fun SegmentedControlState(p: JSONObject) {
     variant = p.enum("variant", SegmentedControlSpec.Variant.Buttons),
     size = p.enum("size", SegmentedControlSpec.Size.Md),
     enabled = !p.bool("disabled"),
+  )
+}
+
+/** Typing all six digits checks the code: 000000 fails, any other code passes; a tap on the field starts over */
+@Composable
+private fun OtpInputState(p: JSONObject) {
+  var code by rememberSaveable { mutableStateOf(p.str("value") ?: "") }
+  var status by remember { mutableStateOf(p.enum("status", OtpInputSpec.Status.Idle)) }
+  LaunchedEffect(status) {
+    if (status == OtpInputSpec.Status.Verifying && p.str("status") == null) {
+      delay(1200)
+      status = if (code.all { it == '0' }) OtpInputSpec.Status.Error else OtpInputSpec.Status.Success
+    }
+  }
+  OtpInput(
+    value = code,
+    onValueChange = { code = it; if (status == OtpInputSpec.Status.Error) status = OtpInputSpec.Status.Idle },
+    length = p.optInt("length", 6),
+    separator = p.bool("separator"),
+    numeric = p.optBoolean("numeric", true),
+    status = status,
+    errorMessage = p.str("errorMessage") ?: "That code didn't work. Check it and try again.",
+    onResend = if (p.bool("resend")) ({}) else null,
+    enabled = !p.bool("disabled"),
+    onComplete = { status = OtpInputSpec.Status.Verifying },
+  )
+}
+
+@Composable
+private fun TagInputState(p: JSONObject) {
+  var tags by rememberSaveable {
+    mutableStateOf(p.optJSONArray("tags")?.let { a -> List(a.length()) { a.getString(it) } } ?: emptyList())
+  }
+  TagInput(
+    tags = tags,
+    onTagsChange = { tags = it },
+    label = p.str("label") ?: "",
+    placeholder = p.str("placeholder") ?: "Add…",
+    hint = p.str("hint"),
+    error = p.str("error"),
+    optional = p.bool("optional"),
+    max = if (p.has("max")) p.getInt("max") else null,
+    avatar = p.bool("avatar"),
+    enabled = !p.bool("disabled"),
+    validate = if (p.bool("avatar") || p.str("label") == "Invite") ({ v -> if ('@' in v && '.' in v.substringAfter('@')) null else "Enter a full email address" }) else null,
+  )
+}
+
+/** A tap rolls to a new number */
+@Composable
+private fun NumberTickerState(p: JSONObject) {
+  val start = if (p.has("number")) p.getDouble("number") else Double.NaN
+  var value by remember { mutableStateOf(start) }
+  val format = when (p.str("format")) {
+    "currency" -> java.text.NumberFormat.getCurrencyInstance(java.util.Locale.US).apply { currency = java.util.Currency.getInstance(p.str("currency") ?: "USD") }
+    "percent" -> java.text.NumberFormat.getPercentInstance(java.util.Locale.US).apply { maximumFractionDigits = 2 }
+    else -> java.text.NumberFormat.getNumberInstance(java.util.Locale.US)
+  }
+  NumberTicker(
+    value,
+    Modifier.clickable(enabled = !start.isNaN(), onClickLabel = "Change the number") { value = start * (0.6 + Math.random() * 0.8) },
+    format = format,
+    style = p.textStyle(),
   )
 }

@@ -76,6 +76,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseNumberTicker, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, NumberTicker, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -103,6 +115,20 @@
         "code": "<script lang=\"ts\">\n  import { NumberTicker } from \"$lib/components/ui/number-ticker/index.js\";\n\n  let { revenue }: { revenue: number } = $props();\n</script>\n\n<p class=\"text-4xl font-semibold\">\n  <NumberTicker value={revenue} format={{ style: \"currency\", currency: \"USD\", maximumFractionDigits: 0 }} />\n</p>"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct Revenue: View {\n  let total: Double\n\n  var body: some View {\n    // Any FormatStyle for Double: currency, percent, a plain number\n    StylebaseNumberTicker(total, format: .currency(code: \"USD\"), style: .title2, weight: .semibold)\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.Composable\nimport androidx.compose.ui.text.font.FontWeight\nimport dev.stylebase.NumberTicker\nimport dev.stylebase.SBText\nimport java.text.NumberFormat\nimport java.util.Currency\n\n@Composable\nfun Revenue(total: Double) {\n  // Any java.text.NumberFormat: currency, percent, a plain number\n  val usd = NumberFormat.getCurrencyInstance().apply { currency = Currency.getInstance(\"USD\") }\n  NumberTicker(total, format = usd, style = SBText.Title2, weight = FontWeight.SemiBold)\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -520,6 +546,356 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "value"
+           }
+          ],
+          [
+           {
+            "code": "Double",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first, unnamed argument; .nan shows – until there is data"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "format"
+           }
+          ],
+          [
+           {
+            "code": "FormatStyle",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "the reader's number format",
+            "muted": true
+           }
+          ],
+          [
+           "Turns the value into text: .currency(code:), .percent, .number…"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "style"
+           }
+          ],
+          [
+           {
+            "code": "SBText",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".body",
+            "muted": true
+           }
+          ],
+          [
+           "The text style it is set in; grows with Dynamic Type"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "weight"
+           }
+          ],
+          [
+           {
+            "code": "SBFont.Weight",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".regular",
+            "muted": true
+           }
+          ],
+          [
+           "Font weight"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "duration"
+           }
+          ],
+          [
+           {
+            "code": "Double",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "0.9",
+            "muted": true
+           }
+          ],
+          [
+           "Seconds per roll"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "delay"
+           }
+          ],
+          [
+           {
+            "code": "Double",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "0",
+            "muted": true
+           }
+          ],
+          [
+           "Seconds before the first roll"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "countIn"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Count in from 0 when it first appears"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "value"
+           }
+          ],
+          [
+           {
+            "code": "Double",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Double.NaN shows – until there is data"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "format"
+           }
+          ],
+          [
+           {
+            "code": "NumberFormat",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "NumberFormat.getNumberInstance()",
+            "muted": true
+           }
+          ],
+          [
+           "Turns the value into text: currency, percent, plain number"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "style"
+           }
+          ],
+          [
+           {
+            "code": "SBText",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "SBText.Body",
+            "muted": true
+           }
+          ],
+          [
+           "The text style it is set in; grows with the font scale"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "weight"
+           }
+          ],
+          [
+           {
+            "code": "FontWeight",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "FontWeight.Normal",
+            "muted": true
+           }
+          ],
+          [
+           "Font weight"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "color"
+           }
+          ],
+          [
+           {
+            "code": "Color",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "the theme's main text color",
+            "muted": true
+           }
+          ],
+          [
+           "Text color"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "durationMillis"
+           }
+          ],
+          [
+           {
+            "code": "Int",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "900",
+            "muted": true
+           }
+          ],
+          [
+           "Milliseconds per roll"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "delayMillis"
+           }
+          ],
+          [
+           {
+            "code": "Int",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "0",
+            "muted": true
+           }
+          ],
+          [
+           "Milliseconds before the first roll"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "countIn"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Count in from 0 when it first appears"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -534,7 +910,34 @@
         [
          "The rolling digit columns are aria-hidden"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "VoiceOver reads the formatted value as one element, not the digit columns"
+        ],
+        [
+         "Marked as updating often, so VoiceOver reads the new value when it's focused"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "TalkBack reads the formatted value as one node, not the digit columns"
+        ],
+        [
+         "A polite live region: TalkBack announces a new value without interrupting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -552,7 +955,40 @@
         [
          "Reduced motion jumps straight to the value"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Each digit rolls up when the value grows and down when it shrinks; new columns slide in"
+        ],
+        [
+         "Counts in from 0 the first time it appears"
+        ],
+        [
+         "With Reduce Motion it shows the value straight away"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Each digit rolls up when the value grows and down when it shrinks; new columns slide in"
+        ],
+        [
+         "Counts in from 0 the first time it appears"
+        ],
+        [
+         "Animations follow the system animation speed setting; with animations off it shows the value straight away"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -567,7 +1003,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Tabular digits, so the width only changes when a column is added"
+        ],
+        [
+         "Grows with Dynamic Type; follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Tabular digits, so the width only changes when a column is added"
+        ],
+        [
+         "Grows with the font scale; follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     }

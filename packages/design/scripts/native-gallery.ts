@@ -17,7 +17,12 @@ process.chdir(new URL("../../..", import.meta.url).pathname)
 type Props = Record<string, string | number | boolean | undefined>
 type State = { name: string; props: Props }
 
-const components = ["button", "icon-button", "text-field", "switch", "checkbox", "badge", "spinner", "skeleton", "avatar", "text-area", "segmented-control"]
+const components = ["button", "icon-button", "text-field", "switch", "checkbox", "badge", "spinner", "skeleton", "avatar", "text-area", "segmented-control",
+  "number-ticker", "shimmer-loader", "text-reveal", "otp-input", "tag-input"]
+/** Motion items that take their font from the text around them: shown at rest, set in the state's text style */
+const motion = ["number-ticker", "shimmer-loader", "text-reveal"]
+/** The React export each item's states render, where it isn't the item's own name */
+const exportOf: Record<string, string> = { "shimmer-loader": "ShimmerText" }
 const pascal = (name: string) => name.replace(/(^|-)(\w)/g, (_, __, c: string) => c.toUpperCase())
 
 /** The React props for a platform-neutral state */
@@ -48,6 +53,20 @@ function reactProps(component: string, props: Props, icons: Record<string, unkno
     const { options, counts, badges, ...others } = rest as Props & { options: string[]; counts?: number[]; badges?: string[] }
     const opts = options.map((o, i) => ({ value: o, count: counts?.[i], badge: badges?.[i] ?? undefined }))
     return { ...others, options: opts, defaultValue: value, "aria-label": "Options" }
+  }
+  if (component === "number-ticker") {
+    const { number, format, currency } = props
+    return { value: number ?? NaN, locale: "en-US", format: format ? { style: format, currency } : undefined }
+  }
+  if (component === "shimmer-loader") return { children: label }
+  if (component === "text-reveal") return { text: label, by: props.by }
+  if (component === "otp-input") {
+    const { resend, ...others } = rest
+    return { ...others, defaultValue: value, onResend: resend ? () => {} : undefined }
+  }
+  if (component === "tag-input") {
+    const { tags, ...others } = rest as Props & { tags?: string[] }
+    return { ...others, label, defaultValue: tags }
   }
   if (component === "text-field" || component === "text-area") return { ...rest, label, defaultValue: value }
   return { ...rest, label, defaultChecked: checked }
@@ -88,9 +107,11 @@ const sections: string[] = []
 for (const component of components) {
   const file = `apps/web/registry/stylebase/ui/${component}.tsx`
   const module = await vite.ssrLoadModule(`/${file.replace("apps/web/", "")}`)
-  const Component = module[pascal(component)] as ComponentType<Record<string, unknown>>
-  // The touch-screen rules always apply, as on a phone
-  css += cssOf(file).replace(/@media (?:\(hover: none\) and )?\(pointer: coarse\)/g, "@media all")
+  const Component = module[exportOf[component] ?? pascal(component)] as ComponentType<Record<string, unknown>>
+  // The touch-screen rules always apply, as on a phone; motion items show their resting state, as with reduced motion
+  css += cssOf(file)
+    .replace(/@media (?:\(hover: none\) and )?\(pointer: coarse\)/g, "@media all")
+    .replace(/@media \(prefers-reduced-motion: reduce\)/g, motion.includes(component) ? "@media all" : "$&")
   const states: State[] = JSON.parse(readFileSync(`packages/design/specs/${component}.states.json`, "utf8")).states
   const rows: string[] = []
   for (const state of states) {
@@ -103,9 +124,24 @@ for (const component of components) {
           ...names.map((name) => createElement(Component, { name, key: name }))
         )
       : createElement(Component, reactProps(component, state.props, icons))
-    const html = renderToStaticMarkup(element)
+    let html = renderToStaticMarkup(element)
       // React 19 hoists the <style> into <head> in a real page; the gallery has the css once
       .replace(/<style[^>]*>[\s\S]*?<\/style>/g, "")
+    if (component === "number-ticker") {
+      // Script rolls each digit column into place; static markup leaves them at 0, so place them here
+      const { value, locale, format } = reactProps(component, state.props, icons) as { value: number; locale: string; format?: Intl.NumberFormatOptions }
+      const digits = Number.isFinite(value) ? [...new Intl.NumberFormat(locale, format).format(value)].filter((c) => /[0-9]/.test(c)) : []
+      let i = 0
+      html = html.replace(/class="ui-nt__stack"/g, (m) => `${m} style="transform:translateY(${(-Number(digits[i++]) / 11) * 100}%)"`)
+    }
+    if (component === "otp-input" && state.props.status === "error") {
+      // The red cells and the message turn on after the first render, which static markup never reaches
+      html = html.replace('class="ui-otpc"', 'class="ui-otpc" data-error=""').replace('class="ui-otpc__msg"', 'class="ui-otpc__msg" data-show=""')
+    }
+    if (motion.includes(component)) {
+      const style = tokens.native.text[(state.props.text as string) ?? "body"].$value
+      html = `<div style="font-size:${style.fontSize}; line-height:${style.lineHeight}">${html}</div>`
+    }
     for (const scheme of ["light", "dark"]) {
       const shot = (platform: string) =>
         platform === "ios"

@@ -75,6 +75,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseOtpInput, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, OtpInput, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -102,6 +114,20 @@
         "code": "<script lang=\"ts\">\n  import { goto } from \"$app/navigation\";\n  import { OtpInput, type OtpStatus } from \"$lib/components/ui/otp-input/index.js\";\n\n  let code = $state(\"\");\n  let status = $state<OtpStatus>(\"idle\");\n  let triesLeft = $state(3);\n\n  async function verify(value: string) {\n    status = \"verifying\";\n    const res = await fetch(\"/api/verify\", { method: \"POST\", body: JSON.stringify({ code: value }) });\n    if (res.ok) {\n      status = \"success\";\n      goto(\"/dashboard\");\n    } else {\n      triesLeft -= 1;\n      status = \"error\";\n    }\n  }\n</script>\n\n<OtpInput\n  bind:value={code}\n  onValueChange={(next) => {\n    if (status === \"error\" && next) status = \"idle\";\n  }}\n  onComplete={verify}\n  {status}\n  errorMessage={`That code didn't work. ${triesLeft} tries left.`}\n  separator\n  autoFocus\n  onResend={() => fetch(\"/api/send-code\", { method: \"POST\" })}\n  resendIn={30}\n/>"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct VerifyPhone: View {\n  @State private var code = \"\"\n  @State private var status: OtpInputSpec.Status = .idle\n\n  var body: some View {\n    StylebaseOtpInput(\n      code: $code,\n      status: status,\n      errorMessage: \"That code didn't work. Check it and try again.\",\n      onResend: { Task { await sendCode() } },\n      onComplete: { entered in\n        status = .verifying\n        Task { status = await verify(entered) ? .success : .error }\n      }\n    )\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.*\nimport dev.stylebase.OtpInput\nimport dev.stylebase.OtpInputSpec\nimport kotlinx.coroutines.launch\n\n@Composable\nfun VerifyPhone() {\n  var code by remember { mutableStateOf(\"\") }\n  var status by remember { mutableStateOf(OtpInputSpec.Status.Idle) }\n  val scope = rememberCoroutineScope()\n  OtpInput(\n    value = code,\n    onValueChange = { code = it },\n    status = status,\n    errorMessage = \"That code didn't work. Check it and try again.\",\n    onResend = { scope.launch { sendCode() } },\n    onComplete = { entered ->\n      status = OtpInputSpec.Status.Verifying\n      scope.launch { status = if (verify(entered)) OtpInputSpec.Status.Success else OtpInputSpec.Status.Error }\n    },\n  )\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -1293,6 +1319,620 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "code"
+           }
+          ],
+          [
+           {
+            "code": "Binding<String>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The code typed so far"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "length"
+           }
+          ],
+          [
+           {
+            "code": "Int",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "6",
+            "muted": true
+           }
+          ],
+          [
+           "How many characters, 1 to 24"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "separator"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A dash in the middle, e.g. 482 – 913"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "numeric"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Digits only and the number pad; false allows letters, shown in capitals"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "status"
+           }
+          ],
+          [
+           {
+            "code": "OtpInputSpec.Status",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".idle",
+            "muted": true
+           }
+          ],
+          [
+           ".idle, .verifying, .error or .success"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "errorMessage"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Shown under the boxes while status is .error"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "clearOnError"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Clears the code a second after an error"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "successLabel"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Verified\"",
+            "muted": true
+           }
+          ],
+          [
+           "The chip the boxes fold into on .success"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "resendIn"
+           }
+          ],
+          [
+           {
+            "code": "Int",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "30",
+            "muted": true
+           }
+          ],
+          [
+           "Seconds before Resend code appears"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onResend"
+           }
+          ],
+          [
+           {
+            "code": "(() -> Void)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Shows the resend line"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "align"
+           }
+          ],
+          [
+           {
+            "code": "OtpInputSpec.Align",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".start",
+            "muted": true
+           }
+          ],
+          [
+           ".start or .center"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Verification code\"",
+            "muted": true
+           }
+          ],
+          [
+           "Names the field for VoiceOver"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onComplete"
+           }
+          ],
+          [
+           {
+            "code": "((String) -> Void)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Called once every box is filled"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "value / onValueChange"
+           }
+          ],
+          [
+           {
+            "code": "String / (String) -> Unit",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The code typed so far"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "length"
+           }
+          ],
+          [
+           {
+            "code": "Int",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "6",
+            "muted": true
+           }
+          ],
+          [
+           "How many characters, 1 to 24"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "separator"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A dash in the middle, e.g. 482 – 913"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "numeric"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Digits only and the number keyboard; false allows letters, shown in capitals"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "status"
+           }
+          ],
+          [
+           {
+            "code": "OtpInputSpec.Status",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Status.Idle",
+            "muted": true
+           }
+          ],
+          [
+           "Idle, Verifying, Error or Success"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "errorMessage"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Shown under the boxes while status is Error"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "clearOnError"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Clears the code a second after an error"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "successLabel"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Verified\"",
+            "muted": true
+           }
+          ],
+          [
+           "The chip the boxes fold into on Success"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "resendIn"
+           }
+          ],
+          [
+           {
+            "code": "Int",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "30",
+            "muted": true
+           }
+          ],
+          [
+           "Seconds before Resend code appears"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onResend"
+           }
+          ],
+          [
+           {
+            "code": "(() -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Shows the resend line"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "align"
+           }
+          ],
+          [
+           {
+            "code": "OtpInputSpec.Align",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Align.Start",
+            "muted": true
+           }
+          ],
+          [
+           "Start or Center"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Verification code\"",
+            "muted": true
+           }
+          ],
+          [
+           "Names the field for TalkBack"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "enabled"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "false dims it and ignores input"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onComplete"
+           }
+          ],
+          [
+           {
+            "code": "((String) -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Called once every box is filled"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -1374,6 +2014,11 @@
           "Pastes a whole code – spaces and dashes are ignored"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -1392,7 +2037,40 @@
         [
          "Errors set aria-invalid and point to the message with aria-describedby; verifying, errors, success and resend are announced in a polite live region"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "One real text field carries the whole code, so VoiceOver hears one field (\"Verification code, 6 digits\") with the code as its value"
+        ],
+        [
+         "The one-time-code content type lets iOS offer the code from Messages above the keyboard"
+        ],
+        [
+         "While the code is wrong, VoiceOver reads the error message as the field's hint"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "One real text field carries the whole code, so TalkBack hears one field (\"Verification code, 6 digits\")"
+        ],
+        [
+         "A number-password keyboard; SMS autofill and paste go into the same field"
+        ],
+        [
+         "While the code is wrong, the field reports the error message to TalkBack"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -1416,7 +2094,40 @@
         [
          "With prefers-reduced-motion everything switches instantly"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "A blue ring moves to the next box with a softly blinking caret"
+        ],
+        [
+         "Verifying: the digits turn gray and a lighter band passes over the boxes. Success: the boxes fold into a Verified chip"
+        ],
+        [
+         "With Reduce Motion everything switches instantly"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "A blue ring moves to the next box with a softly blinking caret"
+        ],
+        [
+         "Verifying: the digits turn gray and a lighter band passes over the boxes. Success: the boxes fold into a Verified chip"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -1434,7 +2145,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "The boxes shrink to fit narrow rows, up to 40pt each"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The boxes shrink to fit narrow rows, up to 40dp each"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

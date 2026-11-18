@@ -75,6 +75,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseTagInput, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, TagInput, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -102,6 +114,20 @@
         "code": "<script lang=\"ts\">\n  import { TagInput } from \"$lib/components/ui/tag-input/index.js\";\n\n  const EMAIL = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/;\n\n  let emails = $state<string[]>([]);\n</script>\n\n<TagInput\n  label=\"Invite people\"\n  bind:value={emails}\n  placeholder=\"name@company.com\"\n  avatar\n  splitOnSpace\n  max={10}\n  normalize={(t) => t.trim().toLowerCase()}\n  validate={(t) => (EMAIL.test(t) ? true : `“${t}” doesn't look like an email address.`)}\n  name=\"emails\"\n/>"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct InviteForm: View {\n  @State private var emails: [String] = []\n\n  var body: some View {\n    StylebaseTagInput(\n      \"Invite\", tags: $emails, placeholder: \"name@company.com\", hint: \"Press return to add\", max: 10, avatar: true,\n      validate: { $0.contains(\"@\") ? nil : \"Enter a full email address\" }\n    )\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.*\nimport dev.stylebase.TagInput\n\n@Composable\nfun InviteForm() {\n  var emails by remember { mutableStateOf(listOf<String>()) }\n  TagInput(\n    tags = emails,\n    onTagsChange = { emails = it },\n    label = \"Invite\",\n    placeholder = \"name@company.com\",\n    hint = \"Press Done to add\",\n    max = 10,\n    avatar = true,\n    validate = { if (\"@\" in it) null else \"Enter a full email address\" },\n  )\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -1147,6 +1173,482 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first, unnamed argument: shown above the field"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "tags"
+           }
+          ],
+          [
+           {
+            "code": "Binding<[String]>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The chips"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "placeholder"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Add…\"",
+            "muted": true
+           }
+          ],
+          [
+           "Shown while there are no chips"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hint"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Help under the field"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "A message under the field that marks it invalid"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "optional"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Adds Optional after the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "max"
+           }
+          ],
+          [
+           {
+            "code": "Int?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "The most chips; shows a 2/5 count"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "avatar"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "An initial in a circle at the start of each chip, for people"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "splitOnSpace"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A space adds a chip too"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "validate"
+           }
+          ],
+          [
+           {
+            "code": "((String) -> String?)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "nil accepts a value; a string is the message saying what's wrong"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "tags / onTagsChange"
+           }
+          ],
+          [
+           {
+            "code": "List<String> / (List<String>) -> Unit",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The chips"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "label"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Shown above the field"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "placeholder"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Add…\"",
+            "muted": true
+           }
+          ],
+          [
+           "Shown while there are no chips"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hint"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Help under the field"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "error"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "A message under the field that marks it invalid"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "optional"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Adds Optional after the label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "max"
+           }
+          ],
+          [
+           {
+            "code": "Int?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The most chips; shows a 2/5 count"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "avatar"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "An initial in a circle at the start of each chip, for people"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "splitOnSpace"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "A space adds a chip too"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "enabled"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "false dims it and hides the × buttons"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "validate"
+           }
+          ],
+          [
+           {
+            "code": "((String) -> String?)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "null accepts a value; a string is the message saying what's wrong"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -1221,6 +1723,11 @@
           "Empties what you were typing"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -1239,7 +1746,37 @@
         [
          "Chips are reachable with ← from the start of the field, so Tab still moves straight on to the next control"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Each chip reads as its value, with a × button labelled \"Remove <value>\"; then comes the text field, labelled with the field's label"
+        ],
+        [
+         "A message is read as the field's hint; the count reads \"2 of 5\""
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Each chip is one node, its × a button named \"Remove <value>\", then the text field labelled with the field's label"
+        ],
+        [
+         "An error is reported on the field, so TalkBack reads it there; the count reads \"2 of 5\""
+        ],
+        [
+         "The × is 24dp in a 30dp chip, as on the web; its touch area can't reach 48dp without wider gaps between chips"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -1257,7 +1794,34 @@
         [
          "With prefers-reduced-motion everything switches instantly"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "New chips pop in; removed ones shrink away"
+        ],
+        [
+         "With Reduce Motion everything switches instantly"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Chips appear and leave with the layout"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -1275,7 +1839,34 @@
         [
          "Touch screens get taller chips, a bigger × and 16px text; dark mode built in via .dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Chips wrap onto new lines; long values end in …"
+        ],
+        [
+         "Grows with Dynamic Type; follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Chips wrap onto new lines; long values end in …"
+        ],
+        [
+         "Grows with the font scale; follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

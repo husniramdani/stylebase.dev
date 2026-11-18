@@ -179,6 +179,64 @@ internal fun SpinnerState(p: JsonObject) {
   Spinner(size = (p.int("diameter") ?: 14).dp, label = p.str("label"))
 }
 
+private fun JsonObject.textStyle() = str("text")?.let { n -> SBText.entries.first { it.name.equals(n, ignoreCase = true) } } ?: SBText.Body
+
+@Composable
+internal fun NumberTickerState(p: JsonObject) {
+  val format = when (p.str("format")) {
+    "currency" -> java.text.NumberFormat.getCurrencyInstance(java.util.Locale.US).apply { currency = java.util.Currency.getInstance(p.str("currency") ?: "USD") }
+    "percent" -> java.text.NumberFormat.getPercentInstance(java.util.Locale.US).apply { maximumFractionDigits = 2 }
+    else -> java.text.NumberFormat.getNumberInstance(java.util.Locale.US)
+  }
+  NumberTicker((p["number"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDouble() ?: Double.NaN, format = format, style = p.textStyle())
+}
+
+@Composable
+internal fun ShimmerTextState(p: JsonObject) {
+  ShimmerText(p.str("label") ?: "", style = p.textStyle())
+}
+
+@Composable
+internal fun TextRevealState(p: JsonObject) {
+  TextReveal(
+    p.str("label") ?: "",
+    by = p.str("by")?.let { b -> TextRevealSpec.By.entries.first { it.name.equals(b, ignoreCase = true) } } ?: TextRevealSpec.By.Word,
+    style = p.textStyle(),
+  )
+}
+
+@Composable
+internal fun OtpInputState(p: JsonObject) {
+  OtpInput(
+    value = p.str("value") ?: "",
+    onValueChange = {},
+    length = p.int("length") ?: 6,
+    separator = p.bool("separator"),
+    numeric = (p["numeric"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: true,
+    status = p.str("status")?.let { s -> OtpInputSpec.Status.entries.first { it.name.equals(s, ignoreCase = true) } } ?: OtpInputSpec.Status.Idle,
+    errorMessage = p.str("errorMessage"),
+    clearOnError = false,
+    onResend = if (p.bool("resend")) ({}) else null,
+    enabled = !p.bool("disabled"),
+  )
+}
+
+@Composable
+internal fun TagInputState(p: JsonObject) {
+  TagInput(
+    tags = p["tags"]?.jsonArray?.map { it.jsonPrimitive.content } ?: emptyList(),
+    onTagsChange = {},
+    label = p.str("label") ?: "",
+    placeholder = p.str("placeholder") ?: "Add…",
+    hint = p.str("hint"),
+    error = p.str("error"),
+    optional = p.bool("optional"),
+    max = p.int("max"),
+    avatar = p.bool("avatar"),
+    enabled = !p.bool("disabled"),
+  )
+}
+
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w400dp-h900dp-xhdpi")
@@ -322,6 +380,71 @@ class SegmentedControlSnapshotTest(private val case: Case) {
   }
 }
 
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class NumberTickerSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("number-ticker", case) { NumberTickerState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("number-ticker")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class ShimmerLoaderSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("shimmer-loader", case) { ShimmerTextState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("shimmer-loader")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class TextRevealSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("text-reveal", case) { TextRevealState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("text-reveal")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class OtpInputSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("otp-input", case) { OtpInputState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("otp-input")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class TagInputSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("tag-input", case) { TagInputState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("tag-input")
+  }
+}
+
 /** A few states right to left, to check the mirroring: icon before the label, the thumb's side, the counter's side */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -344,7 +467,7 @@ class RtlSnapshotTest(private val component: String, private val case: Case) {
 
   companion object {
     @JvmStatic @Parameters(name = "{0}-{1}")
-    fun cases() = listOf("button" to "icon", "text-field" to "counter", "switch" to "on", "switch" to "end", "checkbox" to "error", "badge" to "info", "avatar" to "online", "text-area" to "expandable", "segmented-control" to "counts").map { (c, s) ->
+    fun cases() = listOf("button" to "icon", "text-field" to "counter", "switch" to "on", "switch" to "end", "checkbox" to "error", "badge" to "info", "avatar" to "online", "text-area" to "expandable", "segmented-control" to "counts", "otp-input" to "separator", "tag-input" to "tags").map { (c, s) ->
       arrayOf<Any>(c, Case(s, states(c).first { it.first == s }.second, dark = false, large = false, rtl = true))
     }
   }

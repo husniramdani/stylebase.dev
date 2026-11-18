@@ -76,6 +76,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseTextReveal, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, TextReveal, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -103,6 +115,20 @@
         "code": "<script lang=\"ts\">\n  import { TextReveal } from \"$lib/components/ui/text-reveal/index.js\";\n</script>\n\n<TextReveal as=\"h2\" text=\"Words that arrive one at a time.\" />"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct Hero: View {\n  var body: some View {\n    StylebaseTextReveal(\"Ship the interface people already know.\", style: .largeTitle, weight: .bold)\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.Composable\nimport androidx.compose.ui.text.font.FontWeight\nimport dev.stylebase.SBText\nimport dev.stylebase.TextReveal\n\n@Composable\nfun Hero() {\n  TextReveal(\"Ship the interface people already know.\", style = SBText.LargeTitle, weight = FontWeight.Bold)\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -661,6 +687,356 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "text"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first, unnamed argument"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "by"
+           }
+          ],
+          [
+           {
+            "code": "TextRevealSpec.By",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".word",
+            "muted": true
+           }
+          ],
+          [
+           ".word or .char: the pieces that appear one after another"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "style"
+           }
+          ],
+          [
+           {
+            "code": "SBText",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".body",
+            "muted": true
+           }
+          ],
+          [
+           "The text style it is set in; grows with Dynamic Type"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "weight"
+           }
+          ],
+          [
+           {
+            "code": "SBFont.Weight",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".regular",
+            "muted": true
+           }
+          ],
+          [
+           "Font weight"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "stagger"
+           }
+          ],
+          [
+           {
+            "code": "Double",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "0.04",
+            "muted": true
+           }
+          ],
+          [
+           "Seconds between pieces"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "delay"
+           }
+          ],
+          [
+           {
+            "code": "Double",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "0",
+            "muted": true
+           }
+          ],
+          [
+           "Seconds before the first piece"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "duration"
+           }
+          ],
+          [
+           {
+            "code": "Double",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "0.7",
+            "muted": true
+           }
+          ],
+          [
+           "Seconds each piece takes"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "text"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The text"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "by"
+           }
+          ],
+          [
+           {
+            "code": "TextRevealSpec.By",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "TextRevealSpec.By.Word",
+            "muted": true
+           }
+          ],
+          [
+           "Word or Char: the pieces that appear one after another"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "style"
+           }
+          ],
+          [
+           {
+            "code": "SBText",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "SBText.Body",
+            "muted": true
+           }
+          ],
+          [
+           "The text style it is set in; grows with the font scale"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "weight"
+           }
+          ],
+          [
+           {
+            "code": "FontWeight",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "FontWeight.Normal",
+            "muted": true
+           }
+          ],
+          [
+           "Font weight"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "color"
+           }
+          ],
+          [
+           {
+            "code": "Color",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "the theme's main text color",
+            "muted": true
+           }
+          ],
+          [
+           "Text color"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "staggerMillis"
+           }
+          ],
+          [
+           {
+            "code": "Int",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "40",
+            "muted": true
+           }
+          ],
+          [
+           "Milliseconds between pieces"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "delayMillis"
+           }
+          ],
+          [
+           {
+            "code": "Int",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "0",
+            "muted": true
+           }
+          ],
+          [
+           "Milliseconds before the first piece"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "durationMillis"
+           }
+          ],
+          [
+           {
+            "code": "Int",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "700",
+            "muted": true
+           }
+          ],
+          [
+           "Milliseconds each piece takes"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -675,7 +1051,34 @@
         [
          "Words never break in the middle, and spaces stay real, so lines wrap like normal text"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "VoiceOver reads the whole sentence as one element, not the pieces"
+        ],
+        [
+         "Words never break in the middle; letters split by character keep emoji and combined letters whole"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "TalkBack reads the whole sentence as one node, not the pieces"
+        ],
+        [
+         "Words never break in the middle; letters split by character keep emoji and combined letters whole"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -690,7 +1093,34 @@
         [
          "Reduced motion shows the text right away"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Each piece fades in out of a blur while it rises a little, one after another"
+        ],
+        [
+         "With Reduce Motion the text shows right away"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Each piece fades in out of a blur while it rises a little, one after another"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -705,7 +1135,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Wraps word by word like normal text and grows with Dynamic Type"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Wraps word by word like normal text and grows with the font scale"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     }

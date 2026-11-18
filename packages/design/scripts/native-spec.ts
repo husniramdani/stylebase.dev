@@ -158,6 +158,50 @@ const components: Record<string, Component> = {
     metrics: {},
     enums: [],
   },
+  "number-ticker": {
+    root: ".ui-nt",
+    prefix: "--ui-nt-",
+    sizes: [],
+    metrics: {},
+    enums: [],
+  },
+  "shimmer-loader": {
+    root: ".ui-shm",
+    prefix: "--ui-shm-",
+    sizes: [],
+    metrics: {},
+    enums: [],
+  },
+  "text-reveal": {
+    root: ".ui-trv",
+    prefix: "--ui-trv-",
+    sizes: [],
+    metrics: {},
+    enums: ["by"],
+  },
+  "otp-input": {
+    root: ".ui-otpc",
+    prefix: "--ui-otpc-",
+    sizes: [],
+    metrics: {
+      "--ui-otpc-box": { name: "box", kind: "length" },
+      "--ui-otpc-gap": { name: "gap", kind: "length" },
+    },
+    enums: ["status", "align"],
+  },
+  "tag-input": {
+    root: ".ui-tagc",
+    prefix: "--ui-tagc-",
+    sizes: [],
+    metrics: {
+      "--fs": { name: "text", kind: "text" },
+      "__box min-height": { name: "height", kind: "length" },
+      "__chip height": { name: "chip", kind: "length" },
+      "__remove width": { name: "remove", kind: "length" },
+      "__box border-radius": { name: "radius", kind: "length" },
+    },
+    enums: [],
+  },
   switch: {
     root: ".ui-swc",
     prefix: "--ui-swc-",
@@ -295,6 +339,21 @@ function shadow(value: string): Shadow[] {
   })
 }
 
+/**
+ * A shadow written with the component's own variables, e.g. OTP Input's
+ * var(--sb-shadow-card, 0 0 0 0.5px var(--ui-otpc-line), var(--ui-otpc-lift)): the variables are filled in from the same
+ * rule (dark falls back to light), and a theme shadow token's fallback is used as written
+ */
+function expand(value: string, own: Map<string, string>, prefix: string, fallback?: Map<string, string>): string {
+  const filled = value.replace(new RegExp(`var\\((${prefix}[\\w-]+)\\)`, "g"), (_, name: string) => {
+    const v = own.get(name) ?? fallback?.get(name)
+    if (v === undefined) throw new Error(`${name} isn't set`)
+    return expand(v, own, prefix, fallback)
+  })
+  const token = filled.match(/^var\(--sb-shadow[\w-]*,\s*([\s\S]+)\)$/)
+  return token ? token[1] : filled
+}
+
 // ---------- Reading a component ----------
 
 type Spec = {
@@ -364,12 +423,19 @@ function read(name: string, c: Component): Spec {
       spec.numbers.push({ name: key, light: +percent[1] / 100, dark: parseFloat(darkValue) / 100 })
       continue
     }
+    // A length in em is a factor of the font size, e.g. Number Ticker's line height; a lone px value, such as a blur
+    // radius, is a number of points or dp
+    if (/^[\d.]+(em|px)$/.test(value)) {
+      spec.numbers.push({ name: key, light: parseFloat(value), dark: parseFloat(darkValue) })
+      continue
+    }
     // An easing may be a theme token's fallback, e.g. var(--sb-ease, cubic-bezier(…)); natively the curve is used
     const bezier = value.match(/^(?:var\(--sb-[\w-]+,\s*)?cubic-bezier\(([^)]+)\)\)?$/)
     const time = value.match(/^([\d.]+)(ms|s)$/)
     if (bezier) spec.easings.push({ name: key, curve: bezier[1].split(",").map(Number) })
     else if (time) spec.durations.push({ name: key, ms: Math.round(+time[1] * (time[2] === "s" ? 1000 : 1)) })
-    else if (/\dpx/.test(value)) spec.shadows.push({ name: key, light: shadow(value), dark: shadow(darkValue) })
+    else if (/\dpx/.test(value))
+      spec.shadows.push({ name: key, light: shadow(expand(value, base, c.prefix)), dark: shadow(expand(darkValue, dark, c.prefix, base)) })
     else spec.colors.push({ name: key, light: color(value), dark: color(darkValue) })
   }
 
@@ -443,7 +509,11 @@ function swift(spec: Spec) {
     lines.push(`  public static func ${e.name}(_ duration: Double) -> Animation { .timingCurve(${e.curve.join(", ")}, duration: duration) }`)
   for (const d of spec.durations) lines.push(`  public static let ${d.name}: Double = ${d.ms / 1000}`)
   for (const n of spec.numbers)
-    lines.push(`  public static func ${n.name}(_ scheme: ColorScheme) -> Double { scheme == .dark ? ${round(n.dark)} : ${round(n.light)} }`)
+    lines.push(
+      n.light === n.dark
+        ? `  public static let ${n.name}: Double = ${round(n.light)}`
+        : `  public static func ${n.name}(_ scheme: ColorScheme) -> Double { scheme == .dark ? ${round(n.dark)} : ${round(n.light)} }`
+    )
   lines.push("}", "")
   return lines.join("\n")
 }
@@ -500,7 +570,12 @@ function kotlin(spec: Spec) {
     lines.push(`  fun ${s.name}(t: StylebaseTheme): SBShadowSet =`, `    SBShadowSet(${shadows(s.light, "light")}, ${shadows(s.dark, "dark")})`)
   for (const e of spec.easings) lines.push(`  val ${pascal(e.name)} = CubicBezierEasing(${e.curve.map((x) => `${x}f`).join(", ")})`)
   for (const d of spec.durations) lines.push(`  const val ${pascal(d.name)}: Int = ${d.ms}`)
-  for (const n of spec.numbers) lines.push(`  fun ${n.name}(dark: Boolean): Float = if (dark) ${round(n.dark)}f else ${round(n.light)}f`)
+  for (const n of spec.numbers)
+    lines.push(
+      n.light === n.dark
+        ? `  const val ${n.name.replace(/^./, (c) => c.toUpperCase())}: Float = ${round(n.light)}f`
+        : `  fun ${n.name}(dark: Boolean): Float = if (dark) ${round(n.dark)}f else ${round(n.light)}f`
+    )
   lines.push("}", "")
   return lines.join("\n")
 }

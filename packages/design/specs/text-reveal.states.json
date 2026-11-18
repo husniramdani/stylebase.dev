@@ -1,0 +1,8 @@
+{
+  "$description": "The states every platform renders for Text Reveal, once the text has arrived. Each runs in light and dark, at the default and the largest text size. text names the text style it is set in (on the web it inherits its font).",
+  "states": [
+    { "name": "words", "props": { "label": "Ship the interface people already know.", "text": "body" } },
+    { "name": "letters", "props": { "label": "Hello there", "by": "char", "text": "body" } },
+    { "name": "paragraph", "props": { "label": "Every component comes as one file you own: copy it in, read it top to bottom and change what you need.", "text": "footnote" } }
+  ]
+}

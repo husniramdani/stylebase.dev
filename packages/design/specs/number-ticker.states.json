@@ -1,0 +1,10 @@
+{
+  "$description": "The states every platform renders for Number Ticker: the iOS and Android snapshot tests and the web side of the gallery, at rest after the roll. Each runs in light and dark, at the default and the largest text size. text names the text style it is set in (on the web it inherits its font); number is the value, none is no data yet (shown as –); format is Intl.NumberFormat's style.",
+  "states": [
+    { "name": "integer", "props": { "number": 48240, "text": "body" } },
+    { "name": "currency", "props": { "number": 1299.5, "format": "currency", "currency": "USD", "text": "body" } },
+    { "name": "percent", "props": { "number": 0.732, "format": "percent", "text": "body" } },
+    { "name": "small", "props": { "number": 128, "text": "footnote" } },
+    { "name": "no-data", "props": { "text": "body" } }
+  ]
+}

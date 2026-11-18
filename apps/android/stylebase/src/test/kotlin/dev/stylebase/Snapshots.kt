@@ -55,14 +55,16 @@ fun cases(component: String): List<Array<Any>> =
   }
 
 /** The web's size of each state, in CSS px: specs/<component>.web-sizes.json, written by packages/design/scripts/native-sizes.ts */
-fun webSizes(component: String): JsonObject {
+fun webSizes(component: String): JsonObject? {
   val root = File(System.getProperty("stylebase.repoRoot") ?: "../../..")
-  return Json.parseToJsonElement(root.resolve("packages/design/specs/$component.web-sizes.json").readText()).jsonObject.getValue("sizes").jsonObject
+  // Motion items take their font from the text around them, so they have no web sizes
+  val file = root.resolve("packages/design/specs/$component.web-sizes.json").takeIf { it.exists() } ?: return null
+  return Json.parseToJsonElement(file.readText()).jsonObject.getValue("sizes").jsonObject
 }
 
 /** Fails when the component's width or height (whichever the web sizes list) is more than 1dp from the web's */
 fun ComposeContentTestRule.checkSizeMatchesWeb(component: String, state: String) {
-  val want = webSizes(component)[state]?.jsonObject ?: return
+  val want = webSizes(component)?.get(state)?.jsonObject ?: return
   val node = onNodeWithTag("component", useUnmergedTree = true).fetchSemanticsNode()
   val density = node.layoutInfo.density.density
   val have = mapOf("width" to node.size.width / density, "height" to node.size.height / density)
@@ -89,12 +91,15 @@ fun ComposeContentTestRule.snapshot(component: String, case: Case, content: @Com
   // A segmented option is as wide as on the web, which can be under 48dp ("On", "List"): the end options' touch areas
   // can't reach past the control, so the touch target size check is left out for it. The fix belongs in the web's
   // touch css (a minimum option width), which every platform would then follow
-  val narrowTargets = component == "segmented-control" || case.state.startsWith("segmented-control-")
+  // Tag Input's × is 24dp with a 32dp hit area on the web's touch css, between chips 4dp apart, so it can't reach 48dp
+  // either without the web giving chips more room
+  val narrowTargets = listOf("segmented-control", "tag-input").any { component == it || case.state.startsWith("$it-") }
   setContent {
     val density = LocalDensity.current
     CompositionLocalProvider(
       LocalDensity provides Density(density.density, if (case.large) 2f else 1f),
       LocalLayoutDirection provides if (case.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+      LocalStylebaseMotion provides false,
     ) {
       StylebaseTheme(dark = case.dark) {
         val bg = StylebaseTheme.current.colors.background.resolve(case.dark)

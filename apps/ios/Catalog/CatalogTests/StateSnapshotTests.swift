@@ -27,6 +27,11 @@ final class StateSnapshotTests: XCTestCase {
   func testAvatar() throws { try run(.avatar) }
   func testTextArea() throws { try run(.textArea) }
   func testSegmentedControl() throws { try run(.segmentedControl) }
+  func testNumberTicker() throws { try run(.numberTicker) }
+  func testShimmerLoader() throws { try run(.shimmerLoader) }
+  func testTextReveal() throws { try run(.textReveal) }
+  func testOtpInput() throws { try run(.otpInput) }
+  func testTagInput() throws { try run(.tagInput) }
 
   private func run(_ component: Component) throws {
     for state in try component.states() {
@@ -40,6 +45,7 @@ final class StateSnapshotTests: XCTestCase {
             .background(StylebaseTheme().colors.background.resolve(scheme))
             .environment(\.colorScheme, scheme)
             .environment(\.dynamicTypeSize, size)
+            .stylebaseMotion(false)
           assertSnapshot(
             of: stage,
             as: .image(
@@ -62,7 +68,7 @@ final class StateSnapshotTests: XCTestCase {
       let web = try webSizes(component)
       for state in try component.states() {
         guard let want = web[state.name] else { continue }
-        let host = UIHostingController(rootView: component.view(state.props).environment(\.colorScheme, .light))
+        let host = UIHostingController(rootView: component.view(state.props).environment(\.colorScheme, .light).stylebaseMotion(false))
         let got = host.sizeThatFits(in: CGSize(width: 350, height: CGFloat.greatestFiniteMagnitude))
         for (dimension, value) in want.sorted(by: { $0.key < $1.key }) {
           let have = dimension == "width" ? got.width : got.height
@@ -78,7 +84,8 @@ final class StateSnapshotTests: XCTestCase {
 
   private func webSizes(_ component: Component) throws -> [String: [String: CGFloat]] {
     struct File: Decodable { let sizes: [String: [String: CGFloat]] }
-    let url = try XCTUnwrap(Bundle.main.url(forResource: component.rawValue + ".web-sizes", withExtension: "json", subdirectory: "specs"))
+    // Motion items take their font from the text around them, so they have no web sizes
+    guard let url = Bundle.main.url(forResource: component.rawValue + ".web-sizes", withExtension: "json", subdirectory: "specs") else { return [:] }
     return try JSONDecoder().decode(File.self, from: Data(contentsOf: url)).sizes
   }
 
@@ -95,6 +102,10 @@ final class StateSnapshotTests: XCTestCase {
     case .avatar: 80
     case .textArea: large ? 640 : 180
     case .segmentedControl: large ? 160 : 90
+    case .numberTicker, .shimmerLoader: large ? 140 : 70
+    case .textReveal: large ? 420 : 110
+    case .otpInput: large ? 360 : 140
+    case .tagInput: large ? 640 : 200
     }
   }
 }

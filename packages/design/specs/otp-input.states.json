@@ -1,0 +1,15 @@
+{
+  "$description": "The states every platform renders for OTP Input: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. resend shows the countdown line, as if onResend were set.",
+  "states": [
+    { "name": "empty", "props": {} },
+    { "name": "partial", "props": { "value": "48" } },
+    { "name": "full", "props": { "value": "482913" } },
+    { "name": "separator", "props": { "value": "4829", "separator": true } },
+    { "name": "four", "props": { "length": 4, "value": "12" } },
+    { "name": "letters", "props": { "numeric": false, "value": "A7K" } },
+    { "name": "verifying", "props": { "value": "482913", "status": "verifying" } },
+    { "name": "error", "props": { "value": "482913", "status": "error", "errorMessage": "That code didn't work. Check it and try again." } },
+    { "name": "resend", "props": { "value": "48", "resend": true } },
+    { "name": "disabled", "props": { "value": "48", "disabled": true } }
+  ]
+}

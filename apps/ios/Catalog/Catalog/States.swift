@@ -25,6 +25,12 @@ struct Props: Decodable {
   var options: [String]?
   var counts: [Int?]?
   var badges: [String?]?
+  /// Number Ticker, Shimmer Loader and Text Reveal: the text style they're set in, and their own props
+  var text, format, currency, by, errorMessage: String?
+  var number: Double?
+  var length: Int?
+  var separator, numeric, resend, avatar: Bool?
+  var tags: [String]?
   /// The spinner's width and height (its size prop on the web)
   var diameter: Double?
   /// The skeleton's shape, in points; line names a text style
@@ -35,6 +41,8 @@ struct Props: Decodable {
 enum Component: String, CaseIterable, Identifiable {
   case button, iconButton = "icon-button", textField = "text-field", `switch`, checkbox, badge, spinner, skeleton, avatar
   case textArea = "text-area", segmentedControl = "segmented-control"
+  case numberTicker = "number-ticker", shimmerLoader = "shimmer-loader", textReveal = "text-reveal", otpInput = "otp-input"
+  case tagInput = "tag-input"
   var id: String { rawValue }
 
   var title: String {
@@ -50,6 +58,11 @@ enum Component: String, CaseIterable, Identifiable {
     case .avatar: "Avatar"
     case .textArea: "Text Area"
     case .segmentedControl: "Segmented Control"
+    case .numberTicker: "Number Ticker"
+    case .shimmerLoader: "Shimmer Loader"
+    case .textReveal: "Text Reveal"
+    case .otpInput: "OTP Input"
+    case .tagInput: "Tag Input"
     }
   }
 
@@ -78,6 +91,15 @@ enum Component: String, CaseIterable, Identifiable {
     case .avatar: AvatarState(props: props)
     case .textArea: TextAreaState(props: props)
     case .segmentedControl: SegmentedControlState(props: props)
+    case .numberTicker: NumberTickerState(props: props)
+    case .shimmerLoader:
+      StylebaseShimmerText(props.label ?? "", style: props.text.flatMap(SBText.init(rawValue:)) ?? .body)
+    case .textReveal:
+      StylebaseTextReveal(
+        props.label ?? "", by: props.by.flatMap(TextRevealSpec.By.init(rawValue:)) ?? .word,
+        style: props.text.flatMap(SBText.init(rawValue:)) ?? .body)
+    case .otpInput: OtpInputState(props: props)
+    case .tagInput: TagInputState(props: props)
     }
   }
 }
@@ -265,4 +287,58 @@ struct SegmentedControlState: View {
 
 extension Array {
   subscript(safe i: Int) -> Element? { indices.contains(i) ? self[i] : nil }
+}
+
+struct NumberTickerState: View {
+  let props: Props
+
+  var body: some View {
+    let style = props.text.flatMap(SBText.init(rawValue:)) ?? .body
+    let value = props.number ?? .nan
+    switch props.format {
+    case "currency":
+      StylebaseNumberTicker(value, format: .currency(code: props.currency ?? "USD").locale(Locale(identifier: "en_US")), style: style)
+    case "percent":
+      StylebaseNumberTicker(value, format: .percent.precision(.fractionLength(0...2)).locale(Locale(identifier: "en_US")), style: style)
+    default:
+      StylebaseNumberTicker(value, format: .number.locale(Locale(identifier: "en_US")), style: style)
+    }
+  }
+}
+
+struct OtpInputState: View {
+  let props: Props
+  @State private var code: String
+
+  init(props: Props) {
+    self.props = props
+    _code = State(initialValue: props.value ?? "")
+  }
+
+  var body: some View {
+    StylebaseOtpInput(
+      code: $code, length: props.length ?? 6, separator: props.separator ?? false, numeric: props.numeric ?? true,
+      status: props.status.flatMap(OtpInputSpec.Status.init(rawValue:)) ?? .idle, errorMessage: props.errorMessage,
+      onResend: props.resend == true ? {} : nil
+    )
+    .disabled(props.disabled ?? false)
+  }
+}
+
+struct TagInputState: View {
+  let props: Props
+  @State private var tags: [String]
+
+  init(props: Props) {
+    self.props = props
+    _tags = State(initialValue: props.tags ?? [])
+  }
+
+  var body: some View {
+    StylebaseTagInput(
+      props.label ?? "", tags: $tags, placeholder: props.placeholder ?? "Add…", hint: props.hint, error: props.error,
+      optional: props.optional ?? false, max: props.max, avatar: props.avatar ?? false
+    )
+    .disabled(props.disabled ?? false)
+  }
 }

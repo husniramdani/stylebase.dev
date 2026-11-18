@@ -1,0 +1,7 @@
+{
+  "$description": "The states every platform renders for Shimmer Loader's ShimmerText: the iOS and Android snapshot tests and the web side of the gallery, with the highlight at rest. Each runs in light and dark, at the default and the largest text size. text names the text style it is set in (on the web it inherits its font). Skeleton blocks are the Skeleton item.",
+  "states": [
+    { "name": "thinking", "props": { "label": "Thinking…", "text": "body" } },
+    { "name": "small", "props": { "label": "Searching 12 sources", "text": "footnote" } }
+  ]
+}

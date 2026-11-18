@@ -86,6 +86,9 @@ data class StylebaseTheme(
 
 val LocalStylebaseTheme = staticCompositionLocalOf { StylebaseTheme() }
 
+/** false holds Stylebase's motion still, as the system's "remove animations" setting does – for screenshots and tests */
+val LocalStylebaseMotion = staticCompositionLocalOf { true }
+
 /** Provides the Stylebase theme to [content]. Follows the system dark mode unless [dark] is given. */
 @Composable
 fun StylebaseTheme(

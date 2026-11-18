@@ -1,0 +1,14 @@
+{
+  "$description": "The states every platform renders for Tag Input: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. tags are the chips.",
+  "states": [
+    { "name": "empty", "props": { "label": "Topics", "placeholder": "Add a topic…" } },
+    { "name": "tags", "props": { "label": "Topics", "tags": ["design", "ios", "android"] } },
+    { "name": "people", "props": { "label": "Invite", "tags": ["ana@acme.co", "leo@acme.co"], "avatar": true } },
+    { "name": "hint", "props": { "label": "Labels", "tags": ["bug"], "hint": "Press return to add" } },
+    { "name": "error", "props": { "label": "Invite", "tags": ["ana@acme.co"], "error": "Enter a full email address" } },
+    { "name": "max", "props": { "label": "Skills", "tags": ["Figma", "Swift"], "max": 5 } },
+    { "name": "wrap", "props": { "label": "Stack", "tags": ["TypeScript", "React", "SwiftUI", "Jetpack Compose", "Kotlin", "Postgres"] } },
+    { "name": "optional", "props": { "label": "Tags", "optional": true } },
+    { "name": "disabled", "props": { "label": "Topics", "tags": ["design"], "disabled": true } }
+  ]
+}

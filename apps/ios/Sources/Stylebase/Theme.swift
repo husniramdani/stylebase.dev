@@ -57,11 +57,16 @@ public struct StylebaseTheme: Sendable, Equatable {
 
 extension EnvironmentValues {
   @Entry public var stylebaseTheme = StylebaseTheme()
+  /// false holds Stylebase's motion still, as Reduce Motion does – for screenshots and snapshot tests
+  @Entry public var stylebaseMotion = true
 }
 
 extension View {
   /// Sets the tokens for every Stylebase view inside
   public func stylebaseTheme(_ theme: StylebaseTheme) -> some View { environment(\.stylebaseTheme, theme) }
+
+  /// false holds Stylebase's motion still, as Reduce Motion does – for screenshots and snapshot tests
+  public func stylebaseMotion(_ on: Bool) -> some View { environment(\.stylebaseMotion, on) }
 
   /// Draws CSS-style shadow layers behind the view, in the given shape. `hollow` leaves the inside of the shape
   /// clear, as CSS draws a box-shadow, for a translucent fill that should show the page rather than the shadow.
@@ -107,6 +112,12 @@ public enum SBFont {
   public static func fixed(_ size: CGFloat, _ weight: Weight = .regular) -> Font {
     _ = registered
     return .custom(weight.rawValue, fixedSize: size)
+  }
+
+  /// Inter at a size off the type scale (a chip's 14pt text), grown by Dynamic Type like the given text style
+  static func font(size: CGFloat, relativeTo style: Font.TextStyle, _ weight: Weight = .regular) -> Font {
+    _ = registered
+    return .custom(weight.rawValue, size: size, relativeTo: style)
   }
 
   /// Registers the bundled font files once
@@ -175,4 +186,72 @@ extension View {
     let extra = max(0, (SBMotion.hitTarget - height) / 2)
     return padding(.vertical, extra).contentShape(Rectangle()).padding(.vertical, -extra)
   }
+}
+
+// MARK: - Flow
+
+/// Lays its views out in rows, left to right, starting a new row when the next one doesn't fit – as inline text and
+/// flex-wrap do. Views marked `.sbFlowFill()` take the rest of their row, at least their own width.
+struct SBFlow: Layout {
+  var spacing: CGFloat = 0
+  var lineSpacing: CGFloat = 0
+  var alignment: VerticalAlignment = .center
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let rows = rows(proposal.width ?? .infinity, subviews)
+    let width = rows.map { $0.width }.max() ?? 0
+    let height = rows.map(\.height).reduce(0, +) + lineSpacing * CGFloat(max(0, rows.count - 1))
+    // As wide as its widest row; a row with a filling view is as wide as the room
+    return CGSize(width: width, height: height)
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    var y = bounds.minY
+    for row in rows(bounds.width, subviews) {
+      var x = bounds.minX
+      for item in row.items {
+        let dy: CGFloat = alignment == .top ? 0 : (row.height - item.size.height) / 2
+        subviews[item.index].place(at: CGPoint(x: x, y: y + dy), proposal: ProposedViewSize(item.size))
+        x += item.size.width + spacing
+      }
+      y += row.height + lineSpacing
+    }
+  }
+
+  private struct Row {
+    var items: [(index: Int, size: CGSize)] = []
+    var width: CGFloat = 0
+    var height: CGFloat = 0
+  }
+
+  private func rows(_ maxWidth: CGFloat, _ subviews: Subviews) -> [Row] {
+    var rows: [Row] = []
+    var row = Row()
+    for (index, view) in subviews.enumerated() {
+      // A filling view (a text field takes all the width it's offered) wraps only when its smallest width doesn't fit
+      let fill = view[SBFlowFill.self]
+      var size = view.sizeThatFits(ProposedViewSize(width: fill ? 0 : maxWidth, height: nil))
+      size.width = min(size.width, maxWidth)
+      let start = row.items.isEmpty ? 0 : row.width + spacing
+      if !row.items.isEmpty && start + size.width > maxWidth {
+        rows.append(row)
+        row = Row()
+      }
+      let x = row.items.isEmpty ? 0 : row.width + spacing
+      // A filling view takes what's left of its row
+      if fill && maxWidth.isFinite { size.width = max(size.width, maxWidth - x) }
+      row.items.append((index, size))
+      row.width = x + size.width
+      row.height = max(row.height, size.height)
+    }
+    if !row.items.isEmpty { rows.append(row) }
+    return rows
+  }
+}
+
+struct SBFlowFill: LayoutValueKey { static let defaultValue = false }
+
+extension View {
+  /// In an SBFlow: take the rest of the row
+  func sbFlowFill() -> some View { layoutValue(key: SBFlowFill.self, value: true) }
 }

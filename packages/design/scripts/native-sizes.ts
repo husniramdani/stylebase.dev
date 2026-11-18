@@ -18,7 +18,10 @@ import { cssOf } from "./css-of.ts"
 // The scripts run from the repo root, whatever directory pnpm starts them in
 process.chdir(new URL("../../..", import.meta.url).pathname)
 
-/** The sizes each component is checked on: a text field, a switch and a checkbox fill their row, so only their height counts */
+/**
+ * The sizes each component is checked on: a text field, a switch and a checkbox fill their row, so only their height
+ * counts. Number Ticker, Shimmer Loader and Text Reveal aren't listed: they take their font from the text around them
+ */
 const dimensions: Record<string, ("width" | "height")[]> = {
   button: ["width", "height"],
   "icon-button": ["width", "height"],
@@ -31,6 +34,8 @@ const dimensions: Record<string, ("width" | "height")[]> = {
   avatar: ["width", "height"],
   "text-area": ["height"],
   "segmented-control": ["width", "height"],
+  "otp-input": ["height"],
+  "tag-input": ["height"],
 }
 
 const sizesFile = (component: string) => `packages/design/specs/${component}.web-sizes.json`
