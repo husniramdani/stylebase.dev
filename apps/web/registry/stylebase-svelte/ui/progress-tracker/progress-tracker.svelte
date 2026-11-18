@@ -31,7 +31,13 @@
 </script>
 
 <script lang="ts">
+  import { checkbox } from "@ui-sdk/core/checkbox";
+  import { createParts } from "@ui-sdk/svelte/primitive";
+  import { Progress } from "@ui-sdk/svelte/progress";
   import { untrack } from "svelte";
+
+  /** UI SDK's checkbox as one button, without the hidden form input its Checkbox adds */
+  const Check = createParts(checkbox, { root: "button", indicator: "span" }).Root;
 
   let {
     title = "Getting started",
@@ -102,33 +108,36 @@
       aria-hidden="true"
       >{#key count}<span class="ui-progressc__digit">{num.format(count)}</span>{/key}{#each ["/", num.format(total)] as part, i (i)}{part}{/each}</span
     ></div
-  ><div
-    class="ui-progressc__bar"
-    role="progressbar"
-    aria-label={title}
-    aria-valuemin={0}
-    aria-valuemax={total}
-    aria-valuenow={count}
-    aria-valuetext={`${num.format(count)} of ${num.format(total)} done`}
-    ><span class="ui-progressc__fill" style:transform={`scaleX(${progress})`}
-      ><!-- A new key replays the shine each time progress grows -->{#key count}<span
-          class="ui-progressc__shine"
-        ></span>{/key}</span
-    ></div
+  ><Progress
+    value={count}
+    min={0}
+    max={total}
+    getValueLabel={() => `${num.format(count)} of ${num.format(total)} done`}
+    >{#snippet render({ props: bar })}<div {...bar} class="ui-progressc__bar" aria-label={title}
+        ><span class="ui-progressc__fill" style:transform={`scaleX(${progress})`}
+          ><!-- A new key replays the shine each time progress grows -->{#key count}<span
+              class="ui-progressc__shine"
+            ></span>{/key}</span
+        ></div
+      >{/snippet}</Progress
   ><ul class="ui-progressc__list"
     >{#each initial as step, index (step.id)}{@const checked = done.has(step.id)}<li
         style:animation-delay={`${180 + Math.min(index, 12) * 90}ms`}
-        ><button
-          type="button"
-          role="checkbox"
-          aria-checked={checked}
-          class="ui-progressc__step"
-          onclick={() => toggle(step.id)}
-          ><span class="ui-progressc__check" aria-hidden="true"
+        ><!-- Enter ticks the step too, as Space does, instead of UI SDK's submitting a form around it --><Check
+          {checked}
+          onCheckedChange={() => toggle(step.id)}
+          onkeydown={(e: KeyboardEvent) => {
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            toggle(step.id);
+          }}
+          >{#snippet render({ props: box })}<button {...box} class="ui-progressc__step"
+            ><span class="ui-progressc__check" aria-hidden="true"
             ><svg viewBox="0 0 24 24"><path d="M6.5 12.5l3.5 3.5 7.5-8" pathLength="1" /></svg></span
           ><span class="ui-progressc__label" title={step.label || undefined}
             ><!-- An empty label keeps the row's height --><span dir="auto">{step.label || "\u00a0"}</span></span
           >{#if step.icon}<span class="ui-progressc__icon" aria-hidden="true">{@render step.icon()}</span>{/if}</button
+            >{/snippet}</Check
         ></li
       >{/each}</ul
   ></div

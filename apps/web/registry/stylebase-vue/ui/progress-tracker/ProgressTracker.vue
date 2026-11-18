@@ -20,7 +20,13 @@ const num = new Intl.NumberFormat("en")
  * Clean style: one white card with hairline shadows, quiet gray type, a thin blue bar
  * and blue checks.
  */
+import { checkbox } from "@ui-sdk/core/checkbox"
+import { createParts } from "@ui-sdk/vue/primitive"
+import { Progress } from "@ui-sdk/vue/progress"
 import { computed, onBeforeUnmount, shallowRef, watch } from "vue"
+
+/** UI SDK's checkbox as one button, without the hidden form input its Checkbox adds */
+const Check = createParts(checkbox, { root: "button", indicator: "span" }).Root
 
 const props = withDefaults(
   defineProps<{
@@ -119,23 +125,24 @@ onBeforeUnmount(() => window.clearTimeout(timer))
       </span>
     </div>
 
-    <div
-      class="ui-progressc__bar"
-      role="progressbar"
-      :aria-label="title"
-      :aria-valuemin="0"
-      :aria-valuemax="total"
-      :aria-valuenow="count"
-      :aria-valuetext="`${num.format(count)} of ${num.format(total)} done`"
+    <Progress
+      :value="count"
+      :min="0"
+      :max="total"
+      :get-value-label="() => `${num.format(count)} of ${num.format(total)} done`"
     >
-      <span
-        class="ui-progressc__fill"
-        :style="{ transform: `scaleX(${progress})` }"
-      >
-        <!-- A new key replays the shine each time progress grows -->
-        <span :key="count" class="ui-progressc__shine" />
-      </span>
-    </div>
+      <template #render="{ props: bar }">
+        <div v-bind="bar" class="ui-progressc__bar" :aria-label="title">
+          <span
+            class="ui-progressc__fill"
+            :style="{ transform: `scaleX(${progress})` }"
+          >
+            <!-- A new key replays the shine each time progress grows -->
+            <span :key="count" class="ui-progressc__shine" />
+          </span>
+        </div>
+      </template>
+    </Progress>
 
     <ul class="ui-progressc__list">
       <li
@@ -143,26 +150,29 @@ onBeforeUnmount(() => window.clearTimeout(timer))
         :key="step.id"
         :style="{ animationDelay: `${180 + Math.min(index, 12) * 90}ms` }"
       >
-        <button
-          type="button"
-          role="checkbox"
-          :aria-checked="done.has(step.id)"
-          class="ui-progressc__step"
-          @click="toggle(step.id)"
+        <!-- Enter ticks the step too, as Space does, instead of UI SDK's submitting a form around it -->
+        <Check
+          :checked="done.has(step.id)"
+          @checked-change="toggle(step.id)"
+          @keydown.enter.prevent="toggle(step.id)"
         >
-          <span class="ui-progressc__check" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M6.5 12.5l3.5 3.5 7.5-8" pathLength="1" />
-            </svg>
-          </span>
-          <span class="ui-progressc__label" :title="step.label || undefined">
-            <!-- An empty label keeps the row's height -->
-            <span dir="auto">{{ step.label || "\u00a0" }}</span>
-          </span>
-          <span v-if="step.icon" class="ui-progressc__icon" aria-hidden="true">
-            <component :is="step.icon" />
-          </span>
-        </button>
+          <template #render="{ props: box }">
+            <button v-bind="box" class="ui-progressc__step">
+              <span class="ui-progressc__check" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M6.5 12.5l3.5 3.5 7.5-8" pathLength="1" />
+                </svg>
+              </span>
+              <span class="ui-progressc__label" :title="step.label || undefined">
+                <!-- An empty label keeps the row's height -->
+                <span dir="auto">{{ step.label || "\u00a0" }}</span>
+              </span>
+              <span v-if="step.icon" class="ui-progressc__icon" aria-hidden="true">
+                <component :is="step.icon" />
+              </span>
+            </button>
+          </template>
+        </Check>
       </li>
     </ul>
   </div>

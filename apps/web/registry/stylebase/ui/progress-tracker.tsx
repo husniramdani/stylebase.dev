@@ -1,5 +1,8 @@
 "use client"
 
+import { checkbox } from "@ui-sdk/core/checkbox"
+import { createParts } from "@ui-sdk/react/primitive"
+import { Progress } from "@ui-sdk/react/progress"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
 /*
@@ -104,14 +107,13 @@ export function ProgressTracker({
         </span>
       </div>
 
-      <div
+      <Progress
         className="ui-progressc__bar"
-        role="progressbar"
         aria-label={title}
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={count}
-        aria-valuetext={`${num.format(count)} of ${num.format(total)} done`}
+        value={count}
+        min={0}
+        max={total}
+        getValueLabel={() => `${num.format(count)} of ${num.format(total)} done`}
       >
         <span
           className="ui-progressc__fill"
@@ -120,7 +122,7 @@ export function ProgressTracker({
           {/* A new key replays the shine each time progress grows */}
           <span className="ui-progressc__shine" key={count} />
         </span>
-      </div>
+      </Progress>
 
       <ul className="ui-progressc__list">
         {initial.map((step, index) => {
@@ -130,12 +132,16 @@ export function ProgressTracker({
               key={step.id}
               style={{ animationDelay: `${180 + Math.min(index, 12) * 90}ms` }}
             >
-              <button
-                type="button"
-                role="checkbox"
-                aria-checked={checked}
+              <Check
+                checked={checked}
+                onCheckedChange={() => toggle(step.id)}
                 className="ui-progressc__step"
-                onClick={() => toggle(step.id)}
+                // Enter ticks the step too, as Space does, instead of UI SDK's submitting a form around it
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter") return
+                  e.preventDefault()
+                  toggle(step.id)
+                }}
               >
                 <span className="ui-progressc__check" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
@@ -154,7 +160,7 @@ export function ProgressTracker({
                     {step.icon}
                   </span>
                 )}
-              </button>
+              </Check>
             </li>
           )
         })}
@@ -162,6 +168,9 @@ export function ProgressTracker({
     </div>
   )
 }
+
+/** UI SDK's checkbox as one button, without the hidden form input its Checkbox adds */
+const Check = createParts(checkbox, { root: "button", indicator: "span" }).Root
 
 // 1284 → "1,284"
 const num = new Intl.NumberFormat("en")
