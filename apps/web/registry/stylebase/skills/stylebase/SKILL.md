@@ -14,7 +14,7 @@ a page with examples and props, such as https://stylebase.dev/docs/components/bu
 Check which framework the project uses (`package.json`), then install with that framework's CLI. Item names are the
 same in every framework.
 
-### React (shadcn/ui on Base UI)
+### React (shadcn/ui, on UI SDK where an item needs it)
 
 `components.json` registers the namespace:
 
@@ -25,7 +25,7 @@ same in every framework.
 Add items with `pnpm dlx shadcn@latest add @stylebase/<name>` (or npx). Each item is one file in `components/ui/`,
 such as `components/ui/button.tsx`.
 
-### Vue (shadcn-vue, on reka-ui where an item needs it)
+### Vue (shadcn-vue, on UI SDK where an item needs it)
 
 `components.json` registers the namespace:
 

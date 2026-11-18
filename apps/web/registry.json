@@ -7,7 +7,7 @@
       "name": "style",
       "type": "registry:base",
       "title": "Stylebase Style",
-      "description": "The Stylebase design system: shadcn/ui on Base UI with neutral ink, hairline borders, soft status colors and 7px controls, set in Inter, with Geist Mono for code.",
+      "description": "The Stylebase design system: shadcn/ui components on UI SDK with neutral ink, hairline borders, soft status colors and 7px controls, set in Inter, with Geist Mono for code.",
       "config": {
         "style": "base-nova",
         "iconLibrary": "lucide",

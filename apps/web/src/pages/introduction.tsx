@@ -37,7 +37,7 @@ export default function IntroductionPage() {
         <Prose>
           <p>
             Stylebase is a design system shipped as a shadcn/ui registry.
-            Components are built on Base UI, so focus handling, keyboard support
+            Components are built on UI SDK, so focus handling, keyboard support
             and ARIA come from a tested headless library, and the styling is
             plain Tailwind on top.
           </p>

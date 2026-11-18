@@ -12,7 +12,7 @@ export type ComboboxContext = {
   controller: { isOpen: () => boolean; clear: (options?: { event?: Event }) => boolean }
 }
 
-/** Escape on a closed list clears the value and the text, as Base UI's did */
+/** Escape on a closed list clears the value and the text */
 export function clearOnEscape(event: KeyboardEvent, controller: ComboboxContext["controller"]) {
   if (event.key === "Escape" && !event.defaultPrevented && !controller.isOpen() && controller.clear({ event })) {
     event.preventDefault()

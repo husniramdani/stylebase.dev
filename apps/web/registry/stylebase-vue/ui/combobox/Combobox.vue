@@ -45,7 +45,7 @@ const equal = computed(() => {
 const controller = createComboboxController()
 provide(COMBOBOX, { label, display, group: ref<HTMLElement | null>(null), controller })
 
-// As the reka-ui version did, picking an item closes the list with multiple too
+// Picking an item closes the list, with multiple too
 function onValue(next: unknown) {
   model.value = next
   if (props.multiple) controller.close()

@@ -58,7 +58,7 @@ const guides: Record<Framework, Guide> = {
       {
         title: "Start a project",
         description:
-          "Creates components.json and writes the Stylebase tokens into your CSS: Base UI, Inter, Geist Mono, colors, radius and shadows.",
+          "Creates components.json and writes the Stylebase tokens into your CSS: Inter, Geist Mono, colors, radius and shadows.",
         command:
           "pnpm dlx shadcn@latest init https://stylebase.dev/r/style.json",
       },

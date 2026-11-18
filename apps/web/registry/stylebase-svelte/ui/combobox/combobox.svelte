@@ -67,7 +67,7 @@
     groupEl: HTMLElement | null;
     /** ComboboxInput's disabled prop, which disables the whole combobox */
     inputDisabled: boolean;
-    /** Clears the value on Escape while the list is closed, as Base UI's did */
+    /** Clears the value on Escape while the list is closed */
     clearOnEscape: (event: KeyboardEvent) => void;
   };
 
@@ -90,7 +90,7 @@
     return anchor;
   }
 
-  // The text shown for an item, as Base UI derives it, so every framework shows the same label
+  // The text shown for an item, derived the same way in every framework so each shows the same label
   export function labelOf(item: unknown, toLabel?: (item: unknown) => string) {
     if (toLabel && item != null) return toLabel(item) ?? "";
     if (item && typeof item === "object") {

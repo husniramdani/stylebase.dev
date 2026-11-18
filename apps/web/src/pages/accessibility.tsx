@@ -12,11 +12,12 @@ export default function AccessibilityPage() {
       title="Accessibility"
       description="What the components handle for you, and what is still up to you."
     >
-      <Section title="What Base UI handles">
+      <Section title="What UI SDK handles">
         <Prose>
           <p>
-            Every interactive component is built on a Base UI primitive. That
-            gives you:
+            Every interactive component is built on a UI SDK primitive, or on a
+            native element where the browser already does the work (checkbox and
+            switch). That gives you:
           </p>
           <ul>
             <li>

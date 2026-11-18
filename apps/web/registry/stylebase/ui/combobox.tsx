@@ -28,7 +28,7 @@ import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react"
 
 // UI SDK owns the behaviour: filtering, highlight, keyboard, the popup, ARIA
 // and the form value. These parts keep Stylebase's names and props and add
-// its styles, and behave as Base UI's Combobox did: opening highlights the
+// its styles, and add two behaviours of their own: opening highlights the
 // chosen item, and Escape on a closed list clears the value.
 
 type ChangeDetails = { reason: string; event?: Event; cancel?: () => void }
@@ -225,7 +225,7 @@ function Combobox({
   )
 }
 
-// Escape on a closed list clears the value and the text, as Base UI's did
+// Escape on a closed list clears the value and the text
 function clearOnEscape(
   controller: Controller,
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>

@@ -1,19 +1,19 @@
 # @stylebase/web
 
-stylebase.dev, part of the Stylebase monorepo (see the README at the repo root). The Stylebase shadcn/ui registry: shadcn/ui on Base UI with its own tokens, with Vue (shadcn-vue, reka-ui) and Svelte 5 (shadcn-svelte, bits-ui) versions of every item. The preview site is Vite + React and shows each framework's version.
+stylebase.dev, part of the Stylebase monorepo (see the README at the repo root). The Stylebase shadcn/ui registry: shadcn/ui components built on UI SDK with their own tokens, with Vue (shadcn-vue) and Svelte 5 (shadcn-svelte) versions of every item. The preview site is Vite + React and shows each framework's version.
 
 ## Items
 
 | Item | What it installs |
 |---|---|
-| `style` | The whole design system (`registry:base`): Base UI (`base-nova`), Inter as the main font, Geist Mono for code, colors, radius, shadows, status colors. |
+| `style` | The whole design system (`registry:base`): Inter as the main font, Geist Mono for code, colors, radius, shadows, status colors. |
 | `fonts` | Plus Jakarta Sans and Geist Pixel as `--sui-font-jakarta` and `--sui-font-pixel`, used with `font-jakarta` and `font-pixel`. Works in any framework. |
 | `button` | Primary, secondary, ghost and destructive buttons with icons, sizes and a loading state. |
 | `text-field`, `text-area` | Text fields with label, hint, error and a character count. |
 | `select` | Pick one option. |
 | `checkbox`, `switch`, `segmented-control` | Choices and toggles. |
 | `tag-input`, `otp-input` | Several values as chips, and one-time codes. |
-| `field`, `input`, `combobox` | Base UI pieces: a label, description and error around any control, a plain input, and a searchable multi-select. |
+| `field`, `input`, `combobox` | UI SDK pieces: a label, description and error around any control, a plain input, and a searchable multi-select. |
 | `skill` | A SKILL.md that teaches coding agents the tokens, components and rules. Installs to `.agents/skills/stylebase/`. |
 
 Each item in the `button` to `tag-input` rows is one file with its CSS inside and needs only React 19.
@@ -80,7 +80,7 @@ They don't compare props, behaviour or the contents of the props tables: review 
 ## Use in a project
 
 ```bash
-# 1. Start a project: Base UI, Inter, colors, radius and shadows
+# 1. Start a project: Inter, colors, radius and shadows
 pnpm dlx shadcn@latest init https://stylebase.dev/r/style.json
 
 # 2. Add the registry once. Keep {name} as written: the CLI fills it in per item
