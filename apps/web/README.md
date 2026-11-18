@@ -73,6 +73,7 @@ Then add the Vue and Svelte versions in the folders above, list them in `registr
 
 - `scripts/sync-css.ts --check`: a Vue or Svelte `<style>` block differs from the React file's CSS.
 - `scripts/check-parity.ts`: an item is missing from a port's registry, folder or demos; a port has an item React doesn't; or a docs section has a different number of code, example, props, keys or install blocks for a port than for React.
+- `scripts/check-headless.ts`: `package.json` or a registry item depends on Base UI, reka-ui or bits-ui again (UI SDK replaced them). `pnpm lint` also rejects their imports.
 - `tsc`: the Combobox and Field pages lack an entry for a framework.
 
 They don't compare props, behaviour or the contents of the props tables: review those against the React file in each PR.

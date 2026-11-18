@@ -10,6 +10,23 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 export default defineConfig([
   globalIgnores(['dist']),
   {
+    // UI SDK gives the components their behaviour; scripts/check-headless.ts guards package.json and the registries
+    files: ['**/*.{ts,tsx,vue,svelte}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@base-ui/*', '@base-ui-components/*', 'reka-ui', 'reka-ui/*', 'bits-ui', 'bits-ui/*'],
+              message: 'Use UI SDK (@ui-sdk/*) instead.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.{ts,tsx}'],
     extends: [
       js.configs.recommended,
