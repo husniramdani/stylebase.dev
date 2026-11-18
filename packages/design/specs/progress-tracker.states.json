@@ -1,0 +1,9 @@
+{
+  "$description": "The states every platform renders for Progress Tracker: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. steps are the rows; done ticks one off.",
+  "states": [
+    {"name": "start", "props": {"steps": [{"id": "tools", "label": "Connect your tools"}, {"id": "notify", "label": "Turn on notifications"}, {"id": "updates", "label": "Catch up on blockers"}, {"id": "project", "label": "Create a project", "done": true}]}},
+    {"name": "half", "props": {"title": "Set up your workspace", "steps": [{"id": "a", "label": "Invite your team", "done": true}, {"id": "b", "label": "Add a payment method", "done": true}, {"id": "c", "label": "Pick a plan"}, {"id": "d", "label": "Connect a calendar"}]}},
+    {"name": "done", "props": {"steps": [{"id": "a", "label": "Connect your tools", "done": true}, {"id": "b", "label": "Turn on notifications", "done": true}, {"id": "c", "label": "Create a project", "done": true}]}},
+    {"name": "long", "props": {"steps": [{"id": "a", "label": "Review the security settings for every connected integration before inviting outside guests"}, {"id": "b", "label": "Turn on notifications"}]}}
+  ]
+}

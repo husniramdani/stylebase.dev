@@ -1,0 +1,10 @@
+{
+  "$description": "The states every platform renders for Empty State: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. actions are the labels of small secondary Buttons; icon false shows no tile.",
+  "states": [
+    {"name": "default", "props": {"title": "No schedules yet", "text": "Schedules you create show up here, with their next run.", "actions": ["New schedule"]}},
+    {"name": "two-actions", "props": {"title": "No contacts yet", "text": "Import them from a file or add the first one by hand.", "actions": ["Import", "Add contact"]}},
+    {"name": "bare", "props": {"title": "Nothing selected", "text": "Pick a run on the left to see its steps.", "bare": true}},
+    {"name": "no-icon", "props": {"title": "No results", "text": "Try a shorter search or another filter.", "icon": false}},
+    {"name": "title-only", "props": {"title": "Inbox zero"}}
+  ]
+}

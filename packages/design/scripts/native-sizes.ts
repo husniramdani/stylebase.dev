@@ -36,6 +36,11 @@ const dimensions: Record<string, ("width" | "height")[]> = {
   "segmented-control": ["width", "height"],
   "otp-input": ["height"],
   "tag-input": ["height"],
+  "empty-state": ["height"],
+  "change-summary": ["height"],
+  "reaction-bar": ["width", "height"],
+  "progress-tracker": ["height"],
+  "thinking-loader": ["width", "height"],
 }
 
 const sizesFile = (component: string) => `packages/design/specs/${component}.web-sizes.json`

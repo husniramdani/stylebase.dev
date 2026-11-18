@@ -411,9 +411,10 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
 /* Touch screens: taller rows */
 @media (pointer: coarse) {
+  /* 48px rows, so each step is a full touch target without reaching into the next */
   .ui-progressc__step {
-    padding-top: 10px;
-    padding-bottom: 10px;
+    padding-top: 14px;
+    padding-bottom: 14px;
   }
 }
 /* Narrow cards: a little less inset */

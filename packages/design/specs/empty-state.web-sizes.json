@@ -1,0 +1,21 @@
+{
+  "$description": "The web size of each state, in CSS px, measured by scripts/native-sizes.ts. The iOS and Android tests fail when theirs differ by more than 1.",
+  "source": "cbdeec7477ddcae3",
+  "sizes": {
+    "default": {
+      "height": 248
+    },
+    "two-actions": {
+      "height": 248
+    },
+    "bare": {
+      "height": 102
+    },
+    "no-icon": {
+      "height": 120
+    },
+    "title-only": {
+      "height": 154
+    }
+  }
+}

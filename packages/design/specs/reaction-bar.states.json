@@ -1,0 +1,10 @@
+{
+  "$description": "The states every platform renders for Reaction Bar: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. reactions are each action's count and whether it is taken; actions limits the buttons.",
+  "states": [
+    {"name": "default", "props": {"reactions": {"like": {"count": 128}, "comment": {"count": 24}, "repost": {"count": 9}}}},
+    {"name": "liked", "props": {"reactions": {"like": {"count": 129, "active": true}, "comment": {"count": 24}, "repost": {"count": 9, "active": true}}}},
+    {"name": "large", "props": {"reactions": {"like": {"count": 12840}, "comment": {"count": 1203}, "repost": {"count": 312}}}},
+    {"name": "zero", "props": {"reactions": {}}},
+    {"name": "two", "props": {"reactions": {"like": {"count": 3}}, "actions": ["like", "comment"]}}
+  ]
+}

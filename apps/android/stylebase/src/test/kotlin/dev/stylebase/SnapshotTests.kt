@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Rule
 import org.junit.Test
@@ -237,6 +238,73 @@ internal fun TagInputState(p: JsonObject) {
   )
 }
 
+@Composable
+internal fun EmptyStateState(p: JsonObject) {
+  val actions = p["actions"]?.jsonArray?.map { it.jsonPrimitive.content }
+  EmptyState(
+    title = p.str("title") ?: "",
+    text = p.str("text"),
+    // icon false shows no tile
+    icon = if ((p["icon"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "false") null else SBIcons.File,
+    bare = p.bool("bare"),
+    tall = p.bool("tall"),
+    actions = if (actions != null) ({ actions.forEach { Button(onClick = {}, label = it, variant = ButtonSpec.Variant.Secondary, size = ButtonSpec.Size.Sm) } }) else null,
+  )
+}
+
+@Composable
+internal fun ChangeSummaryState(p: JsonObject) {
+  ChangeSummary(
+    changes = p["changes"]?.jsonArray?.map { e ->
+      val o = e.jsonObject
+      MetricChange(
+        o.str("label") ?: "",
+        o.str("change") ?: "",
+        tone = o.str("tone")?.let { s -> ChangeSummarySpec.Tone.entries.first { it.name.equals(s, ignoreCase = true) } } ?: ChangeSummarySpec.Tone.Neutral,
+        direction = o.str("direction")?.let { s -> ChangeSummarySpec.Direction.entries.first { it.name.equals(s, ignoreCase = true) } },
+      )
+    } ?: emptyList(),
+    title = p.str("title") ?: "What's changed",
+    period = p.str("period"),
+  )
+}
+
+@Composable
+internal fun ReactionBarState(p: JsonObject) {
+  val r = p["reactions"]?.jsonObject
+  ReactionBar(
+    reactions = Reaction.entries.mapNotNull { k ->
+      r?.get(k.name.lowercase())?.jsonObject?.let { o -> k to ReactionState(o.int("count") ?: 0, o.bool("active")) }
+    }.toMap(),
+    actions = p["actions"]?.jsonArray?.map { a -> Reaction.entries.first { it.name.equals(a.jsonPrimitive.content, ignoreCase = true) } } ?: Reaction.entries,
+  )
+}
+
+@Composable
+internal fun ProgressTrackerState(p: JsonObject) {
+  ProgressTracker(
+    steps = p["steps"]?.jsonArray?.map { e ->
+      val o = e.jsonObject
+      ProgressStep(o.str("id") ?: "", o.str("label") ?: "", done = o.bool("done"))
+    } ?: emptyList(),
+    title = p.str("title") ?: "Getting started",
+  )
+}
+
+@Composable
+internal fun ThinkingLoaderState(p: JsonObject) {
+  val doneLabel = p.str("doneLabel")
+  ThinkingLoader(
+    phases = p["phases"]?.jsonArray?.map { it.jsonPrimitive.content } ?: ThinkingPhases,
+    phase = p.int("phase"),
+    done = p.bool("done"),
+    // Fixed here so snapshots stay stable
+    doneLabel = { s -> doneLabel ?: "Thought for ${thinkingTook(s)}" },
+    size = p.str("size")?.let { v -> ThinkingLoaderSpec.Size.entries.first { it.name.equals(v, ignoreCase = true) } } ?: ThinkingLoaderSpec.Size.Md,
+    variant = p.str("variant")?.let { v -> ThinkingLoaderSpec.Variant.entries.first { it.name.equals(v, ignoreCase = true) } } ?: ThinkingLoaderSpec.Variant.Pill,
+  )
+}
+
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w400dp-h900dp-xhdpi")
@@ -445,6 +513,71 @@ class TagInputSnapshotTest(private val case: Case) {
   }
 }
 
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class EmptyStateSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("empty-state", case) { EmptyStateState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("empty-state")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class ChangeSummarySnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("change-summary", case) { ChangeSummaryState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("change-summary")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class ReactionBarSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("reaction-bar", case) { ReactionBarState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("reaction-bar")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class ProgressTrackerSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("progress-tracker", case) { ProgressTrackerState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("progress-tracker")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class ThinkingLoaderSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("thinking-loader", case) { ThinkingLoaderState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("thinking-loader")
+  }
+}
+
 /** A few states right to left, to check the mirroring: icon before the label, the thumb's side, the counter's side */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -464,13 +597,15 @@ class RtlSnapshotTest(private val component: String, private val case: Case) {
       "otp-input" -> OtpInputState(case.props)
       "tag-input" -> TagInputState(case.props)
       "switch" -> SwitchState(case.props)
+      "change-summary" -> ChangeSummaryState(case.props)
+      "reaction-bar" -> ReactionBarState(case.props)
       else -> error("No RTL state for $component")
     }
   }
 
   companion object {
     @JvmStatic @Parameters(name = "{0}-{1}")
-    fun cases() = listOf("button" to "icon", "text-field" to "counter", "switch" to "on", "switch" to "end", "checkbox" to "error", "badge" to "info", "avatar" to "online", "text-area" to "expandable", "segmented-control" to "counts", "otp-input" to "separator", "tag-input" to "tags").map { (c, s) ->
+    fun cases() = listOf("button" to "icon", "text-field" to "counter", "switch" to "on", "switch" to "end", "checkbox" to "error", "badge" to "info", "avatar" to "online", "text-area" to "expandable", "segmented-control" to "counts", "otp-input" to "separator", "tag-input" to "tags", "change-summary" to "default", "reaction-bar" to "liked").map { (c, s) ->
       arrayOf<Any>(c, Case(s, states(c).first { it.first == s }.second, dark = false, large = false, rtl = true))
     }
   }

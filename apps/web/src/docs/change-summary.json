@@ -75,6 +75,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseChangeSummary, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, ChangeSummary, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -102,6 +114,20 @@
         "code": "<script lang=\"ts\">\n  import { ChangeSummary, type MetricChange } from \"$lib/components/ui/change-summary/index.js\";\n\n  const changes: MetricChange[] = [\n    { label: \"Active users\", change: \"Up 6.1% to 18.2K\", tone: \"good\" },\n    { label: \"Churn\", change: \"Down to 2.1% from 2.6%\", tone: \"good\", direction: \"down\" },\n    { label: \"Support tickets\", change: \"Up 14% to 312\", tone: \"bad\", direction: \"up\" },\n  ];\n</script>\n\n<ChangeSummary period=\"This week\" {changes} />"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct Weekly: View {\n  var body: some View {\n    StylebaseChangeSummary(period: \"This week\", changes: [\n      .init(\"Active users\", change: \"Up 6.1% to 18.2K\", tone: .good),\n      .init(\"Churn\", change: \"Down to 2.1% from 2.6%\", tone: .good, direction: .down),\n      .init(\"Support tickets\", change: \"Up 14% to 312\", tone: .bad, direction: .up),\n    ])\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.Composable\nimport dev.stylebase.ChangeSummary\nimport dev.stylebase.ChangeSummarySpec.Direction\nimport dev.stylebase.ChangeSummarySpec.Tone\nimport dev.stylebase.MetricChange\n\n@Composable\nfun Weekly() {\n  ChangeSummary(\n    period = \"This week\",\n    changes = listOf(\n      MetricChange(\"Active users\", \"Up 6.1% to 18.2K\", Tone.Good),\n      MetricChange(\"Churn\", \"Down to 2.1% from 2.6%\", Tone.Good, Direction.Down),\n      MetricChange(\"Support tickets\", \"Up 14% to 312\", Tone.Bad, Direction.Up),\n    ),\n  )\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -463,6 +489,202 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"What's changed\"",
+            "muted": true
+           }
+          ],
+          [
+           "The heading"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "period"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Small text on the right, e.g. This week"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "icon"
+           }
+          ],
+          [
+           {
+            "code": "Image?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Replaces the heading's icon"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "changes"
+           }
+          ],
+          [
+           {
+            "code": "[Change]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Rows: label, change in words, tone (.good, .bad, .neutral) and an optional direction"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "changes"
+           }
+          ],
+          [
+           {
+            "code": "List<MetricChange>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Rows: label, change in words, tone (Good, Bad, Neutral) and an optional direction"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"What's changed\"",
+            "muted": true
+           }
+          ],
+          [
+           "The heading"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "period"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Small text on the right, e.g. This week"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "icon"
+           }
+          ],
+          [
+           {
+            "code": "ImageVector?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Replaces the heading's icon"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -477,7 +699,34 @@
         [
          "The trend arrow is decorative – the text says what happened"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "The title is a header; each row reads as one element, label then change"
+        ],
+        [
+         "The trend marks are hidden; the words carry the meaning"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The title is a heading; each row reads as one node, label then change"
+        ],
+        [
+         "The trend marks have no semantics; the words carry the meaning"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -489,7 +738,34 @@
         [
          "Rows fade in one after another; reduced motion shows them at once"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Rows rise in one after another"
+        ],
+        [
+         "With Reduce Motion they're all there at once"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Rows rise in one after another"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -501,7 +777,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Label above the change on phones; long text wraps, up to three lines"
+        ],
+        [
+         "Grows with Dynamic Type; follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Label above the change on phones; long text wraps, up to three lines"
+        ],
+        [
+         "Grows with the font scale; follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

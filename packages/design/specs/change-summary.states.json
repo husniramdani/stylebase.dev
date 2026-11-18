@@ -1,0 +1,9 @@
+{
+  "$description": "The states every platform renders for Change Summary: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. changes are the rows; tone is good, bad or neutral and direction up or down.",
+  "states": [
+    {"name": "default", "props": {"period": "This week", "changes": [{"label": "Active users", "change": "Up 6.1% to 18.2K", "tone": "good"}, {"label": "Activation", "change": "Climbed to 41%, up 3 pts", "tone": "good"}, {"label": "Churn", "change": "Down to 2.1% from 2.6%", "tone": "good", "direction": "down"}, {"label": "Support tickets", "change": "Up 14% to 312", "tone": "bad", "direction": "up"}]}},
+    {"name": "neutral", "props": {"title": "Since your last visit", "changes": [{"label": "Revenue", "change": "Flat at $48.2K", "tone": "neutral"}, {"label": "Refunds", "change": "Down 8% to 23", "tone": "bad"}]}},
+    {"name": "long", "props": {"period": "Last 30 days", "changes": [{"label": "Average time to first response on priority tickets", "change": "Down from 4h 12m to 2h 40m after the new routing rules", "tone": "good", "direction": "down"}]}},
+    {"name": "empty", "props": {"period": "Today", "changes": []}}
+  ]
+}

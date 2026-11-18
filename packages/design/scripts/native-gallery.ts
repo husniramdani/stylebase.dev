@@ -18,9 +18,12 @@ type Props = Record<string, string | number | boolean | undefined>
 type State = { name: string; props: Props }
 
 const components = ["button", "icon-button", "text-field", "switch", "checkbox", "badge", "spinner", "skeleton", "avatar", "text-area", "segmented-control",
-  "number-ticker", "shimmer-loader", "text-reveal", "otp-input", "tag-input"]
+  "number-ticker", "shimmer-loader", "text-reveal", "otp-input", "tag-input",
+  "empty-state", "change-summary", "reaction-bar", "progress-tracker", "thinking-loader"]
 /** Motion items that take their font from the text around them: shown at rest, set in the state's text style */
 const motion = ["number-ticker", "shimmer-loader", "text-reveal"]
+/** Items with a looping animation, shown with reduced motion so the capture doesn't depend on when it's taken */
+const still = [...motion, "thinking-loader"]
 /** The React export each item's states render, where it isn't the item's own name */
 const exportOf: Record<string, string> = { "shimmer-loader": "ShimmerText" }
 const pascal = (name: string) => name.replace(/(^|-)(\w)/g, (_, __, c: string) => c.toUpperCase())
@@ -68,6 +71,13 @@ function reactProps(component: string, props: Props, icons: Record<string, unkno
     const { tags, ...others } = rest as Props & { tags?: string[] }
     return { ...others, label, defaultValue: tags }
   }
+  if (component === "empty-state") {
+    // actions are the labels of small secondary Buttons; icon false shows no tile
+    const { actions, ...others } = rest as Props & { actions?: string[] }
+    const buttons = actions?.map((a) => createElement(button, { key: a, variant: "secondary", size: "sm" }, a))
+    return { ...others, action: buttons, ...(icon === false ? { icon: null } : {}) }
+  }
+  if (["change-summary", "reaction-bar", "progress-tracker", "thinking-loader"].includes(component)) return rest
   if (component === "text-field" || component === "text-area") return { ...rest, label, defaultValue: value }
   return { ...rest, label, defaultChecked: checked }
 }
@@ -85,6 +95,8 @@ const { createElement } = webRequire("react") as typeof import("react")
 const { renderToStaticMarkup } = webRequire("react-dom/server") as typeof import("react-dom/server")
 const lucide = (await vite.ssrLoadModule("lucide-react")) as Record<string, unknown>
 const icons = { plus: lucide.Plus, ellipsis: lucide.Ellipsis }
+/** Empty State's actions are Stylebase Buttons */
+const button = ((await vite.ssrLoadModule("/registry/stylebase/ui/button.tsx")) as Record<string, unknown>).Button as ComponentType<Record<string, unknown>>
 
 const tokens = JSON.parse(readFileSync("packages/design/tokens/stylebase.tokens.json", "utf8"))
 /** The theme as --sb-* variables, which the components read */
@@ -111,7 +123,9 @@ for (const component of components) {
   // The touch-screen rules always apply, as on a phone; motion items show their resting state, as with reduced motion
   css += cssOf(file)
     .replace(/@media (?:\(hover: none\) and )?\(pointer: coarse\)/g, "@media all")
-    .replace(/@media \(prefers-reduced-motion: reduce\)/g, motion.includes(component) ? "@media all" : "$&")
+    // Rules for screens up to a phone's width (about 430) and wider apply too, as on a phone
+    .replace(/@media \(max-width: (\d+)px\)/g, (m, w: string) => (Number(w) >= 430 ? "@media all" : m))
+    .replace(/@media \(prefers-reduced-motion: reduce\)/g, still.includes(component) ? "@media all" : "$&")
   const states: State[] = JSON.parse(readFileSync(`packages/design/specs/${component}.states.json`, "utf8")).states
   const rows: string[] = []
   for (const state of states) {
@@ -190,6 +204,14 @@ ${sections.join("\n")}
 <script>
 // indeterminate is a property, not an attribute, so static markup can't carry it
 document.querySelectorAll("input[data-indeterminate]").forEach((input) => (input.indeterminate = true))
+// Widths their effects set after mounting, which static markup never reaches: the reaction count and the thinking label
+// box are as wide as their text (+1 for rounding, as the loader does)
+const fit = () => {
+  document.querySelectorAll(".ui-rbc__count").forEach((c) => (c.style.width = c.firstElementChild.offsetWidth + "px"))
+  document.querySelectorAll(".ui-tlc__text").forEach((b) => (b.style.width = b.firstElementChild.scrollWidth + 1 + "px"))
+}
+fit()
+document.fonts.ready.then(fit)
 </script>
 </body></html>
 `

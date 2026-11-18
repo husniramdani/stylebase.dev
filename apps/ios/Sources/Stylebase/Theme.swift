@@ -196,6 +196,8 @@ struct SBFlow: Layout {
   var spacing: CGFloat = 0
   var lineSpacing: CGFloat = 0
   var alignment: VerticalAlignment = .center
+  /// Centres each row in the width, as justify-content: center does
+  var centered = false
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let rows = rows(proposal.width ?? .infinity, subviews)
@@ -208,7 +210,7 @@ struct SBFlow: Layout {
   func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
     var y = bounds.minY
     for row in rows(bounds.width, subviews) {
-      var x = bounds.minX
+      var x = bounds.minX + (centered ? max(0, bounds.width - row.width) / 2 : 0)
       for item in row.items {
         let dy: CGFloat = alignment == .top ? 0 : (row.height - item.size.height) / 2
         subviews[item.index].place(at: CGPoint(x: x, y: y + dy), proposal: ProposedViewSize(item.size))

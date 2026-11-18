@@ -32,6 +32,11 @@ final class StateSnapshotTests: XCTestCase {
   func testTextReveal() throws { try run(.textReveal) }
   func testOtpInput() throws { try run(.otpInput) }
   func testTagInput() throws { try run(.tagInput) }
+  func testEmptyState() throws { try run(.emptyState) }
+  func testChangeSummary() throws { try run(.changeSummary) }
+  func testReactionBar() throws { try run(.reactionBar) }
+  func testProgressTracker() throws { try run(.progressTracker) }
+  func testThinkingLoader() throws { try run(.thinkingLoader) }
 
   private func run(_ component: Component) throws {
     for state in try component.states() {
@@ -106,6 +111,11 @@ final class StateSnapshotTests: XCTestCase {
     case .textReveal: large ? 420 : 110
     case .otpInput: large ? 360 : 140
     case .tagInput: large ? 640 : 200
+    case .emptyState: large ? 760 : 300
+    case .changeSummary: large ? 1100 : 360
+    case .reactionBar: large ? 240 : 80
+    case .progressTracker: large ? 760 : 280
+    case .thinkingLoader: large ? 140 : 80
     }
   }
 }

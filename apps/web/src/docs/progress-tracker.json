@@ -78,6 +78,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseProgressTracker, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, ProgressTracker, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -105,6 +117,20 @@
         "code": "<script lang=\"ts\">\n  import { ProgressTracker } from \"$lib/components/ui/progress-tracker/index.js\";\n\n  const steps = [\n    { id: \"tools\", label: \"Connect your imported tools\" },\n    { id: \"notify\", label: \"Turn on notifications\" },\n    { id: \"project\", label: \"Create a project\", done: true },\n  ];\n</script>\n\n<ProgressTracker title=\"Getting started\" {steps} onChange={save} />"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct Onboarding: View {\n  var body: some View {\n    StylebaseProgressTracker(steps: [\n      .init(id: \"tools\", label: \"Connect your tools\"),\n      .init(id: \"notify\", label: \"Turn on notifications\"),\n      .init(id: \"project\", label: \"Create a project\", done: true),\n    ]) { steps in save(steps) }\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.Composable\nimport dev.stylebase.ProgressStep\nimport dev.stylebase.ProgressTracker\n\n@Composable\nfun Onboarding() {\n  ProgressTracker(\n    steps = listOf(\n      ProgressStep(\"tools\", \"Connect your tools\"),\n      ProgressStep(\"notify\", \"Turn on notifications\"),\n      ProgressStep(\"project\", \"Create a project\", done = true),\n    ),\n    onChange = { save(it) },\n  )\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -575,6 +601,246 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Getting started\"",
+            "muted": true
+           }
+          ],
+          [
+           "The heading"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "steps"
+           }
+          ],
+          [
+           {
+            "code": "[Step]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, label, done and an optional icon; it keeps its own done state from these"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "autoPlay"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Ticks the open steps one after another until someone taps"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "interval"
+           }
+          ],
+          [
+           {
+            "code": "Double",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "2.2",
+            "muted": true
+           }
+          ],
+          [
+           "Seconds between automatic steps"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onChange"
+           }
+          ],
+          [
+           {
+            "code": "(([Step]) -> Void)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Called with the steps after one is ticked or unticked"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "steps"
+           }
+          ],
+          [
+           {
+            "code": "List<ProgressStep>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "id, label, done and an optional icon; it keeps its own done state from these"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Getting started\"",
+            "muted": true
+           }
+          ],
+          [
+           "The heading"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "autoPlay"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Ticks the open steps one after another until someone taps"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "interval"
+           }
+          ],
+          [
+           {
+            "code": "Long",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "2200",
+            "muted": true
+           }
+          ],
+          [
+           "Milliseconds between automatic steps"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onChange"
+           }
+          ],
+          [
+           {
+            "code": "((List<ProgressStep>) -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Called with the steps after one is ticked or unticked"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -609,6 +875,11 @@
           "Tick or untick the focused step"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -624,7 +895,34 @@
         [
          "Any click or key press stops the automatic play, so it never fights the user"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Each step is a toggle; the bar reads \"2 of 4 done\"; the title is a header"
+        ],
+        [
+         "Rows are 48pt tall, a full touch target each"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Each step is a Role.Checkbox toggle; the bar reads \"2 of 4 done\"; the title is a heading"
+        ],
+        [
+         "Rows are 48dp tall, a full touch target each"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -651,7 +949,34 @@
         [
          "With prefers-reduced-motion every change is instant"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "The check pops, the line strikes through and the bar fills with a passing shine"
+        ],
+        [
+         "With Reduce Motion everything switches instantly"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The check pops, the line strikes through and the bar fills with a passing shine"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -663,7 +988,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Long labels wrap; text grows with Dynamic Type"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Long labels wrap; text grows with the font scale; mirrors in RTL"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

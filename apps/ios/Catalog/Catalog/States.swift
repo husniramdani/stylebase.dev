@@ -14,7 +14,9 @@ struct ComponentState: Decodable, Identifiable {
 
 /// Platform-neutral props; each component reads the ones it knows
 struct Props: Decodable {
-  var variant, size, label, icon, accessibilityLabel, placeholder, value, hint, error, description, placement, tone: String?
+  /// icon: a symbol name, or false for none (Empty State's no tile, read as $icon)
+  @StringOrFalse var icon: String?
+  var variant, size, label, accessibilityLabel, placeholder, value, hint, error, description, placement, tone: String?
   var loading, disabled, counter, optional, checked, pressed, dot, live, indeterminate: Bool?
   var maxLength, count, max, total, minRows: Int?
   /// Avatar: shape, status, kind and seed; names makes it a group
@@ -36,6 +38,49 @@ struct Props: Decodable {
   /// The skeleton's shape, in points; line names a text style
   var width, height, radius: Double?
   var line: String?
+  /// Empty State: the labels of small secondary buttons, and no frame
+  var actions: [String]?
+  var bare: Bool?
+  /// Change Summary
+  var title, period: String?
+  var changes: [Change]?
+  /// Reaction Bar: each action's count and whether it is taken (actions limits the buttons)
+  var reactions: [String: Reaction]?
+  /// Progress Tracker
+  var steps: [Step]?
+  /// Thinking Loader
+  var phases: [String]?
+  var phase: Int?
+  var done: Bool?
+  var doneLabel: String?
+
+  struct Change: Decodable { var label, change: String; var tone, direction: String? }
+  struct Reaction: Decodable { var count: Int?; var active: Bool? }
+  struct Step: Decodable { var id, label: String; var done: Bool? }
+}
+
+/// A string, or false for "none"; missing reads as nil
+@propertyWrapper struct StringOrFalse: Decodable {
+  var wrappedValue: String?
+  /// Given as false
+  var projectedValue = false
+
+  init(from decoder: Decoder) throws {
+    let value = try decoder.singleValueContainer()
+    if let string = try? value.decode(String.self) {
+      wrappedValue = string
+    } else {
+      projectedValue = (try? value.decode(Bool.self)) == false
+    }
+  }
+
+  init() {}
+}
+
+extension KeyedDecodingContainer {
+  func decode(_ type: StringOrFalse.Type, forKey key: Key) throws -> StringOrFalse {
+    try decodeIfPresent(type, forKey: key) ?? StringOrFalse()
+  }
 }
 
 enum Component: String, CaseIterable, Identifiable {
@@ -43,6 +88,8 @@ enum Component: String, CaseIterable, Identifiable {
   case textArea = "text-area", segmentedControl = "segmented-control"
   case numberTicker = "number-ticker", shimmerLoader = "shimmer-loader", textReveal = "text-reveal", otpInput = "otp-input"
   case tagInput = "tag-input"
+  case emptyState = "empty-state", changeSummary = "change-summary", reactionBar = "reaction-bar"
+  case progressTracker = "progress-tracker", thinkingLoader = "thinking-loader"
   var id: String { rawValue }
 
   var title: String {
@@ -63,6 +110,11 @@ enum Component: String, CaseIterable, Identifiable {
     case .textReveal: "Text Reveal"
     case .otpInput: "OTP Input"
     case .tagInput: "Tag Input"
+    case .emptyState: "Empty State"
+    case .changeSummary: "Change Summary"
+    case .reactionBar: "Reaction Bar"
+    case .progressTracker: "Progress Tracker"
+    case .thinkingLoader: "Thinking Loader"
     }
   }
 
@@ -100,6 +152,25 @@ enum Component: String, CaseIterable, Identifiable {
         style: props.text.flatMap(SBText.init(rawValue:)) ?? .body)
     case .otpInput: OtpInputState(props: props)
     case .tagInput: TagInputState(props: props)
+    case .emptyState: EmptyStateState(props: props)
+    case .changeSummary:
+      StylebaseChangeSummary(
+        title: props.title ?? "What's changed", period: props.period,
+        changes: (props.changes ?? []).map {
+          .init($0.label, change: $0.change, tone: $0.tone.flatMap(ChangeSummarySpec.Tone.init(rawValue:)) ?? .neutral,
+                direction: $0.direction.flatMap(ChangeSummarySpec.Direction.init(rawValue:)))
+        })
+    case .reactionBar:
+      StylebaseReactionBar(
+        reactions: Dictionary(uniqueKeysWithValues: (props.reactions ?? [:]).compactMap { key, r in
+          StylebaseReactionBar.Key(rawValue: key).map { ($0, StylebaseReactionBar.Reaction(count: r.count ?? 0, active: r.active ?? false)) }
+        }),
+        actions: props.actions?.compactMap(StylebaseReactionBar.Key.init(rawValue:)) ?? StylebaseReactionBar.Key.allCases)
+    case .progressTracker:
+      StylebaseProgressTracker(
+        title: props.title ?? "Getting started",
+        steps: (props.steps ?? []).map { .init(id: $0.id, label: $0.label, done: $0.done ?? false) })
+    case .thinkingLoader: ThinkingLoaderState(props: props)
     }
   }
 }
@@ -340,5 +411,44 @@ struct TagInputState: View {
       optional: props.optional ?? false, max: props.max, avatar: props.avatar ?? false
     )
     .disabled(props.disabled ?? false)
+  }
+}
+
+struct EmptyStateState: View {
+  let props: Props
+
+  var body: some View {
+    StylebaseEmptyState(
+      props.title ?? "", text: props.text, icon: props.$icon ? .none : .file, bare: props.bare ?? false
+    ) {
+      ForEach(props.actions ?? [], id: \.self) { action in
+        Button(action) {}.buttonStyle(.stylebase(.secondary, size: .sm))
+      }
+    }
+  }
+}
+
+struct ThinkingLoaderState: View {
+  let props: Props
+  @State private var done: Bool
+
+  init(props: Props) {
+    self.props = props
+    _done = State(initialValue: props.done ?? false)
+  }
+
+  var body: some View {
+    let phases = props.phases ?? StylebaseThinkingLoader.defaultPhases
+    let size = props.size.flatMap(ThinkingLoaderSpec.Size.init(rawValue:)) ?? .md
+    let variant = props.variant.flatMap(ThinkingLoaderSpec.Variant.init(rawValue:)) ?? .pill
+    // A tap toggles done, so the check and the label roll can be seen
+    Group {
+      if let doneLabel = props.doneLabel {
+        StylebaseThinkingLoader(phases: phases, phase: props.phase, done: done, doneLabel: doneLabel, size: size, variant: variant)
+      } else {
+        StylebaseThinkingLoader(phases: phases, phase: props.phase, done: done, size: size, variant: variant)
+      }
+    }
+    .onTapGesture { done.toggle() }
   }
 }

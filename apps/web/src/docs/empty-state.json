@@ -81,6 +81,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseEmptyState, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, EmptyState, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -108,6 +120,20 @@
         "code": "<script lang=\"ts\">\n  import { Calendar03Icon, PlusSignIcon } from \"@hugeicons/core-free-icons\";\n  import { HugeiconsIcon } from \"@hugeicons/svelte\";\n  import { Button } from \"$lib/components/ui/button/index.js\";\n  import { EmptyState } from \"$lib/components/ui/empty-state/index.js\";\n\n  let { schedules, onNew }: { schedules: { id: string }[]; onNew: () => void } = $props();\n</script>\n\n{#snippet plus()}<HugeiconsIcon icon={PlusSignIcon} size={15} />{/snippet}\n\n{#if !schedules.length}\n  <EmptyState\n    icon={Calendar03Icon}\n    title=\"No schedules yet\"\n    text=\"Runs you ask an agent to repeat show up here, with their next time.\"\n  >\n    {#snippet action()}\n      <Button variant=\"secondary\" size=\"sm\" icon={plus} onclick={onNew}>New schedule</Button>\n    {/snippet}\n  </EmptyState>\n{:else}\n  <!-- …the list -->\n{/if}"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct Schedules: View {\n  var body: some View {\n    StylebaseEmptyState(\"No schedules yet\", text: \"Schedules you create show up here, with their next run.\") {\n      Button(\"New schedule\") { create() }\n        .buttonStyle(.stylebase(.secondary, size: .sm))\n    }\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.Composable\nimport dev.stylebase.Button\nimport dev.stylebase.ButtonSpec\nimport dev.stylebase.EmptyState\n\n@Composable\nfun Schedules(onCreate: () -> Unit) {\n  EmptyState(\n    title = \"No schedules yet\",\n    text = \"Schedules you create show up here, with their next run.\",\n  ) {\n    Button(onClick = onCreate, label = \"New schedule\", variant = ButtonSpec.Variant.Secondary, size = ButtonSpec.Size.Sm)\n  }\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -652,6 +678,287 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first, unnamed argument: what's empty"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "text"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "One line on what will show up here"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "icon"
+           }
+          ],
+          [
+           {
+            "code": "StylebaseEmptyStateIcon",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".file",
+            "muted": true
+           }
+          ],
+          [
+           ".file, .none (no tile), .image or .systemImage"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bare"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Without the frame, for a panel where it's the only content"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "tall"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Fills the height it's given and centres itself"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "actions"
+           }
+          ],
+          [
+           {
+            "code": "@ViewBuilder",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first step, usually a small secondary button; several wrap in a centred row"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "What's empty"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "text"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "One line on what will show up here"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "icon"
+           }
+          ],
+          [
+           {
+            "code": "ImageVector?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "SBIcons.File",
+            "muted": true
+           }
+          ],
+          [
+           "null shows no tile"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "bare"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Without the frame, for a panel where it's the only content"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "tall"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Fills the height it's given and centres itself"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "actions"
+           }
+          ],
+          [
+           {
+            "code": "@Composable FlowRowScope.() -> Unit",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The first step, usually a small secondary Button; several wrap in a centred row"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -669,7 +976,28 @@
         [
          "The action keeps its own focus ring; the empty state itself takes no focus"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "The tile is hidden from VoiceOver; the title is a header, then the text and the buttons"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The tile has no semantics; the title is a heading, then the text and the buttons"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -690,7 +1018,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Text and the tile grow with Dynamic Type; the buttons wrap onto new rows"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Text and the tile grow with the font scale; the buttons wrap onto new rows"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

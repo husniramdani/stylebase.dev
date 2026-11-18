@@ -1,0 +1,11 @@
+{
+  "$description": "The states every platform renders for Thinking Loader: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. phase is the index into phases; done shows doneLabel, fixed here so snapshots stay stable.",
+  "states": [
+    {"name": "thinking", "props": {"phases": ["Thinking", "Searching the web"], "phase": 0}},
+    {"name": "searching", "props": {"phases": ["Thinking", "Searching the web"], "phase": 1}},
+    {"name": "small", "props": {"phases": ["Reading 12 sources"], "phase": 0, "size": "sm"}},
+    {"name": "plain", "props": {"phases": ["Writing response"], "phase": 0, "variant": "plain"}},
+    {"name": "done", "props": {"done": true, "doneLabel": "Thought for 12s"}},
+    {"name": "done-plain", "props": {"done": true, "doneLabel": "Thought for 1m 15s", "variant": "plain", "size": "sm"}}
+  ]
+}

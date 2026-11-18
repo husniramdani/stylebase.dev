@@ -72,6 +72,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseReactionBar, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, ReactionBar, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -99,6 +111,20 @@
         "code": "<script lang=\"ts\">\n  import { ReactionBar } from \"$lib/components/ui/reaction-bar/index.js\";\n\n  let { post } = $props();\n</script>\n\n<ReactionBar\n  reactions={{ like: { count: post.likes, active: post.liked }, comment: { count: post.comments } }}\n  onReact={(key, state) => api.react(post.id, key, state.active)}\n/>"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct PostFooter: View {\n  var body: some View {\n    StylebaseReactionBar(reactions: [.like: .init(count: 128), .comment: .init(count: 24)]) { key, reaction in\n      save(key, reaction)\n    }\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.Composable\nimport dev.stylebase.Reaction\nimport dev.stylebase.ReactionBar\nimport dev.stylebase.ReactionState\n\n@Composable\nfun PostFooter() {\n  ReactionBar(\n    reactions = mapOf(Reaction.Like to ReactionState(128), Reaction.Comment to ReactionState(24)),\n    onReact = { key, state -> save(key, state) },\n  )\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -384,6 +410,161 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "reactions"
+           }
+          ],
+          [
+           {
+            "code": "[Key: Reaction]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "[:]",
+            "muted": true
+           }
+          ],
+          [
+           "Starting count and whether each action is taken"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "actions"
+           }
+          ],
+          [
+           {
+            "code": "[Key]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Key.allCases",
+            "muted": true
+           }
+          ],
+          [
+           "Which of .like, .comment, .repost, .share to show"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onReact"
+           }
+          ],
+          [
+           {
+            "code": "((Key, Reaction) -> Void)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Called after an action is toggled, with its new state"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "reactions"
+           }
+          ],
+          [
+           {
+            "code": "Map<Reaction, ReactionState>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Starting count and whether each action is taken"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "actions"
+           }
+          ],
+          [
+           {
+            "code": "List<Reaction>",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Reaction.entries",
+            "muted": true
+           }
+          ],
+          [
+           "Which of Like, Comment, Repost, Share to show"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onReact"
+           }
+          ],
+          [
+           {
+            "code": "((Reaction, ReactionState) -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Called after an action is toggled, with its new state"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -418,6 +599,11 @@
           "Toggle the focused action"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -433,7 +619,34 @@
         [
          "The rolling digits are decorative – the label carries the number"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Each button is a toggle read as e.g. \"Like, 128 likes\", in a group named Reactions"
+        ],
+        [
+         "Each button has a 48pt touch area; the gaps keep neighbours apart"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Each button is a toggle read as e.g. \"Like, 128 likes\", in a traversal group"
+        ],
+        [
+         "Each button has a 48dp touch area; the gaps keep neighbours apart"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -448,7 +661,34 @@
         [
          "Reduced motion turns this off"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "The icon pops and the digits roll when a count changes"
+        ],
+        [
+         "With Reduce Motion it switches instantly"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The icon pops and the digits roll when a count changes"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -460,7 +700,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Large counts read as 12K; chips grow with Dynamic Type and wrap if the row is too narrow"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Large counts read as 12K; digits stay left to right in RTL; chips grow with the font scale and wrap"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

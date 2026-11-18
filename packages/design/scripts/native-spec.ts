@@ -207,6 +207,56 @@ const components: Record<string, Component> = {
     },
     enums: [],
   },
+  "empty-state": {
+    root: ".ui-estc",
+    prefix: "--ui-estc-",
+    sizes: [],
+    metrics: {
+      "__icon width": { name: "tile", kind: "length" },
+      "__icon border-radius": { name: "tileRadius", kind: "length" },
+    },
+    enums: [],
+  },
+  "change-summary": {
+    root: ".ui-csc",
+    prefix: "--ui-csc-",
+    sizes: [],
+    metrics: {
+      "__row min-height": { name: "row", kind: "length" },
+    },
+    enums: ["tone", "direction"],
+  },
+  "reaction-bar": {
+    root: ".ui-rbc",
+    prefix: "--ui-rbc-",
+    sizes: [],
+    metrics: {
+      "--ui-rbc-h": { name: "height", kind: "length" },
+      gap: { name: "gap", kind: "length" },
+    },
+    enums: [],
+  },
+  "progress-tracker": {
+    root: ".ui-progressc",
+    prefix: "--ui-pgc-",
+    sizes: [],
+    metrics: {
+      "__step padding-top": { name: "stepPadding", kind: "length" },
+    },
+    enums: [],
+  },
+  "thinking-loader": {
+    root: ".ui-tlc",
+    prefix: "--ui-tlc-",
+    sizes: ["sm", "md"],
+    metrics: {
+      "--ui-tlc-h": { name: "height", kind: "length" },
+      "--ui-tlc-icon": { name: "icon", kind: "length" },
+      "--ui-tlc-font": { name: "text", kind: "text" },
+      "--ui-tlc-lh": { name: "lineHeight", kind: "length" },
+    },
+    enums: ["size", "variant"],
+  },
   switch: {
     root: ".ui-swc",
     prefix: "--ui-swc-",
@@ -448,7 +498,9 @@ function read(name: string, c: Component): Spec {
   const source = readFileSync(file, "utf8")
   const props = source.match(/export type \w+Props(?:<[^>]*>)? =[\s\S]*?\n\};?/)?.[0] ?? ""
   for (const prop of c.enums) {
-    const m = props.match(new RegExp(`(?:/\\*\\*\\s*(.+?)\\s*\\*/\\s*)?\\n\\s*${prop}\\?: ([^;\\n]+)`))
+    // In the props type, or in a type for one of its items, such as Change Summary's MetricChange
+    const re = new RegExp(`(?:/\\*\\*\\s*(.+?)\\s*\\*/\\s*)?\\n\\s*${prop}\\?: ([^;\\n]+)`)
+    const m = props.match(re) ?? source.match(re)
     // The union is written out, or named by a type such as BadgeTone
     const type = m?.[2].trim() ?? ""
     const union = type.startsWith('"') ? type : source.match(new RegExp(`export type ${type} =([^;]+?)(?:;|\\n\\n)`))?.[1]

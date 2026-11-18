@@ -271,7 +271,8 @@
 
 /* Touch screens: taller chips */
 @media (hover: none) and (pointer: coarse) {
-  .ui-rbc { --ui-rbc-h: 36px; gap: 6px; }
+  /* 36px chips 12px apart: a 48px target around each, even without a count */
+  .ui-rbc { --ui-rbc-h: 36px; gap: 12px; }
   .ui-rbc__btn { padding: 0 10px; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,30 @@
+{
+  "$description": "The web size of each state, in CSS px, measured by scripts/native-sizes.ts. The iOS and Android tests fail when theirs differ by more than 1.",
+  "source": "3b96040501675780",
+  "sizes": {
+    "thinking": {
+      "width": 95,
+      "height": 32
+    },
+    "searching": {
+      "width": 156,
+      "height": 32
+    },
+    "small": {
+      "width": 145,
+      "height": 26
+    },
+    "plain": {
+      "width": 128,
+      "height": 20
+    },
+    "done": {
+      "width": 138,
+      "height": 32
+    },
+    "done-plain": {
+      "width": 128,
+      "height": 16
+    }
+  }
+}

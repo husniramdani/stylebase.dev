@@ -81,6 +81,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseThinkingLoader, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, ThinkingLoader, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -108,6 +120,20 @@
         "code": "<script lang=\"ts\">\n  import { ThinkingLoader } from \"$lib/components/ui/thinking-loader/index.js\";\n\n  let { streaming }: { streaming: boolean } = $props();\n</script>\n\n<ThinkingLoader\n  phases={[\"Thinking\", \"Searching the web\", \"Reading sources\", \"Writing response\"]}\n  interval={2200}\n  done={streaming}\n/>"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct Answer: View {\n  let finished: Bool\n\n  var body: some View {\n    StylebaseThinkingLoader(phases: [\"Thinking\", \"Searching the web\", \"Writing response\"], done: finished)\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.Composable\nimport dev.stylebase.ThinkingLoader\n\n@Composable\nfun Answer(finished: Boolean) {\n  ThinkingLoader(phases = listOf(\"Thinking\", \"Searching the web\", \"Writing response\"), done = finished)\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -785,6 +811,384 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "phases"
+           }
+          ],
+          [
+           {
+            "code": "[String]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "defaultPhases",
+            "muted": true
+           }
+          ],
+          [
+           "Labels to walk through, one after another"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "interval"
+           }
+          ],
+          [
+           {
+            "code": "Double",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "2.2",
+            "muted": true
+           }
+          ],
+          [
+           "Seconds per phase"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "phase"
+           }
+          ],
+          [
+           {
+            "code": "Int?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Shows this phase instead of advancing on a timer"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "loop"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Starts over after the last phase"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "done"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "The spinner turns into a check and the label into doneLabel"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "doneLabel"
+           }
+          ],
+          [
+           {
+            "code": "String or (Int) -> String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Thought for 12s\"",
+            "muted": true
+           }
+          ],
+          [
+           "Fixed text, or a function of the elapsed seconds"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "ThinkingLoaderSpec.Size",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".md",
+            "muted": true
+           }
+          ],
+          [
+           ".sm or .md"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "variant"
+           }
+          ],
+          [
+           {
+            "code": "ThinkingLoaderSpec.Variant",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".pill",
+            "muted": true
+           }
+          ],
+          [
+           ".pill (bordered) or .plain"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "phases"
+           }
+          ],
+          [
+           {
+            "code": "List<String>",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "ThinkingPhases",
+            "muted": true
+           }
+          ],
+          [
+           "Labels to walk through, one after another"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "interval"
+           }
+          ],
+          [
+           {
+            "code": "Long",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "2200",
+            "muted": true
+           }
+          ],
+          [
+           "Milliseconds per phase"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "phase"
+           }
+          ],
+          [
+           {
+            "code": "Int?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Shows this phase instead of advancing on a timer"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "loop"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Starts over after the last phase"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "done"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "The spinner turns into a check and the label into doneLabel"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "doneLabel"
+           }
+          ],
+          [
+           {
+            "code": "(seconds: Int) -> String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Thought for …",
+            "muted": true
+           }
+          ],
+          [
+           "The label once done, from the elapsed seconds"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "ThinkingLoaderSpec.Size",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Size.Md",
+            "muted": true
+           }
+          ],
+          [
+           "Sm or Md"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "variant"
+           }
+          ],
+          [
+           {
+            "code": "ThinkingLoaderSpec.Variant",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Variant.Pill",
+            "muted": true
+           }
+          ],
+          [
+           "Pill (bordered) or Plain"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -799,7 +1203,34 @@
         [
          "The spinner, the check and the label rolling out are aria-hidden; the shimmer copy has empty alt text, so labels are read once"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "A status element marked as updating, so VoiceOver reads each new label"
+        ],
+        [
+         "The spinner and check are hidden"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "A polite live region, so TalkBack announces each new label"
+        ],
+        [
+         "The spinner and check have no semantics"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -823,7 +1254,34 @@
         [
          "With prefers-reduced-motion the labels switch instantly and the spinner and shimmer stand still"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Rays fade in turn; labels roll up through the box while it glides to the new width; a shine passes over the label"
+        ],
+        [
+         "With Reduce Motion the label switches and the rays hold still"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Rays fade in turn; labels roll up through the box while it glides to the new width; a shine passes over the label"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -838,7 +1296,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Grows with Dynamic Type; a long label ends in … when the row is too narrow"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Grows with the font scale; a long label ends in … when the row is too narrow"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

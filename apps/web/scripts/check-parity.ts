@@ -102,7 +102,7 @@ const nativePorts = [
     id: "swiftui",
     dir: "../ios/Sources/Stylebase",
     ext: ".swift",
-    shared: ["Theme"],
+    shared: ["Theme", "SVGPath"],
   },
   {
     id: "compose",

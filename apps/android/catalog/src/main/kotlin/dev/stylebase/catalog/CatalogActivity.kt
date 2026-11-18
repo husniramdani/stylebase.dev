@@ -64,6 +64,18 @@ import dev.stylebase.Switch
 import dev.stylebase.SwitchSpec
 import dev.stylebase.TextField
 import dev.stylebase.TextFieldSpec
+import dev.stylebase.ChangeSummary
+import dev.stylebase.ChangeSummarySpec
+import dev.stylebase.EmptyState
+import dev.stylebase.MetricChange
+import dev.stylebase.ProgressStep
+import dev.stylebase.ProgressTracker
+import dev.stylebase.Reaction
+import dev.stylebase.ReactionBar
+import dev.stylebase.ReactionState
+import dev.stylebase.ThinkingLoader
+import dev.stylebase.ThinkingLoaderSpec
+import dev.stylebase.ThinkingPhases
 import dev.stylebase.style
 import kotlinx.coroutines.delay
 import org.json.JSONObject
@@ -90,6 +102,11 @@ class CatalogActivity : ComponentActivity() {
       "Number Ticker" to "number-ticker",
       "Shimmer Loader" to "shimmer-loader",
       "Text Reveal" to "text-reveal",
+      "Empty State" to "empty-state",
+      "Change Summary" to "change-summary",
+      "Reaction Bar" to "reaction-bar",
+      "Progress Tracker" to "progress-tracker",
+      "Thinking Loader" to "thinking-loader",
     ).map { (title, file) ->
       val json = JSONObject(assets.open("specs/$file.states.json").bufferedReader().use { it.readText() })
       val states = json.getJSONArray("states")
@@ -147,6 +164,11 @@ private fun Catalog(sections: List<Section>) {
               "number-ticker" -> NumberTickerState(props)
               "shimmer-loader" -> ShimmerText(props.str("label") ?: "", style = props.textStyle())
               "text-reveal" -> TextReveal(props.str("label") ?: "", by = props.enum("by", TextRevealSpec.By.Word), style = props.textStyle())
+              "empty-state" -> EmptyStateState(props)
+              "change-summary" -> ChangeSummaryState(props)
+              "reaction-bar" -> ReactionBarState(props)
+              "progress-tracker" -> ProgressTrackerState(props)
+              "thinking-loader" -> ThinkingLoaderState(props)
               else -> SwitchState(props)
             }
           }
@@ -396,5 +418,80 @@ private fun NumberTickerState(p: JSONObject) {
     Modifier.clickable(enabled = !start.isNaN(), onClickLabel = "Change the number") { value = start * (0.6 + Math.random() * 0.8) },
     format = format,
     style = p.textStyle(),
+  )
+}
+
+/** A tap on an action shows that the buttons respond; the frame stays */
+@Composable
+private fun EmptyStateState(p: JSONObject) {
+  val actions = p.optJSONArray("actions")?.let { a -> List(a.length()) { a.getString(it) } }
+  var tapped by remember { mutableStateOf<String?>(null) }
+  EmptyState(
+    title = p.str("title") ?: "",
+    text = tapped?.let { "You tapped $it." } ?: p.str("text"),
+    icon = if (p.has("icon") && !p.optBoolean("icon", true)) null else dev.stylebase.SBIcons.File,
+    bare = p.bool("bare"),
+    tall = p.bool("tall"),
+    actions = if (actions != null) ({ actions.forEach { a -> Button(onClick = { tapped = a }, label = a, variant = ButtonSpec.Variant.Secondary, size = ButtonSpec.Size.Sm) } }) else null,
+  )
+}
+
+/** A tap replays the staggered entrance */
+@Composable
+private fun ChangeSummaryState(p: JSONObject) {
+  val changes = p.optJSONArray("changes")?.let { a ->
+    List(a.length()) { i ->
+      val o = a.getJSONObject(i)
+      MetricChange(
+        o.getString("label"),
+        o.getString("change"),
+        tone = o.enum("tone", ChangeSummarySpec.Tone.Neutral),
+        direction = o.str("direction")?.let { d -> ChangeSummarySpec.Direction.entries.first { it.name.equals(d, ignoreCase = true) } },
+      )
+    }
+  } ?: emptyList()
+  var run by remember { mutableStateOf(0) }
+  androidx.compose.runtime.key(run) {
+    ChangeSummary(
+      changes,
+      Modifier.clickable(onClickLabel = "Replay") { run++ },
+      title = p.str("title") ?: "What's changed",
+      period = p.str("period"),
+    )
+  }
+}
+
+@Composable
+private fun ReactionBarState(p: JSONObject) {
+  val r = p.optJSONObject("reactions")
+  ReactionBar(
+    reactions = Reaction.entries.mapNotNull { k ->
+      r?.optJSONObject(k.name.lowercase())?.let { o -> k to ReactionState(o.optInt("count", 0), o.optBoolean("active", false)) }
+    }.toMap(),
+    actions = p.optJSONArray("actions")?.let { a -> List(a.length()) { i -> Reaction.entries.first { it.name.equals(a.getString(i), ignoreCase = true) } } } ?: Reaction.entries,
+  )
+}
+
+/** Steps tick off with a tap; the first state plays itself until touched */
+@Composable
+private fun ProgressTrackerState(p: JSONObject) {
+  val steps = p.getJSONArray("steps").let { a ->
+    List(a.length()) { i -> a.getJSONObject(i).let { ProgressStep(it.getString("id"), it.getString("label"), done = it.optBoolean("done", false)) } }
+  }
+  ProgressTracker(steps, title = p.str("title") ?: "Getting started", autoPlay = p.str("title") == null && steps.size == 4)
+}
+
+/** Phases advance on their own; a tap finishes it, another starts it over */
+@Composable
+private fun ThinkingLoaderState(p: JSONObject) {
+  var done by remember { mutableStateOf(p.bool("done")) }
+  val phases = p.optJSONArray("phases")?.let { a -> List(a.length()) { a.getString(it) } } ?: ThinkingPhases
+  ThinkingLoader(
+    Modifier.clickable(onClickLabel = if (done) "Start over" else "Finish") { done = !done },
+    phases = phases,
+    loop = true,
+    done = done,
+    size = p.enum("size", ThinkingLoaderSpec.Size.Md),
+    variant = p.enum("variant", ThinkingLoaderSpec.Variant.Pill),
   )
 }
