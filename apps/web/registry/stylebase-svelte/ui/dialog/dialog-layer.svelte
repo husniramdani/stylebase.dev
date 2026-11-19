@@ -417,6 +417,8 @@
 @media (pointer: coarse) {
   .ui-dlgc__btn { height: 36px; padding: 0 14px; }
   .ui-dlgc__close { width: 32px; height: 32px; margin: -5px -2px 0 0; }
+  /* Actions that wrap onto a second line sit 14px apart, so each button (34px and up) has a 48px target without overlap */
+  .ui-dlgc__foot { row-gap: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

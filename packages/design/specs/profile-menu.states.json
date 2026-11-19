@@ -1,0 +1,9 @@
+{
+  "$description": "The states every platform renders for Profile Menu: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. Each is the card with the default avatar. Without items it shows its built-in four: Settings, Docs, Apps (with a New badge) and Logout. icon names one of Profile Menu's own glyphs: settings, docs, apps, logout. setup shows the progress row, filled; next shows the shortcut under the bar while steps are left.",
+  "states": [
+    {"name": "default", "props": {"name": "Ada Lovelace", "email": "ada@stylebase.dev"}},
+    {"name": "setup", "props": {"name": "Ada Lovelace", "email": "ada@stylebase.dev", "setup": {"done": 3, "total": 5, "next": "Add a profile photo"}}},
+    {"name": "setup-done", "props": {"name": "Ada Lovelace", "email": "ada@stylebase.dev", "setup": {"done": 5, "total": 5}}},
+    {"name": "custom", "props": {"name": "", "email": "ops@northwind.com", "items": [{"id": "switch", "label": "Switch workspace", "icon": "apps"}, {"id": "billing", "label": "Billing", "icon": "settings", "badge": "Due"}, {"id": "logout", "label": "Log out", "icon": "logout"}]}}
+  ]
+}

@@ -92,6 +92,30 @@ object SBIcons {
   val Briefcase: ImageVector = svgIcon("Briefcase", 24f, listOf(
     "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16", "M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z",
   ), width = 2f)
+
+  // Profile Menu's own glyphs, drawn at 16 with a 1.1 line as the web does (1.65 on the 24 grid)
+
+  /** A cog – Settings */
+  val Settings: ImageVector = svgIcon("Settings", 24f, listOf(
+    "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z",
+    "M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0z",
+  ), width = 1.65f)
+
+  /** A page with lines – Docs */
+  val Docs: ImageVector = svgIcon("Docs", 24f, listOf(
+    "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", "M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8",
+  ), width = 1.65f)
+
+  /** Three tiles and a plus – Apps */
+  val Apps: ImageVector = svgIcon("Apps", 24f, listOf(
+    "M4.5 3h4A1.5 1.5 0 0 1 10 4.5v4A1.5 1.5 0 0 1 8.5 10h-4A1.5 1.5 0 0 1 3 8.5v-4A1.5 1.5 0 0 1 4.5 3z",
+    "M4.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 3 19.5v-4A1.5 1.5 0 0 1 4.5 14z",
+    "M15.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4a1.5 1.5 0 0 1 1.5-1.5z",
+    "M17.5 3v7M14 6.5h7",
+  ), width = 1.65f)
+
+  /** An arrow out of a door – Log out */
+  val Logout: ImageVector = svgIcon("Logout", 24f, listOf("M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"), width = 1.65f)
 }
 
 /** An icon from SVG path data on a [viewport]-wide square grid, stroked at [width] with round ends, or filled */

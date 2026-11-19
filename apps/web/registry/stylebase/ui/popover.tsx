@@ -415,7 +415,7 @@ const css = /* css */ `
 
 /* Touch screens: 15px text, so it reads like the rest of a phone UI */
 @media (pointer: coarse) {
-  .ui-popc { padding: 16px; font-size: 15px; line-height: 22px; }
+  .ui-popc:not([data-unstyled]) { padding: 16px; font-size: 15px; line-height: 22px; }
   .ui-popc__desc { font-size: 13px; line-height: 18px; }
 }
 

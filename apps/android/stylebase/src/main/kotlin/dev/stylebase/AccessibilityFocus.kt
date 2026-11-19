@@ -8,7 +8,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.node.RootForTest
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.semantics
 
@@ -22,28 +24,81 @@ internal class SBFocusTarget {
   /** Moves TalkBack's focus here once the target is in the tree. Does nothing without touch exploration. */
   fun request() {
     val v = view ?: return
-    val manager = v.context.getSystemService(AccessibilityManager::class.java)
-    if (manager?.isTouchExplorationEnabled != true) return
-    attempt(v, 0)
+    if (!touchExploring(v)) return
+    holdFocus(v, 0) { root -> find(root)?.id }
   }
 
-  // The target may still be folding in, and TalkBack may move its focus once more when the old control goes away, so
-  // try again until the target holds the focus, for up to about two seconds
-  private fun attempt(v: View, tries: Int) {
-    v.postDelayed({
-      val provider = v.accessibilityNodeProvider
-      val node = (v as? RootForTest)?.semanticsOwner?.unmergedRootSemanticsNode?.let { find(it) }
-      val held = node != null && provider?.createAccessibilityNodeInfo(node.id)?.isAccessibilityFocused == true
-      if (!held && node != null) provider?.performAction(node.id, AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
-      if (tries < 12 && (!held || tries < 3)) attempt(v, tries + 1)
-    }, if (tries == 0) 100 else 150)
+  /**
+   * Moves TalkBack's focus to the first control inside the first of these [areas] that has one (in the order TalkBack
+   * reads them), or to this target itself: where the web's dialogs and popovers put the focus when they open
+   */
+  fun requestFirstControl(vararg areas: SBFocusTarget) {
+    val v = view ?: return
+    if (!touchExploring(v)) return
+    holdFocus(v, 0) { root ->
+      areas.firstNotNullOfOrNull { a -> a.find(root)?.let { firstControl(it) } }?.id ?: find(root)?.id
+    }
   }
 
-  private fun find(node: SemanticsNode): SemanticsNode? {
+  internal fun find(node: SemanticsNode): SemanticsNode? {
     if (node.config.getOrElseNullable(FocusTargetKey) { null } === this) return node
     for (child in node.children) find(child)?.let { return it }
     return null
   }
+
+  private fun firstControl(node: SemanticsNode): SemanticsNode? {
+    val c = node.config
+    if (c.contains(SemanticsActions.OnClick) && !c.contains(SemanticsProperties.Disabled)) return node
+    for (child in node.children) firstControl(child)?.let { return it }
+    return null
+  }
+}
+
+/**
+ * Puts TalkBack's focus back where it was, as the web's dialogs and popovers hand the focus back to their trigger:
+ * [capture] notes the node TalkBack is on in this view, [restore] moves the focus back to it.
+ */
+internal class SBFocusReturn {
+  internal var view: View? = null
+  private var id: Int? = null
+
+  fun capture() {
+    val v = view ?: return
+    if (!touchExploring(v)) return
+    val provider = v.accessibilityNodeProvider ?: return
+    val root = (v as? RootForTest)?.semanticsOwner?.unmergedRootSemanticsNode ?: return
+    id = focused(root) { provider.createAccessibilityNodeInfo(it)?.isAccessibilityFocused == true }
+  }
+
+  fun restore() {
+    val v = view ?: return
+    val to = id ?: return
+    id = null
+    if (!touchExploring(v)) return
+    holdFocus(v, 0) { root -> to.takeIf { exists(root, it) } }
+  }
+
+  private fun focused(node: SemanticsNode, held: (Int) -> Boolean): Int? {
+    if (held(node.id)) return node.id
+    for (child in node.children) focused(child, held)?.let { return it }
+    return null
+  }
+
+  private fun exists(node: SemanticsNode, id: Int): Boolean = node.id == id || node.children.any { exists(it, id) }
+}
+
+private fun touchExploring(v: View) = v.context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
+
+// The target may still be folding in, and TalkBack may move its focus once more when the old control goes away, so
+// try again until the target holds the focus, for up to about two seconds
+private fun holdFocus(v: View, tries: Int, target: (SemanticsNode) -> Int?) {
+  v.postDelayed({
+    val provider = v.accessibilityNodeProvider
+    val id = (v as? RootForTest)?.semanticsOwner?.unmergedRootSemanticsNode?.let(target)
+    val held = id != null && provider?.createAccessibilityNodeInfo(id)?.isAccessibilityFocused == true
+    if (!held && id != null) provider?.performAction(id, AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+    if (tries < 12 && (!held || tries < 3)) holdFocus(v, tries + 1, target)
+  }, if (tries == 0) 100 else 150)
 }
 
 private val FocusTargetKey = SemanticsPropertyKey<SBFocusTarget>("SBFocusTarget")
@@ -52,6 +107,12 @@ private val FocusTargetKey = SemanticsPropertyKey<SBFocusTarget>("SBFocusTarget"
 internal fun rememberSBFocusTarget(): SBFocusTarget {
   val view = LocalView.current
   return remember { SBFocusTarget() }.also { it.view = view }
+}
+
+@Composable
+internal fun rememberSBFocusReturn(): SBFocusReturn {
+  val view = LocalView.current
+  return remember { SBFocusReturn() }.also { it.view = view }
 }
 
 /** Marks the control `target` moves TalkBack's focus to; put it on the same node as the control's clickable */

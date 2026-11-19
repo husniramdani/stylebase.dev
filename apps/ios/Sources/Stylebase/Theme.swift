@@ -305,6 +305,44 @@ struct SBMaxHeight: Layout {
   }
 }
 
+extension View {
+  /// `sbShadow` for an opaque card whose drop shadow is wide and soft (a popover's, a dialog's): the wide layers are
+  /// SwiftUI shadows of a copy of the shape hidden under the card, which also draw when a snapshot renders the layer
+  /// tree (it leaves out blur filters); the thin edge layers stay `sbShadow`'s
+  func sbCardShadow<S: InsettableShape>(_ layers: [SBShadow], in shape: S) -> some View {
+    let soft = layers.filter { $0.blur >= 8 }
+    return sbShadow(layers.filter { $0.blur < 8 }, in: shape)
+      .background {
+        ZStack {
+          ForEach(Array(soft.enumerated()), id: \.offset) { _, layer in
+            shape.inset(by: -layer.spread)
+              .fill(.black)
+              .shadow(color: layer.color.color, radius: layer.blur / 2, x: layer.x, y: layer.y)
+          }
+        }
+      }
+  }
+}
+
+// MARK: - Max width
+
+/// As wide as its content up to `max`, as CSS max-width on a fit-content box does: unlike `.frame(maxWidth:)`, it
+/// doesn't grow to the room it is offered
+struct SBWidthCap: Layout {
+  var max: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let view = subviews.first else { return .zero }
+    let width = Swift.min(proposal.width ?? max, max)
+    let size = view.sizeThatFits(ProposedViewSize(width: width, height: proposal.height))
+    return CGSize(width: Swift.min(size.width, width), height: size.height)
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+  }
+}
+
 // MARK: - Split row
 
 /// Its views in one row when their own widths fit – the first at the leading edge (or with the rest, with

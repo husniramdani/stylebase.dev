@@ -84,6 +84,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A modifier, .stylebasePopover, that shows StylebasePopoverCard in the system popover, kept a popover on iPhone too, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, Popover, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -111,6 +123,20 @@
         "code": "<script lang=\"ts\">\n  import { Popover } from \"$lib/components/ui/popover/index.js\";\n\n  let { onInvite }: { onInvite: (email: string) => void } = $props();\n  let open = $state(false);\n  let email = $state(\"\");\n</script>\n\n<!-- The Popover attaches to its parent – wrap the trigger and the Popover in one element -->\n<span style=\"display: inline-flex\">\n  <button type=\"button\" aria-haspopup=\"dialog\" aria-expanded={open} onclick={() => (open = !open)}>\n    Invite members\n  </button>\n  <Popover bind:open align=\"end\" width={300} title=\"Invite to the workspace\" description=\"They get an email with a link to join.\">\n    <form\n      onsubmit={(e) => {\n        e.preventDefault();\n        onInvite(email);\n        open = false;\n      }}\n    >\n      <input type=\"email\" bind:value={email} placeholder=\"name@company.com\" aria-label=\"Email address\" />\n      <button type=\"submit\">Send invite</button>\n    </form>\n  </Popover>\n</span>"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct InviteButton: View {\n  @State private var showing = false\n  @State private var email = \"\"\n\n  var body: some View {\n    Button(\"Invite members\") { showing = true }\n      .buttonStyle(.stylebase(.secondary))\n      .stylebasePopover(isPresented: $showing, title: \"Invite to the workspace\", description: \"They get an email with a link to join.\", width: 300) {\n        StylebaseTextField(\"Email\", text: $email)\n      }\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.foundation.layout.Box\nimport androidx.compose.runtime.*\nimport androidx.compose.ui.unit.dp\nimport dev.stylebase.*\n\n@Composable\nfun InviteButton() {\n  var open by remember { mutableStateOf(false) }\n  var email by remember { mutableStateOf(\"\") }\n  Box {\n    Button(onClick = { open = !open }, label = \"Invite members\", variant = ButtonSpec.Variant.Secondary)\n    Popover(\n      expanded = open,\n      onDismissRequest = { open = false },\n      title = \"Invite to the workspace\",\n      description = \"They get an email with a link to join.\",\n      align = PopoverSpec.Align.End,\n      width = 300.dp,\n    ) {\n      TextField(email, onValueChange = { email = it }, label = \"Email\")\n    }\n  }\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -1014,6 +1040,369 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "isPresented"
+           }
+          ],
+          [
+           {
+            "code": "Binding<Bool>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Whether the popover is shown; a tap outside sets it to false"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "A heading on top"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "description"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "A quiet line under the title"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "side"
+           }
+          ],
+          [
+           {
+            "code": "PopoverSpec.Side",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".bottom",
+            "muted": true
+           }
+          ],
+          [
+           "Which side of the trigger it opens on; iOS moves it when there's no room"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "width"
+           }
+          ],
+          [
+           {
+            "code": "CGFloat?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "The width, padding included; without it the card fits its content up to 360"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "content"
+           }
+          ],
+          [
+           {
+            "code": "@ViewBuilder",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The body"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "expanded"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Whether the popover is open"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onDismissRequest"
+           }
+          ],
+          [
+           {
+            "code": "() -> Unit",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called on Back or a tap outside"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "modifier"
+           }
+          ],
+          [
+           {
+            "code": "Modifier",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Modifier",
+            "muted": true
+           }
+          ],
+          [
+           "Applied to the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "A heading on top"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "description"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "A quiet line under the title"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "side"
+           }
+          ],
+          [
+           {
+            "code": "PopoverSpec.Side",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Side.Bottom",
+            "muted": true
+           }
+          ],
+          [
+           "Where it opens; it flips when there is no room"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "align"
+           }
+          ],
+          [
+           {
+            "code": "PopoverSpec.Align",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Align.Start",
+            "muted": true
+           }
+          ],
+          [
+           "Which edge lines up with the trigger's: Start, Center or End"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "offset"
+           }
+          ],
+          [
+           {
+            "code": "Dp",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "6.dp",
+            "muted": true
+           }
+          ],
+          [
+           "The gap to the trigger"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "width"
+           }
+          ],
+          [
+           {
+            "code": "Dp?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The width; without it the card fits its content up to 360dp"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "content"
+           }
+          ],
+          [
+           {
+            "code": "@Composable ColumnScope.() -> Unit",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The body"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -1042,6 +1431,11 @@
           "Closes it – the focus goes back to the trigger. A menu opened inside closes first"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -1063,7 +1457,34 @@
         [
          "Open from the first render (a restored view) it leaves the focus where it is"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "It is the system popover, so iOS dismisses it on a tap outside and returns VoiceOver to the trigger"
+        ],
+        [
+         "VoiceOver reads the title as a heading, then the description and the content"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "TalkBack's focus goes to its first control (or its title) on open and back to the trigger on close"
+        ],
+        [
+         "Back or a tap outside closes it"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -1078,7 +1499,31 @@
         [
          "With prefers-reduced-motion it appears at once"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "The system popover animates in and out as every iOS popover does"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Fades and scales in from the side and corner it is attached to"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -1099,7 +1544,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Stays a popover on iPhone instead of turning into a sheet; iOS places it and points its arrow at the trigger"
+        ],
+        [
+         "Text grows with Dynamic Type; follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Put it in a Box with the trigger; it flips side and edge to stay on screen, and mirrors in RTL"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

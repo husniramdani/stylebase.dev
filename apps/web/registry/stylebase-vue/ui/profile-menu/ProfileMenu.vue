@@ -442,7 +442,8 @@ const progress = computed(() => {
 
 /* Touch screens: taller rows */
 @media (hover: none) and (pointer: coarse) {
-  .ui-pmc__item { height: 40px; }
+  /* 48px rows: a full touch target each, since the actions sit right against each other */
+  .ui-pmc__item { height: 48px; }
   .ui-pmc__next { height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {

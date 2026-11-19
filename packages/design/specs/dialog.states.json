@@ -1,0 +1,9 @@
+{
+  "$description": "The states every platform renders for Dialog: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. Each is the open card as a phone shows it: a sheet as wide as the screen, square at the bottom, without the dimmed backdrop. body is the content as text; actions are the footer's Buttons (label and variant). alert makes it the AlertDialog: Cancel and the confirm button, red with danger.",
+  "states": [
+    {"name": "default", "props": {"title": "Rename agent", "description": "The new name shows everywhere the agent appears.", "body": "Runs, schedules and shared links keep working after the rename.", "actions": [{"label": "Cancel", "variant": "secondary"}, {"label": "Save", "variant": "primary"}]}},
+    {"name": "plain", "props": {"title": "What's new", "body": "Agents can now run on a schedule. Pick a time on the agent's page and it posts its results when it's done."}},
+    {"name": "alert", "props": {"alert": true, "title": "Delete agent?", "description": "Its runs and history are deleted too. This can't be undone.", "confirmLabel": "Delete agent", "danger": true}},
+    {"name": "confirm", "props": {"alert": true, "title": "Publish changes?", "description": "Everyone in the workspace sees the new version.", "confirmLabel": "Publish", "cancelLabel": "Not now"}}
+  ]
+}

@@ -28,6 +28,7 @@ struct Gallery: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 28) {
+        component.demo
         ForEach((try? component.states()) ?? []) { state in
           VStack(alignment: .leading, spacing: 10) {
             Text(state.name)

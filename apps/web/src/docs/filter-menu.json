@@ -75,6 +75,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseFilterMenu, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, FilterMenu, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -102,6 +114,20 @@
         "code": "<script lang=\"ts\">\n  import { FilterMenu, type FilterValue } from \"$lib/components/ui/filter-menu/index.js\";\n\n  const groups = [\n    { id: \"stage\", label: \"Stage\", options: [{ id: \"new\", label: \"New lead\" }, { id: \"won\", label: \"Won\" }] },\n    { id: \"size\", label: \"Deal size\", chipPrefix: \"Deal: \", options: [{ id: \"s\", label: \"Under $5k\" }, { id: \"l\", label: \"Over $50k\" }] },\n  ];\n\n  let filters = $state<FilterValue>({});\n</script>\n\n<FilterMenu {groups} bind:value={filters} />"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct DealFilters: View {\n  @State private var filters: [String: Set<String>] = [:]\n\n  var body: some View {\n    StylebaseFilterMenu(groups: [\n      .init(id: \"stage\", label: \"Stage\", options: [.init(id: \"new\", label: \"New lead\"), .init(id: \"won\", label: \"Won\")]),\n      .init(id: \"size\", label: \"Deal size\", options: [.init(id: \"s\", label: \"Under $5k\"), .init(id: \"l\", label: \"Over $50k\")], chipPrefix: \"Deal: \"),\n    ], selection: $filters)\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.*\nimport dev.stylebase.FilterGroup\nimport dev.stylebase.FilterMenu\nimport dev.stylebase.FilterOption\n\nval groups = listOf(\n  FilterGroup(\"stage\", \"Stage\", listOf(FilterOption(\"new\", \"New lead\"), FilterOption(\"won\", \"Won\"))),\n  FilterGroup(\"size\", \"Deal size\", listOf(FilterOption(\"s\", \"Under $5k\"), FilterOption(\"l\", \"Over $50k\")), chipPrefix = \"Deal: \"),\n)\n\n@Composable\nfun DealFilters() {\n  var filters by remember { mutableStateOf(mapOf<String, List<String>>()) }\n  FilterMenu(groups, value = filters, onChange = { filters = it })\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -642,6 +668,237 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Filters\"",
+            "muted": true
+           }
+          ],
+          [
+           "The first, unnamed argument: the heading on top"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "groups"
+           }
+          ],
+          [
+           {
+            "code": "[FilterGroup]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Each id, label, options (id, label) and an optional chipPrefix"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "selection"
+           }
+          ],
+          [
+           {
+            "code": "Binding<[String: Set<String>]>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Picked option ids per group id"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultOpen"
+           }
+          ],
+          [
+           {
+            "code": "[String]?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Groups that start open; by default the first"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "groups"
+           }
+          ],
+          [
+           {
+            "code": "List<FilterGroup>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Each id, label, options (FilterOption: id, label) and an optional chipPrefix"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "value"
+           }
+          ],
+          [
+           {
+            "code": "Map<String, List<String>>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Picked option ids per group id"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onChange"
+           }
+          ],
+          [
+           {
+            "code": "(Map<String, List<String>>) -> Unit",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called with the whole new map after every change"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "modifier"
+           }
+          ],
+          [
+           {
+            "code": "Modifier",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Modifier",
+            "muted": true
+           }
+          ],
+          [
+           "Applied to the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Filters\"",
+            "muted": true
+           }
+          ],
+          [
+           "Heading on top"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultOpen"
+           }
+          ],
+          [
+           {
+            "code": "List<String>?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Groups that start open; by default the first"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -718,6 +975,11 @@
           "Jumps to the first or last row"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -736,7 +998,40 @@
         [
          "Each chip has a remove button labelled with the filter; changes to the chips are announced politely"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Each group is a button that reads its label, its number of options, Expanded or Collapsed and how many are picked"
+        ],
+        [
+         "Options are toggles with their state; the title is a heading"
+        ],
+        [
+         "Each chip's × reads \"Remove …\" and has a 44pt hit area; \"+N\" reads the hidden filters in full"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Each group is a button that says whether it's expanded; options are checkboxes with their state"
+        ],
+        [
+         "Each chip's × reads \"Remove …\"; \"+N\" reads the hidden filters in full; the chip line is a polite live region"
+        ],
+        [
+         "Group and option rows are 48dp tall"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -757,7 +1052,40 @@
         [
          "With prefers-reduced-motion everything switches instantly"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Groups fold open and shut; the chevron turns along"
+        ],
+        [
+         "Chips pop in; checkboxes turn blue and their checkmark draws itself in"
+        ],
+        [
+         "Animations follow Reduce Motion: with it on, states switch at once"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Groups fold open and shut; the chevron turns along"
+        ],
+        [
+         "Chips pop in and their line glides open or shut; checkboxes turn blue and their checkmark draws itself in"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -775,7 +1103,40 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Fills its container up to 400pt wide; chips stay on one line and the rest go into \"+N\""
+        ],
+        [
+         "No keyboard hints, as on the web's touch screens; text grows with Dynamic Type"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Fills its container up to 400dp wide; chips stay on one line and the rest go into \"+N\"; mirrors in RTL"
+        ],
+        [
+         "No keyboard hints, as on the web's touch screens; a long group scrolls inside"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     }

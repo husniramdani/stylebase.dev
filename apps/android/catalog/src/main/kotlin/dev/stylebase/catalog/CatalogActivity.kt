@@ -100,6 +100,17 @@ import dev.stylebase.ThreadMessage
 import dev.stylebase.Tip
 import dev.stylebase.TipsPanel
 import dev.stylebase.style
+import dev.stylebase.AlertDialog
+import dev.stylebase.Dialog
+import dev.stylebase.FilterGroup
+import dev.stylebase.FilterMenu
+import dev.stylebase.FilterOption
+import dev.stylebase.Popover
+import dev.stylebase.PopoverSpec
+import dev.stylebase.ProfileMenu
+import dev.stylebase.ProfileMenuItem
+import dev.stylebase.ProfileSetup
+import dev.stylebase.DefaultProfileMenuItems
 import kotlinx.coroutines.delay
 import org.json.JSONObject
 
@@ -140,6 +151,10 @@ class CatalogActivity : ComponentActivity() {
       "Tool Call Card" to "tool-call-card",
       "Email Draft" to "email-draft",
       "Smart Recommendation" to "smart-recommendation",
+      "Filter Menu" to "filter-menu",
+      "Profile Menu" to "profile-menu",
+      "Dialog" to "dialog",
+      "Popover" to "popover",
     ).map { (title, file) ->
       val json = JSONObject(assets.open("specs/$file.states.json").bufferedReader().use { it.readText() })
       val states = json.getJSONArray("states")
@@ -225,6 +240,10 @@ private fun Catalog(sections: List<Section>) {
                 title = props.str("title") ?: "Smart recommendation",
                 defaultOpen = props.optBoolean("defaultOpen", true),
               )
+              "filter-menu" -> FilterMenuState(props)
+              "profile-menu" -> ProfileMenuState(props)
+              "dialog" -> DialogState(props)
+              "popover" -> PopoverState(props)
               else -> SwitchState(props)
             }
           }
@@ -757,4 +776,106 @@ private fun ToolCallCardState(p: JSONObject) {
       status = ToolCallStatus.Running
     }) else null,
   )
+}
+
+private fun JSONObject.strings(key: String): List<String>? = optJSONArray(key)?.let { a -> List(a.length()) { a.getString(it) } }
+
+/** The filters you pick stay picked */
+@Composable
+private fun FilterMenuState(p: JSONObject) {
+  val groups = p.getJSONArray("groups").let { a ->
+    List(a.length()) { i ->
+      val g = a.getJSONObject(i)
+      val o = g.getJSONArray("options")
+      FilterGroup(g.getString("id"), g.getString("label"), List(o.length()) { j -> o.getJSONObject(j).let { FilterOption(it.getString("id"), it.getString("label")) } }, g.str("chipPrefix"))
+    }
+  }
+  var value by remember { mutableStateOf(p.optJSONObject("value")?.let { v -> v.keys().asSequence().associateWith { v.strings(it).orEmpty() } } ?: emptyMap()) }
+  FilterMenu(groups, value, onChange = { value = it }, title = p.str("title") ?: "Filters", defaultOpen = p.strings("defaultOpen"))
+}
+
+/** Continue finishes a step */
+@Composable
+private fun ProfileMenuState(p: JSONObject) {
+  val setup = p.optJSONObject("setup")
+  var done by remember { mutableStateOf(setup?.optInt("done") ?: 0) }
+  ProfileMenu(
+    p.getString("name"),
+    p.getString("email"),
+    items = p.optJSONArray("items")?.let { a ->
+      List(a.length()) { i ->
+        val o = a.getJSONObject(i)
+        ProfileMenuItem(o.getString("id"), o.getString("label"), icon = when (o.str("icon")) { "settings" -> SBIcons.Settings; "docs" -> SBIcons.Docs; "apps" -> SBIcons.Apps; "logout" -> SBIcons.Logout; else -> null }, badge = o.str("badge"))
+      }
+    } ?: DefaultProfileMenuItems,
+    setup = setup?.let { ProfileSetup(done, it.getInt("total"), it.str("next"), onContinue = { done++ }) },
+  )
+}
+
+/** A button that opens the real dialog; an alert's confirm takes a moment */
+@Composable
+private fun DialogState(p: JSONObject) {
+  var open by remember { mutableStateOf(false) }
+  val t = StylebaseTheme.current
+  val body: (@Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit)? = p.str("body")?.let { text ->
+    { BasicText(text, style = SBText.Footnote.style(t, t.colors.main.resolve(t.isDark))) }
+  }
+  Button(onClick = { open = true }, label = "Open ${p.getString("title")}", variant = ButtonSpec.Variant.Secondary, size = ButtonSpec.Size.Sm)
+  if (p.bool("alert")) {
+    AlertDialog(
+      open,
+      onDismissRequest = { open = false },
+      title = p.getString("title"),
+      onConfirm = { delay(1200) },
+      description = p.str("description"),
+      confirmLabel = p.str("confirmLabel") ?: "Confirm",
+      cancelLabel = p.str("cancelLabel") ?: "Cancel",
+      danger = p.bool("danger"),
+      content = body,
+    )
+  } else {
+    val actions = p.optJSONArray("actions")
+    Dialog(
+      open,
+      onDismissRequest = { open = false },
+      title = p.getString("title"),
+      description = p.str("description"),
+      footer = actions?.let { a ->
+        {
+          for (i in 0 until a.length()) {
+            val o = a.getJSONObject(i)
+            Button(onClick = { open = false }, label = o.getString("label"), variant = if (o.str("variant") == "secondary") ButtonSpec.Variant.Secondary else ButtonSpec.Variant.Primary)
+          }
+        }
+      },
+      content = body,
+    )
+  }
+}
+
+/** A button with the real popover: titled opens under it, text above it at the end, fit beside it (on a phone: under or over) */
+@Composable
+private fun PopoverState(p: JSONObject) {
+  var open by remember { mutableStateOf(false) }
+  val t = StylebaseTheme.current
+  val name = p.str("title") ?: "Details"
+  val (side, align) = when {
+    p.has("width") && p.has("title") -> PopoverSpec.Side.Bottom to PopoverSpec.Align.Start
+    p.has("width") -> PopoverSpec.Side.Top to PopoverSpec.Align.End
+    else -> PopoverSpec.Side.Right to PopoverSpec.Align.Center
+  }
+  androidx.compose.foundation.layout.Box {
+    Button(onClick = { open = !open }, label = name, variant = ButtonSpec.Variant.Secondary, size = ButtonSpec.Size.Sm)
+    Popover(
+      open,
+      onDismissRequest = { open = false },
+      title = p.str("title"),
+      description = p.str("description"),
+      side = side,
+      align = align,
+      width = if (p.has("width")) p.getInt("width").dp else null,
+    ) {
+      BasicText(p.getString("body"), style = SBText.Subheadline.style(t, t.colors.main.resolve(t.isDark)))
+    }
+  }
 }

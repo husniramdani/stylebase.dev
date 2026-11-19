@@ -1,0 +1,8 @@
+{
+  "$description": "The states every platform renders for Popover: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. Each is the open card alone, without its trigger. body is the content as text; width is in points, and without it the card fits its content up to 360.",
+  "states": [
+    {"name": "titled", "props": {"title": "Schedule", "description": "The digest runs on its own and posts when it's done.", "body": "Every Monday at 9:00, in your time zone.", "width": 280}},
+    {"name": "text", "props": {"body": "A run costs what its model reads and writes. Longer weeks with more pull requests cost a little more.", "width": 240}},
+    {"name": "fit", "props": {"title": "Shared with 3 people", "body": "Anyone in Design can open it."}}
+  ]
+}

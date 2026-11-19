@@ -21,7 +21,8 @@ const components = ["button", "icon-button", "text-field", "switch", "checkbox",
   "number-ticker", "shimmer-loader", "text-reveal", "otp-input", "tag-input",
   "empty-state", "change-summary", "reaction-bar", "progress-tracker", "thinking-loader",
   "comment-thread", "notification-stack", "decision-inbox", "tips-panel", "select", "dropdown-menu",
-  "message-actions", "tool-call-card", "email-draft", "smart-recommendation"]
+  "message-actions", "tool-call-card", "email-draft", "smart-recommendation",
+  "filter-menu", "profile-menu", "dialog", "popover"]
 /** Motion items that take their font from the text around them: shown at rest, set in the state's text style */
 const motion = ["number-ticker", "shimmer-loader", "text-reveal"]
 /** Items with a looping animation, shown with reduced motion so the capture doesn't depend on when it's taken */
@@ -135,6 +136,28 @@ function reactProps(component: string, props: Props, icons: Record<string, unkno
     const strong = (text: string) => text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? createElement("strong", { key: i }, part) : part))
     return { ...rest, options: (rest.options as unknown as Option[]).map((o) => ({ ...o, reason: strong(o.reason) })) }
   }
+  if (component === "filter-menu") return { ...rest, defaultValue: value }
+  if (component === "profile-menu") {
+    // icon names one of Profile Menu's own glyphs
+    type Item = Record<string, unknown> & { icon?: string }
+    const items = (rest.items as unknown as Item[] | undefined)?.map((item) => ({
+      ...item,
+      icon: item.icon ? createElement(profileIcons[item.icon] as never) : undefined,
+    }))
+    return { ...rest, items }
+  }
+  if (component === "dialog") {
+    // Open and contained, so it stays in the stage; actions are Stylebase Buttons in the footer, alert picks AlertDialog
+    type Action = { label: string; variant?: string }
+    const { alert, body, actions, ...others } = rest as Props & { actions?: Action[] }
+    const footer = actions?.map((a) => createElement(button, { key: a.label, variant: a.variant }, a.label))
+    return { ...others, defaultOpen: true, contained: true, children: body, ...(alert ? {} : { footer }) }
+  }
+  if (component === "popover") {
+    // body in an element, as real content is: the head's gap below it only counts elements after it, not bare text
+    const { body, ...others } = rest
+    return { ...others, open: true, onClose: () => {}, focusOnOpen: false, children: createElement("div", null, body) }
+  }
   if (component === "tips-panel") {
     const { close, ...others } = rest
     return { ...others, onClose: close ? () => {} : undefined }
@@ -169,6 +192,11 @@ const toolIcons: Record<string, unknown> = { search: lucide.Search, page: lucide
 const menuIcons: Record<string, unknown> = {
   pencil: lucide.Pencil, copy: lucide.Copy, share: lucide.Share, trash: lucide.Trash2,
   external: lucide.ExternalLink, folder: lucide.Folder, archive: lucide.Archive,
+}
+const profileModule = (await vite.ssrLoadModule("/registry/stylebase/ui/profile-menu.tsx")) as Record<string, unknown>
+/** Profile Menu's own glyphs, by the names its states use */
+const profileIcons: Record<string, unknown> = {
+  settings: profileModule.SettingsIcon, docs: profileModule.DocsIcon, apps: profileModule.AppsIcon, logout: profileModule.LogoutIcon,
 }
 /** Empty State's actions are Stylebase Buttons */
 const button = ((await vite.ssrLoadModule("/registry/stylebase/ui/button.tsx")) as Record<string, unknown>).Button as ComponentType<Record<string, unknown>>
@@ -214,7 +242,11 @@ for (const component of components) {
           { max, total, size: size ? Number(size) : undefined },
           ...names.map((name) => createElement(Component, { name, key: name }))
         )
-      : createElement(Component, reactProps(component, state.props, icons))
+      : createElement(
+          // Dialog's alert states are its AlertDialog
+          component === "dialog" && state.props.alert ? (module.AlertDialog as ComponentType<Record<string, unknown>>) : Component,
+          reactProps(component, state.props, icons)
+        )
     let html = renderToStaticMarkup(element)
       // React 19 hoists the <style> into <head> in a real page; the gallery has the css once
       .replace(/<style[^>]*>[\s\S]*?<\/style>/g, "")
@@ -229,6 +261,8 @@ for (const component of components) {
       // The red cells and the message turn on after the first render, which static markup never reaches
       html = html.replace('class="ui-otpc"', 'class="ui-otpc" data-error=""').replace('class="ui-otpc__msg"', 'class="ui-otpc__msg" data-show=""')
     }
+    // The setup bar fills once the card is on screen, which static markup never sees; native shows it filled
+    if (component === "profile-menu") html = html.replace('class="ui-pmc"', 'class="ui-pmc" data-filled=""')
     if (motion.includes(component)) {
       const style = tokens.native.text[(state.props.text as string) ?? "body"].$value
       html = `<div style="font-size:${style.fontSize}; line-height:${style.lineHeight}">${html}</div>`
@@ -275,6 +309,12 @@ td img { display: block; width: 390px; }
 .stage[data-component="dropdown-menu"] .ui-dmc { display: block; width: max-content; }
 .stage[data-component="dropdown-menu"] .ui-dmc > .ui-buttonc { display: none; }
 .stage[data-component="dropdown-menu"] .ui-dmc__panel { position: static; animation: none; }
+/* Dialog: the open card in place of the window, without the backdrop – a sheet, as a phone shows it, which the
+   container query picks from the layer's width */
+.stage[data-component="dialog"] .ui-dlgc { position: static; container-type: inline-size; height: auto; padding: 0 16px; overflow: visible; background: none; animation: none; }
+.stage[data-component="dialog"] .ui-dlgc__panel { margin-block: 0; animation: none; }
+/* Popover: the open card in place, without its trigger */
+.stage[data-component="popover"] .ui-popc { position: static; width: fit-content; animation: none; }
 .stage.dark { ${themeVars(true)} background: ${tokens.color.background.$extensions["dev.stylebase.dark"]}; }
 ${css}
 </style></head><body>

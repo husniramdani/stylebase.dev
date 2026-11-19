@@ -1,0 +1,18 @@
+{
+  "$description": "The web size of each state, in CSS px, measured by scripts/native-sizes.ts. The iOS and Android tests fail when theirs differ by more than 1.",
+  "source": "dc4e4be43d3cafbb",
+  "sizes": {
+    "titled": {
+      "width": 280,
+      "height": 148
+    },
+    "text": {
+      "width": 240,
+      "height": 120
+    },
+    "fit": {
+      "width": 243.16,
+      "height": 88
+    }
+  }
+}

@@ -16,7 +16,9 @@ struct ComponentState: Decodable, Identifiable {
 struct Props: Decodable {
   /// icon: a symbol name, or false for none (Empty State's no tile, read as $icon)
   @StringOrFalse var icon: String?
-  var variant, size, label, accessibilityLabel, placeholder, value, hint, error, description, placement, tone: String?
+  var variant, size, label, accessibilityLabel, placeholder, hint, error, description, placement, tone: String?
+  /// A field's text; Filter Menu's picked option ids per group id, read as $value
+  @Or<String, [String: [String]]> var value: String?
   var loading, disabled, counter, optional, checked, pressed, dot, live, indeterminate: Bool?
   var maxLength, count, max, total, minRows: Int?
   /// Avatar: shape, status, kind and seed; names makes it a group
@@ -39,8 +41,9 @@ struct Props: Decodable {
   /// The skeleton's shape, in points; line names a text style
   var width, height, radius: Double?
   var line: String?
-  /// Empty State: the labels of small secondary buttons, and no frame
-  var actions: [String]?
+  /// Empty State: the labels of small secondary buttons, and no frame; Dialog's footer Buttons (label and variant),
+  /// read as $actions
+  @Or<[String], [DialogAction]> var actions: [String]?
   var bare: Bool?
   /// Change Summary
   var title, period: String?
@@ -79,8 +82,23 @@ struct Props: Decodable {
   /// Email Draft: attachment null means none, missing means the default
   var reference, account, amount, agent: String?
   @NullOrMissing var attachment: String?
-  /// Smart Recommendation
-  var defaultOpen: Bool?
+  /// Smart Recommendation; Filter Menu's open group ids, read as $defaultOpen
+  @Or<Bool, [String]> var defaultOpen: Bool?
+  /// Filter Menu
+  var groups: [GroupProp]?
+  /// Profile Menu
+  var email: String?
+  var setup: SetupProp?
+  /// Dialog: body is the content as text; alert makes it the AlertDialog
+  var body, confirmLabel, cancelLabel: String?
+  var alert, danger: Bool?
+
+  struct DialogAction: Decodable { var label: String; var variant: String? }
+  struct GroupProp: Decodable {
+    struct Option: Decodable { var id, label: String }
+    var id, label: String; var options: [Option]; var chipPrefix: String?
+  }
+  struct SetupProp: Decodable { var done, total: Int; var next: String? }
 
   /// Present, whatever it holds
   struct AnyJSON: Decodable, Sendable { init(from decoder: Decoder) throws {} }
@@ -110,7 +128,7 @@ struct Props: Decodable {
   }
   struct MenuItemProp: Decodable, Sendable {
     var label: String
-    var description, icon: String?
+    var id, description, icon, badge: String?
     var checked, danger, divider, disabled: Bool?
     var submenu: [MenuItemProp]?
   }
@@ -163,7 +181,30 @@ struct Props: Decodable {
   init() {}
 }
 
+/// One of two shapes a shared prop takes in different components: A as the value, B as the projected value
+@propertyWrapper struct Or<A: Decodable, B: Decodable>: Decodable {
+  var wrappedValue: A?
+  var projectedValue: B?
+
+  init(from decoder: Decoder) throws {
+    let value = try decoder.singleValueContainer()
+    if let a = try? value.decode(A.self) {
+      wrappedValue = a
+    } else {
+      projectedValue = try? value.decode(B.self)
+    }
+  }
+
+  init() {}
+}
+
+extension Or: Sendable where A: Sendable, B: Sendable {}
+
 extension KeyedDecodingContainer {
+  func decode<A, B>(_ type: Or<A, B>.Type, forKey key: Key) throws -> Or<A, B> {
+    try decodeIfPresent(type, forKey: key) ?? Or()
+  }
+
   func decode(_ type: StringOrFalse.Type, forKey key: Key) throws -> StringOrFalse {
     try decodeIfPresent(type, forKey: key) ?? StringOrFalse()
   }
@@ -185,6 +226,7 @@ enum Component: String, CaseIterable, Identifiable {
   case select, dropdownMenu = "dropdown-menu"
   case messageActions = "message-actions", toolCallCard = "tool-call-card", emailDraft = "email-draft"
   case smartRecommendation = "smart-recommendation"
+  case filterMenu = "filter-menu", profileMenu = "profile-menu", dialog, popover
   var id: String { rawValue }
 
   var title: String {
@@ -220,6 +262,10 @@ enum Component: String, CaseIterable, Identifiable {
     case .toolCallCard: "Tool Call Card"
     case .emailDraft: "Email Draft"
     case .smartRecommendation: "Smart Recommendation"
+    case .filterMenu: "Filter Menu"
+    case .profileMenu: "Profile Menu"
+    case .dialog: "Dialog"
+    case .popover: "Popover"
     }
   }
 
@@ -318,8 +364,164 @@ enum Component: String, CaseIterable, Identifiable {
         title: props.title ?? "Smart recommendation",
         options: (props.options ?? []).map { .init(id: $0.value, label: $0.label, reason: $0.reason ?? "", signal: $0.signal ?? 0) },
         defaultOpen: props.defaultOpen ?? true)
+    case .filterMenu: FilterMenuState(props: props)
+    case .profileMenu:
+      StylebaseProfileMenu(
+        name: props.name ?? "", email: props.email ?? "",
+        items: props.items.map { list in
+          list.map { .init(id: $0.id ?? $0.label, $0.label, glyph: $0.icon.flatMap(StylebaseProfileMenu.Glyph.init(rawValue:)), badge: $0.badge) }
+        } ?? StylebaseProfileMenu.Item.defaults,
+        setup: props.setup.map { .init(done: $0.done, total: $0.total, next: $0.next) })
+    case .dialog: DialogState(props: props)
+    case .popover:
+      StylebasePopoverCard(title: props.title, description: props.description, width: props.width.map { CGFloat($0) }) {
+        Text(props.body ?? "")
+      }
     }
   }
+
+  /// A live trigger above the states, for the items whose states are the open card alone
+  @ViewBuilder var demo: some View {
+    switch self {
+    case .dialog: DialogDemo()
+    case .popover: PopoverDemo()
+    default: EmptyView()
+    }
+  }
+}
+
+struct FilterMenuState: View {
+  let props: Props
+  @State private var selection: [String: Set<String>]
+
+  init(props: Props) {
+    self.props = props
+    _selection = State(initialValue: (props.$value ?? [:]).mapValues(Set.init))
+  }
+
+  var body: some View {
+    StylebaseFilterMenu(
+      props.title ?? "Filters",
+      groups: (props.groups ?? []).map {
+        .init(id: $0.id, label: $0.label, options: $0.options.map { .init(id: $0.id, label: $0.label) }, chipPrefix: $0.chipPrefix)
+      },
+      selection: $selection, defaultOpen: props.$defaultOpen)
+  }
+}
+
+/// The open card, as a phone's sheet shows it: the dialog, or the alert dialog with alert
+struct DialogState: View {
+  let props: Props
+
+  var body: some View {
+    if props.alert == true {
+      StylebaseAlertDialog(
+        props.title ?? "", description: props.description, confirmLabel: props.confirmLabel ?? "Confirm",
+        cancelLabel: props.cancelLabel ?? "Cancel", danger: props.danger ?? false, onConfirm: {})
+    } else {
+      StylebaseDialog(props.title ?? "", description: props.description) {
+        if let body = props.body { Text(body) }
+      } footer: {
+        if let actions = props.$actions {
+          ForEach(actions, id: \.label) { action in
+            Button(action.label) {}
+              .buttonStyle(.stylebase(ButtonSpec.Variant(rawValue: action.variant ?? "primary") ?? .primary))
+          }
+        }
+      }
+    }
+  }
+}
+
+/// Opens a dialog, a dialog that only its buttons close, and alert dialogs: one that confirms after a moment, one that
+/// fails and stays open
+struct DialogDemo: View {
+  @State private var rename = false
+  @State private var strict = false
+  @State private var delete = false
+  @State private var failing = false
+  @State private var name = "Weekly digest"
+  @State private var result = ""
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      SBDemoRow {
+        Button("Rename agent") { rename = true }
+          .buttonStyle(.stylebase(.secondary))
+          .stylebaseDialog(isPresented: $rename, title: "Rename agent", description: "The new name shows everywhere the agent appears.") {
+            StylebaseTextField("Name", text: $name)
+          } footer: {
+            Button("Cancel") { rename = false }.buttonStyle(.stylebase(.secondary))
+            Button("Save") {
+              result = "Saved \(name)"
+              rename = false
+            }
+            .buttonStyle(.stylebase())
+          }
+        Button("What's new") { strict = true }
+          .buttonStyle(.stylebase(.secondary))
+          .stylebaseDialog(isPresented: $strict, title: "What's new", closeOnBackdrop: false) {
+            Text("Agents can now run on a schedule. Pick a time on the agent's page and it posts its results when it's done.")
+          } footer: {
+            EmptyView()
+          }
+      }
+      SBDemoRow {
+        Button("Delete agent") { delete = true }
+          .buttonStyle(.stylebase(.destructive))
+          .stylebaseAlertDialog(
+            isPresented: $delete, title: "Delete agent?", description: "Its runs and history are deleted too. This can't be undone.",
+            confirmLabel: "Delete agent", danger: true, onCancel: { result = "Cancelled" }
+          ) {
+            try await Task.sleep(for: .seconds(1.2))
+            result = "Deleted"
+          }
+        Button("Publish (fails)") { failing = true }
+          .buttonStyle(.stylebase(.secondary))
+          .stylebaseAlertDialog(
+            isPresented: $failing, title: "Publish changes?", description: "Everyone in the workspace sees the new version.",
+            confirmLabel: "Publish", cancelLabel: "Not now", onCancel: { result = "Not now" }
+          ) {
+            try await Task.sleep(for: .seconds(1))
+            result = "Publish failed – still open"
+            throw CancellationError()
+          }
+      }
+      if !result.isEmpty { Text(result).font(.caption).foregroundStyle(.secondary) }
+    }
+  }
+}
+
+/// Opens a popover on each side
+struct PopoverDemo: View {
+  @State private var below = false
+  @State private var above = false
+  @State private var fit = false
+
+  var body: some View {
+    SBDemoRow {
+      Button("Schedule") { below = true }
+        .buttonStyle(.stylebase(.secondary))
+        .stylebasePopover(isPresented: $below, title: "Schedule", description: "The digest runs on its own and posts when it's done.", width: 280) {
+          Text("Every Monday at 9:00, in your time zone.")
+        }
+      Button("Cost") { above = true }
+        .buttonStyle(.stylebase(.secondary))
+        .stylebasePopover(isPresented: $above, side: .top, width: 240) {
+          Text("A run costs what its model reads and writes. Longer weeks with more pull requests cost a little more.")
+        }
+      Button("Shared") { fit = true }
+        .buttonStyle(.stylebase(.secondary))
+        .stylebasePopover(isPresented: $fit, title: "Shared with 3 people") {
+          Text("Anyone in Design can open it.")
+        }
+    }
+  }
+}
+
+struct SBDemoRow<Content: View>: View {
+  @ViewBuilder let content: Content
+  var body: some View { HStack(spacing: 10) { content } }
 }
 
 /// A tool call: icon names a glyph; a running card started duration ms ago; args and result are the state file's JSON

@@ -638,8 +638,11 @@ function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget |
   .ui-fmc__clear { height: 36px; }
   .ui-fmc__chip { height: 32px; }
   .ui-fmc__chip-x { width: 26px; height: 26px; }
-  .ui-fmc__group-head { height: 44px; }
-  .ui-fmc__option { height: 44px; }
+  /* 6px more above the chips, so a ×'s 48px target stays clear of Clear all's above it */
+  .ui-fmc__chips:not([data-empty]) { padding-top: 6px; }
+  /* 48px rows: a full touch target each, since the groups and options sit right against each other */
+  .ui-fmc__group-head { height: 48px; }
+  .ui-fmc__option { height: 48px; }
   .ui-fmc__box { width: 18px; height: 18px; border-radius: 5px; }
   .ui-fmc__box svg { width: 14px; height: 14px; }
   .ui-fmc__hints { display: none; }

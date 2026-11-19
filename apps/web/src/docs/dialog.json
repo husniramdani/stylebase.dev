@@ -87,6 +87,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "Two views, StylebaseDialog and StylebaseAlertDialog, presented by the .stylebaseDialog and .stylebaseAlertDialog modifiers as a Stylebase-styled sheet, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "Two composables, Dialog and AlertDialog, that draw their own scrim and, on a phone, their own sheet, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -114,6 +126,20 @@
         "code": "<script lang=\"ts\">\n  import { Dialog } from \"$lib/components/ui/dialog/index.js\";\n  import { Button } from \"$lib/components/ui/button/index.js\";\n\n  let { agent, onSave }: { agent: { name: string }; onSave: (name: string) => void } = $props();\n  let open = $state(false);\n  let name = $state(\"\");\n</script>\n\n<Dialog\n  bind:open\n  onOpenChange={(next) => next && (name = agent.name)}\n  title=\"Edit agent\"\n  description=\"Changes apply from its next run.\"\n>\n  {#snippet trigger(props)}\n    <Button variant=\"secondary\" {...props}>Edit</Button>\n  {/snippet}\n  {#snippet footer()}\n    <Button variant=\"secondary\" onclick={() => (open = false)}>Cancel</Button>\n    <Button\n      onclick={() => {\n        onSave(name);\n        open = false;\n      }}\n    >\n      Save\n    </Button>\n  {/snippet}\n  <input aria-label=\"Name\" bind:value={name} />\n</Dialog>"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct EditAgent: View {\n  @State private var editing = false\n  @State private var name = \"Research agent\"\n\n  var body: some View {\n    Button(\"Edit\") { editing = true }\n      .buttonStyle(.stylebase(.secondary))\n      .stylebaseDialog(isPresented: $editing, title: \"Edit agent\", description: \"Changes apply from its next run.\") {\n        StylebaseTextField(\"Name\", text: $name)\n      } footer: {\n        Button(\"Cancel\") { editing = false }.buttonStyle(.stylebase(.secondary))\n        Button(\"Save\") { save(name); editing = false }.buttonStyle(.stylebase())\n      }\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.*\nimport dev.stylebase.*\n\n@Composable\nfun EditAgent(onSave: (String) -> Unit) {\n  var open by remember { mutableStateOf(false) }\n  var name by remember { mutableStateOf(\"Research agent\") }\n  Button(onClick = { open = true }, label = \"Edit\", variant = ButtonSpec.Variant.Secondary)\n  Dialog(\n    open = open,\n    onDismissRequest = { open = false },\n    title = \"Edit agent\",\n    description = \"Changes apply from its next run.\",\n    footer = {\n      Button(onClick = { open = false }, label = \"Cancel\", variant = ButtonSpec.Variant.Secondary)\n      Button(onClick = { onSave(name); open = false }, label = \"Save\")\n    },\n  ) {\n    TextField(name, onValueChange = { name = it }, label = \"Name\")\n  }\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -1235,6 +1261,463 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "isPresented"
+           }
+          ],
+          [
+           {
+            "code": "Binding<Bool>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Whether the sheet is shown; the × and a swipe down set it to false"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The heading; VoiceOver starts on it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "description"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "A quiet line under the title"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "DialogSpec.Size",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": ".md",
+            "muted": true
+           }
+          ],
+          [
+           "sm, md or lg – the card's width where it isn't a full-width sheet"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "closeOnBackdrop"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "false keeps it open on a swipe down or a tap outside"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "closeButton"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Shows the ×"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "closeLabel"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Close\"",
+            "muted": true
+           }
+          ],
+          [
+           "The ×'s accessibility label"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "content"
+           }
+          ],
+          [
+           {
+            "code": "@ViewBuilder",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The body"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "footer"
+           }
+          ],
+          [
+           {
+            "code": "@ViewBuilder",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The actions at the bottom; close the dialog from them"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "StylebaseAlertDialog, through .stylebaseAlertDialog, takes isPresented, title and description plus confirmLabel (\"Confirm\"), cancelLabel (\"Cancel\"), danger (false, a red confirm), onCancel and onConfirm: () async throws -> Void – the button stays busy until it returns, and the dialog stays open if it throws. Only its buttons close it. StylebaseDialog and StylebaseAlertDialog on their own draw the open card, without the sheet."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "open"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Whether the dialog is shown"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onDismissRequest"
+           }
+          ],
+          [
+           {
+            "code": "() -> Unit",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Called on Back, the × or a tap on the backdrop"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The heading"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "modifier"
+           }
+          ],
+          [
+           {
+            "code": "Modifier",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Modifier",
+            "muted": true
+           }
+          ],
+          [
+           "Applied to the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "description"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "A quiet line under the title"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "DialogSpec.Size",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Size.Md",
+            "muted": true
+           }
+          ],
+          [
+           "Sm, Md or Lg – the card's width in wider windows"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "closeOnBackdrop"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "false: a tap on the backdrop gives the card a small nudge instead"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "closeButton"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Shows the ×"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "closeLabel"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Close\"",
+            "muted": true
+           }
+          ],
+          [
+           "The ×'s content description"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "footer"
+           }
+          ],
+          [
+           {
+            "code": "(@Composable RowScope.() -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The actions at the end"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "content"
+           }
+          ],
+          [
+           {
+            "code": "(@Composable ColumnScope.() -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The body; scrolls when it is taller than the window"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
+      },
+      {
+       "p": [
+        "AlertDialog takes open, onDismissRequest, title, modifier, description and content plus onConfirm: suspend () -> Unit (the button stays busy until it returns, then the dialog closes; if it throws it stays open), confirmLabel (\"Confirm\"), cancelLabel (\"Cancel\"), danger (false, a red confirm) and onCancel. Its size is Sm unless set, and the backdrop doesn't close it."
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -1273,6 +1756,11 @@
           "Clicks the focused button – in AlertDialog that is the safe one first"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -1297,7 +1785,37 @@
         [
          "contained renders in place, keeps aria-modal and keeps Tab inside, while the page around it stays usable"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "iOS presents the sheet modally, so VoiceOver stays inside it, starts on the title and returns to the trigger when it closes"
+        ],
+        [
+         "The × is labelled with closeLabel; the alert's confirm reads \"Working\" while it runs"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "TalkBack's focus goes to the first control in the content, then in the footer, and back to where it was once the dialog closes"
+        ],
+        [
+         "AlertDialog starts on the safe button, and the backdrop doesn't close it"
+        ],
+        [
+         "The × is labelled with closeLabel and has a 48dp touch area"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -1315,7 +1833,34 @@
         [
          "With prefers-reduced-motion it appears and goes at once"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "The sheet slides up from the bottom and back down, as every iOS sheet does"
+        ],
+        [
+         "Animations follow Reduce Motion"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The scrim fades in; the sheet rises from the bottom, or the card grows in from 97% – the way out is quicker"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -1339,7 +1884,40 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "A Stylebase-styled sheet fitted to the card's height and as wide as the screen"
+        ],
+        [
+         "Long content scrolls; at accessibility text sizes AlertDialog's buttons go one under the other"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Draws its own scrim; on a phone it is a sheet from the bottom, as wide as the screen, above the gesture bar; wider windows get a centered card of size"
+        ],
+        [
+         "Long content scrolls between the head and the footer; mirrors in RTL"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

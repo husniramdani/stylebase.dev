@@ -75,6 +75,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseProfileMenu, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, ProfileMenu, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -102,6 +114,20 @@
         "code": "<script lang=\"ts\">\n  import { ProfileMenu, SettingsIcon, LogoutIcon } from \"$lib/components/ui/profile-menu/index.js\";\n</script>\n\n{#snippet settings()}<SettingsIcon />{/snippet}\n{#snippet logout()}<LogoutIcon />{/snippet}\n\n<ProfileMenu\n  name=\"Lena Hartmann\"\n  email=\"lena.hartmann@fastmail.com\"\n  items={[\n    { id: \"settings\", label: \"Settings\", icon: settings, onSelect: openSettings },\n    { id: \"logout\", label: \"Logout\", icon: logout, onSelect: signOut },\n  ]}\n  setup={{ done: 3, total: 5, next: \"Add a profile photo\", onContinue: openProfile }}\n/>"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct Account: View {\n  var body: some View {\n    StylebaseProfileMenu(\n      name: \"Lena Hartmann\",\n      email: \"lena.hartmann@fastmail.com\",\n      items: [\n        .init(id: \"settings\", \"Settings\", glyph: .settings) { openSettings() },\n        .init(id: \"logout\", \"Logout\", glyph: .logout) { signOut() },\n      ],\n      setup: .init(done: 3, total: 5, next: \"Add a profile photo\") { openProfile() }\n    )\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.Composable\nimport dev.stylebase.ProfileMenu\nimport dev.stylebase.ProfileMenuItem\nimport dev.stylebase.ProfileSetup\nimport dev.stylebase.SBIcons\n\n@Composable\nfun Account() {\n  ProfileMenu(\n    name = \"Lena Hartmann\",\n    email = \"lena.hartmann@fastmail.com\",\n    items = listOf(\n      ProfileMenuItem(\"settings\", \"Settings\", onClick = ::openSettings, icon = SBIcons.Settings),\n      ProfileMenuItem(\"logout\", \"Logout\", onClick = ::signOut, icon = SBIcons.Logout),\n    ),\n    setup = ProfileSetup(done = 3, total = 5, next = \"Add a profile photo\", onContinue = ::openProfile),\n  )\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -492,6 +518,262 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "name"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The signed-in user; empty shows the email alone"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "email"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Under the name"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "avatar"
+           }
+          ],
+          [
+           {
+            "code": "Image?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Replaces the default person disc"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "items"
+           }
+          ],
+          [
+           {
+            "code": "[Item]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Item.defaults",
+            "muted": true
+           }
+          ],
+          [
+           "id, label, an icon or one of the built-in glyphs, a badge and the action; by default Settings, Docs, Apps (New) and Logout"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "setup"
+           }
+          ],
+          [
+           {
+            "code": "Setup?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Profile setup progress as the last row: done, total, the next step and onContinue"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "name"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The signed-in user; empty shows the email alone"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "email"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Under the name"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "modifier"
+           }
+          ],
+          [
+           {
+            "code": "Modifier",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Modifier",
+            "muted": true
+           }
+          ],
+          [
+           "Applied to the card"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "avatar"
+           }
+          ],
+          [
+           {
+            "code": "Painter?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Replaces the default person disc"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "items"
+           }
+          ],
+          [
+           {
+            "code": "List<ProfileMenuItem>",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "DefaultProfileMenuItems",
+            "muted": true
+           }
+          ],
+          [
+           "id, label, onClick, icon and badge; by default Settings, Docs, Apps (New) and Logout"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "setup"
+           }
+          ],
+          [
+           {
+            "code": "ProfileSetup?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Profile setup progress as the last row: done, total, the next step and onContinue"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -560,6 +842,11 @@
           "Run the focused action"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -575,7 +862,34 @@
         [
          "The setup bar is a progressbar with its percentage as value"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "VoiceOver reads the user, then the actions as buttons in an \"Account\" group – a badge after its label"
+        ],
+        [
+         "The setup progress reads as \"Profile setup\" with its count and percentage"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The user reads as one item; actions are buttons, 48dp tall"
+        ],
+        [
+         "The setup bar is a progress bar named \"Profile setup\"; the next step is a button"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -590,7 +904,34 @@
         [
          "Reduced motion shows it at once"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "The setup bar fills up when the card comes on screen"
+        ],
+        [
+         "Animations follow Reduce Motion: with it on, the bar shows at once"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The setup bar fills up when the card is shown; a step done later glides to its new share"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -602,7 +943,37 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Up to 260pt wide; a long list of actions scrolls"
+        ],
+        [
+         "Text grows with Dynamic Type; at accessibility sizes labels wrap and a badge goes under its label"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Up to 260dp wide; a long list of actions scrolls; mirrors in RTL"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

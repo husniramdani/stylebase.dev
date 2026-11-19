@@ -46,6 +46,11 @@ final class StateSnapshotTests: XCTestCase {
   func testToolCallCard() throws { try run(.toolCallCard) }
   func testEmailDraft() throws { try run(.emailDraft) }
   func testSmartRecommendation() throws { try run(.smartRecommendation) }
+  func testFilterMenu() throws { try run(.filterMenu) }
+  func testProfileMenu() throws { try run(.profileMenu) }
+  // Dialog and Popover snapshot their open cards: the sheet and the system popover around them are drawn by iOS
+  func testDialog() throws { try run(.dialog) }
+  func testPopover() throws { try run(.popover) }
   // Dropdown Menu has no snapshot test: its panel is the system menu, which isn't in the view hierarchy
 
   private func run(_ component: Component) throws {
@@ -138,6 +143,10 @@ final class StateSnapshotTests: XCTestCase {
     case .toolCallCard: large ? 2000 : 680
     case .emailDraft: large ? 1500 : 380
     case .smartRecommendation: large ? 900 : 250
+    case .filterMenu: large ? 1300 : 600
+    case .profileMenu: large ? 1000 : 390
+    case .dialog: large ? 900 : 250
+    case .popover: large ? 700 : 200
     }
   }
 }

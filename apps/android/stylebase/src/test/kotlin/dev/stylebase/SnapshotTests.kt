@@ -484,6 +484,101 @@ internal fun SmartRecommendationState(p: JsonObject) {
   )
 }
 
+internal fun filterGroups(p: JsonObject): List<FilterGroup> =
+  p["groups"]?.jsonArray?.map { e ->
+    val g = e.jsonObject
+    FilterGroup(
+      g.str("id") ?: "",
+      g.str("label") ?: "",
+      g["options"]?.jsonArray?.map { o -> FilterOption(o.jsonObject.str("id") ?: "", o.jsonObject.str("label") ?: "") } ?: emptyList(),
+      chipPrefix = g.str("chipPrefix"),
+    )
+  } ?: emptyList()
+
+@Composable
+internal fun FilterMenuState(p: JsonObject) {
+  FilterMenu(
+    filterGroups(p),
+    value = p["value"]?.jsonObject?.mapValues { (_, v) -> v.jsonArray.map { it.jsonPrimitive.content } } ?: emptyMap(),
+    onChange = {},
+    title = p.str("title") ?: "Filters",
+    defaultOpen = p["defaultOpen"]?.jsonArray?.map { it.jsonPrimitive.content },
+  )
+}
+
+/** Profile Menu's own glyphs, by the names its states use */
+internal fun profileIcon(name: String?) = when (name) {
+  "settings" -> SBIcons.Settings
+  "docs" -> SBIcons.Docs
+  "apps" -> SBIcons.Apps
+  "logout" -> SBIcons.Logout
+  else -> null
+}
+
+@Composable
+internal fun ProfileMenuState(p: JsonObject) {
+  val setup = p["setup"]?.jsonObject
+  ProfileMenu(
+    p.str("name") ?: "",
+    p.str("email") ?: "",
+    items = p["items"]?.jsonArray?.map { e ->
+      val o = e.jsonObject
+      ProfileMenuItem(o.str("id") ?: "", o.str("label") ?: "", icon = profileIcon(o.str("icon")), badge = o.str("badge"))
+    } ?: DefaultProfileMenuItems,
+    setup = setup?.let { ProfileSetup(it.int("done") ?: 0, it.int("total") ?: 0, it.str("next")) },
+  )
+}
+
+/** The open card as a phone shows it – a sheet, square at the bottom – drawn in place, as the gallery does: the dialog's window isn't in the capture */
+@Composable
+internal fun DialogState(p: JsonObject) {
+  val body = p.str("body")
+  if (p.bool("alert")) {
+    AlertPanel(
+      p.str("title") ?: "",
+      p.str("description"),
+      p.str("confirmLabel") ?: "Confirm",
+      p.str("cancelLabel") ?: "Cancel",
+      p.bool("danger"),
+      busy = false,
+      sheet = true,
+      bottom = 16.dp,
+      content = body?.let { { DialogText(it) } },
+    )
+  } else {
+    val actions = p["actions"]?.jsonArray?.map { it.jsonObject }
+    DialogPanel(
+      p.str("title") ?: "",
+      p.str("description"),
+      alert = false,
+      onClose = {},
+      closeLabel = "Close",
+      sheet = true,
+      bottom = 16.dp,
+      footer = actions?.let {
+        {
+          for (a in it) {
+            Button(
+              onClick = {},
+              label = a.str("label"),
+              variant = if (a.str("variant") == "secondary") ButtonSpec.Variant.Secondary else ButtonSpec.Variant.Primary,
+            )
+          }
+        }
+      },
+      content = body?.let { { DialogText(it) } },
+    )
+  }
+}
+
+/** The open card alone, drawn in place as the gallery does: a popup isn't in the capture */
+@Composable
+internal fun PopoverState(p: JsonObject) {
+  PopoverCard(p.str("title"), p.str("description"), p.int("width")?.dp) {
+    p.str("body")?.let { PopoverText(it) }
+  }
+}
+
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w400dp-h900dp-xhdpi")
@@ -887,6 +982,58 @@ class SmartRecommendationSnapshotTest(private val case: Case) {
   }
 }
 
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class FilterMenuSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("filter-menu", case) { FilterMenuState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("filter-menu")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class ProfileMenuSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("profile-menu", case) { ProfileMenuState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("profile-menu")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class DialogSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("dialog", case) { DialogState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("dialog")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class PopoverSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("popover", case) { PopoverState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("popover")
+  }
+}
+
 /** A few states right to left, to check the mirroring: icon before the label, the thumb's side, the counter's side */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -914,13 +1061,15 @@ class RtlSnapshotTest(private val component: String, private val case: Case) {
       "dropdown-menu" -> DropdownMenuState(case.props)
       "message-actions" -> MessageActionsState(case.props)
       "smart-recommendation" -> SmartRecommendationState(case.props)
+      "filter-menu" -> FilterMenuState(case.props)
+      "dialog" -> DialogState(case.props)
       else -> error("No RTL state for $component")
     }
   }
 
   companion object {
     @JvmStatic @Parameters(name = "{0}-{1}")
-    fun cases() = listOf("button" to "icon", "text-field" to "counter", "switch" to "on", "switch" to "end", "checkbox" to "error", "badge" to "info", "avatar" to "online", "text-area" to "expandable", "segmented-control" to "counts", "otp-input" to "separator", "tag-input" to "tags", "change-summary" to "default", "reaction-bar" to "liked", "comment-thread" to "default", "decision-inbox" to "default", "select" to "chosen", "dropdown-menu" to "actions", "message-actions" to "versions", "smart-recommendation" to "default").map { (c, s) ->
+    fun cases() = listOf("button" to "icon", "text-field" to "counter", "switch" to "on", "switch" to "end", "checkbox" to "error", "badge" to "info", "avatar" to "online", "text-area" to "expandable", "segmented-control" to "counts", "otp-input" to "separator", "tag-input" to "tags", "change-summary" to "default", "reaction-bar" to "liked", "comment-thread" to "default", "decision-inbox" to "default", "select" to "chosen", "dropdown-menu" to "actions", "message-actions" to "versions", "smart-recommendation" to "default", "filter-menu" to "picked", "dialog" to "default").map { (c, s) ->
       arrayOf<Any>(c, Case(s, states(c).first { it.first == s }.second, dark = false, large = false, rtl = true))
     }
   }
