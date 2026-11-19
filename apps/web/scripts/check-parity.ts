@@ -108,7 +108,7 @@ const nativePorts = [
     id: "compose",
     dir: "../android/stylebase/src/main/kotlin/dev/stylebase",
     ext: ".kt",
-    shared: ["Theme", "Text", "Icons"],
+    shared: ["Theme", "Text", "Icons", "AccessibilityFocus"],
   },
 ]
 const kebab = (name: string) =>

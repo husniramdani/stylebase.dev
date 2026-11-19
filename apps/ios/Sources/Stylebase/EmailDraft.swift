@@ -161,8 +161,11 @@ public struct StylebaseEmailDraft: View {
   // MARK: Record
 
   private var record: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      HStack(spacing: 8) {
+    // At accessibility text sizes the reference, status and amount each take a line, so none shrinks to a sliver
+    let stacked = typeSize.isAccessibilitySize
+    let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
+    return VStack(alignment: .leading, spacing: 0) {
+      layout {
         Text(reference)
           .sbText(.subheadline, .medium, lineHeight: 24)
           .foregroundStyle(EmailDraftSpec.strong(theme).resolve(scheme))
@@ -174,12 +177,13 @@ public struct StylebaseEmailDraft: View {
           Text(status)
             .sbText(.caption, .medium)
             .foregroundStyle(EmailDraftSpec.warn(theme).resolve(scheme))
-            .lineLimit(1)
+            .lineLimit(stacked ? nil : 1)
+            .fixedSize(horizontal: false, vertical: stacked)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(EmailDraftSpec.warnBg(theme).resolve(scheme), in: RoundedRectangle(cornerRadius: theme.shape.radiusSm, style: .continuous))
         }
-        Spacer(minLength: 0)
+        if !stacked { Spacer(minLength: 0) }
         Text(amount)
           .sbText(.subheadline, .medium, lineHeight: 24)
           .monospacedDigit()
@@ -187,6 +191,7 @@ public struct StylebaseEmailDraft: View {
           .fixedSize()
           .layoutPriority(2)
       }
+      .fixedSize(horizontal: false, vertical: stacked)
       Text(account)
         .sbText(.caption)
         .foregroundStyle(EmailDraftSpec.text(theme).resolve(scheme))
