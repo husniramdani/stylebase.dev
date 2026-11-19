@@ -199,8 +199,13 @@
 
 @media (pointer: coarse) {
   .ui-mac[data-quiet] .ui-mac__bar { opacity: 1; }
+  /* 36px buttons and steps 12px apart, and chip rows 14px apart: a 48px target around each without overlap */
+  .ui-mac__bar { gap: 12px; }
   .ui-mac__btn { width: 36px; height: 36px; }
-  .ui-mac__step { width: 28px; height: 36px; }
+  .ui-mac__step { width: 36px; height: 36px; }
+  /* Regenerate and the version steps sit together; 12px keeps Regenerate's 48px target clear of the first step */
+  .ui-mac__step[data-dir="prev"] { margin-inline-start: 12px; }
+  .ui-mac__chips { gap: 14px; }
   .ui-mac__chip, .ui-mac__send { height: 34px; padding-top: 7px; padding-bottom: 7px; }
   .ui-mac__close { width: 32px; height: 32px; }
   .ui-mac__input { height: 38px; }

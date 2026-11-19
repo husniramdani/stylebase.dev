@@ -81,6 +81,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseMessageActions, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, MessageActions, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -108,6 +120,20 @@
         "code": "<script lang=\"ts\">\n  import { MessageActions, MessageText } from \"$lib/components/ui/message-actions/index.js\";\n\n  let { message } = $props();\n  let version = $state(message.versions.length - 1);\n  const text = $derived(message.versions[version]);\n</script>\n\n<!-- data-ui-message lets the bar light up while the whole message is hovered -->\n<div data-ui-message>\n  <MessageText {version}>{text}</MessageText>\n  <MessageActions\n    {text}\n    versions={message.versions}\n    bind:version\n    onRegenerate={() => regenerate(message.id)}\n    onFeedback={(kind, reason) => saveFeedback(message.id, version, kind, reason)}\n  />\n</div>"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct AnswerFooter: View {\n  let answer: String\n\n  var body: some View {\n    StylebaseMessageActions(\n      text: answer,\n      onRegenerate: { regenerate() },\n      onFeedback: { kind, reason in sendFeedback(kind, reason) }\n    )\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.Composable\nimport dev.stylebase.MessageActions\n\n@Composable\nfun AnswerFooter(answer: String) {\n  MessageActions(\n    text = answer,\n    onRegenerate = { regenerate() },\n    onFeedback = { kind, reason -> sendFeedback(kind, reason) },\n  )\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -1269,6 +1295,516 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "text"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "The message: copied by Copy and used to time Read aloud"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "actions"
+           }
+          ],
+          [
+           {
+            "code": "[Action]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Action.allCases",
+            "muted": true
+           }
+          ],
+          [
+           ".copy, .regenerate, .feedback and .speak, in this order"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "versions"
+           }
+          ],
+          [
+           {
+            "code": "Int",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "1",
+            "muted": true
+           }
+          ],
+          [
+           "How many versions there are; from 2 on the switcher shows"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultVersion"
+           }
+          ],
+          [
+           {
+            "code": "Int?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "The version shown first, 0-based; the newest by default"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "regenerating"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Keeps the regenerate arrow spinning"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "reasons"
+           }
+          ],
+          [
+           {
+            "code": "[String]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "defaultReasons",
+            "muted": true
+           }
+          ],
+          [
+           "Quick reasons in the feedback row; \"Other\" opens a text field"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onVersionChange"
+           }
+          ],
+          [
+           {
+            "code": "((Int) -> Void)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Called with the version picked in the switcher"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onCopy"
+           }
+          ],
+          [
+           {
+            "code": "((String?) -> Void)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Called after Copy"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onRegenerate"
+           }
+          ],
+          [
+           {
+            "code": "(() -> Void)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Called when Regenerate is pressed"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onFeedback"
+           }
+          ],
+          [
+           {
+            "code": "((Feedback?, String?) -> Void)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           ".up or .down, nil when taken back, and .down with a reason when sent"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onSpeak"
+           }
+          ],
+          [
+           {
+            "code": "((Bool) -> Void)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "true when Read aloud starts, false when it stops; play the speech here"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "text"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The message: copied by Copy and used to time Read aloud"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "actions"
+           }
+          ],
+          [
+           {
+            "code": "List<MessageAction>",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "MessageAction.entries",
+            "muted": true
+           }
+          ],
+          [
+           "Copy, Regenerate, Feedback and Speak, in this order"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "versions"
+           }
+          ],
+          [
+           {
+            "code": "Int",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "1",
+            "muted": true
+           }
+          ],
+          [
+           "How many versions there are; from 2 on the switcher shows"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultVersion"
+           }
+          ],
+          [
+           {
+            "code": "Int?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "The version shown first, 0-based; the newest by default"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "regenerating"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Keeps the regenerate arrow spinning"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "reasons"
+           }
+          ],
+          [
+           {
+            "code": "List<String>",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "the web's four",
+            "muted": true
+           }
+          ],
+          [
+           "Quick reasons in the feedback row; \"Other\" opens a text field"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onVersionChange"
+           }
+          ],
+          [
+           {
+            "code": "((Int) -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Called with the version picked in the switcher"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onCopy"
+           }
+          ],
+          [
+           {
+            "code": "((String?) -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Called after Copy"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onRegenerate"
+           }
+          ],
+          [
+           {
+            "code": "(() -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Called when Regenerate is pressed"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onFeedback"
+           }
+          ],
+          [
+           {
+            "code": "((Feedback?, String?) -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Up or Down, null when taken back, and Down with a reason when sent"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onSpeak"
+           }
+          ],
+          [
+           {
+            "code": "((Boolean) -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "true when Read aloud starts, false when it stops; play the speech here"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -1323,6 +1859,11 @@
           "Closes the feedback row and puts focus back on thumbs down"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -1347,7 +1888,40 @@
         [
          "While closed, the feedback row is inert – nothing hidden can be focused"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Buttons are labelled (\"Copy message\", \"Regenerate response\"); the thumbs and Read aloud are toggles"
+        ],
+        [
+         "The switcher reads \"Version 2 of 3\"; Copied, Regenerating and Thanks are announced"
+        ],
+        [
+         "Every button has a 44pt hit area"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Buttons are labelled (\"Copy message\", \"Regenerate response\"); the thumbs and Read aloud are toggleable"
+        ],
+        [
+         "The switcher reads \"Version 2 of 3\"; Copied, Regenerating and Thanks are announced in a polite live region"
+        ],
+        [
+         "Every button has a 48dp touch area; the bar's 12dp gaps keep them apart"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -1374,7 +1948,34 @@
         [
          "With prefers-reduced-motion everything switches without movement and the bars stand still"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Copy turns into a green check, the thumbs pop, the arrow spins, the feedback row unfolds"
+        ],
+        [
+         "Animations follow Reduce Motion: with it on, states switch at once"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Copy turns into a green check, the thumbs pop, the arrow spins, the feedback row unfolds"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -1395,7 +1996,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Always fully visible on a phone; the web's quiet fade needs hover"
+        ],
+        [
+         "Wraps onto a second row when narrow; follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Always fully visible on a phone; the web's quiet fade needs hover"
+        ],
+        [
+         "Wraps onto a second row when narrow; mirrors in RTL, the count stays left to right; follows the system light or dark mode through stylebasetheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

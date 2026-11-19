@@ -625,7 +625,8 @@ const css = /* css */ `
   .ui-src__btn, .ui-src__done { height: 36px; }
   .ui-src__btn { padding: 0 14px; }
   .ui-src__btn--icon, .ui-src__done { padding: 0 14px 0 12px; }
-  .ui-src__option { height: 40px; }
+  /* 48px rows: a full touch target each, since the alternatives sit right against each other */
+  .ui-src__option { height: 48px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -78,6 +78,20 @@ object SBIcons {
   val Archive: ImageVector = svgIcon("Archive", 24f, listOf(
     "M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z", "M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8", "M10 12h4",
   ), width = 2f)
+
+  /** A magnifier – Search */
+  val Search: ImageVector = svgIcon("Search", 24f, listOf("m21 21-4.34-4.34", "M19 11a8 8 0 1 1-16 0a8 8 0 1 1 16 0z"), width = 2f)
+
+  /** A page with lines – a document, a web page */
+  val FileText: ImageVector = svgIcon("FileText", 24f, listOf(
+    "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",
+    "M14 2v5a1 1 0 0 0 1 1h5", "M10 9H8", "M16 13H8", "M16 17H8",
+  ), width = 2f)
+
+  /** A briefcase – deals, work */
+  val Briefcase: ImageVector = svgIcon("Briefcase", 24f, listOf(
+    "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16", "M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z",
+  ), width = 2f)
 }
 
 /** An icon from SVG path data on a [viewport]-wide square grid, stroked at [width] with round ends, or filled */

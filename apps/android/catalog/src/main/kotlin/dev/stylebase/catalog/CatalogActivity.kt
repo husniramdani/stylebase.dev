@@ -78,6 +78,13 @@ import dev.stylebase.ThinkingLoaderSpec
 import dev.stylebase.ThinkingPhases
 import dev.stylebase.CommentThread
 import dev.stylebase.Decision
+import dev.stylebase.EmailDraft
+import dev.stylebase.MessageAction
+import dev.stylebase.MessageActions
+import dev.stylebase.Recommendation
+import dev.stylebase.SmartRecommendation
+import dev.stylebase.ToolCallCard
+import dev.stylebase.ToolCallStatus
 import dev.stylebase.DropdownMenu
 import dev.stylebase.MenuItem
 import dev.stylebase.Select
@@ -129,6 +136,10 @@ class CatalogActivity : ComponentActivity() {
       "Tips Panel" to "tips-panel",
       "Select" to "select",
       "Dropdown Menu" to "dropdown-menu",
+      "Message Actions" to "message-actions",
+      "Tool Call Card" to "tool-call-card",
+      "Email Draft" to "email-draft",
+      "Smart Recommendation" to "smart-recommendation",
     ).map { (title, file) ->
       val json = JSONObject(assets.open("specs/$file.states.json").bufferedReader().use { it.readText() })
       val states = json.getJSONArray("states")
@@ -197,6 +208,23 @@ private fun Catalog(sections: List<Section>) {
               "tips-panel" -> TipsPanelState(props)
               "select" -> SelectState(props)
               "dropdown-menu" -> DropdownMenuState(props)
+              "message-actions" -> MessageActionsState(props)
+              "tool-call-card" -> ToolCallCardState(props)
+              "email-draft" -> EmailDraft(
+                reference = props.str("reference") ?: "SUB-1182",
+                account = props.str("account") ?: "Northwind Logistics",
+                amount = props.str("amount") ?: "\$8,900",
+                status = props.str("status") ?: "Renews in 5 days",
+                agent = props.str("agent") ?: "Renewal agent",
+                attachment = if (props.has("attachment")) props.str("attachment") else "Renewal-quote.pdf",
+              )
+              "smart-recommendation" -> SmartRecommendation(
+                props.getJSONArray("options").let { a ->
+                  List(a.length()) { i -> a.getJSONObject(i).let { Recommendation(it.getString("id"), it.getString("label"), it.getString("reason"), it.getInt("signal")) } }
+                },
+                title = props.str("title") ?: "Smart recommendation",
+                defaultOpen = props.optBoolean("defaultOpen", true),
+              )
               else -> SwitchState(props)
             }
           }
@@ -675,4 +703,58 @@ private fun DropdownMenuState(p: JSONObject) {
       empty = p.str("empty"),
     )
   }
+}
+
+/** Regenerate writes for a moment, then adds a version and the switcher jumps to it */
+@Composable
+private fun MessageActionsState(p: JSONObject) {
+  var versions by remember { mutableStateOf(p.optInt("versions", 1)) }
+  var writing by remember { mutableStateOf(p.bool("regenerating")) }
+  LaunchedEffect(writing) {
+    if (writing) {
+      delay(1500)
+      writing = false
+      versions++
+    }
+  }
+  MessageActions(
+    text = p.str("text"),
+    actions = p.optJSONArray("actions")?.let { a -> List(a.length()) { i -> MessageAction.entries.first { it.name.equals(a.getString(i), ignoreCase = true) } } } ?: MessageAction.entries,
+    versions = versions,
+    defaultVersion = if (p.has("version")) p.getInt("version") else null,
+    regenerating = writing,
+    onRegenerate = { writing = true },
+  )
+}
+
+/** A running call finishes after a few seconds; Retry runs a failed one again, and it succeeds */
+@Composable
+private fun ToolCallCardState(p: JSONObject) {
+  var status by remember { mutableStateOf(ToolCallStatus.entries.first { it.name.equals(p.getString("status"), ignoreCase = true) }) }
+  var started by remember { mutableStateOf(System.currentTimeMillis() - p.optLong("duration")) }
+  var took by remember { mutableStateOf(if (status == ToolCallStatus.Running) null else p.optLong("duration")) }
+  LaunchedEffect(status) {
+    if (status == ToolCallStatus.Running) {
+      delay(2500)
+      took = System.currentTimeMillis() - started
+      status = ToolCallStatus.Success
+    }
+  }
+  ToolCallCard(
+    p.getString("name"),
+    status,
+    summary = p.str("summary"),
+    icon = when (p.str("icon")) { "search" -> SBIcons.Search; "page" -> SBIcons.FileText; "deals" -> SBIcons.Briefcase; else -> null },
+    args = p.optJSONObject("args")?.toString(),
+    result = p.optJSONObject("result")?.toString(),
+    error = p.str("error"),
+    startedAt = started,
+    duration = took,
+    defaultOpen = p.bool("open"),
+    onRetry = if (p.bool("retry")) ({
+      started = System.currentTimeMillis()
+      took = null
+      status = ToolCallStatus.Running
+    }) else null,
+  )
 }

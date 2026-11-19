@@ -42,6 +42,10 @@ final class StateSnapshotTests: XCTestCase {
   func testDecisionInbox() throws { try run(.decisionInbox) }
   func testTipsPanel() throws { try run(.tipsPanel) }
   func testSelect() throws { try run(.select) }
+  func testMessageActions() throws { try run(.messageActions) }
+  func testToolCallCard() throws { try run(.toolCallCard) }
+  func testEmailDraft() throws { try run(.emailDraft) }
+  func testSmartRecommendation() throws { try run(.smartRecommendation) }
   // Dropdown Menu has no snapshot test: its panel is the system menu, which isn't in the view hierarchy
 
   private func run(_ component: Component) throws {
@@ -130,6 +134,10 @@ final class StateSnapshotTests: XCTestCase {
     case .select: large ? 300 : 120
     // Not snapshotted: the system menu draws its panel (see testSizesMatchWeb)
     case .dropdownMenu: 0
+    case .messageActions: large ? 320 : 80
+    case .toolCallCard: large ? 2000 : 680
+    case .emailDraft: large ? 1500 : 380
+    case .smartRecommendation: large ? 900 : 250
     }
   }
 }

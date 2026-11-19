@@ -72,6 +72,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseSmartRecommendation, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, SmartRecommendation, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -99,6 +111,20 @@
         "code": "<script lang=\"ts\">\n  import { SmartRecommendation, type Recommendation } from \"$lib/components/ui/smart-recommendation/index.js\";\n\n  const options: Recommendation[] = [\n    { id: \"incremental\", label: \"Incremental sync\", reason: \"Only 4% of rows changed.\", signal: 3 },\n    { id: \"full\", label: \"Full refresh\", reason: \"Rebuilds every table.\", signal: 1 },\n  ];\n</script>\n\n<SmartRecommendation {options} onAccept={(o) => api.setMode(o.id)} />"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct SyncSuggestion: View {\n  var body: some View {\n    StylebaseSmartRecommendation(options: [\n      .init(id: \"incremental\", label: \"Incremental sync\", reason: \"Only 4% of rows changed – **Incremental sync** saves about 40 minutes.\", signal: 3),\n      .init(id: \"full\", label: \"Full refresh\", reason: \"A **Full refresh** rebuilds every table.\", signal: 1),\n    ], onAccept: { option in apply(option.id) })\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.Composable\nimport dev.stylebase.Recommendation\nimport dev.stylebase.SmartRecommendation\n\n@Composable\nfun SyncSuggestion() {\n  SmartRecommendation(\n    options = listOf(\n      Recommendation(\"incremental\", \"Incremental sync\", \"Only 4% of rows changed – **Incremental sync** saves about 40 minutes.\", 3),\n      Recommendation(\"full\", \"Full refresh\", \"A **Full refresh** rebuilds every table.\", 1),\n    ),\n    onAccept = { apply(it.id) },\n  )\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -526,6 +552,246 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Smart recommendation\"",
+            "muted": true
+           }
+          ],
+          [
+           "The heading"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "options"
+           }
+          ],
+          [
+           {
+            "code": "[Option]",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first is recommended, the rest are alternatives: id, label, reason (**bold** allowed) and a 0–3 signal"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultOpen"
+           }
+          ],
+          [
+           {
+            "code": "Bool",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Starts unfolded"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onAccept"
+           }
+          ],
+          [
+           {
+            "code": "((Option) -> Void)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Called with the accepted option"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onUndo"
+           }
+          ],
+          [
+           {
+            "code": "((Option) -> Void)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Called when the accept is taken back"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "options"
+           }
+          ],
+          [
+           {
+            "code": "List<Recommendation>",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "The first is recommended, the rest are alternatives: id, label, reason (**bold** allowed) and a 0–3 signal"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "title"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Smart recommendation\"",
+            "muted": true
+           }
+          ],
+          [
+           "The heading"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "defaultOpen"
+           }
+          ],
+          [
+           {
+            "code": "Boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "true",
+            "muted": true
+           }
+          ],
+          [
+           "Starts unfolded"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onAccept"
+           }
+          ],
+          [
+           {
+            "code": "((Recommendation) -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Called with the accepted option"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onUndo"
+           }
+          ],
+          [
+           {
+            "code": "((Recommendation) -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Called when the accept is taken back"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -604,6 +870,11 @@
           "Close the alternatives and move on"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -619,7 +890,40 @@
         [
          "The signal is written out in words next to the bars"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "The header is a button that says whether it's expanded; the signal reads as text"
+        ],
+        [
+         "Alternatives is the system menu; \"accepted\" is announced, with Undo"
+        ],
+        [
+         "Every control has a 44pt hit area"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The header is a button with an expanded state; the signal reads as text"
+        ],
+        [
+         "Alternatives opens a menu with checked items; \"accepted\" is announced, with Undo"
+        ],
+        [
+         "Every control has a 48dp touch area; menu rows are 48dp"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -631,7 +935,34 @@
         [
          "The reason swaps softly when an alternative is picked; reduced motion turns this off"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "The reason folds open and shut; Accept turns into a green receipt"
+        ],
+        [
+         "Animations follow Reduce Motion: with it on, states switch at once"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The reason folds open and shut; Accept turns into a green receipt"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -643,7 +974,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "The signal and buttons wrap onto two rows when narrow; grows with Dynamic Type"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The signal and buttons wrap onto two rows when narrow; mirrors in RTL"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },

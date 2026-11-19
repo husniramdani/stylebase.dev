@@ -75,6 +75,18 @@
        "framework": "svelte"
       },
       {
+       "p": [
+        "A view, StylebaseEmailDraft, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17."
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "p": [
+        "A composable, EmailDraft, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+       ],
+       "framework": "compose"
+      },
+      {
        "install": true
       }
      ]
@@ -102,6 +114,20 @@
         "code": "<script lang=\"ts\">\n  import { EmailDraft } from \"$lib/components/ui/email-draft/index.js\";\n</script>\n\n<EmailDraft\n  reference=\"SUB-1182\"\n  account=\"Northwind Logistics\"\n  amount=\"$8,900\"\n  status=\"Renews in 5 days\"\n  agent=\"Renewal agent\"\n  contacts={[{ name: \"Jonas Weber\", email: \"jonas@northwind.io\" }]}\n  attachment=\"Renewal-quote.pdf\"\n  link={{ label: \"Review quote\", href: \"/quotes/1182\" }}\n  onSend={(email) => api.send(email)}\n/>"
        },
        "framework": "svelte"
+      },
+      {
+       "code": {
+        "file": "Example.swift",
+        "code": "import Stylebase\nimport SwiftUI\n\nstruct RenewalReview: View {\n  var body: some View {\n    StylebaseEmailDraft(\n      reference: \"SUB-1182\",\n      account: \"Northwind Logistics\",\n      amount: \"$8,900\",\n      onSend: { email in send(email) },\n      onDiscard: { discard() }\n    )\n  }\n}"
+       },
+       "framework": "swiftui"
+      },
+      {
+       "code": {
+        "file": "Example.kt",
+        "code": "import androidx.compose.runtime.Composable\nimport dev.stylebase.EmailDraft\n\n@Composable\nfun RenewalReview() {\n  EmailDraft(\n    reference = \"SUB-1182\",\n    account = \"Northwind Logistics\",\n    amount = \"$8,900\",\n    onSend = { email -> send(email) },\n    onDiscard = { discard() },\n  )\n}"
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -879,6 +905,516 @@
         ]
        },
        "framework": "svelte"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "reference"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"SUB-1182\"",
+            "muted": true
+           }
+          ],
+          [
+           "The record's reference"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "account"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Northwind Logistics\"",
+            "muted": true
+           }
+          ],
+          [
+           "The account under it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "amount"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"$8,900\"",
+            "muted": true
+           }
+          ],
+          [
+           "On the right"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "status"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Renews in 5 days\"",
+            "muted": true
+           }
+          ],
+          [
+           "The chip next to the reference"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "agent"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Renewal agent\"",
+            "muted": true
+           }
+          ],
+          [
+           "Who wrote the draft"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "contacts"
+           }
+          ],
+          [
+           {
+            "code": "[Contact]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "defaultContacts",
+            "muted": true
+           }
+          ],
+          [
+           "Recipients to switch between"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "attachment"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Renewal-quote.pdf\"",
+            "muted": true
+           }
+          ],
+          [
+           "nil shows Attach"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "tones"
+           }
+          ],
+          [
+           {
+            "code": "[Tone]",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "defaultTones",
+            "muted": true
+           }
+          ],
+          [
+           "Text variants: id, label and a body built from the contact"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "link"
+           }
+          ],
+          [
+           {
+            "code": "Link?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "defaultLink",
+            "muted": true
+           }
+          ],
+          [
+           "Appended to the email"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onSend"
+           }
+          ],
+          [
+           {
+            "code": "((Email) -> Void)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Called with the recipient, body and attachment"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onDiscard"
+           }
+          ],
+          [
+           {
+            "code": "(() -> Void)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "nil",
+            "muted": true
+           }
+          ],
+          [
+           "Called after Discard"
+          ]
+         ]
+        ]
+       },
+       "framework": "swiftui"
+      },
+      {
+       "props": {
+        "head": [
+         "Parameter",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "reference"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"SUB-1182\"",
+            "muted": true
+           }
+          ],
+          [
+           "The record's reference"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "account"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Northwind Logistics\"",
+            "muted": true
+           }
+          ],
+          [
+           "The account under it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "amount"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"$8,900\"",
+            "muted": true
+           }
+          ],
+          [
+           "On the right"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "status"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Renews in 5 days\"",
+            "muted": true
+           }
+          ],
+          [
+           "The chip next to the reference"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "agent"
+           }
+          ],
+          [
+           {
+            "code": "String",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Renewal agent\"",
+            "muted": true
+           }
+          ],
+          [
+           "Who wrote the draft"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "contacts"
+           }
+          ],
+          [
+           {
+            "code": "List<DraftContact>",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "the web's three",
+            "muted": true
+           }
+          ],
+          [
+           "Recipients to switch between"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "attachment"
+           }
+          ],
+          [
+           {
+            "code": "String?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"Renewal-quote.pdf\"",
+            "muted": true
+           }
+          ],
+          [
+           "null shows Attach"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "tones"
+           }
+          ],
+          [
+           {
+            "code": "List<DraftTone>",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "the web's three",
+            "muted": true
+           }
+          ],
+          [
+           "Text variants: id, label and a body built from the contact"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "link"
+           }
+          ],
+          [
+           {
+            "code": "DraftLink?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "Review quote",
+            "muted": true
+           }
+          ],
+          [
+           "Appended to the email"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onSend"
+           }
+          ],
+          [
+           {
+            "code": "((DraftEmail) -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Called with the recipient, body and attachment"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "onDiscard"
+           }
+          ],
+          [
+           {
+            "code": "(() -> Unit)?",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "null",
+            "muted": true
+           }
+          ],
+          [
+           "Called after Discard"
+          ]
+         ]
+        ]
+       },
+       "framework": "compose"
       }
      ]
     },
@@ -914,6 +1450,11 @@
           "Leaves editing, or closes the recipient menu"
          ]
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
       }
      ]
@@ -932,7 +1473,40 @@
         [
          "Sent and discarded states are announced as a status with an Undo button"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "The recipient opens the system menu; tones are toggles in a Tone group"
+        ],
+        [
+         "Send says Sending while it sends; Sent and Discarded are announced, with Undo"
+        ],
+        [
+         "Every control has a 44pt hit area"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "The recipient opens a menu; tones are selectable; the pencil is a toggle"
+        ],
+        [
+         "Sent and Discarded are announced in a polite live region, with Undo"
+        ],
+        [
+         "Every control has a 48dp touch area; tones sit 8dp apart"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -950,7 +1524,34 @@
         [
          "With prefers-reduced-motion changes happen instantly"
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Switching tones glides the height; Send and Discard fold the draft into a one-line receipt"
+        ],
+        [
+         "Animations follow Reduce Motion: with it on, states switch at once"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Switching tones glides the height; Send and Discard fold the draft into a one-line receipt"
+        ],
+        [
+         "Animations follow the system animation speed setting"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     },
@@ -965,7 +1566,34 @@
         [
          "Dark mode built in: switches when an ancestor (usually <html>) has the class dark or data-theme=\"dark\""
         ]
+       ],
+       "framework": [
+        "react",
+        "vue",
+        "svelte"
        ]
+      },
+      {
+       "list": [
+        [
+         "Grows with Dynamic Type; the To row is still cramped at the largest sizes"
+        ],
+        [
+         "Follows the system light or dark mode"
+        ]
+       ],
+       "framework": "swiftui"
+      },
+      {
+       "list": [
+        [
+         "Narrow widths hide the agent and the address; mirrors in RTL"
+        ],
+        [
+         "Follows the system light or dark mode through StylebaseTheme"
+        ]
+       ],
+       "framework": "compose"
       }
      ]
     }

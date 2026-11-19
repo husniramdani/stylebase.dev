@@ -934,7 +934,9 @@ function keepFocus(e: { target: EventTarget | null; relatedTarget: EventTarget |
   .ui-edc__recipient, .ui-edc__tones button, .ui-edc__secondary, .ui-edc__primary, .ui-edc__undo, .ui-edc__attach { height: 34px; }
   .ui-edc__tones .ui-edc__edit-btn { width: 34px; }
   .ui-edc__file button { width: 30px; height: 30px; }
-  .ui-edc__menu button { padding: 9px 8px; }
+  /* 48px rows in the recipient list, and tone buttons 8px apart, so each has a 48px target without overlap */
+  .ui-edc__menu button { padding: 14px 8px; }
+  .ui-edc__tones { gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ui-edc__outer[data-smooth] { transition: none; }

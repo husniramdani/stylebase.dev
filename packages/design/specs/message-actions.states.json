@@ -1,0 +1,9 @@
+{
+  "$description": "The states every platform renders for Message Actions: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. Each is the bar alone, as the last row of a message. versions is how many versions there are; version is the one shown (0-based).",
+  "states": [
+    {"name": "default", "props": {"text": "Version 2.4 adds shared workspaces, cuts sync time in half and fixes the export bug on Windows."}},
+    {"name": "versions", "props": {"text": "Shared workspaces arrive in 2.4, sync is twice as fast, and exports on Windows work again.", "versions": 3, "version": 1}},
+    {"name": "two", "props": {"text": "Version 2.4 adds shared workspaces, cuts sync time in half and fixes the export bug on Windows.", "actions": ["copy", "regenerate"]}},
+    {"name": "regenerating", "props": {"text": "Version 2.4 adds shared workspaces, cuts sync time in half and fixes the export bug on Windows.", "versions": 2, "version": 1, "regenerating": true}}
+  ]
+}

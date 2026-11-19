@@ -282,6 +282,52 @@ const components: Record<string, Component> = {
     },
     enums: ["align", "side"],
   },
+  "message-actions": {
+    root: ".ui-mac",
+    prefix: "--ui-mac-",
+    sizes: [],
+    metrics: {
+      "__btn width": { name: "button", kind: "length" },
+      "__step width": { name: "step", kind: "length" },
+      "__bar gap": { name: "gap", kind: "length" },
+      "__chip height": { name: "chip", kind: "length" },
+      "__chips gap": { name: "chipGap", kind: "length" },
+      "__input height": { name: "input", kind: "length" },
+    },
+    enums: [],
+  },
+  "tool-call-card": {
+    root: ".ui-tclc",
+    prefix: "--ui-tclc-",
+    sizes: [],
+    metrics: {
+      "__head min-height": { name: "head", kind: "length" },
+      "__copy width": { name: "copy", kind: "length" },
+    },
+    enums: [],
+  },
+  "email-draft": {
+    root: ".ui-edc",
+    prefix: "--ui-edc-",
+    sizes: [],
+    metrics: {
+      "__primary height": { name: "button", kind: "length" },
+      "__tones gap": { name: "toneGap", kind: "length" },
+      "__foot min-height": { name: "foot", kind: "length" },
+    },
+    enums: [],
+  },
+  "smart-recommendation": {
+    root: ".ui-src",
+    prefix: "--ui-src-",
+    sizes: [],
+    metrics: {
+      "__head height": { name: "head", kind: "length" },
+      "__btn height": { name: "button", kind: "length" },
+      "__option height": { name: "option", kind: "length" },
+    },
+    enums: [],
+  },
   "comment-thread": {
     root: ".ui-ctc",
     prefix: "--ui-ctc-",
@@ -548,6 +594,8 @@ function read(name: string, c: Component): Spec {
       spec.numbers.push({ name: key, light: parseFloat(value), dark: parseFloat(darkValue) })
       continue
     }
+    // A font stack, e.g. Tool Call Card's var(--sb-font-mono, ui-monospace, …): native uses the system's own font
+    if (/^var\(--sb-font/.test(value)) continue
     // An easing may be a theme token's fallback, e.g. var(--sb-ease, cubic-bezier(…)); natively the curve is used
     const bezier = value.match(/^(?:var\(--sb-[\w-]+,\s*)?cubic-bezier\(([^)]+)\)\)?$/)
     const time = value.match(/^([\d.]+)(ms|s)$/)

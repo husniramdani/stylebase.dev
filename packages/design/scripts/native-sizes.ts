@@ -47,6 +47,10 @@ const dimensions: Record<string, ("width" | "height")[]> = {
   "tips-panel": ["height"],
   select: ["height"],
   "dropdown-menu": ["width", "height"],
+  "message-actions": ["height"],
+  "tool-call-card": ["height"],
+  "email-draft": ["height"],
+  "smart-recommendation": ["height"],
 }
 
 const sizesFile = (component: string) => `packages/design/specs/${component}.web-sizes.json`

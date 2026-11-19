@@ -428,6 +428,62 @@ internal fun DropdownMenuState(p: JsonObject) {
   DropdownMenuPanel(menuItems(p["items"]?.jsonArray), title = p.str("title"), empty = p.str("empty") ?: "Nothing here yet", onPick = {})
 }
 
+@Composable
+internal fun MessageActionsState(p: JsonObject) {
+  MessageActions(
+    text = p.str("text"),
+    actions = p["actions"]?.jsonArray?.map { a -> MessageAction.entries.first { it.name.equals(a.jsonPrimitive.content, ignoreCase = true) } } ?: MessageAction.entries,
+    versions = p.int("versions") ?: 1,
+    defaultVersion = p.int("version"),
+    regenerating = p.bool("regenerating"),
+  )
+}
+
+@Composable
+internal fun ToolCallCardState(p: JsonObject) {
+  val status = ToolCallStatus.entries.first { it.name.equals(p.str("status"), ignoreCase = true) }
+  val duration = (p["duration"] as? JsonPrimitive)?.content?.toLong()
+  // A running card started duration ago, so its timer (held still without motion) reads that time
+  val started = androidx.compose.runtime.remember { System.currentTimeMillis() }
+  ToolCallCard(
+    p.str("name") ?: "",
+    status,
+    summary = p.str("summary"),
+    icon = when (p.str("icon")) { "search" -> SBIcons.Search; "page" -> SBIcons.FileText; "deals" -> SBIcons.Briefcase; else -> null },
+    args = p["args"]?.toString(),
+    result = p["result"]?.toString(),
+    error = p.str("error"),
+    startedAt = if (status == ToolCallStatus.Running && duration != null) started - duration else null,
+    duration = if (status == ToolCallStatus.Running) null else duration,
+    defaultOpen = p.bool("open"),
+    onRetry = if (p.bool("retry")) ({}) else null,
+  )
+}
+
+@Composable
+internal fun EmailDraftState(p: JsonObject) {
+  EmailDraft(
+    reference = p.str("reference") ?: "SUB-1182",
+    account = p.str("account") ?: "Northwind Logistics",
+    amount = p.str("amount") ?: "\$8,900",
+    status = p.str("status") ?: "Renews in 5 days",
+    agent = p.str("agent") ?: "Renewal agent",
+    attachment = if (p.containsKey("attachment")) p.str("attachment") else "Renewal-quote.pdf",
+  )
+}
+
+@Composable
+internal fun SmartRecommendationState(p: JsonObject) {
+  SmartRecommendation(
+    p["options"]?.jsonArray?.map { e ->
+      val o = e.jsonObject
+      Recommendation(o.str("id") ?: "", o.str("label") ?: "", o.str("reason") ?: "", o.int("signal") ?: 0)
+    } ?: emptyList(),
+    title = p.str("title") ?: "Smart recommendation",
+    defaultOpen = (p["defaultOpen"] as? JsonPrimitive)?.boolean ?: true,
+  )
+}
+
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w400dp-h900dp-xhdpi")
@@ -779,6 +835,58 @@ class DropdownMenuSnapshotTest(private val case: Case) {
   }
 }
 
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class MessageActionsSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("message-actions", case) { MessageActionsState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("message-actions")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class ToolCallCardSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("tool-call-card", case) { ToolCallCardState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("tool-call-card")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class EmailDraftSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("email-draft", case) { EmailDraftState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("email-draft")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class SmartRecommendationSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("smart-recommendation", case) { SmartRecommendationState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("smart-recommendation")
+  }
+}
+
 /** A few states right to left, to check the mirroring: icon before the label, the thumb's side, the counter's side */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -804,13 +912,15 @@ class RtlSnapshotTest(private val component: String, private val case: Case) {
       "decision-inbox" -> DecisionInboxState(case.props)
       "select" -> SelectState(case.props)
       "dropdown-menu" -> DropdownMenuState(case.props)
+      "message-actions" -> MessageActionsState(case.props)
+      "smart-recommendation" -> SmartRecommendationState(case.props)
       else -> error("No RTL state for $component")
     }
   }
 
   companion object {
     @JvmStatic @Parameters(name = "{0}-{1}")
-    fun cases() = listOf("button" to "icon", "text-field" to "counter", "switch" to "on", "switch" to "end", "checkbox" to "error", "badge" to "info", "avatar" to "online", "text-area" to "expandable", "segmented-control" to "counts", "otp-input" to "separator", "tag-input" to "tags", "change-summary" to "default", "reaction-bar" to "liked", "comment-thread" to "default", "decision-inbox" to "default", "select" to "chosen", "dropdown-menu" to "actions").map { (c, s) ->
+    fun cases() = listOf("button" to "icon", "text-field" to "counter", "switch" to "on", "switch" to "end", "checkbox" to "error", "badge" to "info", "avatar" to "online", "text-area" to "expandable", "segmented-control" to "counts", "otp-input" to "separator", "tag-input" to "tags", "change-summary" to "default", "reaction-bar" to "liked", "comment-thread" to "default", "decision-inbox" to "default", "select" to "chosen", "dropdown-menu" to "actions", "message-actions" to "versions", "smart-recommendation" to "default").map { (c, s) ->
       arrayOf<Any>(c, Case(s, states(c).first { it.first == s }.second, dark = false, large = false, rtl = true))
     }
   }

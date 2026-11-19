@@ -1,0 +1,8 @@
+{
+  "$description": "The states every platform renders for Email Draft: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. Without props it shows its built-in renewal email: the same reference, contacts, attachment and three tones on every platform.",
+  "states": [
+    {"name": "default", "props": {}},
+    {"name": "no-attachment", "props": {"attachment": null}},
+    {"name": "record", "props": {"reference": "INV-2041", "account": "Contoso Ltd", "amount": "$1,240", "status": "Overdue 3 days", "agent": "Billing agent"}}
+  ]
+}

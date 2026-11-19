@@ -305,6 +305,90 @@ struct SBMaxHeight: Layout {
   }
 }
 
+// MARK: - Split row
+
+/// Its views in one row when their own widths fit – the first at the leading edge (or with the rest, with
+/// `firstLeading` false), the rest at the trailing edge – and otherwise each on a row of its own, as a wrapping flex
+/// row with `margin-left: auto` does. One set of views either way, unlike ViewThatFits, so a view that changes width
+/// keeps its identity and its transitions.
+struct SBSplit: Layout {
+  var spacing: CGFloat
+  var lineSpacing: CGFloat
+  var firstLeading = true
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let ideal = subviews.map { $0.sizeThatFits(.unspecified) }
+    let row = rowWidth(ideal)
+    if row <= (proposal.width ?? .infinity) {
+      return CGSize(width: proposal.width ?? row, height: ideal.map(\.height).max() ?? 0)
+    }
+    let sizes = stacked(proposal.width, subviews)
+    return CGSize(width: proposal.width ?? 0, height: sizes.map(\.height).reduce(0, +) + lineSpacing * CGFloat(max(0, sizes.count - 1)))
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    let ideal = subviews.map { $0.sizeThatFits(.unspecified) }
+    if rowWidth(ideal) <= bounds.width {
+      // The trailing group, packed against the end
+      var x = bounds.maxX
+      for i in subviews.indices.reversed() where !(firstLeading && i == 0) {
+        x -= ideal[i].width
+        subviews[i].place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading, proposal: ProposedViewSize(ideal[i]))
+        x -= spacing
+      }
+      if firstLeading, let first = subviews.first {
+        first.place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading, proposal: ProposedViewSize(ideal[0]))
+      }
+      return
+    }
+    var y = bounds.minY
+    for (i, size) in stacked(bounds.width, subviews).enumerated() {
+      let x = firstLeading && i == 0 ? bounds.minX : bounds.maxX - size.width
+      subviews[i].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+      y += size.height + lineSpacing
+    }
+  }
+
+  private func rowWidth(_ sizes: [CGSize]) -> CGFloat {
+    sizes.map(\.width).reduce(0, +) + spacing * CGFloat(max(0, sizes.count - 1))
+  }
+
+  private func stacked(_ width: CGFloat?, _ subviews: Subviews) -> [CGSize] {
+    subviews.map { view in
+      let size = view.sizeThatFits(ProposedViewSize(width: width, height: nil))
+      return CGSize(width: min(size.width, width ?? size.width), height: size.height)
+    }
+  }
+}
+
+// MARK: - Fold
+
+/// Shows its content at `shown` (0–1) of its natural height, or width with `.horizontal`, from the top (leading) edge,
+/// as the web's `grid-template-rows: 0fr → 1fr` does. Animatable, so a part unfolds smoothly; clip it to hide the rest.
+struct SBFold: Layout, Animatable {
+  var shown: CGFloat
+  var axis: Axis = .vertical
+  var animatableData: CGFloat {
+    get { shown }
+    set { shown = newValue }
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let view = subviews.first else { return .zero }
+    if axis == .horizontal {
+      let size = view.sizeThatFits(ProposedViewSize(width: nil, height: proposal.height))
+      return CGSize(width: size.width * shown, height: size.height)
+    }
+    let size = view.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+    return CGSize(width: size.width, height: size.height * shown)
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    let size = axis == .horizontal ? ProposedViewSize(width: nil, height: bounds.height) : ProposedViewSize(width: bounds.width, height: nil)
+    subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: size)
+  }
+}
+
 // MARK: - Hairline
 
 extension View {

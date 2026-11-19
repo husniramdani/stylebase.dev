@@ -1,0 +1,9 @@
+{
+  "$description": "The states every platform renders for Tool Call Card: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. icon names a glyph every platform has: search, page, deals; none shows the default wrench. duration is in ms; a running card shows it as its elapsed time. open starts it expanded. retry shows the Retry button.",
+  "states": [
+    {"name": "success", "props": {"name": "search_web", "summary": "Searched the web for 'CRM pricing 2026'", "icon": "search", "status": "success", "duration": 1240}},
+    {"name": "running", "props": {"name": "fetch_page", "summary": "Reading hubspot.com/pricing", "icon": "page", "status": "running", "duration": 2400}},
+    {"name": "open", "props": {"name": "lookup_deals", "summary": "Found 1 open deal over $10K", "icon": "deals", "status": "success", "duration": 860, "open": true, "args": {"stage": "open", "min_amount": 10000}, "result": {"deals": [{"name": "Northwind", "amount": 18400}], "total": 1}}},
+    {"name": "error", "props": {"name": "fetch_page", "summary": "Reading pipedrive.com/pricing", "status": "error", "duration": 3100, "error": "Request timed out after 3s", "retry": true, "open": true}}
+  ]
+}

@@ -67,13 +67,32 @@ struct Props: Decodable {
   /// Dropdown Menu
   var items: [MenuItemProp]?
   var empty: String?
+  /// Message Actions: version is the one shown, 0-based
+  var versions, version: Int?
+  var regenerating: Bool?
+  /// Tool Call Card: duration in ms; open starts it expanded; retry shows Retry. args and result are JSON, read as
+  /// written from the state file (see ToolCallCardState)
+  var name, summary: String?
+  var duration: Double?
+  var open, retry: Bool?
+  var args, result: AnyJSON?
+  /// Email Draft: attachment null means none, missing means the default
+  var reference, account, amount, agent: String?
+  @NullOrMissing var attachment: String?
+  /// Smart Recommendation
+  var defaultOpen: Bool?
 
-  /// A plain label (Segmented Control), or an object (Select)
+  /// Present, whatever it holds
+  struct AnyJSON: Decodable, Sendable { init(from decoder: Decoder) throws {} }
+
+  /// A plain label (Segmented Control), or an object (Select; Smart Recommendation's have an id, reason and signal)
   struct OptionProp: Decodable, Sendable {
     var value, label: String
     var description: String?
     var disabled: Bool?
-    private enum Keys: String, CodingKey { case value, label, description, disabled }
+    var reason: String?
+    var signal: Int?
+    private enum Keys: String, CodingKey { case value, id, label, description, disabled, reason, signal }
     init(from decoder: Decoder) throws {
       if let label = try? decoder.singleValueContainer().decode(String.self) {
         value = label
@@ -81,10 +100,12 @@ struct Props: Decodable {
         return
       }
       let c = try decoder.container(keyedBy: Keys.self)
-      value = try c.decode(String.self, forKey: .value)
+      value = try c.decodeIfPresent(String.self, forKey: .value) ?? c.decode(String.self, forKey: .id)
       label = try c.decode(String.self, forKey: .label)
       description = try c.decodeIfPresent(String.self, forKey: .description)
       disabled = try c.decodeIfPresent(Bool.self, forKey: .disabled)
+      reason = try c.decodeIfPresent(String.self, forKey: .reason)
+      signal = try c.decodeIfPresent(Int.self, forKey: .signal)
     }
   }
   struct MenuItemProp: Decodable, Sendable {
@@ -128,9 +149,27 @@ struct Props: Decodable {
   init() {}
 }
 
+/// A string or null, telling a missing key (`present` false) apart from null
+@propertyWrapper struct NullOrMissing: Decodable {
+  var wrappedValue: String?
+  var projectedValue = false
+
+  init(from decoder: Decoder) throws {
+    let value = try decoder.singleValueContainer()
+    wrappedValue = value.decodeNil() ? nil : try value.decode(String.self)
+    projectedValue = true
+  }
+
+  init() {}
+}
+
 extension KeyedDecodingContainer {
   func decode(_ type: StringOrFalse.Type, forKey key: Key) throws -> StringOrFalse {
     try decodeIfPresent(type, forKey: key) ?? StringOrFalse()
+  }
+
+  func decode(_ type: NullOrMissing.Type, forKey key: Key) throws -> NullOrMissing {
+    contains(key) ? try NullOrMissing(from: superDecoder(forKey: key)) : NullOrMissing()
   }
 }
 
@@ -144,6 +183,8 @@ enum Component: String, CaseIterable, Identifiable {
   case commentThread = "comment-thread", notificationStack = "notification-stack", decisionInbox = "decision-inbox"
   case tipsPanel = "tips-panel"
   case select, dropdownMenu = "dropdown-menu"
+  case messageActions = "message-actions", toolCallCard = "tool-call-card", emailDraft = "email-draft"
+  case smartRecommendation = "smart-recommendation"
   var id: String { rawValue }
 
   var title: String {
@@ -175,6 +216,10 @@ enum Component: String, CaseIterable, Identifiable {
     case .tipsPanel: "Tips Panel"
     case .select: "Select"
     case .dropdownMenu: "Dropdown Menu"
+    case .messageActions: "Message Actions"
+    case .toolCallCard: "Tool Call Card"
+    case .emailDraft: "Email Draft"
+    case .smartRecommendation: "Smart Recommendation"
     }
   }
 
@@ -254,7 +299,84 @@ enum Component: String, CaseIterable, Identifiable {
         onClose: props.close == true ? {} : nil)
     case .select: SelectState(props: props)
     case .dropdownMenu: DropdownMenuState(props: props)
+    case .messageActions:
+      StylebaseMessageActions(
+        text: props.text,
+        actions: props.actions.map { keys in
+          keys.compactMap { key in StylebaseMessageActions.Action.allCases.first { "\($0)" == key } }
+        } ?? StylebaseMessageActions.Action.allCases,
+        versions: props.versions ?? 1, defaultVersion: props.version, regenerating: props.regenerating ?? false)
+    case .toolCallCard: ToolCallCardState(props: props)
+    case .emailDraft:
+      // The component's own defaults where a state leaves a prop out
+      StylebaseEmailDraft(
+        reference: props.reference ?? "SUB-1182", account: props.account ?? "Northwind Logistics",
+        amount: props.amount ?? "$8,900", status: props.status ?? "Renews in 5 days", agent: props.agent ?? "Renewal agent",
+        attachment: props.$attachment ? props.attachment : "Renewal-quote.pdf")
+    case .smartRecommendation:
+      StylebaseSmartRecommendation(
+        title: props.title ?? "Smart recommendation",
+        options: (props.options ?? []).map { .init(id: $0.value, label: $0.label, reason: $0.reason ?? "", signal: $0.signal ?? 0) },
+        defaultOpen: props.defaultOpen ?? true)
     }
+  }
+}
+
+/// A tool call: icon names a glyph; a running card started duration ms ago; args and result are the state file's JSON
+/// as written, so the keys keep their order
+struct ToolCallCardState: View {
+  let props: Props
+  @State private var startedAt: Date
+
+  init(props: Props) {
+    self.props = props
+    _startedAt = State(initialValue: Date(timeIntervalSinceNow: -(props.duration ?? 0) / 1000))
+  }
+
+  var body: some View {
+    let icon: Image? =
+      switch props.icon {
+      case "search": Image(systemName: "magnifyingglass")
+      case "page": Image(systemName: "doc.text")
+      case "deals": Image(systemName: "briefcase")
+      default: nil
+      }
+    let status: StylebaseToolCallCard.Status =
+      switch props.status {
+      case "running": .running
+      case "error": .error
+      default: .success
+      }
+    StylebaseToolCallCard(
+      name: props.name ?? "", summary: props.summary, icon: icon, status: status,
+      args: props.args == nil ? nil : raw("args"), result: props.result == nil ? nil : raw("result"), error: props.error,
+      startedAt: status == .running ? startedAt : nil, duration: status == .running ? nil : props.duration.map { $0 / 1000 },
+      defaultOpen: props.open ?? false, onRetry: props.retry == true ? {} : nil)
+  }
+
+  /// The value of `key` in this state's line of the state file (one state per line), as written
+  private func raw(_ key: String) -> String? {
+    guard let url = Bundle.main.url(forResource: "tool-call-card.states", withExtension: "json", subdirectory: "specs"),
+      let file = try? String(contentsOf: url, encoding: .utf8),
+      let summary = props.summary,
+      let line = file.split(separator: "\n").first(where: { $0.contains("\"summary\": \"\(summary)\"") }),
+      let start = line.range(of: "\"\(key)\": ")?.upperBound
+    else { return nil }
+    var depth = 0
+    var inString = false
+    var escaped = false
+    var end = start
+    for i in line[start...].indices {
+      let c = line[i]
+      end = line.index(after: i)
+      if inString {
+        if escaped { escaped = false } else if c == "\\" { escaped = true } else if c == "\"" { inString = false }
+        continue
+      }
+      if c == "\"" { inString = true } else if c == "{" || c == "[" { depth += 1 } else if c == "}" || c == "]" { depth -= 1 }
+      if depth == 0 { break }
+    }
+    return String(line[start..<end])
   }
 }
 

@@ -1,0 +1,9 @@
+{
+  "$description": "The states every platform renders for Smart Recommendation: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. The first option is the recommendation, the rest are offered as alternatives. **bold** in a reason is set in medium weight, as the web's <strong>.",
+  "states": [
+    {"name": "default", "props": {"options": [{"id": "incremental", "label": "Incremental sync", "reason": "Only 4% of rows changed since yesterday – switching to **Incremental sync** saves about 40 minutes.", "signal": 3}, {"id": "full", "label": "Full refresh", "reason": "A **Full refresh** rebuilds every table. Safest after schema changes, but takes about 50 minutes.", "signal": 1}, {"id": "skip", "label": "Skip tonight", "reason": "**Skip tonight** keeps yesterday's data. Fine if nobody needs fresh numbers tomorrow morning.", "signal": 0}]}},
+    {"name": "single", "props": {"title": "Suggested plan", "options": [{"id": "pro", "label": "Pro plan", "reason": "Your team used 92% of the Starter limits in each of the last 3 months.", "signal": 2}]}},
+    {"name": "weak", "props": {"options": [{"id": "archive", "label": "Archive", "reason": "Nobody opened this project in 60 days.", "signal": 1}, {"id": "keep", "label": "Keep", "reason": "Leave it as it is.", "signal": 0}]}},
+    {"name": "closed", "props": {"defaultOpen": false, "options": [{"id": "incremental", "label": "Incremental sync", "reason": "Only 4% of rows changed since yesterday.", "signal": 3}]}}
+  ]
+}

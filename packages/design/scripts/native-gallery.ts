@@ -20,7 +20,8 @@ type State = { name: string; props: Props }
 const components = ["button", "icon-button", "text-field", "switch", "checkbox", "badge", "spinner", "skeleton", "avatar", "text-area", "segmented-control",
   "number-ticker", "shimmer-loader", "text-reveal", "otp-input", "tag-input",
   "empty-state", "change-summary", "reaction-bar", "progress-tracker", "thinking-loader",
-  "comment-thread", "notification-stack", "decision-inbox", "tips-panel", "select", "dropdown-menu"]
+  "comment-thread", "notification-stack", "decision-inbox", "tips-panel", "select", "dropdown-menu",
+  "message-actions", "tool-call-card", "email-draft", "smart-recommendation"]
 /** Motion items that take their font from the text around them: shown at rest, set in the state's text style */
 const motion = ["number-ticker", "shimmer-loader", "text-reveal"]
 /** Items with a looping animation, shown with reduced motion so the capture doesn't depend on when it's taken */
@@ -116,6 +117,24 @@ function reactProps(component: string, props: Props, icons: Record<string, unkno
         createElement(button, { ...triggerProps, variant: "secondary", size: "sm" }, "Options"),
     }
   }
+  if (component === "tool-call-card") {
+    // icon names a lucide glyph; a running card started duration ms ago; open and retry turn into the web's props
+    const { open, retry, duration, status, ...others } = rest
+    return {
+      ...others,
+      status,
+      icon: icon ? createElement(toolIcons[icon as string] as never, { size: 16 }) : undefined,
+      ...(status === "running" ? { startedAt: Date.now() - Number(duration) } : { duration }),
+      defaultOpen: open,
+      onRetry: retry ? () => {} : undefined,
+    }
+  }
+  if (component === "smart-recommendation") {
+    // **bold** in a reason is the web's <strong>
+    type Option = Record<string, unknown> & { reason: string }
+    const strong = (text: string) => text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? createElement("strong", { key: i }, part) : part))
+    return { ...rest, options: (rest.options as unknown as Option[]).map((o) => ({ ...o, reason: strong(o.reason) })) }
+  }
   if (component === "tips-panel") {
     const { close, ...others } = rest
     return { ...others, onClose: close ? () => {} : undefined }
@@ -126,7 +145,7 @@ function reactProps(component: string, props: Props, icons: Record<string, unkno
     const notices = (rest.notices as unknown as Notice[]).map((n) => (n.action?.external ? { ...n, action: { ...n.action, href: "#" } } : n))
     return { ...rest, notices }
   }
-  if (["change-summary", "reaction-bar", "progress-tracker", "thinking-loader", "decision-inbox"].includes(component)) return rest
+  if (["change-summary", "reaction-bar", "progress-tracker", "thinking-loader", "decision-inbox", "message-actions", "email-draft"].includes(component)) return rest
   if (component === "text-field" || component === "text-area") return { ...rest, label, defaultValue: value }
   return { ...rest, label, defaultChecked: checked }
 }
@@ -144,6 +163,8 @@ const { createElement } = webRequire("react") as typeof import("react")
 const { renderToStaticMarkup } = webRequire("react-dom/server") as typeof import("react-dom/server")
 const lucide = (await vite.ssrLoadModule("lucide-react")) as Record<string, unknown>
 const icons = { plus: lucide.Plus, ellipsis: lucide.Ellipsis }
+/** Tool Call Card's glyphs, by the names its states use */
+const toolIcons: Record<string, unknown> = { search: lucide.Search, page: lucide.FileText, deals: lucide.Briefcase }
 /** Dropdown Menu's glyphs, by the names its states use */
 const menuIcons: Record<string, unknown> = {
   pencil: lucide.Pencil, copy: lucide.Copy, share: lucide.Share, trash: lucide.Trash2,
