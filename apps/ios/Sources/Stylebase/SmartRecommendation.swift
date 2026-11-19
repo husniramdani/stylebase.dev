@@ -146,7 +146,6 @@ public struct StylebaseSmartRecommendation: View {
     }
     .buttonStyle(Wash())
     .accessibilityValue(open ? "Expanded" : "Collapsed")
-    .accessibilityHint(alternative ? "Alternative" : "")
   }
 
   // MARK: Last row
@@ -163,6 +162,8 @@ public struct StylebaseSmartRecommendation: View {
     .fixedSize()
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(Self.signalText[level])
+    // Text, not a control: without the trait the audit took it for a small target
+    .accessibilityAddTraits(.isStaticText)
     // The actions move below the signal when the row runs out of room, and under each other when even they don't fit
     return SBSplit(spacing: 10, lineSpacing: 8) {
       signal
@@ -266,7 +267,6 @@ public struct StylebaseSmartRecommendation: View {
     .buttonStyle(.plain)
     .fixedSize()
     .accessibilityLabel("Alternatives")
-    .accessibilityHint("Opens a menu of the other options")
   }
 
   /// Any signal outside 0–3 is read as the nearest valid level

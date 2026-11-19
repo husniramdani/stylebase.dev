@@ -196,14 +196,18 @@ fun SmartRecommendation(
                 )
               }
             }
-            if (done) {
-              Accepted(current.label, Modifier.weight(1f, fill = false))
-              SrcButton("Undo", icon = UndoIcon, primary = false) {
+            if (done) Accepted(current.label, Modifier.weight(1f, fill = false))
+            // One button that turns from Accept into Undo and back: the same node, so TalkBack's focus stays on it (the web hands the focus to the last button)
+            SrcButton(
+              if (done) "Undo" else acceptText,
+              icon = if (done) UndoIcon else null,
+              primary = !done,
+              modifier = if (done) Modifier else Modifier.weight(1f, fill = false),
+            ) {
+              if (done) {
                 accepted = null
                 onUndo?.invoke(current)
-              }
-            } else {
-              SrcButton(acceptText, icon = null, primary = true, modifier = Modifier.weight(1f, fill = false)) {
+              } else {
                 accepted = at
                 menu = false
                 onAccept?.invoke(current)

@@ -226,6 +226,8 @@ public struct StylebaseMessageActions: View {
       .padding(.horizontal, 2)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel("Version \(Self.number(index + 1)) of \(Self.number(versions))")
+      // Text, not a control: without the trait the audit took it for a 24pt target
+      .accessibilityAddTraits(.isStaticText)
       Button { goTo(index + 1) } label: {
         Glyph(data: Self.next, scale: scale, solid: true)
       }

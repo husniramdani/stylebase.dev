@@ -1,3 +1,4 @@
+import Accessibility
 import SwiftUI
 
 /*
@@ -100,7 +101,11 @@ public struct StylebaseDecisionInbox: View {
     .sbShadow(DecisionInboxSpec.shadow(theme).resolve(scheme), in: shape)
     .accessibilityElement(children: .contain)
     .onChange(of: openCount) { _, n in
-      AccessibilityNotification.Announcement(n > 0 ? "\(Self.number(n)) \(n == 1 ? "needs" : "need") your input" : "All caught up").post()
+      // Posted a moment after the answer's own announcement: queued, so it follows that one instead of cutting it off,
+      // as the web's two polite live regions do
+      var count = AttributedString(n > 0 ? "\(Self.number(n)) \(n == 1 ? "needs" : "need") your input" : "All caught up")
+      count.accessibilitySpeechAnnouncementsQueued = true
+      AccessibilityNotification.Announcement(count).post()
     }
   }
 
@@ -151,6 +156,7 @@ public struct StylebaseDecisionInbox: View {
       // Open, it reads and behaves as plain text
       .allowsHitTesting(!s.open)
       .accessibilityRemoveTraits(s.open ? .isButton : [])
+      .accessibilityAddTraits(s.open ? .isStaticText : [])
       .accessibilityHint(s.open ? "" : "Shows the answers")
       Group {
         if let detail = d.detail {

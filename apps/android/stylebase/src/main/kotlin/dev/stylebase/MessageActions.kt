@@ -77,6 +77,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -141,6 +142,8 @@ fun MessageActions(
   var reason by remember { mutableStateOf<String?>(null) }
   var other by remember { mutableStateOf("") }
   var sent by remember { mutableStateOf(false) }
+  // The feedback row folding away hands TalkBack's focus to the thumbs down, as the web does
+  val downFocus = rememberSBFocusTarget()
   if (seenCount != count) {
     // A new version arrived: show it, and its vote starts fresh
     if (count > seenCount) {
@@ -156,6 +159,13 @@ fun MessageActions(
   var status by remember { mutableStateOf("") }
   fun announce(s: String) {
     status = if (status == s) "$s\u00a0" else s
+  }
+  // Cleared once read, so swiping through the bar later doesn't stop on a stale "Copied"
+  LaunchedEffect(status) {
+    if (status.isNotEmpty()) {
+      delay(5000)
+      status = ""
+    }
   }
 
   @Suppress("DEPRECATION")
@@ -184,6 +194,7 @@ fun MessageActions(
     if (sent) {
       delay(if (motion) 1500 else 1200)
       panel = false
+      downFocus.request()
     }
   }
 
@@ -249,6 +260,7 @@ fun MessageActions(
           MacButton(
             label = "Bad response",
             pressed = vote == Feedback.Down,
+            focus = downFocus,
             onClick = {
               if (vote == Feedback.Down) {
                 vote = null
@@ -287,7 +299,10 @@ fun MessageActions(
           sent = sent,
           onReason = { reason = it },
           onOther = { other = it },
-          onClose = { panel = false },
+          onClose = {
+            panel = false
+            downFocus.request()
+          },
           onSend = {
             val r = reason
             if (r != null && !sent) {
@@ -301,7 +316,17 @@ fun MessageActions(
     }
 
     // What the bar just did, for TalkBack
-    Box(Modifier.size(0.dp).semantics { liveRegion = LiveRegionMode.Polite; contentDescription = status })
+    // Takes no room but is 1px itself: Compose leaves zero-size nodes out of the accessibility tree, so a 0dp live region is never spoken
+    Box(
+      Modifier
+        .layout { m, _ -> val p = m.measure(Constraints.fixed(1, 1)); layout(0, 0) { p.place(0, 0) } }
+        .semantics {
+          liveRegion = LiveRegionMode.Polite
+          contentDescription = status
+          // Nothing to say: out of TalkBack's way (and not an unlabelled node)
+          if (status.isEmpty()) hideFromAccessibility()
+        },
+    )
   }
 }
 
@@ -315,6 +340,7 @@ private fun MacButton(
   onClick: () -> Unit,
   pressed: Boolean? = null,
   tint: Color? = null,
+  focus: SBFocusTarget? = null,
   icon: @Composable (Color) -> Unit,
 ) {
   val t = StylebaseTheme.current
@@ -350,6 +376,7 @@ private fun MacButton(
         else Modifier.clickable(source, indication = null, role = Role.Button, onClick = onClick),
       )
       .semantics { contentDescription = label }
+      .then(if (focus != null) Modifier.sbFocusTarget(focus) else Modifier)
       .then(if (focused) Modifier.focusRing(MessageActionsSpec.focus(t).resolve(dark), radius) else Modifier)
       .background(fill, shape)
       .then(if (on) Modifier.insideHairline(line, radius) else Modifier)

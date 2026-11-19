@@ -312,7 +312,6 @@ public struct StylebaseEmailDraft: View {
     .buttonStyle(.plain)
     .accessibilityLabel("To")
     .accessibilityValue("\(to.name), \(to.email)")
-    .accessibilityHint("Opens the recipient list")
   }
 
   /// Keeps manual edits, but follows the new name in them: the full name first, then the first name alone, whole words
@@ -345,6 +344,8 @@ public struct StylebaseEmailDraft: View {
           .foregroundStyle(EmailDraftSpec.strong(theme).resolve(scheme))
           .tint(EmailDraftSpec.accent(theme).resolve(scheme))
           .focused($editorFocused)
+          // The prompt only names it while empty; the web's aria-label names it always
+          .accessibilityLabel("Email text")
           .onChange(of: editorFocused) { _, on in if !on { editing = false } }
           .sbText(.footnote)
           .padding(.vertical, 4)
@@ -507,7 +508,6 @@ public struct StylebaseEmailDraft: View {
       .buttonStyle(Decision(primary: true, height: m.button))
       .disabled(to.email.isEmpty)
       .allowsHitTesting(!sending)
-      .accessibilityValue(sending ? "Sending" : "")
     }
   }
 

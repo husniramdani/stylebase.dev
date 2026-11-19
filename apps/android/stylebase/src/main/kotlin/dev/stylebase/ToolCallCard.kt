@@ -78,6 +78,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -167,6 +168,17 @@ fun ToolCallCard(
     ToolCallStatus.Success -> "$name finished"
     ToolCallStatus.Error -> "$name failed${if (error != null) ": $error" else ""}"
   }
+  // Only a change is spoken, and only for a while: a standing "name finished" would be a second stop after the head when swiping
+  var spoken by remember { mutableStateOf("") }
+  var said by remember { mutableStateOf(announce) }
+  LaunchedEffect(announce) {
+    if (announce != said) {
+      said = announce
+      spoken = announce
+      delay(5000)
+      spoken = ""
+    }
+  }
 
   BoxWithConstraints(
     modifier
@@ -180,7 +192,6 @@ fun ToolCallCard(
     val narrow = maxWidth <= 360.dp
     val pad = if (narrow) 12.dp else 14.dp
     Column(Modifier.fillMaxWidth()) {
-      Box(Modifier.size(0.dp).semantics { liveRegion = LiveRegionMode.Polite; contentDescription = announce })
       Head(name, summary, icon, status, ms, open, narrow, pad) {
         autoOpened = false
         open = !open
@@ -214,6 +225,18 @@ fun ToolCallCard(
         }
       }
     }
+    // Takes no room but is 1px itself: Compose leaves zero-size nodes out of the accessibility tree, so a 0dp live region is never spoken.
+    // Last, so nothing is drawn over it (a covered node is dropped too), and 24 in, clear of the rounded corner's clip
+    Box(
+      Modifier
+        .layout { m, _ -> val p = m.measure(Constraints.fixed(1, 1)); layout(0, 0) { p.place(24.dp.roundToPx(), 24.dp.roundToPx()) } }
+        .semantics {
+          liveRegion = LiveRegionMode.Polite
+          contentDescription = spoken
+          // Nothing to say: out of TalkBack's way (and not an unlabelled node)
+          if (spoken.isEmpty()) hideFromAccessibility()
+        },
+    )
   }
 }
 

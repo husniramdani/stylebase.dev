@@ -363,7 +363,8 @@ public struct StylebaseToolCallCard: View {
                   .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: theme.shape.radiusSm + 2.5, bottomTrailingRadius: theme.shape.radiusSm + 2.5, style: .continuous))
                   .opacity(full ? 0 : 1)
                   .allowsHitTesting(false)
-                  .accessibilityHidden(true)
+                  // No accessibility modifier: a gradient is no element by itself, while .accessibilityHidden(true)
+                  // here made one – the body's .accessibilityHidden(!open) overrides it, so VoiceOver found a blank stop
               }
               Button(full ? "Show less" : "Show all") {
                 withAnimation(reduceMotion ? nil : ToolCallCardSpec.ease(0.42)) { full.toggle() }

@@ -147,6 +147,9 @@ fun EmailDraft(
   var editing by remember { mutableStateOf(false) }
   var menu by remember { mutableStateOf(false) }
   var phase by remember { mutableStateOf(Phase.Draft) }
+  // Send keeps TalkBack's focus while it sends, then it moves to Undo, and from Undo back to Send, as on the web
+  val undoFocus = rememberSBFocusTarget()
+  val sendFocus = rememberSBFocusTarget()
   var toneKey by remember { mutableIntStateOf(0) }
   val generated = tones.firstOrNull { it.id == tone }?.body?.invoke(to) ?: ""
   val body = edited ?: generated
@@ -155,6 +158,8 @@ fun EmailDraft(
     if (phase == Phase.Sending) {
       delay(900)
       phase = Phase.Sent
+      // Send held the focus while it sent; now that the receipt is in, it goes to Undo
+      undoFocus.request()
       onSend?.invoke(DraftEmail(to, if (link != null) "$body ${link.label}: ${link.url}" else body, file))
     }
   }
@@ -279,7 +284,10 @@ fun EmailDraft(
               }
             }
           } else {
-            Receipt(phase == Phase.Sent, to.name, file, inset) { phase = Phase.Draft }
+            Receipt(phase == Phase.Sent, to.name, file, inset, undoFocus) {
+              phase = Phase.Draft
+              sendFocus.request()
+            }
           }
         }
       }
@@ -319,9 +327,10 @@ fun EmailDraft(
             FootButton("Discard", primary = false, enabled = phase != Phase.Sending) {
               editing = false
               phase = Phase.Discarded
+              undoFocus.request()
               onDiscard?.invoke()
             }
-            FootButton(if (phase == Phase.Sending) "Sending" else "Send email", primary = true, enabled = to.email.isNotEmpty(), busy = phase == Phase.Sending, onClick = ::send)
+            FootButton(if (phase == Phase.Sending) "Sending" else "Send email", primary = true, enabled = to.email.isNotEmpty(), busy = phase == Phase.Sending, focus = sendFocus, onClick = ::send)
           }
         } else Box(Modifier)
       }
@@ -617,7 +626,7 @@ private fun EditButton(on: Boolean, modifier: Modifier, onClick: () -> Unit) {
 
 /** After send or discard: a one-line receipt with Undo, announced politely */
 @Composable
-private fun Receipt(sent: Boolean, name: String, file: String?, inset: Dp, onUndo: () -> Unit) {
+private fun Receipt(sent: Boolean, name: String, file: String?, inset: Dp, undoFocus: SBFocusTarget, onUndo: () -> Unit) {
   val t = StylebaseTheme.current
   val dark = t.isDark
   val motion = LocalStylebaseMotion.current
@@ -656,6 +665,7 @@ private fun Receipt(sent: Boolean, name: String, file: String?, inset: Dp, onUnd
       "Undo",
       Modifier
         .clickable(source, indication = null, role = Role.Button, onClick = onUndo)
+        .sbFocusTarget(undoFocus)
         .then(if (focused) Modifier.focusRing(EmailDraftSpec.focus(t).resolve(dark), radius) else Modifier)
         .background(if (pressed) EmailDraftSpec.wash(t).resolve(dark) else Color.Transparent, RoundedCornerShape(radius))
         .heightIn(min = EmailDraftSpec.metrics(t.shape).button)
@@ -669,7 +679,7 @@ private fun Receipt(sent: Boolean, name: String, file: String?, inset: Dp, onUnd
 
 /** Discard: white with the card's hairline shadow · Send: the dark chip, with a spinner while sending; 34 tall */
 @Composable
-private fun FootButton(label: String, primary: Boolean, enabled: Boolean, busy: Boolean = false, onClick: () -> Unit) {
+private fun FootButton(label: String, primary: Boolean, enabled: Boolean, busy: Boolean = false, focus: SBFocusTarget? = null, onClick: () -> Unit) {
   val t = StylebaseTheme.current
   val dark = t.isDark
   val motion = LocalStylebaseMotion.current
@@ -695,6 +705,7 @@ private fun FootButton(label: String, primary: Boolean, enabled: Boolean, busy: 
   Row(
     Modifier
       .clickable(source, indication = null, enabled = enabled && !busy, role = Role.Button, onClick = onClick)
+      .then(if (focus != null) Modifier.sbFocusTarget(focus) else Modifier)
       .graphicsLayer { scaleX = scale; scaleY = scale }
       .then(if (focused) Modifier.focusRing(EmailDraftSpec.focus(t).resolve(dark), radius) else Modifier)
       .sbShadow(if (primary) emptyList() else EmailDraftSpec.shadow(t).resolve(dark), shape)
