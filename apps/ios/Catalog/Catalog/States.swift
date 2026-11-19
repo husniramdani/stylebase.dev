@@ -23,8 +23,9 @@ struct Props: Decodable {
   var shape, status, kind, seed: String?
   var names: [String]?
   var expandable: Bool?
-  /// Segmented Control: the option labels, and the counts and badges that go with them by position
-  var options: [String]?
+  /// Segmented Control: the option labels, and the counts and badges that go with them by position; Select: options
+  /// with a value, a description and disabled
+  var options: [OptionProp]?
   var counts: [Int?]?
   var badges: [String?]?
   /// Number Ticker, Shimmer Loader and Text Reveal: the text style they're set in, and their own props
@@ -63,6 +64,35 @@ struct Props: Decodable {
   var decisions: [DecisionProp]?
   /// Tips Panel
   var tips: [TipProp]?
+  /// Dropdown Menu
+  var items: [MenuItemProp]?
+  var empty: String?
+
+  /// A plain label (Segmented Control), or an object (Select)
+  struct OptionProp: Decodable, Sendable {
+    var value, label: String
+    var description: String?
+    var disabled: Bool?
+    private enum Keys: String, CodingKey { case value, label, description, disabled }
+    init(from decoder: Decoder) throws {
+      if let label = try? decoder.singleValueContainer().decode(String.self) {
+        value = label
+        self.label = label
+        return
+      }
+      let c = try decoder.container(keyedBy: Keys.self)
+      value = try c.decode(String.self, forKey: .value)
+      label = try c.decode(String.self, forKey: .label)
+      description = try c.decodeIfPresent(String.self, forKey: .description)
+      disabled = try c.decodeIfPresent(Bool.self, forKey: .disabled)
+    }
+  }
+  struct MenuItemProp: Decodable, Sendable {
+    var label: String
+    var description, icon: String?
+    var checked, danger, divider, disabled: Bool?
+    var submenu: [MenuItemProp]?
+  }
 
   struct ThreadAuthor: Decodable { var name: String; var assistant: Bool? }
   struct ThreadMessage: Decodable {
@@ -113,6 +143,7 @@ enum Component: String, CaseIterable, Identifiable {
   case progressTracker = "progress-tracker", thinkingLoader = "thinking-loader"
   case commentThread = "comment-thread", notificationStack = "notification-stack", decisionInbox = "decision-inbox"
   case tipsPanel = "tips-panel"
+  case select, dropdownMenu = "dropdown-menu"
   var id: String { rawValue }
 
   var title: String {
@@ -142,6 +173,8 @@ enum Component: String, CaseIterable, Identifiable {
     case .notificationStack: "Notification Stack"
     case .decisionInbox: "Decision Inbox"
     case .tipsPanel: "Tips Panel"
+    case .select: "Select"
+    case .dropdownMenu: "Dropdown Menu"
     }
   }
 
@@ -219,6 +252,76 @@ enum Component: String, CaseIterable, Identifiable {
           .init(id: $0.id, title: $0.title, description: $0.description, action: $0.action, doneLabel: $0.doneLabel, primary: $0.primary ?? false)
         },
         onClose: props.close == true ? {} : nil)
+    case .select: SelectState(props: props)
+    case .dropdownMenu: DropdownMenuState(props: props)
+    }
+  }
+}
+
+struct SelectState: View {
+  let props: Props
+  @State private var selection: String?
+
+  init(props: Props) {
+    self.props = props
+    _selection = State(initialValue: props.value)
+  }
+
+  var body: some View {
+    StylebaseSelect(
+      props.label, selection: $selection,
+      options: (props.options ?? []).map { .init(value: $0.value, label: $0.label, description: $0.description, disabled: $0.disabled ?? false) },
+      hint: props.hint, error: props.error, optional: props.optional ?? false,
+      size: props.size.flatMap(SelectSpec.Size.init(rawValue:)) ?? .md, accessibilityLabel: props.accessibilityLabel
+    )
+    .disabled(props.disabled ?? false)
+  }
+}
+
+/// A trigger that opens the state's items in the system menu; picking a choice moves the check to it
+struct DropdownMenuState: View {
+  let props: Props
+  @State private var checked: String?
+  @State private var picked: String?
+
+  init(props: Props) {
+    self.props = props
+    _checked = State(initialValue: props.items?.first { $0.checked == true }?.label)
+  }
+
+  var body: some View {
+    HStack(spacing: 12) {
+      StylebaseDropdownMenu(items: items(props.items ?? []), title: props.title) {
+        Label(props.title ?? "Actions", systemImage: "ellipsis")
+      }
+      if let picked {
+        Text(picked).sbText(.footnote).foregroundStyle(.secondary)
+      }
+    }
+  }
+
+  private func items(_ list: [Props.MenuItemProp]) -> [StylebaseDropdownMenu<Label<Text, Image>>.Item] {
+    if list.isEmpty, let empty = props.empty { return [.init(empty, disabled: true)] }
+    return list.map { item in
+      .init(
+        item.label, description: item.description, icon: item.icon.map { Image(systemName: Self.symbol($0)) },
+        checked: item.checked == nil ? nil : checked == item.label, danger: item.danger ?? false,
+        divider: item.divider ?? false, disabled: item.disabled ?? false, submenu: items(item.submenu ?? [])
+      ) {
+        if item.checked != nil { checked = item.label }
+        picked = item.label
+      }
+    }
+  }
+
+  /// The shared icon names, as SF Symbols
+  private static func symbol(_ name: String) -> String {
+    switch name {
+    case "copy": "doc.on.doc"
+    case "share": "square.and.arrow.up"
+    case "external": "arrow.up.right.square"
+    case "archive": "archivebox"
+    default: name
     }
   }
 }
@@ -387,11 +490,11 @@ struct SegmentedControlState: View {
 
   init(props: Props) {
     self.props = props
-    _selection = State(initialValue: props.value ?? props.options?.first ?? "")
+    _selection = State(initialValue: props.value ?? props.options?.first?.label ?? "")
   }
 
   var body: some View {
-    let options = (props.options ?? []).enumerated().map { i, label in
+    let options = (props.options ?? []).map(\.label).enumerated().map { i, label in
       StylebaseSegmentedControl<String>.Option(
         label, value: label, count: props.counts?[safe: i] ?? nil, badge: props.badges?[safe: i] ?? nil)
     }

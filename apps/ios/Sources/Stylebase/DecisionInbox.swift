@@ -66,13 +66,22 @@ public struct StylebaseDecisionInbox: View {
   public var body: some View {
     let shape = RoundedRectangle(cornerRadius: theme.shape.radiusLg, style: .continuous)
     let line = DecisionInboxSpec.line(theme).resolve(scheme)
-    let rows = decisions.filter { !(state[$0.id]?.gone ?? false) }
+    let gone = { (d: Decision) in state[d.id]?.gone ?? false }
     VStack(alignment: .leading, spacing: 0) {
       head
-      ForEach(Array(rows.enumerated()), id: \.element.id) { i, decision in
-        row(decision)
-          .modifier(TopLine(on: i > 0, color: line))
-          .transition(reduceMotion ? .identity : .opacity)
+      // An answered row stays in place and folds its height away inside a clip, as the web's grid rows do; removing it
+      // would let the next decision slide up underneath it while it still fades
+      ForEach(Array(decisions.enumerated()), id: \.element.id) { i, decision in
+        let folded = gone(decision)
+        Fold(shown: folded ? 0 : 1) {
+          // A line above every row that has a visible row before it
+          row(decision).modifier(TopLine(on: decisions[..<i].contains { !gone($0) }, color: line))
+        }
+        .clipped()
+        .opacity(folded ? 0 : 1)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: folded)
+        .accessibilityHidden(folded)
+        .allowsHitTesting(!folded)
       }
       if openCount == 0 {
         Text("Nothing waiting on you – new decisions show up here.")
@@ -89,7 +98,6 @@ public struct StylebaseDecisionInbox: View {
     .background(DecisionInboxSpec.card(theme).resolve(scheme), in: shape)
     .clipShape(shape)
     .sbShadow(DecisionInboxSpec.shadow(theme).resolve(scheme), in: shape)
-    .animation(reduceMotion ? nil : DecisionInboxSpec.ease(0.46), value: rows.map(\.id))
     .accessibilityElement(children: .contain)
     .onChange(of: openCount) { _, n in
       AccessibilityNotification.Announcement(n > 0 ? "\(Self.number(n)) \(n == 1 ? "needs" : "need") your input" : "All caught up").post()
@@ -125,43 +133,53 @@ public struct StylebaseDecisionInbox: View {
     .animation(reduceMotion ? nil : DecisionInboxSpec.ease(0.36), value: clear)
   }
 
-  @ViewBuilder private func row(_ d: Decision) -> some View {
+  /// The title stays put when a folded decision opens – only its look changes – and the detail and answers unfold below
+  /// it, as the web's grid rows do; swapping one block for another would cross-fade two copies of the title
+  private func row(_ d: Decision) -> some View {
     let s = state[d.id] ?? RowState(open: true)
-    if s.open {
-      VStack(alignment: .leading, spacing: 0) {
-        Text(d.title)
-          .sbText(.footnote, .medium, snap: true)
-          .foregroundStyle(DecisionInboxSpec.strong(theme).resolve(scheme))
-        if let detail = d.detail {
-          Text(detail)
-            .sbText(.footnote, snap: true)
-            .foregroundStyle(DecisionInboxSpec.text(theme).resolve(scheme))
-            .padding(.top, 2)
-        }
-        actions(d, answered: s.answered)
-          .padding(.top, 12)
-      }
-      .fixedSize(horizontal: false, vertical: true)
-      .multilineTextAlignment(.leading)
-      .padding(EdgeInsets(top: 14, leading: 16, bottom: 16, trailing: 16))
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .accessibilityElement(children: .contain)
-      .transition(reduceMotion ? .identity : .opacity)
-    } else {
-      Button {
-        withAnimation(reduceMotion ? nil : DecisionInboxSpec.ease(0.42)) { state[d.id]?.open = true }
-      } label: {
-        Text(d.title)
-          .sbText(.footnote, snap: true)
-          .lineLimit(1)
-          .padding(.vertical, 14)
-          .padding(.horizontal, 16)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .contentShape(Rectangle())
-      }
-      .buttonStyle(Folded())
-      .accessibilityHint("Shows the answers")
+    let shown: CGFloat = s.open ? 1 : 0
+    let open: () -> Void = {
+      withAnimation(reduceMotion ? nil : DecisionInboxSpec.ease(0.42)) { state[d.id]?.open = true }
     }
+    return VStack(alignment: .leading, spacing: 0) {
+      Button(action: open) {
+        Text(d.title)
+          .sbText(.footnote, s.open ? .medium : .regular, snap: true)
+          .lineLimit(s.open ? nil : 1)
+      }
+      .buttonStyle(Title(open: s.open))
+      // Open, it reads and behaves as plain text
+      .allowsHitTesting(!s.open)
+      .accessibilityRemoveTraits(s.open ? .isButton : [])
+      .accessibilityHint(s.open ? "" : "Shows the answers")
+      Group {
+        if let detail = d.detail {
+          Fold(shown: shown) {
+            Text(detail)
+              .sbText(.footnote, snap: true)
+              .foregroundStyle(DecisionInboxSpec.text(theme).resolve(scheme))
+              .padding(.top, 2)
+          }
+          .clipped()
+        }
+        Fold(shown: shown) {
+          actions(d, answered: s.answered)
+            .padding(.top, 12)
+        }
+        // Room around the buttons, as on the web, so the clip never cuts their shadow
+        .mask { Rectangle().padding(EdgeInsets(top: 0, leading: -4, bottom: -4, trailing: -4)) }
+      }
+      .allowsHitTesting(s.open)
+      .accessibilityHidden(!s.open)
+    }
+    .fixedSize(horizontal: false, vertical: true)
+    .multilineTextAlignment(.leading)
+    .padding(EdgeInsets(top: 14, leading: 16, bottom: s.open ? 16 : 14, trailing: 16))
+    .frame(maxWidth: .infinity, alignment: .leading)
+    // Folded, the whole row opens it, as the web's full-width title button does
+    .contentShape(Rectangle())
+    .simultaneousGesture(TapGesture().onEnded { open() }, including: s.open ? .none : .all)
+    .accessibilityElement(children: .contain)
   }
 
   @ViewBuilder private func actions(_ d: Decision, answered: String?) -> some View {
@@ -209,23 +227,49 @@ public struct StylebaseDecisionInbox: View {
 
   static func number(_ n: Int) -> String { n.formatted(.number.locale(Locale(identifier: "en_US"))) }
 
+  /// Shows its content at `shown` (0–1) of its height, top aligned; animatable, so a row can fold away smoothly
+  private struct Fold: Layout, Animatable {
+    var shown: CGFloat
+    var animatableData: CGFloat {
+      get { shown }
+      set { shown = newValue }
+    }
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+      let size = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
+      return CGSize(width: size.width, height: size.height * shown)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+      subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: nil))
+    }
+  }
+
   /// A hairline above every row but the first
   private struct TopLine: ViewModifier {
     let on: Bool
     let color: Color
     func body(content: Content) -> some View {
-      if on { content.hairline(.top, color) } else { content }
+      // One structure either way, as .hairline draws it: a branch would give the row a new identity when the row above
+      // folds, and SwiftUI would cross-fade two copies of it
+      content
+        .padding(.top, on ? 1 : 0)
+        .overlay(alignment: .top) { Rectangle().fill(color).frame(height: 0.5).opacity(on ? 1 : 0) }
     }
   }
 
-  /// A folded decision: muted, darker with the web's hover wash while pressed
-  private struct Folded: ButtonStyle {
+  /// A decision's title: open, strong; folded, muted and darker with the web's hover wash, across the whole row, while
+  /// pressed
+  private struct Title: ButtonStyle {
+    let open: Bool
     @Environment(\.stylebaseTheme) private var theme
     @Environment(\.colorScheme) private var scheme
     func makeBody(configuration: Configuration) -> some View {
+      let pressed = configuration.isPressed && !open
       configuration.label
-        .foregroundStyle((configuration.isPressed ? DecisionInboxSpec.ink(theme) : DecisionInboxSpec.muted(theme)).resolve(scheme))
-        .background(configuration.isPressed ? DecisionInboxSpec.wash(theme).resolve(scheme) : .clear)
+        .foregroundStyle((open ? DecisionInboxSpec.strong(theme) : pressed ? DecisionInboxSpec.ink(theme) : DecisionInboxSpec.muted(theme)).resolve(scheme))
+        .background {
+          (pressed ? DecisionInboxSpec.wash(theme).resolve(scheme) : .clear)
+            .padding(EdgeInsets(top: -14, leading: -16, bottom: -14, trailing: -16))
+        }
     }
   }
 

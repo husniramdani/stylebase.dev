@@ -1,0 +1,12 @@
+{
+  "$description": "The states every platform renders for Select: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. Each shows the closed field; the list is drawn by the platform (iOS) or the component (Android) and is checked in the menu tests.",
+  "states": [
+    {"name": "placeholder", "props": {"label": "Role", "options": [{"value": "viewer", "label": "Viewer", "description": "Can see everything, change nothing"}, {"value": "editor", "label": "Editor", "description": "Can edit pages and comments"}, {"value": "admin", "label": "Admin", "description": "Can manage people and billing"}]}},
+    {"name": "chosen", "props": {"label": "Role", "options": [{"value": "viewer", "label": "Viewer", "description": "Can see everything, change nothing"}, {"value": "editor", "label": "Editor", "description": "Can edit pages and comments"}, {"value": "admin", "label": "Admin", "description": "Can manage people and billing"}], "value": "editor", "hint": "You can change this later."}},
+    {"name": "error", "props": {"label": "Role", "options": [{"value": "viewer", "label": "Viewer", "description": "Can see everything, change nothing"}, {"value": "editor", "label": "Editor", "description": "Can edit pages and comments"}, {"value": "admin", "label": "Admin", "description": "Can manage people and billing"}], "error": "Choose a role to continue."}},
+    {"name": "optional", "props": {"label": "Range", "optional": true, "options": [{"value": "day", "label": "Day"}, {"value": "week", "label": "Week"}, {"value": "month", "label": "Month"}], "value": "week"}},
+    {"name": "small", "props": {"options": [{"value": "day", "label": "Day"}, {"value": "week", "label": "Week"}, {"value": "month", "label": "Month"}], "value": "day", "size": "sm", "accessibilityLabel": "Range"}},
+    {"name": "large", "props": {"label": "Range", "options": [{"value": "day", "label": "Day"}, {"value": "week", "label": "Week"}, {"value": "month", "label": "Month"}], "value": "month", "size": "lg"}},
+    {"name": "disabled", "props": {"label": "Role", "options": [{"value": "viewer", "label": "Viewer", "description": "Can see everything, change nothing"}, {"value": "editor", "label": "Editor", "description": "Can edit pages and comments"}, {"value": "admin", "label": "Admin", "description": "Can manage people and billing"}], "value": "viewer", "disabled": true}}
+  ]
+}

@@ -483,8 +483,8 @@
 
 /* Touch screens: rows a finger can hit */
 @media (pointer: coarse) {
-  .ui-dmc__item { min-height: 40px; }
-  .ui-dmc__item[data-rich] { min-height: 48px; }
+  /* 48px rows: a full touch target each, since the items sit right against each other */
+  .ui-dmc__item, .ui-dmc__item[data-rich] { min-height: 48px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

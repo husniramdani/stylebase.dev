@@ -45,6 +45,8 @@ const dimensions: Record<string, ("width" | "height")[]> = {
   "notification-stack": ["height"],
   "decision-inbox": ["height"],
   "tips-panel": ["height"],
+  select: ["height"],
+  "dropdown-menu": ["width", "height"],
 }
 
 const sizesFile = (component: string) => `packages/design/specs/${component}.web-sizes.json`

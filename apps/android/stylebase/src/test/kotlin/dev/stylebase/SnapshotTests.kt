@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -369,6 +371,63 @@ internal fun TipsPanelState(p: JsonObject) {
   )
 }
 
+internal fun selectOptions(p: JsonObject): List<SelectOption> =
+  p["options"]?.jsonArray?.map { e ->
+    val o = e.jsonObject
+    SelectOption(o.str("value") ?: "", o.str("label") ?: "", description = o.str("description"), disabled = o.bool("disabled"))
+  } ?: emptyList()
+
+@Composable
+internal fun SelectState(p: JsonObject) {
+  Select(
+    selectOptions(p),
+    value = p.str("value"),
+    onChange = {},
+    label = p.str("label"),
+    hint = p.str("hint"),
+    error = p.str("error"),
+    optional = p.bool("optional"),
+    size = when (p.str("size")) { "sm" -> SelectSpec.Size.Sm; "lg" -> SelectSpec.Size.Lg; else -> SelectSpec.Size.Md },
+    enabled = !p.bool("disabled"),
+    accessibilityLabel = p.str("accessibilityLabel"),
+  )
+}
+
+/** The glyphs Dropdown Menu's states name */
+internal fun menuIcon(name: String?): androidx.compose.ui.graphics.vector.ImageVector? = when (name) {
+  "pencil" -> SBIcons.Pencil
+  "copy" -> SBIcons.Copy
+  "share" -> SBIcons.Share
+  "trash" -> SBIcons.Trash
+  "external" -> SBIcons.ExternalLink
+  "folder" -> SBIcons.Folder
+  "archive" -> SBIcons.Archive
+  else -> null
+}
+
+internal fun menuItems(list: kotlinx.serialization.json.JsonArray?): List<MenuItem> =
+  list?.map { e ->
+    val o = e.jsonObject
+    MenuItem(
+      o.str("label") ?: "",
+      description = o.str("description"),
+      icon = menuIcon(o.str("icon")),
+      checked = (o["checked"] as? JsonPrimitive)?.boolean,
+      danger = o.bool("danger"),
+      shortcut = o.str("shortcut"),
+      divider = o.bool("divider"),
+      disabled = o.bool("disabled"),
+      keepOpen = o.bool("keepOpen"),
+      submenu = menuItems(o["submenu"]?.jsonArray),
+    )
+  } ?: emptyList()
+
+/** The open panel, drawn in place as the gallery does: a popup isn't in the capture */
+@Composable
+internal fun DropdownMenuState(p: JsonObject) {
+  DropdownMenuPanel(menuItems(p["items"]?.jsonArray), title = p.str("title"), empty = p.str("empty") ?: "Nothing here yet", onPick = {})
+}
+
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w400dp-h900dp-xhdpi")
@@ -694,6 +753,32 @@ class TipsPanelSnapshotTest(private val case: Case) {
   }
 }
 
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class SelectSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("select", case) { SelectState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("select")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
+class DropdownMenuSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("dropdown-menu", case) { DropdownMenuState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("dropdown-menu")
+  }
+}
+
 /** A few states right to left, to check the mirroring: icon before the label, the thumb's side, the counter's side */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -717,13 +802,15 @@ class RtlSnapshotTest(private val component: String, private val case: Case) {
       "reaction-bar" -> ReactionBarState(case.props)
       "comment-thread" -> CommentThreadState(case.props)
       "decision-inbox" -> DecisionInboxState(case.props)
+      "select" -> SelectState(case.props)
+      "dropdown-menu" -> DropdownMenuState(case.props)
       else -> error("No RTL state for $component")
     }
   }
 
   companion object {
     @JvmStatic @Parameters(name = "{0}-{1}")
-    fun cases() = listOf("button" to "icon", "text-field" to "counter", "switch" to "on", "switch" to "end", "checkbox" to "error", "badge" to "info", "avatar" to "online", "text-area" to "expandable", "segmented-control" to "counts", "otp-input" to "separator", "tag-input" to "tags", "change-summary" to "default", "reaction-bar" to "liked", "comment-thread" to "default", "decision-inbox" to "default").map { (c, s) ->
+    fun cases() = listOf("button" to "icon", "text-field" to "counter", "switch" to "on", "switch" to "end", "checkbox" to "error", "badge" to "info", "avatar" to "online", "text-area" to "expandable", "segmented-control" to "counts", "otp-input" to "separator", "tag-input" to "tags", "change-summary" to "default", "reaction-bar" to "liked", "comment-thread" to "default", "decision-inbox" to "default", "select" to "chosen", "dropdown-menu" to "actions").map { (c, s) ->
       arrayOf<Any>(c, Case(s, states(c).first { it.first == s }.second, dark = false, large = false, rtl = true))
     }
   }

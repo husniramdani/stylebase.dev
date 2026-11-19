@@ -78,6 +78,11 @@ import dev.stylebase.ThinkingLoaderSpec
 import dev.stylebase.ThinkingPhases
 import dev.stylebase.CommentThread
 import dev.stylebase.Decision
+import dev.stylebase.DropdownMenu
+import dev.stylebase.MenuItem
+import dev.stylebase.Select
+import dev.stylebase.SelectOption
+import dev.stylebase.SelectSpec
 import dev.stylebase.DecisionInbox
 import dev.stylebase.Notice
 import dev.stylebase.NoticeAction
@@ -122,6 +127,8 @@ class CatalogActivity : ComponentActivity() {
       "Notification Stack" to "notification-stack",
       "Decision Inbox" to "decision-inbox",
       "Tips Panel" to "tips-panel",
+      "Select" to "select",
+      "Dropdown Menu" to "dropdown-menu",
     ).map { (title, file) ->
       val json = JSONObject(assets.open("specs/$file.states.json").bufferedReader().use { it.readText() })
       val states = json.getJSONArray("states")
@@ -188,6 +195,8 @@ private fun Catalog(sections: List<Section>) {
               "notification-stack" -> NotificationStackState(props)
               "decision-inbox" -> DecisionInboxState(props)
               "tips-panel" -> TipsPanelState(props)
+              "select" -> SelectState(props)
+              "dropdown-menu" -> DropdownMenuState(props)
               else -> SwitchState(props)
             }
           }
@@ -602,4 +611,68 @@ private fun TipsPanelState(p: JSONObject) {
     return
   }
   TipsPanel(tips, title = p.str("title") ?: "Tips", onClose = if (p.bool("close")) ({ closed = true }) else null)
+}
+
+/** A working select: picking an option changes the value */
+@Composable
+private fun SelectState(p: JSONObject) {
+  val options = p.getJSONArray("options").let { a ->
+    List(a.length()) { i -> a.getJSONObject(i).let { SelectOption(it.getString("value"), it.getString("label"), description = it.str("description"), disabled = it.bool("disabled")) } }
+  }
+  var value by rememberSaveable { mutableStateOf(p.str("value")) }
+  Select(
+    options,
+    value = value,
+    onChange = { value = it },
+    label = p.str("label"),
+    hint = p.str("hint"),
+    error = if (value == null) p.str("error") else null,
+    optional = p.bool("optional"),
+    size = p.enum("size", SelectSpec.Size.Md),
+    enabled = !p.bool("disabled"),
+  )
+}
+
+private fun menuIcon(name: String?) = when (name) {
+  "pencil" -> SBIcons.Pencil
+  "copy" -> SBIcons.Copy
+  "share" -> SBIcons.Share
+  "trash" -> SBIcons.Trash
+  "external" -> SBIcons.ExternalLink
+  "folder" -> SBIcons.Folder
+  "archive" -> SBIcons.Archive
+  else -> null
+}
+
+/** An Options button that opens the real menu; a choice moves the check, the other picks just close it */
+@Composable
+private fun DropdownMenuState(p: JSONObject) {
+  var open by remember { mutableStateOf(false) }
+  var pick by rememberSaveable { mutableStateOf<String?>(null) }
+  fun items(a: org.json.JSONArray?): List<MenuItem> = if (a == null) emptyList() else List(a.length()) { i ->
+    val o = a.getJSONObject(i)
+    val label = o.getString("label")
+    MenuItem(
+      label,
+      onClick = { if (o.has("checked")) pick = label },
+      description = o.str("description"),
+      icon = menuIcon(o.str("icon")),
+      checked = if (o.has("checked")) (pick?.let { it == label } ?: o.getBoolean("checked")) else null,
+      danger = o.bool("danger"),
+      shortcut = o.str("shortcut"),
+      divider = o.bool("divider"),
+      disabled = o.bool("disabled"),
+      submenu = items(o.optJSONArray("submenu")),
+    )
+  }
+  androidx.compose.foundation.layout.Box {
+    Button(onClick = { open = !open }, label = "Options", variant = ButtonSpec.Variant.Secondary, size = ButtonSpec.Size.Sm)
+    DropdownMenu(
+      items(p.optJSONArray("items")),
+      expanded = open,
+      onDismissRequest = { open = false },
+      title = p.str("title"),
+      empty = p.str("empty"),
+    )
+  }
 }

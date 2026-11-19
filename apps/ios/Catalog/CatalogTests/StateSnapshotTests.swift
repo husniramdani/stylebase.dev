@@ -41,6 +41,8 @@ final class StateSnapshotTests: XCTestCase {
   func testNotificationStack() throws { try run(.notificationStack) }
   func testDecisionInbox() throws { try run(.decisionInbox) }
   func testTipsPanel() throws { try run(.tipsPanel) }
+  func testSelect() throws { try run(.select) }
+  // Dropdown Menu has no snapshot test: its panel is the system menu, which isn't in the view hierarchy
 
   private func run(_ component: Component) throws {
     for state in try component.states() {
@@ -73,7 +75,8 @@ final class StateSnapshotTests: XCTestCase {
   func testSizesMatchWeb() throws {
     var report: [String] = []
     var failures: [String] = []
-    for component in Component.allCases {
+    // Dropdown Menu's web sizes are its open panel; on iOS that is the system menu, which can't be measured here
+    for component in Component.allCases where component != .dropdownMenu {
       let web = try webSizes(component)
       for state in try component.states() {
         guard let want = web[state.name] else { continue }
@@ -124,6 +127,9 @@ final class StateSnapshotTests: XCTestCase {
     case .notificationStack: large ? 900 : 260
     case .decisionInbox: large ? 1300 : 340
     case .tipsPanel: large ? 1300 : 580
+    case .select: large ? 300 : 120
+    // Not snapshotted: the system menu draws its panel (see testSizesMatchWeb)
+    case .dropdownMenu: 0
     }
   }
 }

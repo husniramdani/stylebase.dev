@@ -447,7 +447,8 @@ defineExpose({
 .ui-selc__check { display: grid; flex: none; place-items: center; width: 16px; height: 16px; color: var(--ui-selc-ink); }
 .ui-selc__tick { stroke-dasharray: 1; animation: ui-selc-draw 280ms 40ms var(--ui-selc-ease) both; }
 @media (pointer: coarse) {
-  .ui-selc__option { min-height: 40px; font-size: 15px; }
+  /* 48px rows: a full touch target each, since the options sit right against each other */
+  .ui-selc__option { min-height: 48px; font-size: 15px; }
 }
 
 .ui-selc__message { margin: 0; font-size: 12px; line-height: 16px; color: var(--ui-selc-subtle); overflow-wrap: anywhere; animation: ui-selc-message 260ms var(--ui-selc-ease); }

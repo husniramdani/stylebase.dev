@@ -20,7 +20,7 @@ type State = { name: string; props: Props }
 const components = ["button", "icon-button", "text-field", "switch", "checkbox", "badge", "spinner", "skeleton", "avatar", "text-area", "segmented-control",
   "number-ticker", "shimmer-loader", "text-reveal", "otp-input", "tag-input",
   "empty-state", "change-summary", "reaction-bar", "progress-tracker", "thinking-loader",
-  "comment-thread", "notification-stack", "decision-inbox", "tips-panel"]
+  "comment-thread", "notification-stack", "decision-inbox", "tips-panel", "select", "dropdown-menu"]
 /** Motion items that take their font from the text around them: shown at rest, set in the state's text style */
 const motion = ["number-ticker", "shimmer-loader", "text-reveal"]
 /** Items with a looping animation, shown with reduced motion so the capture doesn't depend on when it's taken */
@@ -95,6 +95,27 @@ function reactProps(component: string, props: Props, icons: Record<string, unkno
       onClose: close ? () => {} : undefined,
     }
   }
+  if (component === "select") {
+    const { accessibilityLabel, ...others } = rest
+    return { ...others, label, defaultValue: value, "aria-label": accessibilityLabel }
+  }
+  if (component === "dropdown-menu") {
+    // Open, under a small trigger; icon names a glyph every platform has
+    type Item = Record<string, unknown> & { icon?: string; submenu?: Item[] }
+    const glyphs = (list: Item[]): Record<string, unknown>[] =>
+      list.map(({ icon, submenu, ...item }) => ({
+        ...item,
+        icon: icon ? createElement(menuIcons[icon] as never, { size: 15 }) : undefined,
+        submenu: submenu ? glyphs(submenu) : undefined,
+      }))
+    return {
+      ...rest,
+      items: glyphs(rest.items as unknown as Item[]),
+      defaultOpen: true,
+      trigger: ({ triggerProps }: { triggerProps: Record<string, unknown> }) =>
+        createElement(button, { ...triggerProps, variant: "secondary", size: "sm" }, "Options"),
+    }
+  }
   if (component === "tips-panel") {
     const { close, ...others } = rest
     return { ...others, onClose: close ? () => {} : undefined }
@@ -123,6 +144,11 @@ const { createElement } = webRequire("react") as typeof import("react")
 const { renderToStaticMarkup } = webRequire("react-dom/server") as typeof import("react-dom/server")
 const lucide = (await vite.ssrLoadModule("lucide-react")) as Record<string, unknown>
 const icons = { plus: lucide.Plus, ellipsis: lucide.Ellipsis }
+/** Dropdown Menu's glyphs, by the names its states use */
+const menuIcons: Record<string, unknown> = {
+  pencil: lucide.Pencil, copy: lucide.Copy, share: lucide.Share, trash: lucide.Trash2,
+  external: lucide.ExternalLink, folder: lucide.Folder, archive: lucide.Archive,
+}
 /** Empty State's actions are Stylebase Buttons */
 const button = ((await vite.ssrLoadModule("/registry/stylebase/ui/button.tsx")) as Record<string, unknown>).Button as ComponentType<Record<string, unknown>>
 /** Comment Thread's assistant avatar */
@@ -224,6 +250,10 @@ tbody th { width: 120px; padding: 12px; text-align: left; font-weight: 500; back
 tbody th small { display: block; color: #888; font-weight: 400; }
 td img { display: block; width: 390px; }
 .stage { box-sizing: border-box; color: var(--sb-main); width: 390px; height: 100%; min-height: 90px; padding: 20px; ${themeVars(false)} background: ${tokens.color.background.$value}; }
+/* Dropdown Menu: its panel in place, without the trigger, as the Android snapshot draws it */
+.stage[data-component="dropdown-menu"] .ui-dmc { display: block; width: max-content; }
+.stage[data-component="dropdown-menu"] .ui-dmc > .ui-buttonc { display: none; }
+.stage[data-component="dropdown-menu"] .ui-dmc__panel { position: static; animation: none; }
 .stage.dark { ${themeVars(true)} background: ${tokens.color.background.$extensions["dev.stylebase.dark"]}; }
 ${css}
 </style></head><body>

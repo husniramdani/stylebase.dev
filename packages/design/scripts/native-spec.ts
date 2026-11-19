@@ -257,6 +257,31 @@ const components: Record<string, Component> = {
     },
     enums: ["size", "variant"],
   },
+  select: {
+    root: ".ui-selc",
+    prefix: "--ui-selc-",
+    sizes: ["sm", "md", "lg"],
+    metrics: {
+      "--h": { name: "height", kind: "length" },
+      "--px": { name: "paddingX", kind: "length" },
+      "--radius": { name: "radius", kind: "length" },
+      "--fs": { name: "text", kind: "text" },
+      "__option min-height": { name: "option", kind: "length" },
+    },
+    enums: ["size"],
+  },
+  "dropdown-menu": {
+    root: ".ui-dmc",
+    prefix: "--ui-dmc-",
+    sizes: [],
+    metrics: {
+      "__item min-height": { name: "item", kind: "length" },
+      "__panel min-width": { name: "minWidth", kind: "length" },
+      "--ui-dmc-radius": { name: "radius", kind: "length" },
+      "--ui-dmc-row-radius": { name: "rowRadius", kind: "length" },
+    },
+    enums: ["align", "side"],
+  },
   "comment-thread": {
     root: ".ui-ctc",
     prefix: "--ui-ctc-",

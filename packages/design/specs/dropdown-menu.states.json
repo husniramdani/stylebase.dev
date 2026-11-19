@@ -1,0 +1,9 @@
+{
+  "$description": "The states every platform renders for Dropdown Menu: the iOS and Android snapshot tests and the web side of the gallery. Each runs in light and dark, at the default and the largest text size. Each shows the open menu panel. icon names a glyph every platform has: pencil, copy, share, trash, external, folder, archive. On iOS the panel is the system menu, so only Android renders it in snapshots.",
+  "states": [
+    {"name": "actions", "props": {"items": [{"label": "Rename", "icon": "pencil", "shortcut": "⌘R"}, {"label": "Duplicate", "icon": "copy"}, {"label": "Share", "icon": "share", "description": "Anyone with the link can view"}, {"label": "Delete", "icon": "trash", "danger": true, "divider": true}]}},
+    {"name": "titled", "props": {"title": "Sort by", "items": [{"label": "Newest first", "checked": true}, {"label": "Oldest first", "checked": false}, {"label": "Name", "checked": false}]}},
+    {"name": "submenu", "props": {"items": [{"label": "Open", "icon": "external"}, {"label": "Move to", "icon": "folder", "submenu": [{"label": "Design"}, {"label": "Marketing"}]}, {"label": "Archive", "icon": "archive", "disabled": true}]}},
+    {"name": "empty", "props": {"items": [], "empty": "No actions here"}}
+  ]
+}

@@ -41,6 +41,43 @@ object SBIcons {
       addPath(addPathNodes(d), stroke = SolidColor(Color.Black), strokeLineWidth = 1.9f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round)
     }
   }.build()
+
+  // Menu glyphs – Lucide (ISC, © Lucide Contributors, lucide.dev), stroked at 2 as lucide-react draws them; the web demos use these
+
+  /** A pencil – Rename, Edit */
+  val Pencil: ImageVector = svgIcon("Pencil", 24f, listOf(
+    "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+    "m15 5 4 4",
+  ), width = 2f)
+
+  /** Two sheets – Copy, Duplicate */
+  val Copy: ImageVector = svgIcon("Copy", 24f, listOf(
+    "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z",
+    "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",
+  ), width = 2f)
+
+  /** An arrow out of a tray – Share */
+  val Share: ImageVector = svgIcon("Share", 24f, listOf("M12 2v13", "m16 6-4-4-4 4", "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"), width = 2f)
+
+  /** A bin – Delete */
+  val Trash: ImageVector = svgIcon("Trash", 24f, listOf(
+    "M10 11v6", "M14 11v6", "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6", "M3 6h18", "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
+  ), width = 2f)
+
+  /** An arrow out of a box – Open in a new window */
+  val ExternalLink: ImageVector = svgIcon("ExternalLink", 24f, listOf(
+    "M15 3h6v6", "M10 14 21 3", "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
+  ), width = 2f)
+
+  /** A folder – Move to */
+  val Folder: ImageVector = svgIcon("Folder", 24f, listOf(
+    "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
+  ), width = 2f)
+
+  /** A box with a lid – Archive */
+  val Archive: ImageVector = svgIcon("Archive", 24f, listOf(
+    "M3 3h18a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z", "M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8", "M10 12h4",
+  ), width = 2f)
 }
 
 /** An icon from SVG path data on a [viewport]-wide square grid, stroked at [width] with round ends, or filled */
