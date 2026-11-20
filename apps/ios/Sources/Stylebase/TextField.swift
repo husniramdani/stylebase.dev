@@ -67,6 +67,8 @@ public struct StylebaseTextField: View {
         label, text: $text,
         prompt: prompt.map { Text($0).foregroundStyle(TextFieldSpec.faint(theme).resolve(scheme)) }
       )
+      // Plain on macOS too, where the default style draws its own bezel inside the Stylebase box
+      .textFieldStyle(.plain)
       .focused($focused)
       .sbText(m.text)
       .foregroundStyle(TextFieldSpec.ink(theme).resolve(scheme))

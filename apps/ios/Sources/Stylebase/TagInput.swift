@@ -80,6 +80,7 @@ public struct StylebaseTagInput: View {
         }
         if !full {
           TextField(label, text: $draft, prompt: Text(tags.isEmpty ? placeholder : "Add more…").foregroundStyle(TagInputSpec.faint(theme).resolve(scheme)))
+            .textFieldStyle(.plain)
             .focused($focused)
             .font(SBFont.font(m.text))
             .foregroundStyle(TagInputSpec.ink(theme).resolve(scheme))

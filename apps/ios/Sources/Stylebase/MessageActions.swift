@@ -149,6 +149,11 @@ public struct StylebaseMessageActions: View {
     return Button {
       #if canImport(UIKit)
         if let text { UIPasteboard.general.string = text }
+      #elseif canImport(AppKit)
+        if let text {
+          NSPasteboard.general.clearContents()
+          NSPasteboard.general.setString(text, forType: .string)
+        }
       #endif
       onCopy?(text)
       copied += 1
@@ -390,6 +395,7 @@ public struct StylebaseMessageActions: View {
         let showInput = reason == "Other" && !sent
         SBFold(shown: showInput ? 1 : 0) {
           TextField("What went wrong, in your words", text: $other, prompt: Text("Tell us more (optional)").foregroundStyle(MessageActionsSpec.faint(theme).resolve(scheme)))
+            .textFieldStyle(.plain)
             .font(SBFont.font(.footnote))
             .foregroundStyle(MessageActionsSpec.ink(theme).resolve(scheme))
             .tint(MessageActionsSpec.accent(theme).resolve(scheme))

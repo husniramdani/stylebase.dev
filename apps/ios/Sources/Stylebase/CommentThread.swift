@@ -206,6 +206,7 @@ public struct StylebaseCommentThread: View {
     let faint = CommentThreadSpec.faint(theme).resolve(scheme)
     return HStack(spacing: 8) {
       TextField("Reply", text: $draft, prompt: Text(assistant.map { "Reply, or ask @\($0.name)…" } ?? "Add comment…").foregroundStyle(faint))
+        .textFieldStyle(.plain)
         .font(SBFont.font(.footnote))
         .foregroundStyle(CommentThreadSpec.strong(theme).resolve(scheme))
         .tint(CommentThreadSpec.accent(theme).resolve(scheme))

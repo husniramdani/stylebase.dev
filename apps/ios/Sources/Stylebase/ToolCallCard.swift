@@ -406,6 +406,9 @@ public struct StylebaseToolCallCard: View {
       Button {
         #if canImport(UIKit)
           UIPasteboard.general.string = text
+        #elseif canImport(AppKit)
+          NSPasteboard.general.clearContents()
+          NSPasteboard.general.setString(text, forType: .string)
         #endif
         copied = true
         AccessibilityNotification.Announcement("Copied").post()

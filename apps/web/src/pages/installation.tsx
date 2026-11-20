@@ -204,7 +204,9 @@ const guides: Record<Framework, Guide> = {
     before: (
       <>
         You need Xcode 16 or later and an app that targets iOS 17 or macOS 14.
-        Stylebase uses SwiftUI only, with no other dependencies.
+        Stylebase uses SwiftUI only, with no other dependencies. It builds on
+        macOS 14 and later, but isn't designed or tested for the Mac yet: sizes
+        are a phone's and there are no hover states.
       </>
     ),
     steps: [

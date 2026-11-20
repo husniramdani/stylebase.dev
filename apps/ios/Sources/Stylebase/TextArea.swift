@@ -82,6 +82,7 @@ public struct StylebaseTextArea: View {
         label, text: $text,
         prompt: prompt.map { Text($0).foregroundStyle(TextAreaSpec.faint(theme).resolve(scheme)) }, axis: .vertical
       )
+      .textFieldStyle(.plain)
       .lineLimit(most)
       .focused($focused)
       .sbText(m.text, lineHeight: m.lineHeight)

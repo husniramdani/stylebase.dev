@@ -345,6 +345,7 @@ public struct StylebaseEmailDraft: View {
     return Group {
       if editing {
         TextField("Email text", text: Binding(get: { edited ?? "" }, set: { edited = $0 }), axis: .vertical)
+          .textFieldStyle(.plain)
           .font(SBFont.font(.footnote))
           .foregroundStyle(EmailDraftSpec.strong(theme).resolve(scheme))
           .tint(EmailDraftSpec.accent(theme).resolve(scheme))

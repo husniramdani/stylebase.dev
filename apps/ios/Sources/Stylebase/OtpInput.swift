@@ -101,6 +101,7 @@ public struct StylebaseOtpInput: View {
       .background {
         // The real field: invisible, under the boxes, so it takes the keyboard, paste and Messages' code
         TextField(label, text: input)
+          .textFieldStyle(.plain)
           .focused($focused)
           .textContentType(.oneTimeCode)
           #if os(iOS)
