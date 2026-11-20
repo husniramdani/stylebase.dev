@@ -10,7 +10,9 @@
 // Pages written by hand (combobox, field) type their framework docs as Record<WebFramework, …>, so tsc checks those.
 //
 // The native ports (SwiftUI, Compose) have a few items and no examples, so for each item they have, the doc needs
-// what their page shows in place of the web's: an install note, a usage sample and a props table.
+// what their page shows in place of the web's: an install note, a usage sample and a props table. A page written by
+// hand is the doc when it types its docs over the native frameworks too (Record<NativeFramework, …> or
+// Record<Framework, …>): tsc then fails when a native entry is missing, and its type asks for those three.
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 
 /** Items that ship in React first, with the frameworks they still lack, e.g. { "date-picker": ["svelte"] } */
@@ -114,6 +116,15 @@ const nativePorts = [
 const kebab = (name: string) =>
   name.replace(/(?<!^)([A-Z])/g, "-$1").toLowerCase()
 
+/** Whether src/pages/<name>.tsx is written by hand and types its docs over the native frameworks */
+const typedForNative = (name: string) => {
+  const page = `src/pages/${name}.tsx`
+  return (
+    existsSync(page) &&
+    /\bRecord<(Native)?Framework,/.test(readFileSync(page, "utf8"))
+  )
+}
+
 for (const port of nativePorts) {
   const items = readdirSync(port.dir)
     .filter((file) => file.endsWith(port.ext))
@@ -122,6 +133,7 @@ for (const port of nativePorts) {
     .map(kebab)
   for (const name of items) {
     const docFile = `src/docs/${name}.json`
+    if (react.includes(name) && typedForNative(name)) continue
     if (!react.includes(name) || !existsSync(docFile)) {
       problems.push(`${port.dir}: "${name}" has no React item with a doc`)
       continue

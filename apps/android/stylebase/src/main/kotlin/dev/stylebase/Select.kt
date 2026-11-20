@@ -55,6 +55,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -231,10 +233,6 @@ private fun SelectList(options: List<SelectOption>, value: String?, onPick: (Sel
       at = options.indexOfFirst { it.value == value && !it.disabled }.takeIf { it >= 0 } ?: options.indexOfFirst { !it.disabled }.takeIf { it >= 0 }
     }
   }
-  val ink = SelectSpec.ink(t).resolve(dark)
-  val faint = SelectSpec.faint(t).resolve(dark)
-  val icon = SelectSpec.icon(t).resolve(dark)
-  val subtle = SelectSpec.subtle(t).resolve(dark)
 
   Column(
     modifier
@@ -247,44 +245,70 @@ private fun SelectList(options: List<SelectOption>, value: String?, onPick: (Sel
       .selectableGroup(),
   ) {
     options.forEachIndexed { i, o ->
-      val selected = o.value == value
-      val source = remember { MutableInteractionSource() }
-      LaunchedEffect(source) { source.interactions.collect { if (it is PressInteraction.Press && !o.disabled) glow.at = i } }
-      Row(
-        Modifier
-          .fillMaxWidth()
-          .onPlaced { glow.rows[i] = it.boundsInParent() }
-          .heightIn(min = SelectSpec.metrics(SelectSpec.Size.Md, t.shape).option)
-          .clip(rowShape)
-          .selectable(selected, source, indication = null, enabled = !o.disabled) { onPick(o) }
-          .padding(horizontal = 8.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        if (o.icon != null) {
-          Image(
-            rememberVectorPainter(o.icon),
-            contentDescription = null,
-            Modifier.size(16.dp).graphicsLayer { alpha = if (o.disabled) 0.5f else 1f },
-            colorFilter = ColorFilter.tint(icon),
-          )
-        }
-        Column(Modifier.weight(1f)) {
-          BasicText(
-            o.label,
-            style = SBText.Footnote.style(t, if (o.disabled) faint else ink, if (selected) FontWeight.Medium else FontWeight.Normal).copy(fontSize = 15.sp),
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-          )
-          if (o.description != null) {
-            BasicText(o.description, style = SBText.Caption.style(t, if (o.disabled) faint else subtle), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-          }
-        }
-        Box(Modifier.size(16.dp), contentAlignment = Alignment.Center) {
-          if (selected) DrawnTick(SelcTick, 2f, ink, Modifier.size(14.dp))
-        }
+      OptionRow(o.label, o.value == value, o.disabled, i, glow, rowShape, description = o.description, icon = o.icon) { onPick(o) }
+    }
+  }
+}
+
+/**
+ * One option of a list that picks (Select's, Combobox's): at least 48 high, the label in 15 (medium when [selected]),
+ * a quiet second line and 16dp [icon], and a check 8 from the end when [selected]; dimmed and not pickable when
+ * [disabled]. Pressing it moves [glow] to [index]; put it straight in the column that draws the glow.
+ */
+@Composable
+internal fun OptionRow(
+  label: String,
+  selected: Boolean,
+  disabled: Boolean,
+  index: Int,
+  glow: MenuGlow,
+  shape: RoundedCornerShape,
+  description: String? = null,
+  icon: ImageVector? = null,
+  lineHeight: TextUnit = 20.sp,
+  tick: List<Offset> = SelcTick,
+  tickSize: Dp = 14.dp,
+  onPick: () -> Unit,
+) {
+  val t = StylebaseTheme.current
+  val dark = t.isDark
+  val ink = SelectSpec.ink(t).resolve(dark)
+  val faint = SelectSpec.faint(t).resolve(dark)
+  val source = remember { MutableInteractionSource() }
+  LaunchedEffect(source, index, disabled) { source.interactions.collect { if (it is PressInteraction.Press && !disabled) glow.at = index } }
+  Row(
+    Modifier
+      .fillMaxWidth()
+      .onPlaced { glow.rows[index] = it.boundsInParent() }
+      .heightIn(min = SelectSpec.metrics(SelectSpec.Size.Md, t.shape).option)
+      .clip(shape)
+      .selectable(selected, source, indication = null, enabled = !disabled, onClick = onPick)
+      .padding(horizontal = 8.dp, vertical = 6.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    if (icon != null) {
+      Image(
+        rememberVectorPainter(icon),
+        contentDescription = null,
+        Modifier.size(16.dp).graphicsLayer { alpha = if (disabled) 0.5f else 1f },
+        colorFilter = ColorFilter.tint(SelectSpec.icon(t).resolve(dark)),
+      )
+    }
+    Column(Modifier.weight(1f)) {
+      BasicText(
+        label,
+        style = SBText.Footnote.style(t, if (disabled) faint else ink, if (selected) FontWeight.Medium else FontWeight.Normal).copy(fontSize = 15.sp, lineHeight = lineHeight),
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis,
+      )
+      if (description != null) {
+        BasicText(description, style = SBText.Caption.style(t, if (disabled) faint else SelectSpec.subtle(t).resolve(dark)), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
       }
+    }
+    Box(Modifier.size(16.dp), contentAlignment = Alignment.Center) {
+      if (selected) DrawnTick(tick, 2f, ink, Modifier.size(tickSize))
     }
   }
 }

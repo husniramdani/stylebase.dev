@@ -51,6 +51,8 @@ final class StateSnapshotTests: XCTestCase {
   // Dialog and Popover snapshot their open cards: the sheet and the system popover around them are drawn by iOS
   func testDialog() throws { try run(.dialog) }
   func testPopover() throws { try run(.popover) }
+  // Combobox snapshots its closed field: the sheet with the list is the system's, checked live
+  func testCombobox() throws { try run(.combobox) }
   // Dropdown Menu has no snapshot test: its panel is the system menu, which isn't in the view hierarchy
 
   private func run(_ component: Component) throws {
@@ -147,6 +149,7 @@ final class StateSnapshotTests: XCTestCase {
     case .profileMenu: large ? 1000 : 390
     case .dialog: large ? 900 : 250
     case .popover: large ? 700 : 200
+    case .combobox: large ? 460 : 160
     }
   }
 }

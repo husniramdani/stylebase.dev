@@ -1,0 +1,36 @@
+{
+  "$description": "The web size of each state, in CSS px, measured by scripts/native-sizes.ts. The iOS and Android tests fail when theirs differ by more than 1.",
+  "source": "1b3a59c081365570",
+  "sizes": {
+    "placeholder": {
+      "height": 64
+    },
+    "chosen": {
+      "height": 86
+    },
+    "clearable": {
+      "height": 64
+    },
+    "error": {
+      "height": 86
+    },
+    "optional": {
+      "height": 64
+    },
+    "unlabeled": {
+      "height": 38
+    },
+    "disabled": {
+      "height": 64
+    },
+    "multiple": {
+      "height": 64
+    },
+    "multiple-empty": {
+      "height": 86
+    },
+    "multiple-wrap": {
+      "height": 112
+    }
+  }
+}

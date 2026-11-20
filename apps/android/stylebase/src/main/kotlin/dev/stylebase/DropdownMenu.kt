@@ -358,12 +358,18 @@ internal class MenuPlacement {
   /** The shadow room the popup left on each side, in px: up to [ShadowRoom], less where the window is too small for it */
   var roomX = 0
   var roomY = 0
+  /** The room above and under the panel: [roomY], or less on the side toward the trigger when the popup asks for that */
+  var roomTop = 0
+  var roomBottom = 0
 }
 
 /**
  * A popup with [ShadowRoom] around its content. [focusable] (the default), Back and a tap outside call
- * [onDismissRequest]; otherwise it leaves the focus and outside taps to the window under it. A tap in the shadow room
- * calls [onTapOutside]. [content] gets a modifier for its panel that tells the popup where the panel is.
+ * [onDismissRequest]; otherwise it leaves the focus and outside taps to the window under it, and a tap outside still
+ * calls [onDismissRequest] (and goes on to the window under it) when [dismissOnClickOutside]. A tap in the shadow room
+ * calls [onTapOutside]. [anchorRoom] caps the room on the side toward the trigger, so the popup's window doesn't
+ * cover the trigger (the panel says which side that is through [MenuPlacement.up]). [content] gets a modifier for its
+ * panel that tells the popup where the panel is.
  */
 @Composable
 internal fun MenuPopup(
@@ -372,12 +378,14 @@ internal fun MenuPopup(
   onDismissRequest: () -> Unit,
   focusable: Boolean = true,
   onTapOutside: () -> Unit = onDismissRequest,
+  dismissOnClickOutside: Boolean = focusable,
+  anchorRoom: Dp = ShadowRoom,
   content: @Composable (Modifier) -> Unit,
 ) {
   Popup(
     popupPositionProvider = provider,
     onDismissRequest = onDismissRequest,
-    properties = PopupProperties(focusable = focusable, dismissOnClickOutside = focusable, clippingEnabled = false),
+    properties = PopupProperties(focusable = focusable, dismissOnClickOutside = dismissOnClickOutside, clippingEnabled = false),
   ) {
     var panel by remember { mutableStateOf(Rect.Zero) }
     Layout(
@@ -391,7 +399,12 @@ internal fun MenuPopup(
       val ry = min(room, max(0, (constraints.maxHeight - p.height) / 2))
       placement.roomX = rx
       placement.roomY = ry
-      layout(p.width + 2 * rx, p.height + 2 * ry) { p.place(rx, ry) }
+      val near = if (anchorRoom < ShadowRoom) min(ry, anchorRoom.roundToPx()) else ry
+      val top = if (near == ry || placement.up) ry else near
+      val bottom = if (near == ry || !placement.up) ry else near
+      placement.roomTop = top
+      placement.roomBottom = bottom
+      layout(p.width + 2 * rx, p.height + top + bottom) { p.place(rx, top) }
     }
   }
 }

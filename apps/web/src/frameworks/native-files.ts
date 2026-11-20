@@ -50,7 +50,10 @@ const glob = {
 const pascal = (name: string) =>
   name.replace(/(^|-)(\w)/g, (_, __, c: string) => c.toUpperCase())
 
-/** Each item's files: <Name>, <generated>/<Name>Spec, then the shared files, named relative to `root` */
+/**
+ * Each item's files: <Name>, <generated>/<Name>Spec when it has one (Combobox has none), then the shared files, named
+ * relative to `root`
+ */
 function sources(
   files: Record<string, string>,
   {
@@ -78,7 +81,9 @@ function sources(
         `${pascal(name)}${ext}`,
         `${generated}/${pascal(name)}Spec${ext}`,
         ...shared,
-      ].map(file),
+      ]
+        .map(file)
+        .filter((f) => f.code !== undefined),
     ])
   )
 }

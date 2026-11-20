@@ -27,7 +27,7 @@ const rest = computed(() => {
       <ComboboxChipRemove
         v-if="showRemove"
         :aria-label="`Remove ${state.label}`"
-        class="mr-0.5 grid size-[18px] place-items-center rounded-[4px] text-muted transition-colors hover:bg-[color-mix(in_srgb,var(--sui-main)_10%,transparent)] hover:text-main [&_svg]:size-3"
+        class="mr-0.5 grid size-[18px] place-items-center rounded-[4px] text-muted transition-colors hover:bg-[color-mix(in_srgb,var(--sui-main)_10%,transparent)] hover:text-main pointer-coarse:mr-[3px] pointer-coarse:size-[26px] [&_svg]:size-3"
       >
         <XIcon />
       </ComboboxChipRemove>

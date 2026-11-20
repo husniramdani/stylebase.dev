@@ -393,6 +393,44 @@ internal fun SelectState(p: JsonObject) {
   )
 }
 
+internal fun comboboxOptions(p: JsonObject): List<ComboboxOption> =
+  p["options"]?.jsonArray?.map { e ->
+    val o = e.jsonObject
+    ComboboxOption(o.str("value") ?: "", o.str("label") ?: "", group = o.str("group"), disabled = o.bool("disabled"))
+  } ?: emptyList()
+
+@Composable
+internal fun ComboboxState(p: JsonObject) {
+  if (p.bool("multiple")) {
+    Combobox(
+      comboboxOptions(p),
+      values = p["values"]?.jsonArray?.map { it.jsonPrimitive.content } ?: emptyList(),
+      onChange = {},
+      label = p.str("label"),
+      placeholder = p.str("placeholder") ?: "Add",
+      hint = p.str("hint"),
+      error = p.str("error"),
+      optional = p.bool("optional"),
+      enabled = !p.bool("disabled"),
+      accessibilityLabel = p.str("accessibilityLabel"),
+    )
+  } else {
+    Combobox(
+      comboboxOptions(p),
+      value = p.str("value"),
+      onChange = {},
+      label = p.str("label"),
+      placeholder = p.str("placeholder") ?: "Search…",
+      hint = p.str("hint"),
+      error = p.str("error"),
+      optional = p.bool("optional"),
+      clearable = p.bool("clearable"),
+      enabled = !p.bool("disabled"),
+      accessibilityLabel = p.str("accessibilityLabel"),
+    )
+  }
+}
+
 /** The glyphs Dropdown Menu's states name */
 internal fun menuIcon(name: String?): androidx.compose.ui.graphics.vector.ImageVector? = when (name) {
   "pencil" -> SBIcons.Pencil
@@ -920,6 +958,19 @@ class SelectSnapshotTest(private val case: Case) {
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w400dp-h900dp-xhdpi")
+class ComboboxSnapshotTest(private val case: Case) {
+  @get:Rule val compose = createComposeRule()
+
+  @Test fun snapshot() = compose.snapshot("combobox", case) { ComboboxState(case.props) }
+
+  companion object {
+    @JvmStatic @Parameters(name = "{0}") fun cases() = cases("combobox")
+  }
+}
+
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w400dp-h900dp-xhdpi")
 class DropdownMenuSnapshotTest(private val case: Case) {
   @get:Rule val compose = createComposeRule()
 
@@ -1058,6 +1109,7 @@ class RtlSnapshotTest(private val component: String, private val case: Case) {
       "comment-thread" -> CommentThreadState(case.props)
       "decision-inbox" -> DecisionInboxState(case.props)
       "select" -> SelectState(case.props)
+      "combobox" -> ComboboxState(case.props)
       "dropdown-menu" -> DropdownMenuState(case.props)
       "message-actions" -> MessageActionsState(case.props)
       "smart-recommendation" -> SmartRecommendationState(case.props)
@@ -1069,7 +1121,7 @@ class RtlSnapshotTest(private val component: String, private val case: Case) {
 
   companion object {
     @JvmStatic @Parameters(name = "{0}-{1}")
-    fun cases() = listOf("button" to "icon", "text-field" to "counter", "switch" to "on", "switch" to "end", "checkbox" to "error", "badge" to "info", "avatar" to "online", "text-area" to "expandable", "segmented-control" to "counts", "otp-input" to "separator", "tag-input" to "tags", "change-summary" to "default", "reaction-bar" to "liked", "comment-thread" to "default", "decision-inbox" to "default", "select" to "chosen", "dropdown-menu" to "actions", "message-actions" to "versions", "smart-recommendation" to "default", "filter-menu" to "picked", "dialog" to "default").map { (c, s) ->
+    fun cases() = listOf("button" to "icon", "text-field" to "counter", "switch" to "on", "switch" to "end", "checkbox" to "error", "badge" to "info", "avatar" to "online", "text-area" to "expandable", "segmented-control" to "counts", "otp-input" to "separator", "tag-input" to "tags", "change-summary" to "default", "reaction-bar" to "liked", "comment-thread" to "default", "decision-inbox" to "default", "select" to "chosen", "combobox" to "chosen", "combobox" to "multiple-wrap", "dropdown-menu" to "actions", "message-actions" to "versions", "smart-recommendation" to "default", "filter-menu" to "picked", "dialog" to "default").map { (c, s) ->
       arrayOf<Any>(c, Case(s, states(c).first { it.first == s }.second, dark = false, large = false, rtl = true))
     }
   }

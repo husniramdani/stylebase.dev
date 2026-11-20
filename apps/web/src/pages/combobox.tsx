@@ -1,3 +1,5 @@
+import { Fragment } from "react"
+
 import source from "../../registry/stylebase/ui/combobox.tsx?raw"
 import {
   Combobox,
@@ -28,7 +30,7 @@ import {
   Related,
   useItemFramework,
 } from "@/components/component-doc"
-import type { WebFramework } from "@/frameworks"
+import { isNative, type NativeFramework, type WebFramework } from "@/frameworks"
 
 const frameworks = ["Next.js", "Vite", "Remix", "Astro", "SvelteKit", "Nuxt"]
 
@@ -558,9 +560,112 @@ const vueRootRows: Row[] = [
   ["name", ["string"], null, "The field name used when the form is sent."],
 ]
 
-// The page's code samples, text and props rows for each framework. Every framework needs an entry, so tsc fails when
-// a port's docs are missing
-const docs: Record<WebFramework, Doc> = {
+// What the SwiftUI and Compose pages show in place of the web's install, usage, examples, API and keys: the web's
+// parts, filter, object items and form name have no native counterpart
+type NativeDoc = {
+  installNote: string
+  usageText: string
+  usage: string
+  /** The view or composable, then its option type */
+  api: { title: string; rows: Row[] }[]
+  accessibility: string[]
+  motion: string[]
+  responsive: string[]
+}
+
+const swiftUsageCode = `import Stylebase
+import SwiftUI
+
+let frameworks: [StylebaseCombobox.Option] = [
+  .init(value: "next", label: "Next.js"),
+  .init(value: "vite", label: "Vite"),
+  .init(value: "remix", label: "Remix"),
+  .init(value: "astro", label: "Astro"),
+  .init(value: "sveltekit", label: "SvelteKit"),
+  .init(value: "nuxt", label: "Nuxt"),
+]
+
+let people: [StylebaseCombobox.Option] = [
+  .init(value: "ada", label: "Ada Lovelace", group: "Design"),
+  .init(value: "grace", label: "Grace Hopper", group: "Design"),
+  .init(value: "linus", label: "Linus Torvalds", group: "Engineering"),
+  .init(value: "margaret", label: "Margaret Hamilton", group: "Engineering"),
+]
+
+struct ProjectForm: View {
+  @State private var framework: String?
+  @State private var reviewers: [String] = ["ada"]
+
+  var body: some View {
+    VStack(spacing: 24) {
+      // One value: picking closes the sheet
+      StylebaseCombobox(
+        "Framework", selection: $framework, options: frameworks,
+        placeholder: "Search frameworks", clearable: true
+      )
+      // Several values, in the order picked, as chips: rows toggle and Done closes the sheet
+      StylebaseCombobox(
+        "Reviewers", selection: $reviewers, options: people,
+        placeholder: "Add reviewer", hint: "They get a request to review."
+      )
+    }
+  }
+}
+`
+
+const composeUsageCode = `import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.unit.dp
+import dev.stylebase.Combobox
+import dev.stylebase.ComboboxOption
+
+val frameworks = listOf(
+  ComboboxOption("next", "Next.js"),
+  ComboboxOption("vite", "Vite"),
+  ComboboxOption("remix", "Remix"),
+  ComboboxOption("astro", "Astro"),
+  ComboboxOption("sveltekit", "SvelteKit"),
+  ComboboxOption("nuxt", "Nuxt"),
+)
+
+val people = listOf(
+  ComboboxOption("ada", "Ada Lovelace", group = "Design"),
+  ComboboxOption("grace", "Grace Hopper", group = "Design"),
+  ComboboxOption("linus", "Linus Torvalds", group = "Engineering"),
+  ComboboxOption("margaret", "Margaret Hamilton", group = "Engineering"),
+)
+
+@Composable
+fun ProjectForm() {
+  var framework by remember { mutableStateOf<String?>(null) }
+  var reviewers by remember { mutableStateOf(listOf("ada")) }
+
+  Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+    // One value: picking closes the list
+    Combobox(
+      frameworks,
+      value = framework,
+      onChange = { framework = it },
+      label = "Framework",
+      placeholder = "Search frameworks",
+      clearable = true,
+    )
+    // Several values, in the order picked, as chips: the list stays open for the next
+    Combobox(
+      people,
+      values = reviewers,
+      onChange = { reviewers = it },
+      label = "Reviewers",
+      placeholder = "Add reviewer",
+      hint = "They get a request to review.",
+    )
+  }
+}
+`
+
+// The page's code samples, text and props rows for each framework. Every framework, native ones included, needs an
+// entry, so tsc fails when a port's docs are missing
+const docs: Record<WebFramework, Doc> & Record<NativeFramework, NativeDoc> = {
   react: {
     cli: "shadcn",
     preview: previewCode,
@@ -774,18 +879,210 @@ const docs: Record<WebFramework, Doc> = {
       "Renders the current value. With multiple, loop over the array with {#each} to render chips.",
     ] as Row,
   },
+  swiftui: {
+    installNote:
+      "A view, StylebaseCombobox. The field has the Stylebase look; the list opens in a system sheet with a search field, in the Stylebase Swift package. Add the package once, see Installation, then import Stylebase. Requires iOS 17.",
+    usageText:
+      "Bind selection to a String? for one value, or to a [String] for several, kept in the order they were picked and shown as chips. Tapping the field opens a sheet with a search field and the options, under a heading per group; typing keeps the options whose label contains the text, ignoring case and accents. With one value a pick closes the sheet; with several, rows toggle and Done closes it. Disable it with .disabled(true).",
+    usage: swiftUsageCode,
+    api: [
+      {
+        title: "StylebaseCombobox",
+        rows: [
+          [
+            "label",
+            ["String?"],
+            "nil",
+            "The first, unnamed argument: shown above the field",
+          ],
+          [
+            "selection",
+            ["Binding<String?>", "Binding<[String]>"],
+            null,
+            "The chosen value; nil shows the placeholder. An array picks several, in the order picked, as chips",
+          ],
+          ["options", ["[Option]"], null, "The list to pick from"],
+          [
+            "placeholder",
+            ["String"],
+            '"Search…"',
+            'Shown while nothing is chosen; "Add" by default with several',
+          ],
+          ["hint", ["String?"], "nil", "A quiet line under the field"],
+          [
+            "error",
+            ["String?"],
+            "nil",
+            "Marks the field invalid and shows this in place of the hint",
+          ],
+          ["optional", ["Bool"], "false", '"Optional" next to the label'],
+          [
+            "clearable",
+            ["Bool"],
+            "false",
+            "An × that clears the value; one value only",
+          ],
+          [
+            "emptyText",
+            ["String"],
+            '"No results"',
+            "Shown in the sheet when nothing matches",
+          ],
+          [
+            "accessibilityLabel",
+            ["String?"],
+            "nil",
+            "Names the field for VoiceOver when there's no label",
+          ],
+        ],
+      },
+      {
+        title: "StylebaseCombobox.Option",
+        rows: [
+          ["value", ["String"], null, "What selection holds when it's picked"],
+          ["label", ["String"], null, "The text shown and searched"],
+          [
+            "group",
+            ["String?"],
+            "nil",
+            "Options in a row with the same group share one heading",
+          ],
+          ["disabled", ["Bool"], "false", "Shows dimmed and can't be picked"],
+        ],
+      },
+    ],
+    accessibility: [
+      "The field is one button named by its label (or accessibilityLabel); it reads the chosen label, or the chosen labels with several, then the hint or error, and says it opens a list to search",
+      "The sheet is a system list, so VoiceOver reads the search field, the group headings and each option, with the chosen ones as selected",
+      'The clear × is a button labelled "Clear" and each chip\'s × "Remove <label>", each with a 44 by 44pt touch area',
+    ],
+    motion: [
+      "The sheet slides up and away as every iOS sheet does",
+      "Chips fade and scale in and out as they are added or removed; the hint or error eases in",
+      "With Reduce Motion everything switches instantly",
+    ],
+    responsive: [
+      "Fills its container; chips wrap onto new lines, so the field grows taller",
+      "The sheet opens at half height and drags to full height",
+      "Text and icons grow with Dynamic Type; follows the system light or dark mode",
+    ],
+  },
+  compose: {
+    installNote:
+      "A composable, Combobox, in the Stylebase module, built on Compose foundation, not Material. Add it with dev.stylebase:stylebase from Maven Central, or copy its files by hand; see Installation. Requires minSdk 24.",
+    usageText:
+      "Pass value and onChange for one value, or values and onChange for several, kept in the order they were picked and shown as chips. The field is editable: typing filters a list in a popup under it to the options whose label contains the text, ignoring case and accents, and groups with no match disappear. With one value a pick closes the list; with several, a pick adds a chip and keeps the list open, and Backspace in the empty input removes the last chip. Back closes the list.",
+    usage: composeUsageCode,
+    api: [
+      {
+        title: "Combobox",
+        rows: [
+          ["options", ["List<ComboboxOption>"], null, "The list to pick from"],
+          [
+            "value / values",
+            ["String?", "List<String>"],
+            null,
+            "The chosen value; null shows the placeholder. A list picks several, in the order picked, as chips",
+          ],
+          [
+            "onChange",
+            ["(String?) -> Unit", "(List<String>) -> Unit"],
+            null,
+            "Called with the new value, or the new list, when the user picks, removes or clears",
+          ],
+          ["modifier", ["Modifier"], "Modifier", "Applied to the whole field"],
+          ["label", ["String?"], "null", "Shown above the field"],
+          [
+            "placeholder",
+            ["String"],
+            '"Search…"',
+            'Shown while the input is empty; "Add" by default with several',
+          ],
+          ["hint", ["String?"], "null", "A quiet line under the field"],
+          [
+            "error",
+            ["String?"],
+            "null",
+            "Marks the field invalid and shows this in place of the hint",
+          ],
+          ["optional", ["Boolean"], "false", '"Optional" next to the label'],
+          [
+            "clearable",
+            ["Boolean"],
+            "false",
+            "An × that clears the value; one value only",
+          ],
+          [
+            "emptyText",
+            ["String"],
+            '"No results"',
+            "Shown in the list when nothing matches",
+          ],
+          [
+            "enabled",
+            ["Boolean"],
+            "true",
+            "false dims the field and stops it opening",
+          ],
+          [
+            "accessibilityLabel",
+            ["String?"],
+            "null",
+            "Names the field for TalkBack; wins over the label",
+          ],
+        ],
+      },
+      {
+        title: "ComboboxOption",
+        rows: [
+          ["value", ["String"], null, "What onChange gets when it's picked"],
+          ["label", ["String"], null, "The text shown and searched"],
+          [
+            "group",
+            ["String?"],
+            "null",
+            "Options in a row with the same group share one heading",
+          ],
+          [
+            "disabled",
+            ["Boolean"],
+            "false",
+            "Shows dimmed and can't be picked",
+          ],
+        ],
+      },
+    ],
+    accessibility: [
+      "The field is an edit box named by its label (or accessibilityLabel), with its expanded or collapsed state and its error",
+      "Options are selectable, with their selected state; group labels are headings",
+      'The clear × is a button named "Clear" and each chip\'s × "Remove <label>"; the input, the options and every × have 48dp touch areas',
+    ],
+    motion: [
+      "The list fades in and grows from 95%, moving 4dp away from the field, and plays in reverse on close; the chevron turns half a circle",
+      "Animations follow the system animation speed setting",
+    ],
+    responsive: [
+      "Fills its container; chips wrap onto new lines, so the field grows taller",
+      "The list is as wide as the field and at most 288dp tall; it opens under the field, or above it when there is no room below, keeping clear of the keyboard",
+      "Text grows with the font scale; mirrors in RTL; follows the system light or dark mode through StylebaseTheme",
+    ],
+  },
 }
 
 export default function ComboboxPage() {
-  // No native port has this item, so the page shows a web framework
-  const framework = useItemFramework("combobox") as WebFramework
-  const doc = docs[framework]
+  // SwiftUI and Compose show their snapshot images and their own docs; the web frameworks the live demo and parts
+  const framework = useItemFramework("combobox")
   const file = exampleFile(framework)
   return (
     <article>
       <ComponentHeader item="combobox" />
 
-      <Preview item="combobox" code={doc.preview}>
+      <Preview
+        item="combobox"
+        code={
+          isNative(framework) ? docs[framework].usage : docs[framework].preview
+        }
+      >
         <PreviewGroup label="Single">
           <SingleCombobox showClear />
           <SingleCombobox defaultValue="Astro" />
@@ -816,6 +1113,23 @@ export default function ComboboxPage() {
         />
       </DocSection>
 
+      {isNative(framework) ? (
+        <NativeSections doc={docs[framework]} file={file} />
+      ) : (
+        <WebSections doc={docs[framework]} file={file} />
+      )}
+
+      <DocSection title="Related">
+        <Related items={["select", "tag-input"]} />
+      </DocSection>
+    </article>
+  )
+}
+
+/** Installation to Responsive behavior on the web */
+function WebSections({ doc, file }: { doc: Doc; file: string }) {
+  return (
+    <>
       <DocSection title="Installation">
         <DocText>
           Add Combobox with the {doc.cli} CLI, after the setup steps in
@@ -1046,14 +1360,52 @@ export default function ComboboxPage() {
             "The input fills its container. Set a max width with className.",
             "The list matches the width of the input or the chips box, and stops at 288px tall or the space left on screen, whichever is smaller.",
             "Chips wrap onto new lines, so the box grows taller instead of scrolling sideways.",
-            "On touch screens, items grow to 40px tall and text to 15px. The input text goes to 16px so phones don't zoom in.",
+            "On touch screens, the input grows to 38px tall, chips to 32px with a 26px × and more room between them, and items to 48px tall with 15px text. The input text goes to 16px so phones don't zoom in.",
           ]}
         />
       </DocSection>
+    </>
+  )
+}
 
-      <DocSection title="Related">
-        <Related items={["select", "tag-input"]} />
+/** Installation to Responsive behavior on iOS and Android: no web parts, keys, filter, object items or form name */
+function NativeSections({ doc, file }: { doc: NativeDoc; file: string }) {
+  return (
+    <>
+      <DocSection title="Installation">
+        <DocText>{doc.installNote}</DocText>
+        <Install item="combobox" source={source} dependencies={[]} />
       </DocSection>
-    </article>
+
+      <DocSection title="Usage">
+        <DocText>{doc.usageText}</DocText>
+        <CodeFile code={doc.usage} file={file} />
+      </DocSection>
+
+      <DocSection title="API reference">
+        {doc.api.map(({ title, rows }, index) => (
+          <Fragment key={title}>
+            {index > 0 && <div className="pt-3" />}
+            <DocH3>{title}</DocH3>
+            <PropsTable
+              head={["Parameter", "Type", "Default", "Description"]}
+              rows={rows}
+            />
+          </Fragment>
+        ))}
+      </DocSection>
+
+      <DocSection title="Accessibility">
+        <DocList items={doc.accessibility} />
+      </DocSection>
+
+      <DocSection title="Motion">
+        <DocList items={doc.motion} />
+      </DocSection>
+
+      <DocSection title="Responsive behavior">
+        <DocList items={doc.responsive} />
+      </DocSection>
+    </>
   )
 }

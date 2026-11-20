@@ -10,6 +10,7 @@ import type { ComponentType } from "react"
 import { createServer } from "vite"
 
 import { cssOf } from "./css-of.ts"
+import { tailwindCss, tailwindItems } from "./tailwind-of.ts"
 
 // The scripts run from the repo root, whatever directory pnpm starts them in
 process.chdir(new URL("../../..", import.meta.url).pathname)
@@ -22,7 +23,7 @@ const components = ["button", "icon-button", "text-field", "switch", "checkbox",
   "empty-state", "change-summary", "reaction-bar", "progress-tracker", "thinking-loader",
   "comment-thread", "notification-stack", "decision-inbox", "tips-panel", "select", "dropdown-menu",
   "message-actions", "tool-call-card", "email-draft", "smart-recommendation",
-  "filter-menu", "profile-menu", "dialog", "popover"]
+  "filter-menu", "profile-menu", "dialog", "popover", "combobox"]
 /** Motion items that take their font from the text around them: shown at rest, set in the state's text style */
 const motion = ["number-ticker", "shimmer-loader", "text-reveal"]
 /** Items with a looping animation, shown with reduced motion so the capture doesn't depend on when it's taken */
@@ -203,6 +204,52 @@ const button = ((await vite.ssrLoadModule("/registry/stylebase/ui/button.tsx")) 
 /** Comment Thread's assistant avatar */
 const assistantMark = ((await vite.ssrLoadModule("/registry/stylebase/ui/comment-thread.tsx")) as Record<string, unknown>).AssistantMark as ComponentType
 
+const comboboxParts = (await vite.ssrLoadModule("/registry/stylebase/ui/combobox.tsx")) as Record<string, ComponentType<Record<string, unknown>>>
+const fieldParts = (await vite.ssrLoadModule("/registry/stylebase/ui/field.tsx")) as Record<string, ComponentType<Record<string, unknown>>>
+/** "Optional" after a Field's label, as Select sets it: 12/16, regular, muted */
+const optionalClass = "font-normal text-xs text-muted"
+
+/**
+ * A Combobox state as the web builds a labeled one: a Field with its label (and Optional), the Combobox, and the hint
+ * or the error under it. Options with a group go under one heading per run of them, as ComboboxGroup items
+ */
+function comboboxElement(props: Props) {
+  type Option = { value: string; label: string; group?: string }
+  const { label, hint, error, optional, placeholder, accessibilityLabel, multiple, clearable, disabled } = props
+  const options = props.options as unknown as Option[]
+  const find = (value: unknown) => options.find((o) => o.value === value)
+  const items: (Option | { value: string; items: Option[] })[] = []
+  for (const o of options) {
+    const last = items.at(-1)
+    if (!o.group) items.push(o)
+    else if (last && "items" in last && last.value === o.group) last.items.push(o)
+    else items.push({ value: o.group, items: [o] })
+  }
+  const { Combobox, ComboboxInput, ComboboxChips, ComboboxValue, ComboboxChip, ComboboxChipsInput } = comboboxParts
+  const { Field, FieldLabel, FieldDescription, FieldError } = fieldParts
+  const input = { placeholder, "aria-label": accessibilityLabel, disabled }
+  const control = multiple
+    ? createElement(
+        Combobox,
+        { items, multiple, defaultValue: (props.values as unknown as string[]).map(find), disabled },
+        createElement(
+          ComboboxChips,
+          null,
+          createElement(ComboboxValue, null, ((chosen: Option[]) =>
+            chosen.map((o) => createElement(ComboboxChip, { key: o.value, value: o }, o.label))) as never),
+          createElement(ComboboxChipsInput, input)
+        )
+      )
+    : createElement(Combobox, { items, defaultValue: find(props.value) ?? null, disabled }, createElement(ComboboxInput, { ...input, showClear: clearable }))
+  return createElement(
+    Field,
+    { invalid: error ? true : undefined, disabled },
+    label != null ? createElement(FieldLabel, null, label, optional ? createElement("span", { className: optionalClass }, "Optional") : null) : null,
+    control,
+    error ? createElement(FieldError, { match: true }, error) : hint ? createElement(FieldDescription, null, hint) : null
+  )
+}
+
 const tokens = JSON.parse(readFileSync("packages/design/tokens/stylebase.tokens.json", "utf8"))
 /** The theme as --sb-* variables, which the components read */
 const themeVars = (dark: boolean) =>
@@ -226,7 +273,11 @@ for (const component of components) {
   const module = await vite.ssrLoadModule(`/${file.replace("apps/web/", "")}`)
   const Component = module[exportOf[component] ?? pascal(component)] as ComponentType<Record<string, unknown>>
   // The touch-screen rules always apply, as on a phone; motion items show their resting state, as with reduced motion
-  css += cssOf(file)
+  // A Tailwind item gets the site's utilities for its files, kept to its stages; pointer-coarse: is the same media query
+  const own = tailwindItems[component]
+    ? await tailwindCss(component, `.stage[data-component="${component}"]`, optionalClass.split(" "))
+    : cssOf(file)
+  css += own
     .replace(/@media (?:\(hover: none\) and )?\(pointer: coarse\)/g, "@media all")
     // Rules for screens up to a phone's width (about 430) and wider apply too, as on a phone
     .replace(/@media \(max-width: (\d+)px\)/g, (m, w: string) => (Number(w) >= 430 ? "@media all" : m))
@@ -242,11 +293,13 @@ for (const component of components) {
           { max, total, size: size ? Number(size) : undefined },
           ...names.map((name) => createElement(Component, { name, key: name }))
         )
-      : createElement(
-          // Dialog's alert states are its AlertDialog
-          component === "dialog" && state.props.alert ? (module.AlertDialog as ComponentType<Record<string, unknown>>) : Component,
-          reactProps(component, state.props, icons)
-        )
+      : component === "combobox"
+        ? comboboxElement(state.props)
+        : createElement(
+            // Dialog's alert states are its AlertDialog
+            component === "dialog" && state.props.alert ? (module.AlertDialog as ComponentType<Record<string, unknown>>) : Component,
+            reactProps(component, state.props, icons)
+          )
     let html = renderToStaticMarkup(element)
       // React 19 hoists the <style> into <head> in a real page; the gallery has the css once
       .replace(/<style[^>]*>[\s\S]*?<\/style>/g, "")

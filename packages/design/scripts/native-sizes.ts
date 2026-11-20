@@ -14,6 +14,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
 
 import { cssOf } from "./css-of.ts"
+import { tailwindItems, tailwindSource } from "./tailwind-of.ts"
 
 // The scripts run from the repo root, whatever directory pnpm starts them in
 process.chdir(new URL("../../..", import.meta.url).pathname)
@@ -55,6 +56,7 @@ const dimensions: Record<string, ("width" | "height")[]> = {
   "profile-menu": ["width", "height"],
   dialog: ["height"],
   popover: ["width", "height"],
+  combobox: ["height"],
 }
 
 const sizesFile = (component: string) => `packages/design/specs/${component}.web-sizes.json`
@@ -62,7 +64,8 @@ const sizesFile = (component: string) => `packages/design/specs/${component}.web
 /** A hash of everything the sizes come from */
 const sourceOf = (component: string) =>
   createHash("sha256")
-    .update(cssOf(`apps/web/registry/stylebase/ui/${component}.tsx`))
+    // A Tailwind item's look is its files' classes and the site's theme
+    .update(tailwindItems[component] ? tailwindSource(component) : cssOf(`apps/web/registry/stylebase/ui/${component}.tsx`))
     .update(readFileSync(`packages/design/specs/${component}.states.json`))
     .update(readFileSync("packages/design/tokens/stylebase.tokens.json"))
     .digest("hex")

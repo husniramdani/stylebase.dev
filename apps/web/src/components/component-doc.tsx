@@ -8,10 +8,11 @@ import {
 } from "lucide-react"
 
 import registry from "../../registry.json"
-import { ForeignDemo } from "@/components/component-page"
+import { ForeignDemo, NativeShots } from "@/components/component-page"
 import { Link } from "@/components/docs"
 import { FrameworkPicker } from "@/components/framework-picker"
 import {
+  isNative,
   ports,
   shownFor,
   useFramework,
@@ -213,7 +214,8 @@ export function CodeFile({
 // Title, lead and one-line install command.
 export function ComponentHeader({ item }: { item: string }) {
   const meta = registry.items.find((entry) => entry.name === item)
-  const command = addCommand(useItemFramework(item), item, "pnpm dlx")
+  const framework = useItemFramework(item)
+  const command = addCommand(framework, item, "pnpm dlx")
   return (
     <header>
       <h1 className="text-[32px] leading-[44px] font-semibold tracking-[-0.8px]">
@@ -226,7 +228,10 @@ export function ComponentHeader({ item }: { item: string }) {
         <div className="pt-4">
           <div className="inline-flex h-[34px] max-w-full items-center gap-2 rounded-[10px] bg-black/[0.04] pr-1 pl-3 shadow-[inset_0_0_0_1px_rgba(10,10,10,0.1)] dark:bg-white/[0.04] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
             <code className="min-w-0 [scrollbar-width:none] overflow-x-auto font-sans text-[12.5px] whitespace-nowrap">
-              <span className="mr-1 text-main/40 select-none">$</span>
+              {/* A native package line isn't a shell command */}
+              {!isNative(framework) && (
+                <span className="mr-1 text-main/40 select-none">$</span>
+              )}
               {command}
             </code>
             <CopyButton text={command} />
@@ -247,13 +252,14 @@ export function Preview({
   item: string
   /** The code of the preview, in the framework the page shows */
   code: string
-  /** The React preview; another framework mounts its own demo of the item */
+  /** The React preview; another framework mounts its own demo of the item, a native one shows its snapshot images */
   children: React.ReactNode
 }) {
   const framework = useItemFramework(item)
   const portFiles = usePortFiles(framework)
   const loading = framework !== "react" && !portFiles
   const mount = portFiles?.demos[item]
+  const shots = portFiles?.shots?.[item]
   const [tab, setTab] = React.useState<"preview" | "code">("preview")
   const [copied, copy] = useCopy(code)
 
@@ -295,15 +301,24 @@ export function Preview({
       {tab === "preview" ? (
         <div
           className={cn(
-            "grid min-h-[520px] place-items-center rounded-[18px] bg-[#fafafa] p-[45px] shadow-[inset_0_0_0_1px_rgba(10,10,10,0.1)] dark:bg-[#161617] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
+            "grid min-h-[520px] place-items-center rounded-[18px] bg-[#fafafa] p-[45px] shadow-[inset_0_0_0_1px_rgba(10,10,10,0.1)] dark:bg-[#161617] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]",
+            shots && "place-items-[start_stretch] p-5"
           )}
         >
-          <div
-            key={framework}
-            className="flex flex-col items-center gap-[22px]"
-          >
-            {loading ? null : mount ? <ForeignDemo mount={mount} /> : children}
-          </div>
+          {shots ? (
+            <NativeShots key={framework} shots={shots} framework={framework} />
+          ) : (
+            <div
+              key={framework}
+              className="flex flex-col items-center gap-[22px]"
+            >
+              {loading ? null : mount ? (
+                <ForeignDemo mount={mount} />
+              ) : (
+                children
+              )}
+            </div>
+          )}
         </div>
       ) : (
         <CodeFile code={code} file={exampleFile(framework)} />
@@ -395,6 +410,7 @@ export function Install({
 }) {
   const framework = useItemFramework(item)
   const port = ports[framework]
+  const native = isNative(framework)
   const portFiles = usePortFiles(framework)
   // A port's files are empty until its chunk loads
   const files = port
@@ -415,51 +431,71 @@ export function Install({
       <div className="mb-3.5 flex gap-[18px] border-b border-black/10 dark:border-white/10">
         {(
           [
-            ["cli", "CLI"],
+            ["cli", native ? "Package" : "CLI"],
             ["manual", "Manual"],
           ] as const
-        ).map(([value, label]) => (
-          <button
-            key={value}
-            onClick={() => setTab(value)}
-            aria-selected={tab === value}
-            role="tab"
+        )
+          // A Swift package can't be copied in by hand: its fonts load from the package's own bundle
+          .filter(([value]) => !(value === "manual" && framework === "swiftui"))
+          .map(([value, label]) => (
+            <button
+              key={value}
+              onClick={() => setTab(value)}
+              aria-selected={tab === value}
+              role="tab"
+              className={cn(
+                "-mb-px h-[34px] border-b font-medium transition-colors outline-none",
+                tab === value
+                  ? "border-main text-main"
+                  : cn("border-transparent hover:text-main", muted)
+              )}
+            >
+              {label}
+            </button>
+          ))}
+      </div>
+      {tab === "manual" &&
+        (native ? (
+          // A native port has no packages to add: the files and what the module needs
+          <DocText>
+            Copy the files below into {port?.dir(item)}. {port?.manualNote}
+          </DocText>
+        ) : (
+          <DocText>
+            Install the dependencies, then copy the source below.
+          </DocText>
+        ))}
+      {!(native && tab === "manual") && (
+        <div className={frame}>
+          <div className="flex h-10 items-center justify-between px-[3px]">
+            {native ? (
+              // A package line is the same for every package manager
+              <span className={cn("pl-2 text-[12.5px]", muted)}>
+                {framework === "swiftui" ? "Package.swift" : "build.gradle.kts"}
+              </span>
+            ) : (
+              <Pills
+                size="sm"
+                value={pm}
+                onChange={setPm}
+                options={Object.keys(managers).map((value) => ({
+                  value: value as keyof typeof managers,
+                  label: value,
+                }))}
+              />
+            )}
+            <CopyButton text={command} label />
+          </div>
+          <pre
             className={cn(
-              "-mb-px h-[34px] border-b font-medium transition-colors outline-none",
-              tab === value
-                ? "border-main text-main"
-                : cn("border-transparent hover:text-main", muted)
+              well,
+              "overflow-x-auto px-4 py-3.5 font-sans text-[12.5px] leading-[18.571px] whitespace-pre"
             )}
           >
-            {label}
-          </button>
-        ))}
-      </div>
-      {tab === "manual" && (
-        <DocText>Install the dependencies, then copy the source below.</DocText>
-      )}
-      <div className={frame}>
-        <div className="flex h-10 items-center justify-between px-[3px]">
-          <Pills
-            size="sm"
-            value={pm}
-            onChange={setPm}
-            options={Object.keys(managers).map((value) => ({
-              value: value as keyof typeof managers,
-              label: value,
-            }))}
-          />
-          <CopyButton text={command} label />
+            {command}
+          </pre>
         </div>
-        <pre
-          className={cn(
-            well,
-            "overflow-x-auto px-4 py-3.5 font-sans text-[12.5px] leading-[18.571px] whitespace-pre"
-          )}
-        >
-          {command}
-        </pre>
-      </div>
+      )}
       {tab === "manual" && (
         <div className="flex flex-col gap-3.5 pt-3.5">
           {files.map((f) => (
@@ -499,8 +535,11 @@ const table = "w-full border-separate border-spacing-0 text-left leading-5"
 const cell = "px-3.5 py-3 align-top first:rounded-l-[9px] last:rounded-r-[9px]"
 
 export function PropsTable({
+  head = ["Prop", "Type", "Default", "Description"],
   rows,
 }: {
+  /** A native port's tables say Parameter in place of Prop */
+  head?: string[]
   rows: [
     prop: string,
     type: string[],
@@ -513,7 +552,7 @@ export function PropsTable({
       <table className={table}>
         <thead>
           <tr className={muted}>
-            {["Prop", "Type", "Default", "Description"].map((h) => (
+            {head.map((h) => (
               <th key={h} className="h-10 px-3.5 font-medium">
                 {h}
               </th>

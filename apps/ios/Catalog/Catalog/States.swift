@@ -92,6 +92,9 @@ struct Props: Decodable {
   /// Dialog: body is the content as text; alert makes it the AlertDialog
   var body, confirmLabel, cancelLabel: String?
   var alert, danger: Bool?
+  /// Combobox: multiple picks several, values in order, each a chip; clearable shows the × that clears one value
+  var multiple, clearable: Bool?
+  var values: [String]?
 
   struct DialogAction: Decodable { var label: String; var variant: String? }
   struct GroupProp: Decodable {
@@ -103,14 +106,15 @@ struct Props: Decodable {
   /// Present, whatever it holds
   struct AnyJSON: Decodable, Sendable { init(from decoder: Decoder) throws {} }
 
-  /// A plain label (Segmented Control), or an object (Select; Smart Recommendation's have an id, reason and signal)
+  /// A plain label (Segmented Control), or an object (Select; Smart Recommendation's have an id, reason and signal;
+  /// Combobox's a group)
   struct OptionProp: Decodable, Sendable {
     var value, label: String
-    var description: String?
+    var description, group: String?
     var disabled: Bool?
     var reason: String?
     var signal: Int?
-    private enum Keys: String, CodingKey { case value, id, label, description, disabled, reason, signal }
+    private enum Keys: String, CodingKey { case value, id, label, description, group, disabled, reason, signal }
     init(from decoder: Decoder) throws {
       if let label = try? decoder.singleValueContainer().decode(String.self) {
         value = label
@@ -121,6 +125,7 @@ struct Props: Decodable {
       value = try c.decodeIfPresent(String.self, forKey: .value) ?? c.decode(String.self, forKey: .id)
       label = try c.decode(String.self, forKey: .label)
       description = try c.decodeIfPresent(String.self, forKey: .description)
+      group = try c.decodeIfPresent(String.self, forKey: .group)
       disabled = try c.decodeIfPresent(Bool.self, forKey: .disabled)
       reason = try c.decodeIfPresent(String.self, forKey: .reason)
       signal = try c.decodeIfPresent(Int.self, forKey: .signal)
@@ -227,6 +232,7 @@ enum Component: String, CaseIterable, Identifiable {
   case messageActions = "message-actions", toolCallCard = "tool-call-card", emailDraft = "email-draft"
   case smartRecommendation = "smart-recommendation"
   case filterMenu = "filter-menu", profileMenu = "profile-menu", dialog, popover
+  case combobox
   var id: String { rawValue }
 
   var title: String {
@@ -266,6 +272,7 @@ enum Component: String, CaseIterable, Identifiable {
     case .profileMenu: "Profile Menu"
     case .dialog: "Dialog"
     case .popover: "Popover"
+    case .combobox: "Combobox"
     }
   }
 
@@ -377,6 +384,7 @@ enum Component: String, CaseIterable, Identifiable {
       StylebasePopoverCard(title: props.title, description: props.description, width: props.width.map { CGFloat($0) }) {
         Text(props.body ?? "")
       }
+    case .combobox: ComboboxState(props: props)
     }
   }
 
@@ -385,6 +393,7 @@ enum Component: String, CaseIterable, Identifiable {
     switch self {
     case .dialog: DialogDemo()
     case .popover: PopoverDemo()
+    case .combobox: ComboboxDemo()
     default: EmptyView()
     }
   }
@@ -579,6 +588,66 @@ struct ToolCallCardState: View {
       if depth == 0 { break }
     }
     return String(line[start..<end])
+  }
+}
+
+/// A state's closed field; tapping it opens the real sheet
+struct ComboboxState: View {
+  let props: Props
+  @State private var value: String?
+  @State private var values: [String]
+
+  init(props: Props) {
+    self.props = props
+    _value = State(initialValue: props.value)
+    _values = State(initialValue: props.values ?? [])
+  }
+
+  var body: some View {
+    let options: [StylebaseCombobox.Option] = (props.options ?? []).map {
+      .init(value: $0.value, label: $0.label, group: $0.group, disabled: $0.disabled ?? false)
+    }
+    Group {
+      if props.multiple == true {
+        StylebaseCombobox(
+          props.label, selection: $values, options: options, placeholder: props.placeholder ?? "Add",
+          hint: props.hint, error: props.error, optional: props.optional ?? false, accessibilityLabel: props.accessibilityLabel)
+      } else {
+        StylebaseCombobox(
+          props.label, selection: $value, options: options, placeholder: props.placeholder ?? "Search…",
+          hint: props.hint, error: props.error, optional: props.optional ?? false, clearable: props.clearable ?? false,
+          accessibilityLabel: props.accessibilityLabel)
+      }
+    }
+    .disabled(props.disabled ?? false)
+  }
+}
+
+/// A longer list to search: one time zone, clearable, with headings and a disabled option, and several languages
+struct ComboboxDemo: View {
+  @State private var zone: String? = "lis"
+  @State private var languages = ["en", "pt"]
+  private let zones: [StylebaseCombobox.Option] = [
+    .init(value: "lis", label: "Lisbon", group: "Europe"), .init(value: "par", label: "Paris", group: "Europe"),
+    .init(value: "ber", label: "Berlin", group: "Europe"), .init(value: "zrh", label: "Zürich", group: "Europe"),
+    .init(value: "nyc", label: "New York", group: "Americas"), .init(value: "mex", label: "Ciudad de México", group: "Americas"),
+    .init(value: "sao", label: "São Paulo", group: "Americas"), .init(value: "bog", label: "Bogotá", group: "Americas", disabled: true),
+    .init(value: "tyo", label: "Tokyo", group: "Asia Pacific"), .init(value: "sgp", label: "Singapore", group: "Asia Pacific"),
+    .init(value: "syd", label: "Sydney", group: "Asia Pacific"), .init(value: "akl", label: "Auckland", group: "Asia Pacific"),
+  ]
+  private let languageOptions: [StylebaseCombobox.Option] = [
+    .init(value: "en", label: "English"), .init(value: "pt", label: "Português"), .init(value: "es", label: "Español"),
+    .init(value: "fr", label: "Français"), .init(value: "de", label: "Deutsch"), .init(value: "ja", label: "日本語"),
+    .init(value: "id", label: "Bahasa Indonesia"),
+  ]
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      StylebaseCombobox(
+        "Time zone", selection: $zone, options: zones, placeholder: "Search cities", hint: "Bogotá is unavailable.",
+        clearable: true, emptyText: "No cities match")
+      StylebaseCombobox("Languages", selection: $languages, options: languageOptions)
+    }
   }
 }
 

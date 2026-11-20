@@ -88,6 +88,8 @@ import dev.stylebase.ToolCallStatus
 import dev.stylebase.DropdownMenu
 import dev.stylebase.MenuItem
 import dev.stylebase.Select
+import dev.stylebase.Combobox
+import dev.stylebase.ComboboxOption
 import dev.stylebase.SelectOption
 import dev.stylebase.SelectSpec
 import dev.stylebase.DecisionInbox
@@ -146,6 +148,7 @@ class CatalogActivity : ComponentActivity() {
       "Decision Inbox" to "decision-inbox",
       "Tips Panel" to "tips-panel",
       "Select" to "select",
+      "Combobox" to "combobox",
       "Dropdown Menu" to "dropdown-menu",
       "Message Actions" to "message-actions",
       "Tool Call Card" to "tool-call-card",
@@ -222,6 +225,7 @@ private fun Catalog(sections: List<Section>) {
               "decision-inbox" -> DecisionInboxState(props)
               "tips-panel" -> TipsPanelState(props)
               "select" -> SelectState(props)
+              "combobox" -> ComboboxState(props)
               "dropdown-menu" -> DropdownMenuState(props)
               "message-actions" -> MessageActionsState(props)
               "tool-call-card" -> ToolCallCardState(props)
@@ -678,6 +682,46 @@ private fun SelectState(p: JSONObject) {
     size = p.enum("size", SelectSpec.Size.Md),
     enabled = !p.bool("disabled"),
   )
+}
+
+/** A working combobox: typing filters, picking sets the value (or adds and removes chips) */
+@Composable
+private fun ComboboxState(p: JSONObject) {
+  val options = p.getJSONArray("options").let { a ->
+    List(a.length()) { i -> a.getJSONObject(i).let { ComboboxOption(it.getString("value"), it.getString("label"), group = it.str("group"), disabled = it.bool("disabled")) } }
+  }
+  if (p.bool("multiple")) {
+    var values by rememberSaveable {
+      mutableStateOf(p.optJSONArray("values")?.let { a -> List(a.length()) { a.getString(it) } } ?: emptyList())
+    }
+    Combobox(
+      options,
+      values = values,
+      onChange = { values = it },
+      label = p.str("label"),
+      placeholder = p.str("placeholder") ?: "Add",
+      hint = p.str("hint"),
+      error = if (values.isEmpty()) p.str("error") else null,
+      optional = p.bool("optional"),
+      enabled = !p.bool("disabled"),
+      accessibilityLabel = p.str("accessibilityLabel"),
+    )
+  } else {
+    var value by rememberSaveable { mutableStateOf(p.str("value")) }
+    Combobox(
+      options,
+      value = value,
+      onChange = { value = it },
+      label = p.str("label"),
+      placeholder = p.str("placeholder") ?: "Search…",
+      hint = p.str("hint"),
+      error = if (value == null) p.str("error") else null,
+      optional = p.bool("optional"),
+      clearable = p.bool("clearable"),
+      enabled = !p.bool("disabled"),
+      accessibilityLabel = p.str("accessibilityLabel"),
+    )
+  }
 }
 
 private fun menuIcon(name: String?) = when (name) {

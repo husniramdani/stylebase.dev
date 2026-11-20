@@ -648,7 +648,7 @@ function PreviewTools({
  * A native component's states, as its snapshot tests render them on the simulator (iOS) or the JVM (Android), in the
  * page's light or dark theme, at the default or the largest text size
  */
-function NativeShots({
+export function NativeShots({
   shots,
   framework,
 }: {

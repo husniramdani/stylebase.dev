@@ -1,10 +1,15 @@
 package dev.stylebase
 
+import android.os.Build
 import android.view.View
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.node.RootForTest
@@ -117,3 +122,22 @@ internal fun rememberSBFocusReturn(): SBFocusReturn {
 
 /** Marks the control `target` moves TalkBack's focus to; put it on the same node as the control's clickable */
 internal fun Modifier.sbFocusTarget(target: SBFocusTarget): Modifier = semantics { set(FocusTargetKey, target) }
+
+/**
+ * Takes the system Back (the gesture or the key) while [enabled], ahead of the activity, and calls [onBack]: for a
+ * list in a popup that leaves the input focus and the keyboard with its field, so the popup can't take Back itself.
+ * Android 13+ apps that use the back callbacks get it here, ahead of the keyboard (so the first Back closes the list
+ * and the next hides the keyboard); otherwise Back comes as a key event, which the field catches itself.
+ */
+@Composable
+internal fun SBBackHandler(enabled: Boolean, onBack: () -> Unit) {
+  val view = LocalView.current
+  val latest = rememberUpdatedState(onBack)
+  DisposableEffect(view, enabled) {
+    if (!enabled || Build.VERSION.SDK_INT < 33) return@DisposableEffect onDispose {}
+    val dispatcher = view.findOnBackInvokedDispatcher() ?: return@DisposableEffect onDispose {}
+    val callback = OnBackInvokedCallback { latest.value() }
+    dispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_OVERLAY, callback)
+    onDispose { dispatcher.unregisterOnBackInvokedCallback(callback) }
+  }
+}

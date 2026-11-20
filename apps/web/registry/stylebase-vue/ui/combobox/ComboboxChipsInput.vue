@@ -24,7 +24,7 @@ const rest = computed(() => {
     data-slot="combobox-chip-input"
     :class="
       cn(
-        'h-6 min-w-16 flex-1 bg-transparent px-1.5 text-[13px] outline-none placeholder:text-placeholder pointer-coarse:text-base',
+        'h-6 min-w-16 flex-1 bg-transparent px-1.5 text-[13px] outline-none placeholder:text-placeholder pointer-coarse:h-8 pointer-coarse:text-base',
         attrs.class as string
       )
     "
