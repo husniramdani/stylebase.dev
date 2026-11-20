@@ -1,0 +1,67 @@
+# The native checks that Vercel's build can't run: the SwiftUI and Compose snapshot, size and accessibility tests.
+# The web side (tokens, generated specs, CSS sync, docs parity) already fails the Vercel build through `pnpm build`.
+name: Native
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/ios/**", "apps/android/**", "packages/design/specs/**", "Package.swift", ".github/workflows/native.yml"]
+  pull_request:
+    paths: ["apps/ios/**", "apps/android/**", "packages/design/specs/**", "Package.swift", ".github/workflows/native.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      # Roborazzi compares every state with the PNGs in stylebase/src/test/snapshots and runs the accessibility checks
+      - run: ./gradlew --continue :stylebase:verifyRoborazziDebug :catalog:assembleDebug :catalog:testDebugUnitTest
+      - if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: android-snapshot-diffs
+          path: |
+            apps/android/stylebase/build/outputs/roborazzi
+            apps/android/stylebase/build/reports/tests
+          if-no-files-found: ignore
+
+  ios:
+    # The reference PNGs were recorded with Xcode 26.1.1 on the iOS 26.1 simulator, iPhone 17 Pro. The image has that
+    # Xcode but not that runtime, so the job downloads it; a newer runtime renders text a little differently.
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/ios
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo xcode-select -s /Applications/Xcode_26.1.1.app
+      - name: iOS 26.1 simulator
+        run: |
+          xcrun simctl list runtimes | grep -q "iOS 26.1" || xcodebuild -downloadPlatform iOS -buildVersion 26.1
+          UDID=$(xcrun simctl create "Stylebase CI" "iPhone 17 Pro" "$(xcrun simctl list runtimes | awk '/iOS 26\.1 /{print $NF; exit}')")
+          echo "SIM=$UDID" >> "$GITHUB_ENV"
+      - run: >-
+          xcodebuild test -project Catalog/StylebaseCatalog.xcodeproj -scheme Catalog
+          -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath .build/derived
+          -resultBundlePath .build/Catalog.xcresult -quiet
+      - if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: ios-test-results
+          path: apps/ios/.build/Catalog.xcresult
+          if-no-files-found: ignore
