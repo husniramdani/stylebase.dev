@@ -52,8 +52,12 @@ jobs:
       - run: sudo xcode-select -s /Applications/Xcode_26.1.1.app
       - name: iOS 26.1 simulator
         run: |
-          xcrun simctl list runtimes | grep -q "iOS 26.1" || xcodebuild -downloadPlatform iOS -buildVersion 26.1
-          UDID=$(xcrun simctl create "Stylebase CI" "iPhone 17 Pro" "$(xcrun simctl list runtimes | awk '/iOS 26\.1 /{print $NF; exit}')")
+          set -x
+          xcrun simctl list runtimes
+          xcrun simctl list runtimes | grep -q "iOS 26.1 " || xcodebuild -downloadPlatform iOS -buildVersion 26.1
+          xcrun simctl list runtimes
+          RUNTIME=$(xcrun simctl list runtimes | awk '/iOS 26\.1 /{print $NF; exit}')
+          UDID=$(xcrun simctl create "Stylebase CI" "iPhone 17 Pro" "$RUNTIME")
           echo "SIM=$UDID" >> "$GITHUB_ENV"
       - run: >-
           xcodebuild test -project Catalog/StylebaseCatalog.xcodeproj -scheme Catalog
