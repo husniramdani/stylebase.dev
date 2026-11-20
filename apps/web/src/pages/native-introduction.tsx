@@ -50,8 +50,8 @@ const copy = ios
             Material, with Inter as its font.
           </p>
           <p>
-            There is no Maven release yet: you copy the module's sources into
-            your project, and they stay yours. Each component sets its TalkBack
+            Add it from Maven Central as <code>dev.stylebase:stylebase</code>,
+            or copy the module's sources into your project. Each component sets its TalkBack
             role, state and label, and grows with the system font size.
           </p>
         </>

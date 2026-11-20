@@ -204,8 +204,7 @@ const guides: Record<Framework, Guide> = {
     before: (
       <>
         You need Xcode 16 or later and an app that targets iOS 17 or macOS 14.
-        Stylebase uses SwiftUI only, with no other dependencies. Only Button,
-        Text Field and Switch are ported so far.
+        Stylebase uses SwiftUI only, with no other dependencies.
       </>
     ),
     steps: [
@@ -214,8 +213,8 @@ const guides: Record<Framework, Guide> = {
         description: (
           <>
             In Xcode, choose <strong>File → Add Package Dependencies</strong>,
-            paste this URL and pick the <code>main</code> branch. There are no
-            version tags yet.
+            paste this URL and pick <strong>Up to Next Major Version</strong>{" "}
+            from <code>0.1.0</code>.
           </>
         ),
         command: "https://github.com/husniramdani/stylebase.dev",
@@ -258,7 +257,7 @@ Button("Save") { save() }
   },
   compose: {
     description:
-      "Two steps take an Android app to its first Stylebase component. There's no Maven release yet, so you copy the sources into a module of your own.",
+      "Two steps take an Android app to its first Stylebase component. Stylebase is one library on Maven Central; Inter comes with it.",
     before: (
       <>
         You need an Android project with Jetpack Compose and minSdk 24 or later.
@@ -268,37 +267,34 @@ Button("Save") { save() }
     ),
     steps: [
       {
-        title: "Create a stylebase module",
+        title: "Check for Maven Central",
         description: (
           <>
-            Add an Android library module named <code>stylebase</code> with the
-            Compose compiler plugin and namespace <code>dev.stylebase</code>, so
-            the copied files find their fonts. Its <code>build.gradle.kts</code>{" "}
-            needs these dependencies:
+            New projects already list it. In <code>settings.gradle.kts</code>,{" "}
+            <code>dependencyResolutionManagement</code> needs:
           </>
         ),
-        command: `implementation(platform("androidx.compose:compose-bom:2026.09.00"))
-implementation("androidx.compose.foundation:foundation")
-implementation("androidx.compose.ui:ui")`,
+        command: `repositories {
+  google()
+  mavenCentral()
+}`,
       },
       {
-        title: "Copy the sources",
+        title: "Add the library",
         description: (
           <>
-            Copy <code>Theme.kt</code>, <code>Text.kt</code>,{" "}
-            <code>Icons.kt</code>, the <code>generated</code> folder and the
-            components you want into <code>src/main/kotlin/dev/stylebase/</code>
-            , and the Inter files into <code>src/main/res/font/</code>. Each
-            component page lists its files under Manual.
+            In your app module's <code>build.gradle.kts</code>. It brings the
+            Compose BOM it was built with; your own BOM or versions win if they
+            are newer. To own the code instead, copy a component's files from
+            its page under Manual.
           </>
         ),
-        command:
-          "https://github.com/husniramdani/stylebase.dev/tree/main/apps/android/stylebase/src/main",
+        command: `implementation("dev.stylebase:stylebase:0.1.0")`,
       },
     ],
     use: (
       <>
-        Depend on the module from your app, wrap your screens in{" "}
+        Wrap your screens in{" "}
         <code>StylebaseTheme</code> once, and use the components inside it. The
         theme follows the system light or dark mode:
       </>
@@ -311,9 +307,9 @@ StylebaseTheme {
 }`,
     problems: [
       <>
-        <strong>Unresolved reference: R.</strong> The module's namespace isn't{" "}
-        <code>dev.stylebase</code>. Change it, or import your module's{" "}
-        <code>R</code> in <code>Theme.kt</code>.
+        <strong>Could not find dev.stylebase:stylebase.</strong> Gradle isn't
+        looking in Maven Central. Add <code>mavenCentral()</code> to the
+        repositories in <code>settings.gradle.kts</code>.
       </>,
       <>
         <strong>Components stay light in dark mode.</strong> They're drawn

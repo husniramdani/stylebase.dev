@@ -94,7 +94,7 @@
       },
       {
        "p": [
-        "A composable, in the Stylebase module, built on Compose foundation, not Material. Copy its files by hand until there's a Maven release, see Installation. Requires minSdk 24."
+        "A composable, in the Stylebase module, built on Compose foundation, not Material. Add it with dev.stylebase:stylebase from Maven Central, or copy its files by hand; see Installation. Requires minSdk 24."
        ],
        "framework": "compose"
       },

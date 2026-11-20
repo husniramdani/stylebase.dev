@@ -20,9 +20,8 @@ export const swiftui: Port = {
   ),
   load: () =>
     import("@/frameworks/native-files").then((files) => files.swiftui),
-  // Until the first version tag, the package follows main
   addCommand: () =>
-    `.package(url: "https://github.com/husniramdani/stylebase.dev", branch: "main")`,
+    `.package(url: "https://github.com/husniramdani/stylebase.dev", from: "0.1.0")`,
   dir: () => "Sources/Stylebase/",
 }
 
@@ -33,11 +32,12 @@ export const compose: Port = {
         "../../../android/stylebase/src/main/kotlin/dev/stylebase/*.kt"
       )
     ),
-    ["Theme", "Text", "Icons"]
+    ["Theme", "Text", "Icons", "AccessibilityFocus"]
   ),
   load: () =>
     import("@/frameworks/native-files").then((files) => files.compose),
-  // No Maven Central release yet: the Manual tab is the way in
+  // One library on Maven Central holds every component; the Manual tab still copies a component's files
+  addCommand: () => `implementation("dev.stylebase:stylebase:0.1.0")`,
   dir: () => "src/main/kotlin/dev/stylebase/",
   manualNote:
     "Copy the Inter font files from apps/android/stylebase/src/main/res/font to your module's res/font. The module needs Compose foundation and ui, nothing else.",
