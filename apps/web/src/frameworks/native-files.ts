@@ -50,9 +50,63 @@ const glob = {
 const pascal = (name: string) =>
   name.replace(/(^|-)(\w)/g, (_, __, c: string) => c.toUpperCase())
 
+/** Kotlin source without comments and string literals, so a name mentioned in a comment doesn't count as a use */
+const kotlinCode = (code: string) =>
+  code
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .replace(/\/\/.*$/gm, " ")
+    .replace(/"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])'/g, '""')
+
+/** The names a Kotlin file declares at the top level; the rest of the package sees all but the `private` ones */
+const kotlinDeclarations = (code: string, withPrivate = false) =>
+  [
+    ...kotlinCode(code).matchAll(
+      /^((?:@\w+(?:\([^)\n]*\))?\s+|(?:internal|public|private|inline|data|enum|sealed|abstract|open|value|annotation|fun|const)\s+)*)(?:fun|class|object|interface|val|var|typealias)\s+(?:<[^>\n]*>\s*)?(?:[\w.]+(?:<[^>\n]*>)?\.)?(\w+)/gm
+    ),
+  ]
+    .filter(([, modifiers]) => withPrivate || !/\bprivate\b/.test(modifiers))
+    .map(([, , name]) => name)
+
 /**
- * Each item's files: <Name>, <generated>/<Name>Spec when it has one (Combobox has none), then the shared files, named
- * relative to `root`
+ * The other files a Kotlin file needs: files in the same package declare names for each other without imports, so a
+ * component that borrows a helper (Combobox uses Select's rows and DropdownMenu's popup) only compiles when that
+ * file comes along, and so on for what that file uses in turn
+ */
+function kotlinBorrowed(
+  files: Record<string, string>,
+  root: string,
+  start: string[],
+  skip: string[]
+) {
+  const owner = new Map<string, Set<string>>()
+  for (const [path, code] of Object.entries(files)) {
+    const file = path.slice(root.length)
+    for (const name of kotlinDeclarations(code))
+      owner.set(name, (owner.get(name) ?? new Set()).add(file))
+  }
+  const found = new Set(start)
+  const queue = [...start]
+  for (let file = queue.shift(); file; file = queue.shift()) {
+    const code = files[`${root}${file}`]
+    if (code === undefined) continue
+    // The file's own names, private ones too, win over another file's
+    const own = new Set(kotlinDeclarations(code, true))
+    // A capitalised name after a dot is a member, as in Role.Button; a lowercase one can be an extension call
+    for (const [name] of kotlinCode(code).matchAll(
+      /(?<![\w.])[A-Z]\w*|\b[a-z_]\w*/g
+    ))
+      for (const other of own.has(name) ? [] : (owner.get(name) ?? []))
+        if (!found.has(other) && !skip.includes(other)) {
+          found.add(other)
+          queue.push(other)
+        }
+  }
+  return [...found].filter((file) => !start.includes(file)).sort()
+}
+
+/**
+ * Each item's files: <Name>, <generated>/<Name>Spec when it has one (Combobox has none), the files it borrows from
+ * (Kotlin only; see kotlinBorrowed), then the shared files, named relative to `root`
  */
 function sources(
   files: Record<string, string>,
@@ -62,12 +116,14 @@ function sources(
     generated,
     shared,
     items,
+    borrow = false,
   }: {
     root: string
     ext: string
     generated: string
     shared: string[]
     items: string[]
+    borrow?: boolean
   }
 ) {
   const file = (path: string): SourceFile => ({
@@ -75,16 +131,14 @@ function sources(
     code: files[`${root}${path}`],
   })
   return Object.fromEntries(
-    items.map((name) => [
-      name,
-      [
+    items.map((name) => {
+      const own = [
         `${pascal(name)}${ext}`,
         `${generated}/${pascal(name)}Spec${ext}`,
-        ...shared,
-      ]
-        .map(file)
-        .filter((f) => f.code !== undefined),
-    ])
+      ].filter((path) => files[`${root}${path}`] !== undefined)
+      const borrowed = borrow ? kotlinBorrowed(files, root, own, shared) : []
+      return [name, [...own, ...borrowed, ...shared].map(file)]
+    })
   )
 }
 
@@ -138,6 +192,7 @@ export const compose: PortFiles = {
     generated: "generated",
     shared: ["Theme.kt", "Text.kt", "Icons.kt", "generated/Tokens.kt"],
     items: composePort.items,
+    borrow: true,
   }),
   demos: {},
   shots: shots(
