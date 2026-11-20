@@ -40,32 +40,29 @@ jobs:
           if-no-files-found: ignore
 
   ios:
-    # The reference PNGs were recorded with Xcode 26.1.1 on the iOS 26.1 simulator, iPhone 17 Pro. The image has that
-    # Xcode but not that runtime, so the job downloads it; a newer runtime renders text a little differently.
+    # The reference PNGs were recorded with Xcode 26.1.1 on the iOS 26.1 simulator, which Apple no longer offers for
+    # download. CI uses the image's iOS 26.2 simulator and accepts its slightly different text antialiasing through a
+    # perceptual precision below 1; local runs stay exact.
     runs-on: macos-26
     timeout-minutes: 60
     defaults:
       run:
         working-directory: apps/ios
+    env:
+      TEST_RUNNER_SNAPSHOT_PERCEPTUAL_PRECISION: "0.98"
+      TEST_RUNNER_SNAPSHOT_ARTIFACTS: ${{ github.workspace }}/apps/ios/.build/snapshot-diffs
     steps:
       - uses: actions/checkout@v5
-      - run: sudo xcode-select -s /Applications/Xcode_26.1.1.app
-      - name: iOS 26.1 simulator
-        run: |
-          set -x
-          xcrun simctl list runtimes
-          xcrun simctl list runtimes | grep -q "iOS 26.1 " || xcodebuild -downloadPlatform iOS -buildVersion 26.1
-          xcrun simctl list runtimes
-          RUNTIME=$(xcrun simctl list runtimes | awk '/iOS 26\.1 /{print $NF; exit}')
-          UDID=$(xcrun simctl create "Stylebase CI" "iPhone 17 Pro" "$RUNTIME")
-          echo "SIM=$UDID" >> "$GITHUB_ENV"
+      - run: sudo xcode-select -s /Applications/Xcode_26.2.app
       - run: >-
           xcodebuild test -project Catalog/StylebaseCatalog.xcodeproj -scheme Catalog
-          -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath .build/derived
+          -destination "platform=iOS Simulator,OS=26.2,name=iPhone 17 Pro" -derivedDataPath .build/derived
           -resultBundlePath .build/Catalog.xcresult -quiet
       - if: failure()
         uses: actions/upload-artifact@v5
         with:
           name: ios-test-results
-          path: apps/ios/.build/Catalog.xcresult
+          path: |
+            apps/ios/.build/snapshot-diffs
+            apps/ios/.build/Catalog.xcresult
           if-no-files-found: ignore

@@ -16,6 +16,13 @@ final class StateSnapshotTests: XCTestCase {
     withSnapshotTesting(record: record ? .all : .missing) { super.invokeTest() }
   }
 
+  /// 1 compares pixels exactly. CI runs a newer simulator than the one that recorded the PNGs (Apple no longer offers
+  /// that one for download), whose text antialiasing differs slightly, so it passes a lower value through
+  /// TEST_RUNNER_SNAPSHOT_PERCEPTUAL_PRECISION.
+  private let perceptualPrecision = Float(
+    ProcessInfo.processInfo.environment["SNAPSHOT_PERCEPTUAL_PRECISION"] ?? ""
+  ) ?? 1
+
   func testButton() throws { try run(.button) }
   func testTextField() throws { try run(.textField) }
   func testSwitch() throws { try run(.switch) }
@@ -71,6 +78,7 @@ final class StateSnapshotTests: XCTestCase {
           assertSnapshot(
             of: stage,
             as: .image(
+              perceptualPrecision: perceptualPrecision,
               layout: .fixed(width: 390, height: height(component, large: large)),
               traits: .init(userInterfaceStyle: scheme == .dark ? .dark : .light)
             ),
