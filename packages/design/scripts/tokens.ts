@@ -1,7 +1,7 @@
 // Writes every token output from tokens/stylebase.tokens.json, the one place a token's value is set:
 //
-//   registry.json (the style item's css)   :root and .dark --sui-* variables
-//   src/index.css                          the same variables for the docs site
+//   registry.json (the style item's css)   :root and .dark --sui-* variables, and --sb-* aliases for the components
+//   src/index.css                          the same variables and aliases for the docs site
 //   apps/ios/…/Generated/Tokens.swift    StylebaseColors, StylebaseShape, StylebaseShadows, SBText, SBMotion
 //   apps/android/…/generated/Tokens.kt   the same for Compose
 //
@@ -49,11 +49,17 @@ for (const group of ["font", "radius", "color", "shadow"]) {
   }
 }
 
-/** registry.json with the style item's :root and .dark rebuilt: tokens first, in order, then any other variables */
+// The components read --sb-* (with a fallback each); in the registry's style item and the docs site's index.css each
+// points at its --sui-* token, so installed components and the docs previews show the token values, as the native
+// specs do. Repeated in .dark so a .dark class below <html> still switches them.
+const aliases: [string, string][] = light.map(([name]) => [name.replace("--sui-", "--sb-"), `var(${name})`])
+
+/** registry.json with the style item's :root and .dark rebuilt: tokens and their --sb-* aliases first, in order,
+ * then any other variables */
 function registryJson(text: string) {
   const registry = JSON.parse(text)
   const css = registry.items.find((item: { name: string }) => item.name === "style").css
-  for (const [selector, vars] of [[":root", light], [".dark", dark]] as const) {
+  for (const [selector, vars] of [[":root", [...light, ...aliases]], [".dark", [...dark, ...aliases]]] as const) {
     const names = new Set(vars.map(([name]) => name))
     const rest = Object.entries(css[selector] ?? {}).filter(([name]) => !names.has(name))
     css[selector] = Object.fromEntries([...vars, ...rest])
@@ -61,9 +67,10 @@ function registryJson(text: string) {
   return JSON.stringify(registry, null, 2) + "\n"
 }
 
-/** src/index.css with each token's line set in its block; a new token goes after the block's last --sui- line */
+/** src/index.css with each token's and alias's line set in its block; a new one goes after the block's last --sui- or
+ * --sb- line */
 function indexCss(text: string) {
-  for (const [selector, vars] of [[":root", light], [".dark", dark]] as const) {
+  for (const [selector, vars] of [[":root", [...light, ...aliases]], [".dark", [...dark, ...aliases]]] as const) {
     const block = new RegExp(`^${selector.replace(".", "\\.")} \\{\\n([\\s\\S]*?)^\\}`, "m")
     const match = text.match(block)
     if (!match) throw new Error(`apps/web/src/index.css: no ${selector} block`)
@@ -72,7 +79,7 @@ function indexCss(text: string) {
       const line = new RegExp(`^(\\s*)${name}:.*;$`, "m")
       if (line.test(body)) body = body.replace(line, (_, indent: string) => `${indent}${name}: ${value};`)
       else {
-        const last = [...body.matchAll(/^\s*--sui-[\w-]+:.*;$/gm)].at(-1)
+        const last = [...body.matchAll(/^\s*--s(?:ui|b)-[\w-]+:.*;$/gm)].at(-1)
         const at = last ? last.index! + last[0].length + 1 : 0
         body = body.slice(0, at) + `    ${name}: ${value};\n` + body.slice(at)
       }
