@@ -1,7 +1,20 @@
 import * as React from "react"
-import { CheckIcon, CopyIcon, MoonIcon, SunIcon } from "lucide-react"
+import {
+  CheckIcon,
+  CopyIcon,
+  MoonIcon,
+  SunIcon,
+  Volume2Icon,
+  VolumeXIcon,
+} from "lucide-react"
 
 import registry from "../../registry.json"
+import {
+  getSoundsEnabled,
+  onSoundsChange,
+  playSound,
+  setSoundsEnabled,
+} from "../../registry/stylebase/lib/sounds"
 import { useTheme } from "@/components/theme-provider"
 import { ports, useFramework } from "@/frameworks"
 import { navigate } from "@/lib/router"
@@ -316,5 +329,39 @@ export function ThemeSwitch() {
         <MoonIcon />
       </button>
     </div>
+  )
+}
+
+// Whether interaction sounds are on, and a toggle for the header switch and the home phone menu.
+export function useSounds() {
+  const on = React.useSyncExternalStore(onSoundsChange, getSoundsEnabled)
+  const toggle = () => {
+    // Turning sounds off ticks on its own, as sounds are still on; turning them on ticks here
+    if (!on) playSound("tick")
+    setSoundsEnabled(!on)
+  }
+  return [on, toggle] as const
+}
+
+// Turns interaction sounds on and off. Off until someone turns them on; the site keeps the choice.
+export function SoundSwitch() {
+  const [on, toggle] = useSounds()
+
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label="Interaction sounds"
+      title={on ? "Sounds on" : "Sounds off"}
+      data-sound="tick"
+      onClick={toggle}
+      className={cn(
+        "flex size-7 items-center justify-center rounded-full bg-subtle shadow-[inset_0_0_0_0.5px_var(--sui-border)] transition-colors outline-none hover:text-main focus-visible:ring-2 focus-visible:ring-focus [&_svg]:size-3.5",
+        on ? "text-main" : "text-muted"
+      )}
+    >
+      {on ? <Volume2Icon /> : <VolumeXIcon />}
+    </button>
   )
 }

@@ -1,10 +1,26 @@
 import * as React from "react"
-import { ArrowRightIcon, CheckIcon, CopyIcon, MenuIcon, MoonIcon, PlayIcon, SunIcon, XIcon } from "lucide-react"
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  CopyIcon,
+  MenuIcon,
+  MoonIcon,
+  PlayIcon,
+  SunIcon,
+  Volume2Icon,
+  XIcon,
+} from "lucide-react"
 
 import registry from "../../registry.json"
 import { changelog } from "@/changelog"
 import { demoFor } from "@/components/component-page"
-import { Link, Logo, ThemeSwitch } from "@/components/docs"
+import {
+  Link,
+  Logo,
+  SoundSwitch,
+  ThemeSwitch,
+  useSounds,
+} from "@/components/docs"
 import { useTheme } from "@/components/theme-provider"
 import { frameworks, ports } from "@/frameworks"
 import { navigate } from "@/lib/router"
@@ -110,13 +126,18 @@ function CopyButton({ text }: { text: string }) {
 const nav = [
   ["/docs", "Docs", "Install, theming and every item"],
   ["/docs/components", "Components", `${count("Components")} interface parts`],
-  ["/docs/illustrations", "Illustrations", `${count("Illustrations")} animated scenes`],
+  [
+    "/docs/illustrations",
+    "Illustrations",
+    `${count("Illustrations")} animated scenes`,
+  ],
   ["/docs/using-with-ai", "For agents", "MCP server and agent rules"],
 ] as const
 
 // Below md the links and theme switch move into Stylebase's own Dropdown Menu.
 function PhoneMenu() {
   const { theme, setTheme } = useTheme()
+  const [sounds, toggleSounds] = useSounds()
   return (
     <DropdownMenu
       align="end"
@@ -128,11 +149,36 @@ function PhoneMenu() {
           description,
           onSelect: () => navigate(href),
         })),
-        { label: "Dark", icon: <MoonIcon />, checked: theme === "dark", divider: true, onSelect: () => setTheme("dark") },
-        { label: "Light", icon: <SunIcon />, checked: theme === "light", onSelect: () => setTheme("light") },
+        {
+          label: "Dark",
+          icon: <MoonIcon />,
+          checked: theme === "dark",
+          divider: true,
+          onSelect: () => setTheme("dark"),
+        },
+        {
+          label: "Light",
+          icon: <SunIcon />,
+          checked: theme === "light",
+          onSelect: () => setTheme("light"),
+        },
+        {
+          label: "Sounds",
+          icon: <Volume2Icon />,
+          type: "checkbox",
+          checked: sounds,
+          divider: true,
+          keepOpen: true,
+          onSelect: toggleSounds,
+        },
       ]}
       trigger={({ open, triggerProps }) => (
-        <IconButton {...triggerProps} variant="secondary" label="Menu" icon={open ? <XIcon /> : <MenuIcon />} />
+        <IconButton
+          {...triggerProps}
+          variant="secondary"
+          label="Menu"
+          icon={open ? <XIcon /> : <MenuIcon />}
+        />
       )}
     />
   )
@@ -158,6 +204,7 @@ function Header() {
           </nav>
           <div className="ml-auto flex items-center gap-2 md:gap-3">
             <span className="hidden md:contents">
+              <SoundSwitch />
               <ThemeSwitch />
             </span>
             <Button size="sm" onClick={() => navigate("/docs/installation")}>
@@ -187,23 +234,59 @@ type Manager = keyof typeof managers
 const components = registry.items.filter((item) => item.type === "registry:ui")
 const shipsFor = new Intl.ListFormat("en-GB").format(
   frameworks
-    .filter(({ id }) => id === "react" || components.every(({ name }) => ports[id]?.items.includes(name)))
+    .filter(
+      ({ id }) =>
+        id === "react" ||
+        components.every(({ name }) => ports[id]?.items.includes(name))
+    )
     .map(({ label }) => label)
 )
 
 // Inline links in the subline: a tinted glyph, the group and its live count.
 const kinds = [
-  { href: "/docs/components", label: "Components", group: "Components", tone: "blue", glyph: <rect x="3" y="3" width="10" height="10" rx="3" /> },
-  { href: "/docs/blocks/logo-marquee", label: "Blocks", group: "Blocks", tone: "green", glyph: <path d="M3 4h10M3 8h10M3 12h6" /> },
-  { href: "/docs/illustrations", label: "Illustrations", group: "Illustrations", tone: "purple", glyph: <path d="m3 12 3.5-4 2.5 2.5L11 8l2 4M3 12h10" /> },
-  { href: "/docs/motion/text-reveal", label: "Motion", group: "Motion", tone: "amber", glyph: <path d="M2.5 9c1.5-4 3-4 4.5 0s3 4 4.5 0" /> },
+  {
+    href: "/docs/components",
+    label: "Components",
+    group: "Components",
+    tone: "blue",
+    glyph: <rect x="3" y="3" width="10" height="10" rx="3" />,
+  },
+  {
+    href: "/docs/blocks/logo-marquee",
+    label: "Blocks",
+    group: "Blocks",
+    tone: "green",
+    glyph: <path d="M3 4h10M3 8h10M3 12h6" />,
+  },
+  {
+    href: "/docs/illustrations",
+    label: "Illustrations",
+    group: "Illustrations",
+    tone: "purple",
+    glyph: <path d="m3 12 3.5-4 2.5 2.5L11 8l2 4M3 12h10" />,
+  },
+  {
+    href: "/docs/motion/text-reveal",
+    label: "Motion",
+    group: "Motion",
+    tone: "amber",
+    glyph: <path d="M2.5 9c1.5-4 3-4 4.5 0s3 4 4.5 0" />,
+  },
 ] as const
 
 function KindPill({ kind }: { kind: (typeof kinds)[number] }) {
   return (
     <Link href={kind.href} className="home-pill" data-tone={kind.tone}>
       <span className="home-pill__glyph">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
           {kind.glyph}
         </svg>
       </span>
@@ -219,30 +302,48 @@ function Hero() {
 
   return (
     <section className="home-hero">
-      <GridBackground size={48} fade={80} speed={4} color="var(--doc-border)" className="home-hero__grid" />
+      <GridBackground
+        size={48}
+        fade={80}
+        speed={4}
+        color="var(--doc-border)"
+        className="home-hero__grid"
+      />
       <div className="home-hero__dots" aria-hidden />
       <div className="home-hero__inner">
         <h1 className="home-h1">
           <span className="home-in" style={{ "--i": 0 } as React.CSSProperties}>
             Calm components
           </span>
-          <span className="home-in home-pixel" style={{ "--i": 1 } as React.CSSProperties}>
+          <span
+            className="home-in home-pixel"
+            style={{ "--i": 1 } as React.CSSProperties}
+          >
             you own.
           </span>
         </h1>
-        <p className="home-in home-lede" style={{ "--i": 2 } as React.CSSProperties}>
+        <p
+          className="home-in home-lede"
+          style={{ "--i": 2 } as React.CSSProperties}
+        >
           Copy <KindPill kind={kinds[0]} /> <KindPill kind={kinds[1]} />{" "}
           <KindPill kind={kinds[2]} /> and <KindPill kind={kinds[3]} /> into
           your frontend. One file each, nothing to upgrade.
         </p>
-        <div className="home-in home-install" style={{ "--i": 3 } as React.CSSProperties}>
+        <div
+          className="home-in home-install"
+          style={{ "--i": 3 } as React.CSSProperties}
+        >
           <SegmentedControl
             aria-label="Package manager"
             variant="underline"
             size="sm"
             value={manager}
             onChange={(value) => setManager(value as Manager)}
-            options={Object.keys(managers).map((value) => ({ value, label: value }))}
+            options={Object.keys(managers).map((value) => ({
+              value,
+              label: value,
+            }))}
           />
           <div className="doc-command home-command w-full">
             <code className="min-w-0 flex-1 text-left">
@@ -252,17 +353,29 @@ function Hero() {
             <CopyButton text={command} />
           </div>
           <p className="home-note">
-            Tokens are plain CSS for any stack · components ship for {shipsFor} today
+            Tokens are plain CSS for any stack · components ship for {shipsFor}{" "}
+            today
           </p>
         </div>
-        <div className="home-in flex flex-wrap justify-center gap-3" style={{ "--i": 4 } as React.CSSProperties}>
+        <div
+          className="home-in flex flex-wrap justify-center gap-3"
+          style={{ "--i": 4 } as React.CSSProperties}
+        >
           <span className="home-selected">
-            <Button size="lg" iconRight={<ArrowRightIcon />} onClick={() => navigate("/docs/installation")}>
+            <Button
+              size="lg"
+              iconRight={<ArrowRightIcon />}
+              onClick={() => navigate("/docs/installation")}
+            >
               Read the docs
             </Button>
             <Handles />
           </span>
-          <Button size="lg" variant="secondary" onClick={() => navigate("/docs/components")}>
+          <Button
+            size="lg"
+            variant="secondary"
+            onClick={() => navigate("/docs/components")}
+          >
             Browse components
           </Button>
         </div>
@@ -270,7 +383,13 @@ function Hero() {
       <div className="home-strip">
         <span className="home-eyebrow">Built on</span>
         <ul>
-          {["Plain CSS tokens", "Tailwind CSS v4", "shadcn CLI", "MCP ready", "Any coding agent"].map((name) => (
+          {[
+            "Plain CSS tokens",
+            "Tailwind CSS v4",
+            "shadcn CLI",
+            "MCP ready",
+            "Any coding agent",
+          ].map((name) => (
             <li key={name}>{name}</li>
           ))}
         </ul>
@@ -290,7 +409,15 @@ const InspectContext = React.createContext<{
   release: () => void
 }>({ active: null, setActive: () => {}, release: () => {} })
 
-function Part({ name, className, children }: { name: string; className?: string; children: React.ReactNode }) {
+function Part({
+  name,
+  className,
+  children,
+}: {
+  name: string
+  className?: string
+  children: React.ReactNode
+}) {
   const { active, setActive, release } = React.useContext(InspectContext)
   const ref = React.useRef<HTMLDivElement>(null)
   const framed = active === name
@@ -306,17 +433,34 @@ function Part({ name, className, children }: { name: string; className?: string;
       raf = requestAnimationFrame(() => {
         const box = part.getBoundingClientRect()
         let { top, right, bottom, left } = box
-        for (const el of part.querySelectorAll<HTMLElement>(":scope > :not(.home-part__frame), :scope > :not(.home-part__frame) *")) {
-          if (!/^(absolute|fixed)$/.test(getComputedStyle(el).position)) continue
+        for (const el of part.querySelectorAll<HTMLElement>(
+          ":scope > :not(.home-part__frame), :scope > :not(.home-part__frame) *"
+        )) {
+          if (!/^(absolute|fixed)$/.test(getComputedStyle(el).position))
+            continue
           // Measured where its open or close animation ends, so the frame moves with a popup
           // from its first frame instead of following it; the animations seek back untouched.
           const moving = el.getAnimations().filter((a) => {
-            const { delay = 0, endTime } = { ...a.effect?.getTiming(), ...a.effect?.getComputedTiming() }
-            return a.playState === "running" && Number.isFinite(endTime) && Number(a.currentTime) >= delay
+            const { delay = 0, endTime } = {
+              ...a.effect?.getTiming(),
+              ...a.effect?.getComputedTiming(),
+            }
+            return (
+              a.playState === "running" &&
+              Number.isFinite(endTime) &&
+              Number(a.currentTime) >= delay
+            )
           })
           const now = moving.map((a) => a.currentTime)
-          moving.forEach((a) => (a.currentTime = Number(a.effect!.getComputedTiming().endTime) - 0.01))
-          const shown = el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+          moving.forEach(
+            (a) =>
+              (a.currentTime =
+                Number(a.effect!.getComputedTiming().endTime) - 0.01)
+          )
+          const shown = el.checkVisibility({
+            opacityProperty: true,
+            visibilityProperty: true,
+          })
           const r = el.getBoundingClientRect()
           moving.forEach((a, i) => (a.currentTime = now[i]))
           if (!shown) continue
@@ -327,12 +471,27 @@ function Part({ name, className, children }: { name: string; className?: string;
           bottom = Math.max(bottom, r.bottom)
           left = Math.min(left, r.left)
         }
-        const grow = [box.top - top, right - box.right, bottom - box.bottom, box.left - left]
-        setReach(grow.some((d) => d >= 1) ? grow.map((d) => `${-6 - Math.round(d)}px`).join(" ") : undefined)
+        const grow = [
+          box.top - top,
+          right - box.right,
+          bottom - box.bottom,
+          box.left - left,
+        ]
+        setReach(
+          grow.some((d) => d >= 1)
+            ? grow.map((d) => `${-6 - Math.round(d)}px`).join(" ")
+            : undefined
+        )
       })
     }
     measure()
-    const events = ["toggle", "transitionstart", "transitionend", "animationstart", "animationend"]
+    const events = [
+      "toggle",
+      "transitionstart",
+      "transitionend",
+      "animationstart",
+      "animationend",
+    ]
     events.forEach((type) => part.addEventListener(type, measure, true))
     window.addEventListener("scroll", measure, { capture: true, passive: true })
     window.addEventListener("resize", measure)
@@ -378,7 +537,9 @@ function AgentScene() {
   const [step, setStep] = React.useState(0)
   const [run, setRun] = React.useState(0)
   React.useEffect(() => {
-    const timers = [1400, 2900, 3500].map((at, index) => window.setTimeout(() => setStep(index + 1), at))
+    const timers = [1400, 2900, 3500].map((at, index) =>
+      window.setTimeout(() => setStep(index + 1), at)
+    )
     return () => timers.forEach(clearTimeout)
   }, [run])
 
@@ -401,17 +562,26 @@ function AgentScene() {
           <ToolCallCard
             name="crm.list_deals"
             status={step >= 2 ? "success" : "running"}
-            summary={step >= 2 ? "Found 3 deals with no reply in 7 days" : "Looking up open deals"}
+            summary={
+              step >= 2
+                ? "Found 3 deals with no reply in 7 days"
+                : "Looking up open deals"
+            }
             args={{ stage: "negotiation", idle_days: 7 }}
-            result={step >= 2 ? { deals: ["Northwind", "Globex", "Initech"], total: 3 } : undefined}
+            result={
+              step >= 2
+                ? { deals: ["Northwind", "Globex", "Initech"], total: 3 }
+                : undefined
+            }
           />
         </Part>
       )}
       {step >= 3 && (
         <div className="home-pop flex flex-col gap-2">
           <p className="leading-6">
-            Start with <strong className="font-medium">Northwind</strong>: $48k, and their trial ends
-            Friday. Globex and Initech went quiet after the pricing call, so a short check-in should do.
+            Start with <strong className="font-medium">Northwind</strong>: $48k,
+            and their trial ends Friday. Globex and Initech went quiet after the
+            pricing call, so a short check-in should do.
           </p>
           <div className="flex items-center justify-between gap-2">
             <Part name="Message Actions" className="min-w-0 flex-1">
@@ -451,14 +621,27 @@ function FormScene() {
           value={role}
           onChange={setRole}
           options={[
-            { value: "design", label: "Design", description: "Screens and flows" },
-            { value: "eng", label: "Engineering", description: "Code and reviews" },
+            {
+              value: "design",
+              label: "Design",
+              description: "Screens and flows",
+            },
+            {
+              value: "eng",
+              label: "Engineering",
+              description: "Code and reviews",
+            },
             { value: "pm", label: "Product", description: "Plans and specs" },
           ]}
         />
       </Part>
       <Part name="Tag Input" className="sm:col-span-2">
-        <TagInput label="Invite teammates" placeholder="Paste emails…" defaultValue={["ana@acme.co", "li@acme.co"]} avatar />
+        <TagInput
+          label="Invite teammates"
+          placeholder="Paste emails…"
+          defaultValue={["ana@acme.co", "li@acme.co"]}
+          avatar
+        />
       </Part>
       <Part name="Switch" className="justify-self-start sm:col-span-2">
         <Switch
@@ -482,9 +665,27 @@ function InboxScene() {
       <Part name="Decision Inbox">
         <DecisionInbox
           decisions={[
-            { id: "refund", title: "Refund Globex's last invoice?", detail: "$1,200 · billed twice in October", primary: "Refund", secondary: "Ask why" },
-            { id: "seats", title: "Add 5 seats for Initech?", detail: "Their admin asked on Tuesday", primary: "Add seats", secondary: "Later" },
-            { id: "launch", title: "Publish the launch post?", detail: "Reviewed by 2 people", primary: "Publish", secondary: "Hold" },
+            {
+              id: "refund",
+              title: "Refund Globex's last invoice?",
+              detail: "$1,200 · billed twice in October",
+              primary: "Refund",
+              secondary: "Ask why",
+            },
+            {
+              id: "seats",
+              title: "Add 5 seats for Initech?",
+              detail: "Their admin asked on Tuesday",
+              primary: "Add seats",
+              secondary: "Later",
+            },
+            {
+              id: "launch",
+              title: "Publish the launch post?",
+              detail: "Reviewed by 2 people",
+              primary: "Publish",
+              secondary: "Hold",
+            },
           ]}
         />
       </Part>
@@ -492,9 +693,24 @@ function InboxScene() {
         <ChangeSummary
           period="Since Monday"
           changes={[
-            { label: "Revenue", change: "+12.4%", tone: "good", direction: "up" },
-            { label: "Churn", change: "−0.8%", tone: "good", direction: "down" },
-            { label: "Response time", change: "+3 min", tone: "bad", direction: "up" },
+            {
+              label: "Revenue",
+              change: "+12.4%",
+              tone: "good",
+              direction: "up",
+            },
+            {
+              label: "Churn",
+              change: "−0.8%",
+              tone: "good",
+              direction: "down",
+            },
+            {
+              label: "Response time",
+              change: "+3 min",
+              tone: "bad",
+              direction: "up",
+            },
           ]}
         />
       </Part>
@@ -563,7 +779,9 @@ function Terminal({ parts }: { parts: readonly string[] }) {
               ✔ Wrote {new Set(parts).size} files to components/ui/
             </span>
             {"\n"}
-            <span className="home-line text-success">Done. Import them and render.</span>
+            <span className="home-line text-success">
+              Done. Import them and render.
+            </span>
             {"\n"}
             <span className="text-[var(--doc-subtle)]">~/acme $ </span>
             <span className="home-caret" />
@@ -592,8 +810,12 @@ function Product() {
     <InspectContext.Provider value={{ active, setActive, release }}>
       <section
         className="home-section home-product"
-        onPointerDownCapture={(e) => (touched.current = e.pointerType !== "mouse")}
-        onPointerOverCapture={(e) => e.pointerType === "mouse" && (touched.current = false)}
+        onPointerDownCapture={(e) =>
+          (touched.current = e.pointerType !== "mouse")
+        }
+        onPointerOverCapture={(e) =>
+          e.pointerType === "mouse" && (touched.current = false)
+        }
       >
         <header ref={head} className="home-reveal home-section__head">
           <h2 className="home-h2">
@@ -603,15 +825,17 @@ function Product() {
           </h2>
           <p className="home-sub">
             Every window below is built only from Stylebase components.{" "}
-            <Say hover="Point at" touch="Tap" /> a part to inspect it in place, then copy the
-            command that installs it.
+            <Say hover="Point at" touch="Tap" /> a part to inspect it in place,
+            then copy the command that installs it.
           </p>
         </header>
 
         <div ref={stage} className="home-reveal home-product__grid">
           <aside className="home-product__copy">
             <h3 className="home-h3">{meta.title}</h3>
-            <p className="text-[15px] leading-6 text-[var(--doc-muted)]">{meta.text}</p>
+            <p className="text-[15px] leading-6 text-[var(--doc-muted)]">
+              {meta.text}
+            </p>
             <span className="home-eyebrow mt-3">Parts in this window</span>
             <ul className="flex flex-wrap gap-1.5">
               {meta.parts.map((name) => (
@@ -620,9 +844,14 @@ function Product() {
                     href={`/docs/components/${slug(name)}`}
                     className="home-chip"
                     data-active={active === name || undefined}
-                    onPointerEnter={(e) => e.pointerType === "mouse" && setActive(name)}
+                    onPointerEnter={(e) =>
+                      e.pointerType === "mouse" && setActive(name)
+                    }
                     onPointerLeave={release}
-                    onPointerDown={(e) => (armed.current = e.pointerType !== "mouse" && active !== name)}
+                    onPointerDown={(e) =>
+                      (armed.current =
+                        e.pointerType !== "mouse" && active !== name)
+                    }
                     onClick={(e) => {
                       if (!armed.current) return
                       armed.current = false
@@ -638,12 +867,15 @@ function Product() {
               ))}
             </ul>
             <Link href="/docs/components" className="home-more">
-              All {count("Components")} components <ArrowRightIcon className="size-3.5" />
+              All {count("Components")} components{" "}
+              <ArrowRightIcon className="size-3.5" />
             </Link>
           </aside>
 
           <div className="home-stack">
-            <span className="home-caption">{meta.parts.length} components · 0 custom CSS</span>
+            <span className="home-caption">
+              {meta.parts.length} components · 0 custom CSS
+            </span>
             <div className="home-window">
               <div className="home-window__bar">
                 <span className="home-dots" aria-hidden>
@@ -658,7 +890,10 @@ function Product() {
                   size="sm"
                   value={scene}
                   onChange={(value) => setScene(value as SceneKey)}
-                  options={(Object.keys(scenes) as SceneKey[]).map((value) => ({ value, label: scenes[value].tab }))}
+                  options={(Object.keys(scenes) as SceneKey[]).map((value) => ({
+                    value,
+                    label: scenes[value].tab,
+                  }))}
                 />
               </div>
               <div key={scene} className="home-window__body home-swap">
@@ -675,7 +910,13 @@ function Product() {
 
 /* ---------- Shared section pieces ---------- */
 
-function SectionHead({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
+function SectionHead({
+  title,
+  children,
+}: {
+  title: React.ReactNode
+  children: React.ReactNode
+}) {
   const ref = useReveal<HTMLElement>()
   return (
     <header ref={ref} className="home-reveal home-section__head">
@@ -744,26 +985,58 @@ function Illustrations() {
         }
       >
         {count("Illustrations")} animated scenes in plain SVG and CSS.{" "}
-        <Say hover="Hover them, click them, follow them with the pointer." touch="Tap them and watch them answer." />{" "}
+        <Say
+          hover="Hover them, click them, follow them with the pointer."
+          touch="Tap them and watch them answer."
+        />{" "}
         They read your tokens, so they sit right in light and dark.
       </SectionHead>
       <div ref={grid} className="home-reveal home-bento">
-        <Tile name="Integration Beam" href="/docs/illustrations/integration-beam" caption={<Say hover="Hover a tool to focus it, click to pause" touch="Tap a tool to pause its beam" />} className="home-bento__wide">
+        <Tile
+          name="Integration Beam"
+          href="/docs/illustrations/integration-beam"
+          caption={
+            <Say
+              hover="Hover a tool to focus it, click to pause"
+              touch="Tap a tool to pause its beam"
+            />
+          }
+          className="home-bento__wide"
+        >
           <Demo name="integration-beam" />
         </Tile>
-        <Tile name="Glow Cloud" href="/docs/illustrations/glow-cloud" caption={<Say hover="Follows your pointer, winks on click" touch="Bounces and winks when you tap it" />}>
+        <Tile
+          name="Glow Cloud"
+          href="/docs/illustrations/glow-cloud"
+          caption={
+            <Say
+              hover="Follows your pointer, winks on click"
+              touch="Bounces and winks when you tap it"
+            />
+          }
+        >
           <GlowCloud background={false} className="w-full max-w-[260px]" />
         </Tile>
-        <Tile name="Model Wheel" href="/docs/illustrations/model-wheel" caption="Model names on a turning drum">
+        <Tile
+          name="Model Wheel"
+          href="/docs/illustrations/model-wheel"
+          caption="Model names on a turning drum"
+        >
           <Demo name="model-wheel" />
         </Tile>
-        <Tile name="Layer Stack" href="/docs/illustrations/layer-stack" caption="Pick an entry to lift its layer" className="home-bento__wide">
+        <Tile
+          name="Layer Stack"
+          href="/docs/illustrations/layer-stack"
+          caption="Pick an entry to lift its layer"
+          className="home-bento__wide"
+        >
           <Demo name="layer-stack" />
         </Tile>
       </div>
       <div className="mt-8 flex justify-center">
         <Link href="/docs/illustrations" className="home-more">
-          All {count("Illustrations")} illustrations <ArrowRightIcon className="size-3.5" />
+          All {count("Illustrations")} illustrations{" "}
+          <ArrowRightIcon className="size-3.5" />
         </Link>
       </div>
     </section>
@@ -783,21 +1056,42 @@ function Motion() {
   return (
     <section className="home-section">
       <SectionHead title="Motion with a reason">
-        Small effects for the moments that matter: a number that changed, text that arrives, a
-        screen that is still loading. Press the controls and watch them run.
+        Small effects for the moments that matter: a number that changed, text
+        that arrives, a screen that is still loading. Press the controls and
+        watch them run.
       </SectionHead>
       <div ref={grid} className="home-reveal home-motion">
-        <Tile name="Number Ticker" href="/docs/motion/number-ticker" caption="Every digit rolls to its new value">
+        <Tile
+          name="Number Ticker"
+          href="/docs/motion/number-ticker"
+          caption="Every digit rolls to its new value"
+        >
           <div className="flex flex-col items-center gap-5">
             <span className="text-[52px] leading-none font-semibold tracking-[-0.04em] tabular-nums">
-              <NumberTicker value={revenues[revenue]} format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }} locale="en-US" />
+              <NumberTicker
+                value={revenues[revenue]}
+                format={{
+                  style: "currency",
+                  currency: "USD",
+                  maximumFractionDigits: 0,
+                }}
+                locale="en-US"
+              />
             </span>
-            <Button size="sm" variant="secondary" onClick={() => setRevenue((revenue + 1) % revenues.length)}>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => setRevenue((revenue + 1) % revenues.length)}
+            >
               New value
             </Button>
           </div>
         </Tile>
-        <Tile name="Text Reveal" href="/docs/motion/text-reveal" caption="Word by word, out of a soft blur">
+        <Tile
+          name="Text Reveal"
+          href="/docs/motion/text-reveal"
+          caption="Word by word, out of a soft blur"
+        >
           <div className="flex flex-col items-center gap-5 px-2 text-center">
             <TextReveal
               key={reveal}
@@ -805,12 +1099,21 @@ function Motion() {
               text="Each piece rises out of a soft blur as it arrives."
               className="max-w-[300px] text-[22px] leading-[30px] font-medium tracking-[-0.02em]"
             />
-            <Button size="sm" variant="secondary" icon={<PlayIcon />} onClick={() => setReveal(reveal + 1)}>
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={<PlayIcon />}
+              onClick={() => setReveal(reveal + 1)}
+            >
               Replay
             </Button>
           </div>
         </Tile>
-        <Tile name="Shimmer Loader" href="/docs/motion/shimmer-loader" caption="One light sweep across every block">
+        <Tile
+          name="Shimmer Loader"
+          href="/docs/motion/shimmer-loader"
+          caption="One light sweep across every block"
+        >
           <div className="flex w-full max-w-[280px] flex-col gap-5">
             <div className="flex min-h-[92px] items-start gap-3">
               {loading ? (
@@ -820,17 +1123,25 @@ function Motion() {
                     <ShimmerBlock height={10} width="70%" />
                     <ShimmerBlock height={10} />
                     <ShimmerBlock height={10} width="45%" />
-                    <ShimmerText className="mt-1 text-[13px]">Thinking…</ShimmerText>
+                    <ShimmerText className="mt-1 text-[13px]">
+                      Thinking…
+                    </ShimmerText>
                   </div>
                 </>
               ) : (
                 <div className="home-pop flex flex-col gap-1 text-left">
                   <span className="font-medium">Northwind renewal</span>
-                  <span className="text-[var(--doc-muted)]">Trial ends Friday. Send the check-in today.</span>
+                  <span className="text-[var(--doc-muted)]">
+                    Trial ends Friday. Send the check-in today.
+                  </span>
                 </div>
               )}
             </div>
-            <Switch checked={loading} onChange={(event) => setLoading(event.target.checked)} label="Loading" />
+            <Switch
+              checked={loading}
+              onChange={(event) => setLoading(event.target.checked)}
+              label="Loading"
+            />
           </div>
         </Tile>
       </div>
@@ -874,8 +1185,8 @@ function Theming() {
   return (
     <section className="home-section">
       <SectionHead title="Your brand in a few variables">
-        Every component reads the same handful of CSS variables. Change them once and the whole set
-        follows, in light and dark. Try it.
+        Every component reads the same handful of CSS variables. Change them
+        once and the whole set follows, in light and dark. Try it.
       </SectionHead>
       <div ref={stage} className="home-reveal home-theme">
         <div className="home-theme__controls">
@@ -885,10 +1196,17 @@ function Theming() {
             variant="tray"
             value={radius}
             onChange={(value) => setRadius(value as Radius)}
-            options={(Object.keys(radii) as Radius[]).map((value) => ({ value, label: radii[value].label }))}
+            options={(Object.keys(radii) as Radius[]).map((value) => ({
+              value,
+              label: radii[value].label,
+            }))}
           />
           <span className="home-eyebrow mt-4">Primary</span>
-          <div className="flex gap-2" role="radiogroup" aria-label="Primary color">
+          <div
+            className="flex gap-2"
+            role="radiogroup"
+            aria-label="Primary color"
+          >
             {accents.map((a) => (
               <button
                 key={a.name}
@@ -898,7 +1216,11 @@ function Theming() {
                 aria-label={a.name}
                 title={a.name}
                 className="home-swatch"
-                style={{ "--swatch": a.value ?? "var(--doc-text)" } as React.CSSProperties}
+                style={
+                  {
+                    "--swatch": a.value ?? "var(--doc-text)",
+                  } as React.CSSProperties
+                }
                 onClick={() => setAccent(a.value)}
               />
             ))}
@@ -908,7 +1230,9 @@ function Theming() {
         <div className="home-theme__card" style={vars as React.CSSProperties}>
           <div className="flex items-center justify-between gap-3">
             <span className="text-[15px] font-semibold">Invite your team</span>
-            <Badge tone="purple" size="md">Pro</Badge>
+            <Badge tone="purple" size="md">
+              Pro
+            </Badge>
           </div>
           <TextField label="Email" placeholder="ana@acme.co" />
           <Select
@@ -920,7 +1244,11 @@ function Theming() {
               { value: "admin", label: "Admin" },
             ]}
           />
-          <Checkbox checked={agree} onChange={(event) => setAgree(event.target.checked)} label="Send a welcome email" />
+          <Checkbox
+            checked={agree}
+            onChange={(event) => setAgree(event.target.checked)}
+            label="Send a welcome email"
+          />
           <div className="flex justify-end gap-2">
             <Button variant="secondary">Cancel</Button>
             <Button>Send invite</Button>
@@ -943,8 +1271,9 @@ function Agents() {
   return (
     <section className="home-section">
       <SectionHead title="Your coding agent already knows it">
-        Connect the shadcn MCP server and your agent can browse the registry, install items and
-        follow the system's rules. Ask in plain words, get real components.
+        Connect the shadcn MCP server and your agent can browse the registry,
+        install items and follow the system's rules. Ask in plain words, get
+        real components.
       </SectionHead>
       <div ref={stage} className="home-reveal home-agents">
         <div className="flex flex-col gap-4">
@@ -972,18 +1301,36 @@ function Agents() {
             </code>
             <CopyButton text={command} />
           </div>
-          <p className="home-prompt">"Show me the components in the @stylebase registry."</p>
+          <p className="home-prompt">
+            "Show me the components in the @stylebase registry."
+          </p>
           <Link href="/docs/using-with-ai" className="home-more">
             Using with AI <ArrowRightIcon className="size-3.5" />
           </Link>
         </div>
-        <Tile name="Agent Team" href="/docs/illustrations/agent-team" caption="The prompt types itself, then branches out">
+        <Tile
+          name="Agent Team"
+          href="/docs/illustrations/agent-team"
+          caption="The prompt types itself, then branches out"
+        >
           <AgentTeam
             prompt="Build a team to work my inbound pipeline"
             members={[
-              { role: "Lead Researcher", avatar: "/avatars/lena.jpg", tools: ["linkedin", "hubspot"] },
-              { role: "Inbound Qualifier", avatar: "/avatars/theo.jpg", tools: ["hubspot", "slack"] },
-              { role: "Outbound SDR", avatar: "/avatars/noah.jpg", tools: ["gmail", "salesforce"] },
+              {
+                role: "Lead Researcher",
+                avatar: "/avatars/lena.jpg",
+                tools: ["linkedin", "hubspot"],
+              },
+              {
+                role: "Inbound Qualifier",
+                avatar: "/avatars/theo.jpg",
+                tools: ["hubspot", "slack"],
+              },
+              {
+                role: "Outbound SDR",
+                avatar: "/avatars/noah.jpg",
+                tools: ["gmail", "salesforce"],
+              },
             ]}
             className="w-full max-w-[520px]"
           />
@@ -1001,16 +1348,32 @@ function Blocks() {
     <section className="home-section">
       <SectionHead title="Landing sections, ready to drop in">
         Blocks are whole sections built from the same parts.{" "}
-        <Say hover="Hover to slow them down, drag to scrub." touch="Swipe to scrub, let go to fling." />{" "}
+        <Say
+          hover="Hover to slow them down, drag to scrub."
+          touch="Swipe to scrub, let go to fling."
+        />{" "}
         Swap in your own logos and quotes.
       </SectionHead>
       <div ref={stage} className="home-reveal flex flex-col gap-6">
-        <Tile name="Logo Marquee" href="/docs/blocks/logo-marquee" caption={<Say hover="Eases to a stop on hover" touch="Swipe it sideways" />} sample>
+        <Tile
+          name="Logo Marquee"
+          href="/docs/blocks/logo-marquee"
+          caption={
+            <Say hover="Eases to a stop on hover" touch="Swipe it sideways" />
+          }
+          sample
+        >
           <div className="w-full">
             <Demo name="logo-marquee" />
           </div>
         </Tile>
-        <Tile name="Testimonial Wall" href="/docs/blocks/testimonial-wall" caption="Columns scroll both ways" sample className="home-tile--tall">
+        <Tile
+          name="Testimonial Wall"
+          href="/docs/blocks/testimonial-wall"
+          caption="Columns scroll both ways"
+          sample
+          className="home-tile--tall"
+        >
           <div className="w-full">
             <Demo name="testimonial-wall" />
           </div>
@@ -1026,18 +1389,34 @@ function Closing() {
   const ref = useReveal<HTMLElement>()
   return (
     <section ref={ref} className="home-reveal home-section home-closing">
-      <GridBackground size={48} fade={70} speed={4} color="var(--doc-border)" className="home-hero__grid" />
+      <GridBackground
+        size={48}
+        fade={70}
+        speed={4}
+        color="var(--doc-border)"
+        className="home-hero__grid"
+      />
       <h2 className="home-h2">
         Start with one file.
         <br />
         <span className="home-pixel">Keep it forever.</span>
       </h2>
-      <p className="home-sub">Free and open source. Add the style, then any item by name.</p>
+      <p className="home-sub">
+        Free and open source. Add the style, then any item by name.
+      </p>
       <div className="flex flex-wrap justify-center gap-3">
-        <Button size="lg" iconRight={<ArrowRightIcon />} onClick={() => navigate("/docs/installation")}>
+        <Button
+          size="lg"
+          iconRight={<ArrowRightIcon />}
+          onClick={() => navigate("/docs/installation")}
+        >
           Get started
         </Button>
-        <Button size="lg" variant="secondary" onClick={() => navigate("/docs/components")}>
+        <Button
+          size="lg"
+          variant="secondary"
+          onClick={() => navigate("/docs/components")}
+        >
           Browse components
         </Button>
       </div>

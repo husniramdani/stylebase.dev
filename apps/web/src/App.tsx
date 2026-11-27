@@ -10,7 +10,14 @@ import {
   MotionIcon,
   SidebarChevronIcon,
 } from "@/components/doc-icons"
-import { IconButton, Link, Logo, subtle, ThemeSwitch } from "@/components/docs"
+import {
+  IconButton,
+  Link,
+  Logo,
+  SoundSwitch,
+  subtle,
+  ThemeSwitch,
+} from "@/components/docs"
 import { navigate, usePathname } from "@/lib/router"
 import { cn } from "@/lib/utils"
 import HomePage from "@/pages/home"
@@ -336,7 +343,8 @@ function DocsApp({ pathname }: { pathname: string }) {
               </svg>
             </IconButton>
             <span className="docs-topbar__logo">Stylebase</span>
-            <div className="docs-topbar__theme">
+            <div className="docs-topbar__theme flex items-center gap-2">
+              <SoundSwitch />
               <ThemeSwitch />
             </div>
           </header>

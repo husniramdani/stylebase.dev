@@ -1161,6 +1161,18 @@
           "target": "~/.agents/skills/stylebase/SKILL.md"
         }
       ]
+    },
+    {
+      "name": "sounds",
+      "type": "registry:lib",
+      "title": "Sounds",
+      "description": "Short, quiet interaction sounds drawn with Web Audio: a tap for buttons, a tick for toggles and choices, a puff for close, a rising note for links and a rounder note for confirming actions. Off until the person turns them on. Works in any framework.",
+      "files": [
+        {
+          "path": "registry/stylebase/lib/sounds.ts",
+          "type": "registry:lib"
+        }
+      ]
     }
   ]
 }
