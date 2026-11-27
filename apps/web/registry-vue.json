@@ -737,6 +737,22 @@
       ]
     },
     {
+      "name": "matrix-orb",
+      "type": "registry:ui",
+      "title": "Matrix Orb",
+      "description": "A voice-assistant orb drawn as a grid of dots – it breathes when idle, blooms with the voice level while listening and circles a bright spot while thinking.",
+      "files": [
+        {
+          "path": "registry/stylebase-vue/ui/matrix-orb/MatrixOrb.vue",
+          "type": "registry:ui"
+        },
+        {
+          "path": "registry/stylebase-vue/ui/matrix-orb/index.ts",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "decision-inbox",
       "type": "registry:ui",
       "title": "Decision Inbox",

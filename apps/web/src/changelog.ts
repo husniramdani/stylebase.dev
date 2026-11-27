@@ -11,6 +11,12 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-01",
+    title: "New: Matrix Orb",
+    body: "A voice-assistant orb drawn as a grid of dots, for React, Vue and Svelte. It breathes when idle, blooms with your microphone level while listening and circles a bright spot while thinking. The dots take the main text color, or any color you pass, and hold still with reduced motion.",
+    items: ["/docs/components/matrix-orb"],
+  },
+  {
     date: "2026-11-27",
     title: "Interaction sounds",
     body: "A new `sounds` item adds short, quiet clicks and ticks to buttons, toggles, choices, links and close actions, drawn with Web Audio so there are no audio files. They are off until someone turns them on with the speaker in the header. Add it with `shadcn add @stylebase/sounds` and call `installInteractionSounds()` once; it works with React, Vue and Svelte.",

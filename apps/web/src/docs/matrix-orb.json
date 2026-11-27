@@ -1,0 +1,819 @@
+{
+ "name": "matrix-orb",
+ "title": "Matrix Orb",
+ "looks": {
+  "clean": {
+   "lead": "A voice-assistant orb drawn as a grid of dots – it breathes when idle, blooms with the voice level while listening and circles a bright spot while thinking.",
+   "sections": [
+    {
+     "h2": "When to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A voice assistant's presence: one orb that shows whether it's waiting, hearing you or working"
+        ],
+        [
+         "Push-to-talk and dictation buttons, with the orb inside the button"
+        ],
+        [
+         "Live feedback on the microphone level while someone speaks"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "When not to use",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Text chat waits with real phases – use Thinking Loader, which says what the model is doing"
+        ],
+        [
+         "Sizes under about 48px – the dots blur into a blob; use a Spinner"
+        ],
+        [
+         "Several orbs on one screen – each one pulls the eye"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Installation",
+     "blocks": [
+      {
+       "p": [
+        "Add Matrix Orb with the shadcn CLI – your project needs a components.json, see Installation in the docs – or copy the file by hand."
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Add Matrix Orb with the shadcn-vue CLI – your project needs a components.json with the @stylebase registry, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "vue"
+      },
+      {
+       "p": [
+        "Add Matrix Orb with the shadcn-svelte CLI – your project needs a components.json, see Installation in the docs – or copy the files by hand."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "p": [
+        "Requires React 19."
+       ],
+       "framework": "react"
+      },
+      {
+       "p": [
+        "Requires Vue 3.5."
+       ],
+       "framework": "vue"
+      },
+      {
+       "p": [
+        "Requires Svelte 5."
+       ],
+       "framework": "svelte"
+      },
+      {
+       "install": true
+      }
+     ]
+    },
+    {
+     "h2": "Usage",
+     "blocks": [
+      {
+       "code": {
+        "file": "example.tsx",
+        "code": "import { useState } from \"react\";\nimport { MatrixOrb, type MatrixOrbState } from \"@/components/ui/matrix-orb\";\n\nexport function VoiceButton() {\n  const [state, setState] = useState<MatrixOrbState>(\"idle\");\n  return (\n    <button\n      type=\"button\"\n      aria-pressed={state === \"listening\"}\n      onClick={() => setState(state === \"idle\" ? \"listening\" : \"idle\")}\n    >\n      <MatrixOrb state={state} size={120} />\n    </button>\n  );\n}"
+       },
+       "framework": "react"
+      },
+      {
+       "code": {
+        "file": "example.vue",
+        "code": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nimport { MatrixOrb, type MatrixOrbState } from \"@/components/ui/matrix-orb\"\n\nconst state = ref<MatrixOrbState>(\"idle\")\n</script>\n\n<template>\n  <button\n    type=\"button\"\n    :aria-pressed=\"state === 'listening'\"\n    @click=\"state = state === 'idle' ? 'listening' : 'idle'\"\n  >\n    <MatrixOrb :state=\"state\" :size=\"120\" />\n  </button>\n</template>"
+       },
+       "framework": "vue"
+      },
+      {
+       "code": {
+        "file": "example.svelte",
+        "code": "<script lang=\"ts\">\n  import { MatrixOrb, type MatrixOrbState } from \"$lib/components/ui/matrix-orb/index.js\";\n\n  let state = $state<MatrixOrbState>(\"idle\");\n</script>\n\n<button\n  type=\"button\"\n  aria-pressed={state === \"listening\"}\n  onclick={() => (state = state === \"idle\" ? \"listening\" : \"idle\")}\n>\n  <MatrixOrb {state} size={120} />\n</button>"
+       },
+       "framework": "svelte"
+      }
+     ]
+    },
+    {
+     "h2": "Examples",
+     "blocks": [
+      {
+       "example": {
+        "title": "Bloom with the microphone",
+        "file": "example.tsx",
+        "code": "// level: 0 to 1, e.g. the RMS of an AnalyserNode on the microphone, read every frame\n<MatrixOrb state=\"listening\" level={level} />"
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Bloom with the microphone",
+        "file": "example.vue",
+        "code": "<!-- level: 0 to 1, e.g. the RMS of an AnalyserNode on the microphone, read every frame -->\n<MatrixOrb state=\"listening\" :level=\"level\" />"
+       },
+       "framework": "vue"
+      },
+      {
+       "example": {
+        "title": "Bloom with the microphone",
+        "file": "example.svelte",
+        "code": "<!-- level: 0 to 1, e.g. the RMS of an AnalyserNode on the microphone, read every frame -->\n<MatrixOrb state=\"listening\" {level} />"
+       },
+       "framework": "svelte"
+      },
+      {
+       "example": {
+        "title": "Accent color, finer grid, no caption",
+        "file": "example.tsx",
+        "code": "<MatrixOrb state=\"thinking\" color=\"var(--sb-blue)\" dots={21} size={200} hideLabel />"
+       },
+       "framework": "react"
+      },
+      {
+       "example": {
+        "title": "Accent color, finer grid, no caption",
+        "file": "example.vue",
+        "code": "<MatrixOrb state=\"thinking\" color=\"var(--sb-blue)\" :dots=\"21\" :size=\"200\" hide-label />"
+       },
+       "framework": "vue"
+      },
+      {
+       "example": {
+        "title": "Accent color, finer grid, no caption",
+        "file": "example.svelte",
+        "code": "<MatrixOrb state=\"thinking\" color=\"var(--sb-blue)\" dots={21} size={200} hideLabel />"
+       },
+       "framework": "svelte"
+      }
+     ]
+    },
+    {
+     "h2": "API reference",
+     "blocks": [
+      {
+       "h3": "MatrixOrb",
+       "code": true
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "state"
+           }
+          ],
+          [
+           {
+            "code": "\"idle\" | \"listening\" | \"thinking\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"idle\"",
+            "muted": true
+           }
+          ],
+          [
+           "Which animation plays; the orb cross-fades between them"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "level"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Voice level while listening, 0 to 1, e.g. from an AnalyserNode. Leave it out and a built-in speech-like envelope drives the bloom"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "160",
+            "muted": true
+           }
+          ],
+          [
+           "Diameter in px; the orb shrinks to fit a narrower container"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "color"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "var(--sb-main)",
+            "muted": true
+           }
+          ],
+          [
+           "Any CSS color for the dots, such as var(--sb-blue); the main text color by default, so it follows light and dark"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "dots"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "15",
+            "muted": true
+           }
+          ],
+          [
+           "Dots across the grid, 7 to 31; even numbers round up so one dot sits in the middle"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "labels"
+           }
+          ],
+          [
+           {
+            "code": "Partial<Record<MatrixOrbState, string>>",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "{ idle: \"Ready\", listening: \"Listening\", thinking: \"Thinking\" }",
+            "muted": true
+           }
+          ],
+          [
+           "Caption under the orb, per state"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hideLabel"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Hide the caption on screen; screen readers still hear it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "className"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra classes on the root, which has data-slot=\"matrix-orb\" and data-state"
+          ]
+         ]
+        ]
+       },
+       "framework": "react"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "state"
+           }
+          ],
+          [
+           {
+            "code": "\"idle\" | \"listening\" | \"thinking\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"idle\"",
+            "muted": true
+           }
+          ],
+          [
+           "Which animation plays; the orb cross-fades between them"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "level"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Voice level while listening, 0 to 1, e.g. from an AnalyserNode. Leave it out and a built-in speech-like envelope drives the bloom"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "160",
+            "muted": true
+           }
+          ],
+          [
+           "Diameter in px; the orb shrinks to fit a narrower container"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "color"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "var(--sb-main)",
+            "muted": true
+           }
+          ],
+          [
+           "Any CSS color for the dots, such as var(--sb-blue); the main text color by default, so it follows light and dark"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "dots"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "15",
+            "muted": true
+           }
+          ],
+          [
+           "Dots across the grid, 7 to 31; even numbers round up so one dot sits in the middle"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "labels"
+           }
+          ],
+          [
+           {
+            "code": "Partial<Record<MatrixOrbState, string>>",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "{ idle: \"Ready\", listening: \"Listening\", thinking: \"Thinking\" }",
+            "muted": true
+           }
+          ],
+          [
+           "Caption under the orb, per state"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hide-label"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Hide the caption on screen; screen readers still hear it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra classes on the root, which has data-slot=\"matrix-orb\" and data-state"
+          ]
+         ]
+        ]
+       },
+       "framework": "vue"
+      },
+      {
+       "props": {
+        "head": [
+         "Prop",
+         "Type",
+         "Default",
+         "Description"
+        ],
+        "rows": [
+         [
+          [
+           {
+            "code": "state"
+           }
+          ],
+          [
+           {
+            "code": "\"idle\" | \"listening\" | \"thinking\"",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "\"idle\"",
+            "muted": true
+           }
+          ],
+          [
+           "Which animation plays; the orb cross-fades between them"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "level"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Voice level while listening, 0 to 1, e.g. from an AnalyserNode. Leave it out and a built-in speech-like envelope drives the bloom"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "size"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "160",
+            "muted": true
+           }
+          ],
+          [
+           "Diameter in px; the orb shrinks to fit a narrower container"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "color"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "var(--sb-main)",
+            "muted": true
+           }
+          ],
+          [
+           "Any CSS color for the dots, such as var(--sb-blue); the main text color by default, so it follows light and dark"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "dots"
+           }
+          ],
+          [
+           {
+            "code": "number",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "15",
+            "muted": true
+           }
+          ],
+          [
+           "Dots across the grid, 7 to 31; even numbers round up so one dot sits in the middle"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "labels"
+           }
+          ],
+          [
+           {
+            "code": "Partial<Record<MatrixOrbState, string>>",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "{ idle: \"Ready\", listening: \"Listening\", thinking: \"Thinking\" }",
+            "muted": true
+           }
+          ],
+          [
+           "Caption under the orb, per state"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "hideLabel"
+           }
+          ],
+          [
+           {
+            "code": "boolean",
+            "muted": true
+           }
+          ],
+          [
+           {
+            "code": "false",
+            "muted": true
+           }
+          ],
+          [
+           "Hide the caption on screen; screen readers still hear it"
+          ]
+         ],
+         [
+          [
+           {
+            "code": "class"
+           }
+          ],
+          [
+           {
+            "code": "string",
+            "muted": true
+           }
+          ],
+          [
+           "–"
+          ],
+          [
+           "Extra classes on the root, which has data-slot=\"matrix-orb\" and data-state"
+          ]
+         ]
+        ]
+       },
+       "framework": "svelte"
+      }
+     ]
+    },
+    {
+     "h2": "Accessibility",
+     "blocks": [
+      {
+       "list": [
+        [
+         "The caption is a polite live region: screen readers hear Ready, Listening or Thinking when the state changes"
+        ],
+        [
+         "With hideLabel the caption leaves the screen but stays in the live region"
+        ],
+        [
+         "The canvas is aria-hidden; when the orb is a button, give the button its own name, such as aria-pressed and a label"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Motion",
+     "blocks": [
+      {
+       "list": [
+        [
+         "Idle: the sphere breathes about every four seconds while a slow ripple drifts across it"
+        ],
+        [
+         "Listening: the core opens with the level – fast up, slower down, like a VU meter – and a ring leaves it every 1.4 seconds"
+        ],
+        [
+         "Thinking: a bright spot circles the middle every 1.6 seconds with a dimmer one trailing it"
+        ],
+        [
+         "A new state cross-fades in over half a second, and the caption rises in"
+        ],
+        [
+         "With prefers-reduced-motion each state is one still frame and the caption switches without moving; the orb stops drawing while it's off screen"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Responsive behavior",
+     "blocks": [
+      {
+       "list": [
+        [
+         "A square canvas at size px, drawn sharp up to 2× pixel density; it shrinks to fit a narrower container"
+        ],
+        [
+         "Light and dark mode via a .dark class or data-theme=\"dark\": the dots use the main text color unless color is set"
+        ],
+        [
+         "Before the first frame, or where a canvas can't draw, a CSS dot pattern in the same color stands in"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Notes for AI",
+     "blocks": [
+      {
+       "p": [
+        "Give your coding assistant this summary instead of screenshots."
+       ]
+      },
+      {
+       "list": [
+        [
+         "Map state to the voice session: idle before and after, listening while the mic is open, thinking from end of speech to the first reply audio"
+        ],
+        [
+         "Feed level from an AnalyserNode every frame (0 to 1); leave it out when you have no audio"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "h2": "Related",
+     "blocks": [
+      {
+       "related": [
+        "thinking-loader",
+        "spinner"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

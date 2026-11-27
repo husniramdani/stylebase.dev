@@ -77,6 +77,7 @@ import TextAreaPage from "@/pages/text-area"
 import TestimonialWallPage from "@/pages/testimonial-wall"
 import TextFieldPage from "@/pages/text-field"
 import ThinkingLoaderPage from "@/pages/thinking-loader"
+import MatrixOrbPage from "@/pages/matrix-orb"
 import TipsPanelPage from "@/pages/tips-panel"
 import ToolCallCardPage from "@/pages/tool-call-card"
 import ThemingPage from "@/pages/theming"
@@ -426,6 +427,14 @@ const allRoutes: Route[] = [
     group: "Components",
     category: "AI & agents",
     page: MessageActionsPage,
+    ported: true,
+  },
+  {
+    path: "/docs/components/matrix-orb",
+    title: "Matrix Orb",
+    group: "Components",
+    category: "AI & agents",
+    page: MatrixOrbPage,
     ported: true,
   },
   {

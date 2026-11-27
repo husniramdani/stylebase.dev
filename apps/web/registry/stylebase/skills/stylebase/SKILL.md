@@ -57,8 +57,8 @@ Before writing a control by hand, check whether an item covers it. Read the inst
 - Menus and overlays: dialog, dropdown-menu, filter-menu, popover, profile-menu, tooltip
 - Feedback: empty-state, notification-stack, progress-tracker, skeleton, spinner, tips-panel
 - Display: avatar, badge, change-summary
-- AI and agents: comment-thread, decision-inbox, email-draft, message-actions, smart-recommendation,
-  thinking-loader, tool-call-card
+- AI and agents: comment-thread, decision-inbox, email-draft, matrix-orb, message-actions,
+  smart-recommendation, thinking-loader, tool-call-card
 - Blocks: logo-marquee, testimonial-wall
 - Illustrations: agent-team, enrichment-orbit, integration-beam, integration-grid, lead-sourcing, logo-cluster,
   model-wheel, cover-flow, region-dach, layer-stack, side-folder, team-invite, empty-calendar, ghosted-chat,

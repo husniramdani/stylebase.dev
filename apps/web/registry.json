@@ -644,6 +644,18 @@
       ]
     },
     {
+      "name": "matrix-orb",
+      "type": "registry:ui",
+      "title": "Matrix Orb",
+      "description": "A voice-assistant orb drawn as a grid of dots – it breathes when idle, blooms with the voice level while listening and circles a bright spot while thinking.",
+      "files": [
+        {
+          "path": "registry/stylebase/ui/matrix-orb.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "email-draft",
       "type": "registry:ui",
       "title": "Email Draft",
