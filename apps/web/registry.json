@@ -350,8 +350,8 @@
       "title": "Field",
       "description": "Label, description and error around any control; wires up ids and validation through UI SDK Field.",
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1",
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1",
         "cn"
       ],
       "files": [
@@ -367,8 +367,8 @@
       "title": "Input",
       "description": "Text field: card surface with a hairline edge that firms up on hover and focus. 28/32/36px.",
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1",
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1",
         "cn",
         "class-variance-authority"
       ],
@@ -403,8 +403,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ]
     },
     {
@@ -443,8 +443,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ]
     },
     {
@@ -459,8 +459,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ]
     },
     {
@@ -475,8 +475,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ]
     },
     {
@@ -491,8 +491,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ]
     },
     {
@@ -525,8 +525,8 @@
       "title": "Profile Menu",
       "description": "Account card with the signed-in user, menu actions and profile setup progress.",
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ],
       "files": [
         {
@@ -565,8 +565,8 @@
       "title": "Filter Menu",
       "description": "Grouped filters with removable chips, collapsible checkbox groups, Clear all and full keyboard control.",
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ],
       "files": [
         {
@@ -611,8 +611,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ]
     },
     {
@@ -627,8 +627,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ]
     },
     {
@@ -667,8 +667,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ]
     },
     {
@@ -683,8 +683,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ]
     },
     {
@@ -699,8 +699,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ]
     },
     {
@@ -715,8 +715,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ]
     },
     {
@@ -755,8 +755,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ]
     },
     {
@@ -807,8 +807,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ]
     },
     {
@@ -841,8 +841,8 @@
       "title": "Popover",
       "description": "A small floating card attached to its trigger – a title and quiet line, any content, flips to stay on screen, closes on a press outside or Escape and hands the focus back.",
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ],
       "files": [
         {
@@ -869,8 +869,8 @@
       "title": "Dialog",
       "description": "A modal window on a dimmed backdrop – title and quiet line, content that scrolls under a fixed header and footer, Escape and backdrop close, the focus kept inside and handed back, a sheet on phones, and an AlertDialog to confirm with a red button.",
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ],
       "files": [
         {
@@ -933,8 +933,8 @@
       "title": "Dropdown Menu",
       "description": "Actions and choices behind any trigger – icons, shortcuts, checks, red items and submenus, a gliding highlight, type-ahead and the full menu keyboard.",
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ],
       "files": [
         {
@@ -1015,8 +1015,8 @@
         }
       ],
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ]
     },
     {
@@ -1037,8 +1037,8 @@
       "title": "Tooltip",
       "description": "A small dark label for one control – shows on hover after a short wait and at once under keyboard focus, neighbours follow instantly, an optional shortcut inside, flips to stay on screen.",
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1"
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1"
       ],
       "files": [
         {
@@ -1149,8 +1149,8 @@
       "title": "Combobox",
       "description": "Searchable select, single or multiple with chips.",
       "dependencies": [
-        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.7.stylebase.1",
-        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.7.stylebase.1",
+        "@ui-sdk/react@npm:@spindyzel/ui-sdk-react@0.1.0-beta.23.stylebase.1",
+        "@ui-sdk/core@npm:@spindyzel/ui-sdk-core@0.1.0-beta.23.stylebase.1",
         "cn",
         "lucide-react"
       ],
