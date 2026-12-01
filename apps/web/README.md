@@ -14,6 +14,7 @@ stylebase.dev, part of the Stylebase monorepo (see the README at the repo root).
 | `checkbox`, `switch`, `segmented-control` | Choices and toggles. |
 | `tag-input`, `otp-input` | Several values as chips, and one-time codes. |
 | `field`, `input`, `combobox` | UI SDK pieces: a label, description and error around any control, a plain input, and a searchable multi-select. |
+| `sounds` | Short, quiet interaction sounds drawn with Web Audio, off until the person turns them on. `lib/sounds.ts`, works in any framework. |
 | `skill` | A SKILL.md that teaches coding agents the tokens, components and rules. Installs to `.agents/skills/stylebase/`. |
 
 Each item in the `button` to `tag-input` rows is one file with its CSS inside and needs only React 19.

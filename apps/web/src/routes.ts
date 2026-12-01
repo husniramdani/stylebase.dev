@@ -70,6 +70,7 @@ import SelectPage from "@/pages/select"
 import SkeletonPage from "@/pages/skeleton"
 import SmartRecommendationPage from "@/pages/smart-recommendation"
 import ShadowsPage from "@/pages/shadows"
+import SoundsPage from "@/pages/sounds"
 import SwitchPage from "@/pages/switch"
 import TagInputPage from "@/pages/tag-input"
 import TextAreaPage from "@/pages/text-area"
@@ -160,6 +161,12 @@ const allRoutes: Route[] = [
     title: "Shadows",
     group: "Design System",
     page: ShadowsPage,
+  },
+  {
+    path: "/docs/sounds",
+    title: "Sounds",
+    group: "Design System",
+    page: SoundsPage,
   },
   {
     path: "/docs/components",

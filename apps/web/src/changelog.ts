@@ -11,6 +11,12 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-11-27",
+    title: "Interaction sounds",
+    body: "A new `sounds` item adds short, quiet clicks and ticks to buttons, toggles, choices, links and close actions, drawn with Web Audio so there are no audio files. They are off until someone turns them on with the speaker in the header. Add it with `shadcn add @stylebase/sounds` and call `installInteractionSounds()` once; it works with React, Vue and Svelte.",
+    items: ["/docs/sounds"],
+  },
+  {
     date: "2026-11-18",
     title: "Main text color renamed",
     body: "The main text color `--sui-ink` is now `--sui-main`, and its class `text-ink` is now `text-main` (`colors.ink` is `colors.main` on iOS and Android). The old names no longer work: after you update the style, replace them in your own code. Every color value also moved by a step or two, too little to see.",

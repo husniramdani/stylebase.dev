@@ -1,5 +1,5 @@
-// Builds the Vue registry into public/r/vue: the Vue components from registry-vue.json, plus the `style`, `fonts`
-// and `skill` items taken from registry.json, so the --sui-* tokens and the agent skill stay defined in one place.
+// Builds the Vue registry into public/r/vue: the Vue components from registry-vue.json, plus the `style`,
+// `fonts`, `skill` and `sounds` items taken from registry.json, so the --sui-* tokens and the agent skill stay defined in one place.
 import { execFileSync } from "node:child_process"
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 
@@ -10,7 +10,7 @@ const read = (file: string) =>
 const react = read("registry.json").items
 const vue = read("registry-vue.json")
 
-const shared = ["style", "fonts", "skill"].map((name) => {
+const shared = ["style", "fonts", "skill", "sounds"].map((name) => {
   const item = react.find((entry) => entry.name === name)
   if (!item) throw new Error(`registry.json has no "${name}" item`)
   // The React CLI's config (Base UI style, icon library) does not apply to shadcn-vue
