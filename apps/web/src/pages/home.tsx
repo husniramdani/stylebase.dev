@@ -11,7 +11,6 @@ import {
   XIcon,
 } from "lucide-react"
 
-import registry from "../../registry.json"
 import { changelog } from "@/changelog"
 import { demoFor } from "@/components/component-page"
 import {
@@ -22,7 +21,6 @@ import {
   useSounds,
 } from "@/components/docs"
 import { useTheme } from "@/components/theme-provider"
-import { frameworks, ports } from "@/frameworks"
 import { navigate } from "@/lib/router"
 import { cn } from "@/lib/utils"
 import { routes } from "@/routes"
@@ -230,75 +228,102 @@ const managers = {
 } as const
 type Manager = keyof typeof managers
 
-// The frameworks that have a version of every component, so the hero stays true as ports finish
-const components = registry.items.filter((item) => item.type === "registry:ui")
-const shipsFor = new Intl.ListFormat("en-GB").format(
-  frameworks
-    .filter(
-      ({ id }) =>
-        id === "react" ||
-        components.every(({ name }) => ports[id]?.items.includes(name))
-    )
-    .map(({ label }) => label)
+// The setup prompt a reader pastes into their coding agent: the Installation page's steps for each target.
+// iOS and Android install through Swift Package Manager and Gradle, so the package manager only changes the web ones.
+const stackIcon = (id: string) => (
+  <svg viewBox="0 0 24 24">
+    <use href={`/stack-icons.svg#${id}`} />
+  </svg>
 )
 
-// Inline links in the subline: a tinted glyph, the group and its live count.
-const kinds = [
-  {
-    href: "/docs/components",
-    label: "Components",
-    group: "Components",
-    tone: "blue",
-    glyph: <rect x="3" y="3" width="10" height="10" rx="3" />,
-  },
-  {
-    href: "/docs/blocks/logo-marquee",
-    label: "Blocks",
-    group: "Blocks",
-    tone: "green",
-    glyph: <path d="M3 4h10M3 8h10M3 12h6" />,
-  },
-  {
-    href: "/docs/illustrations",
-    label: "Illustrations",
-    group: "Illustrations",
-    tone: "purple",
-    glyph: <path d="m3 12 3.5-4 2.5 2.5L11 8l2 4M3 12h10" />,
-  },
-  {
-    href: "/docs/motion/text-reveal",
-    label: "Motion",
-    group: "Motion",
-    tone: "amber",
-    glyph: <path d="M2.5 9c1.5-4 3-4 4.5 0s3 4 4.5 0" />,
-  },
-] as const
+const targets = (
+  [
+    { value: "react", label: "React", description: "Tailwind CSS v4" },
+    { value: "vue", label: "Vue", description: "Tailwind CSS v4" },
+    { value: "svelte", label: "Svelte", description: "Tailwind CSS v4" },
+    { value: "ios", label: "iOS", description: "SwiftUI" },
+    { value: "android", label: "Android", description: "Jetpack Compose" },
+  ] as const
+).map((target) => ({ ...target, icon: stackIcon(target.value) }))
+type Target = (typeof targets)[number]["value"]
 
-function KindPill({ kind }: { kind: (typeof kinds)[number] }) {
-  return (
-    <Link href={kind.href} className="home-pill" data-tone={kind.tone}>
-      <span className="home-pill__glyph">
-        <svg
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden
-        >
-          {kind.glyph}
-        </svg>
-      </span>
-      {kind.label}
-      <span className="home-pill__count">{count(kind.group)}</span>
-    </Link>
-  )
+function setupPrompt(target: Target, manager: Manager) {
+  const run = managers[manager]
+  const check = "Then render the button on a screen to check that it works."
+  switch (target) {
+    case "react":
+      return `Set up Stylebase in this React project with ${manager}. It needs Tailwind CSS v4 and an @/ import alias. Run these from the project root:
+
+1. Add the style, which creates components.json and writes the tokens into the CSS:
+   ${run} shadcn@latest init https://stylebase.dev/r/style.json
+2. Add the registry:
+   ${run} shadcn@latest registry add @stylebase=https://stylebase.dev/r/{name}.json
+3. Add the agent skill, which teaches you how to build with Stylebase:
+   ${run} shadcn@latest add @stylebase/skill
+4. Add a first component:
+   ${run} shadcn@latest add @stylebase/button
+
+${check} Components land in components/ui/. If a step fails, follow https://stylebase.dev/docs/installation`
+    case "vue":
+      return `Set up Stylebase in this Vue 3.5 project with ${manager}. It needs Tailwind CSS v4 and an @/ import alias. Run these from the project root:
+
+1. Add the registry to components.json (run ${run} shadcn-vue@latest init first if there is none):
+   "registries": { "@stylebase": "https://stylebase.dev/r/vue/{name}.json" }
+2. Add the style, which writes the tokens into the CSS:
+   ${run} shadcn-vue@latest add @stylebase/style
+3. Add the agent skill, which teaches you how to build with Stylebase:
+   ${run} shadcn-vue@latest add @stylebase/skill
+4. Add a first component:
+   ${run} shadcn-vue@latest add @stylebase/button
+
+${check} Components land in components/ui/. If a step fails, follow https://stylebase.dev/docs/installation?framework=vue`
+    case "svelte":
+      return `Set up Stylebase in this Svelte 5 project with ${manager}. It needs Tailwind CSS v4. Run these from the project root:
+
+1. Set up shadcn-svelte, keeping its default aliases:
+   ${run} shadcn-svelte@latest init
+2. Add the style, which writes the tokens into the CSS:
+   ${run} shadcn-svelte@latest add https://stylebase.dev/r/svelte/style.json
+3. Add the agent skill, which teaches you how to build with Stylebase:
+   ${run} shadcn-svelte@latest add https://stylebase.dev/r/svelte/skill.json
+4. Add a first component:
+   ${run} shadcn-svelte@latest add https://stylebase.dev/r/svelte/button.json
+
+${check} Components land in src/lib/components/ui/. If a step fails, follow https://stylebase.dev/docs/installation?framework=svelte`
+    case "ios":
+      return `Set up Stylebase in this iOS app with Swift Package Manager. It is a SwiftUI-only Swift package with Inter included, for Xcode 16+ and iOS 17+.
+
+1. Add the package, Up to Next Major Version from 0.1.0:
+   .package(url: "https://github.com/husniramdani/stylebase.dev", from: "0.1.0")
+2. Link its product to the app target:
+   .product(name: "Stylebase", package: "stylebase.dev")
+   In an Xcode project, add the package to the project and tick Stylebase for the app target.
+3. Use a first component:
+   import Stylebase
+   Button("Save") { }.buttonStyle(.stylebase(.primary))
+
+Build the app to check that it works. If a step fails, follow https://ios.stylebase.dev/docs/installation`
+    case "android":
+      return `Set up Stylebase in this Android app with Gradle. It is one Jetpack Compose library on Maven Central with Inter included, for minSdk 24+.
+
+1. Make sure settings.gradle.kts lists mavenCentral() under dependencyResolutionManagement repositories.
+2. Add the library to the app module's build.gradle.kts:
+   implementation("dev.stylebase:stylebase:0.1.0")
+3. Wrap the screens in StylebaseTheme once and use a first component:
+   import dev.stylebase.Button
+   import dev.stylebase.StylebaseTheme
+   StylebaseTheme { Button(onClick = { }, label = "Save") }
+
+Build the app to check that it works. If a step fails, follow https://android.stylebase.dev/docs/installation`
+  }
 }
 
 function Hero() {
+  const [target, setTarget] = React.useState<Target>("react")
   const [manager, setManager] = React.useState<Manager>("pnpm")
-  const command = `${managers[manager]} shadcn@latest init https://stylebase.dev/r/style.json`
+  const native = target === "ios" || target === "android"
+  const prompt = setupPrompt(target, manager)
+  const [copied, setCopied] = React.useState(false)
 
   return (
     <section className="home-hero">
@@ -322,55 +347,70 @@ function Hero() {
             you own.
           </span>
         </h1>
-        <p
-          className="home-in home-lede"
-          style={{ "--i": 2 } as React.CSSProperties}
-        >
-          Copy <KindPill kind={kinds[0]} /> <KindPill kind={kinds[1]} />{" "}
-          <KindPill kind={kinds[2]} /> and <KindPill kind={kinds[3]} /> into
-          your frontend. One file each, nothing to upgrade.
-        </p>
         <div
           className="home-in home-install"
-          style={{ "--i": 3 } as React.CSSProperties}
+          style={{ "--i": 2 } as React.CSSProperties}
         >
-          <SegmentedControl
-            aria-label="Package manager"
-            variant="underline"
-            size="sm"
-            value={manager}
-            onChange={(value) => setManager(value as Manager)}
-            options={Object.keys(managers).map((value) => ({
-              value,
-              label: value,
-            }))}
-          />
-          <div className="doc-command home-command w-full">
-            <code className="min-w-0 flex-1 text-left">
-              <span className="doc-command__prompt">$ </span>
-              {command}
-            </code>
-            <CopyButton text={command} />
+          <div className="home-setup">
+            {/* One line of the prompt is enough to see what it is; the button copies all of it */}
+            <p className="home-setup__line">
+              <span className="doc-command__prompt" aria-hidden>
+                {"> "}
+              </span>
+              {prompt.slice(0, prompt.indexOf("\n"))}
+            </p>
+            <div className="home-setup__bar">
+              <Select
+                aria-label="Framework"
+                className="home-setup__select"
+                value={target}
+                onChange={(value) => setTarget(value as Target)}
+                options={targets}
+              />
+              {!native && (
+                <Select
+                  aria-label="Package manager"
+                  className="home-setup__select"
+                  value={manager}
+                  onChange={(value) => setManager(value as Manager)}
+                  options={Object.keys(managers).map((value) => ({
+                    value,
+                    label: value,
+                    icon: stackIcon(value),
+                  }))}
+                />
+              )}
+              <Button
+                size="lg"
+                className="home-setup__copy"
+                data-copied={copied || undefined}
+                icon={copied ? <CheckIcon /> : <CopyIcon />}
+                onClick={() => {
+                  navigator.clipboard.writeText(prompt)
+                  setCopied(true)
+                  setTimeout(() => setCopied(false), 1500)
+                }}
+              >
+                {copied ? "Copied" : "Copy prompt"}
+              </Button>
+            </div>
           </div>
           <p className="home-note">
-            Tokens are plain CSS for any stack · components ship for {shipsFor}{" "}
-            today
+            Copies every setup step · paste into Claude Code, Cursor or Codex
           </p>
         </div>
         <div
           className="home-in flex flex-wrap justify-center gap-3"
-          style={{ "--i": 4 } as React.CSSProperties}
+          style={{ "--i": 3 } as React.CSSProperties}
         >
-          <span className="home-selected">
-            <Button
-              size="lg"
-              iconRight={<ArrowRightIcon />}
-              onClick={() => navigate("/docs/installation")}
-            >
-              Read the docs
-            </Button>
-            <Handles />
-          </span>
+          <Button
+            size="lg"
+            variant="secondary"
+            iconRight={<ArrowRightIcon />}
+            onClick={() => navigate("/docs/installation")}
+          >
+            Read the docs
+          </Button>
           <Button
             size="lg"
             variant="secondary"
